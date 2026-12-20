@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "priorities": [
+    {
+      "id": "bn-numbers",
+      "workflow": "VJ-08.26",
+      "goal": "Expand ordinary Bengali integers and decimals before inference. Preserve identifiers. Test chunk limits and real synthesis.",
+      "after": [],
+      "state": "ready"
+    },
+    {
+      "id": "bn-abbreviations",
+      "workflow": "VJ-08.27",
+      "goal": "Handle Bengali title and unit abbreviations without splitting decimal numbers or altering unrelated text. Verify synthesis.",
+      "after": [
+        "bn-numbers"
+      ],
+      "state": "ready"
+    },
+    {
+      "id": "long-speech",
+      "workflow": "VJ-08.09",
+      "goal": "Bound memory and verify cleanup on cancellation of long mixed-language narration.",
+      "after": [],
+      "state": "ready"
+    },
+    {
+      "id": "human-evaluation",
+      "workflow": "VJ-08.05",
+      "goal": "Measure recognition and naturalness on authorized held-out human speech.",
+      "after": [],
+      "state": "blocked",
+      "reason": "Requires an authorized evaluation corpus and listener scores."
+    },
+    {
+      "id": "training-quality",
+      "workflow": "VJ-09.03",
+      "goal": "Extend held-out training quality diagnostics with clipping and silence checks on rendered speech.",
+      "after": [],
+      "state": "ready"
+    }
+  ]
+}

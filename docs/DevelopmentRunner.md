@@ -1,0 +1,24 @@
+# Bounded local development on Windows
+
+Run PowerShell 7.4 or later in a trusted checkout after [bootstrap](Development.md). Keep the normal Codex CLI login and sandbox policies. The project does not supply credentials or purchase credits. Developer runs use the account's Codex allowance. The desktop speech application never requires Codex.
+
+```powershell
+./Development-Status.ps1
+./Start-Development.ps1 -VerifyOnly
+./Start-Development.ps1 -MaxTasks 2 -Minutes 45
+# In a second terminal
+./Stop-Development.ps1
+./Resume-Development.ps1 -MaxTasks 1
+```
+
+The scripts run in the foreground. Use a second PowerShell window for status and stop. A stop marker survives restarts until Resume. Stop interrupts the active child tree at the next polling point and keeps partial files. Inspect any interrupted build or push. Exit codes include 0 for a finished command, 2 for contention or invalid arguments and 3 for a pause. A successful dispatch can still mean review or a blocked task. Inspect the phase and evidence.
+
+- The Windows byte lock, atomic JSON checkpoint, event log and detached worktrees live under the per-checkout LocalAppData directory printed by Status. A workspace UUID is a child directory there. Logs omit raw command output, transcripts and credentials. Codex manages its own session history. State is local and unencrypted.
+- Vanilla checks run in the caller's trusted checkout. Never start from unreviewed executable code. Verification runs Ruff, scheduler checks, isolated engine tests, a Release build and desktop tests. Run model tests separately under the appropriate license. Run failing commands directly to see diagnostics.
+- The Python standard-library helper reads priority and dependency data from TASKS.json. Blocked and waiting rows cannot slip through the ledger fallback. Remaining unverified workflows and protocol operations are separate candidates. Changing a task to done requires evidence. The ledger independently determines feature acceptance.
+- The dispatcher passes instructions on stdin to [Codex exec](https://developers.openai.com/codex/noninteractive/) in a detached worktree, using workspace-write, without auto-approval, privilege escalation, global trust changes or permission overrides on failure. Use a trusted CLI and review any configured plugins and hooks. A worktree separates edits and is not a security boundary. One to six sequential turns and 2 to 120 minutes per invocation. Default two turns in 45 minutes. Free space below 2 GiB or available RAM below 512 MiB pauses execution. Network and Git operations have separate shutdown latency.
+- A saved thread ID is used only for its interrupted task. Never resume the most recent unrelated conversation. Resume after a completed batch can take another batch in the same worktree, skipping attempted items. Keep new work separate until reviewed. A stale child PID prevents an overlapping restart. A transient communication failure gets one retry. Authentication, usage, policy errors and unknown errors pause. A quota cannot be predicted from token counts. The runner does not change accounts or retry around limits.
+- Inspect the worktree with git status and git diff including any new files. Review the tests the worker ran. Integrate only checked changes into main and retain unfinished worktrees. A changed base starts a fresh batch after review. Prior worktrees remain accessible through git worktree list. Keep the main queue and evidence current. A worker cannot authorize publication. No automatic staging, deletion, merging, history rewriting or binary releases.
+- After an independent review of the exact commit including licenses, advisories, media, history, behavior and private data under [Audit.md](Audit.md), the reviewer can run `./Start-Development.ps1 -ReviewedCommit <full-reviewed-SHA>`. This mode only verifies and synchronizes that single reviewed descendant of official main. It requires Gitleaks on PATH or in .local/scan and working Git authentication. It reruns local checks, history scanning, diff and dependency checks before a normal push, then compares the remote SHA. Check Windows CI separately. An unavailable check blocks publication. Keep sensitive changes outside this path.
+
+[The CLI](https://developers.openai.com/codex/cli/reference/) was selected because it is installed locally. [The SDK](https://developers.openai.com/codex/sdk/) also supports continuing threads. [Scheduled tasks](https://developers.openai.com/codex/app/automations/) are separate desktop functionality and require the machine and app to remain available for local work. These scripts do not register a service or scheduled task, automatically reopen the desktop conversation, or promise uninterrupted execution. See [Windows sandbox behavior](https://developers.openai.com/codex/windows/).

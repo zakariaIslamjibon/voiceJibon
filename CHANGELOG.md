@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Added PowerShell development controls, a dependency-aware queue over the workflow ledger, local checkpoints, explicit Codex session recovery and publication checks for independently reviewed source commits.
+
 ## 0.2.0-preview.1 · 2026-12-20
 
 Added opt-in DirectML speech inference and CUDA training, CPU recovery and device status in Settings. Kept embedding and training feature extraction on CPU after a native DirectML crash. Added local acceleration qualification tests and versioned Windows package output.

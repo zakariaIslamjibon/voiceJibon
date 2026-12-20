@@ -1,5 +1,7 @@
 # Engineering decisions
 
+- Use the installed Codex CLI for optional development only. Keep PowerShell entry points and one Python standard-library dispatcher. Read a small priority overlay over the existing ledger. Store checkpoints outside the repository. Preserve work in detached worktrees and require independent review of a specific commit before the publication checks. Run bounded batches without changes to account trust or sandbox permissions.
+
 - Use native unpackaged WinUI 3 on Windows x64. Explicitly publish compiled XAML and PRI resources. Keep the SQLite workspace outside the per-user installation directory.
 - Run a private, isolated CPython child for ONNX, PyTorch and Whisper. Exchange a short-lived bearer token over pipes. Default to CPU. Allow opt-in DirectML for speech and OpenVoice conversion and a separate optional CUDA runtime for PyTorch updates. Keep the variable-length speaker encoder on CPU after a native failure during resumed training. No implicit remote fallback.
 - Separate model downloads from source distribution. Require verified hashes and explicit acceptance for noncommercial Bengali synthesis. Use only authorized reference recordings.
