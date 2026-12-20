@@ -35,7 +35,7 @@ public sealed partial class MainWindow
         else if (item == null) content.Children.Add(Btn("Choose a project", () => Go("Projects")));
         else
         {
-            var language = Choice("Source language", ["Auto", "English", "Bengali"], Has("asr_bn") && (!Has("asr") || item.Voice == "bn") ? 2 : 0);
+            var language = Choice("Source language", ["Auto", "English", "Bengali"], Has("asr_bn") && (!Has("asr") || item.Voice is "bn" or "swara" or "swara_m") ? 2 : 0);
             var translate = new CheckBox { Content = "Translate to English" };
             var key = "captions-" + item.Id;
             content.Children.Add(Label(item.Title, 15, true));
@@ -60,7 +60,7 @@ public sealed partial class MainWindow
             var edits = Col();
             var speakers = db.Items.Where(i => i.Kind == "reference").ToArray();
             var assigned = new string?[segments.Length];
-            var target = Choice("Dubbing language", ["English", "Bengali • Noncommercial", "Auto"]);
+            var target = Choice("Dubbing language", ["English", "Bengali • Noncommercial", "Auto", "Swara · Bengali female", "Swara · Bengali male"]);
             for (int j = 0; j < segments.Length; j++)
             {
                 int k = j;
@@ -101,7 +101,7 @@ public sealed partial class MainWindow
                 vm.Draft = string.Join("\n", segments.Select(s => s.Text));
                 Go("Create speech");
             }))));
-            content.Children.Add(Pair(target, Btn("Render dubbed audio", () => Safe(() => Dub(segments.ToArray(), assigned.ToArray(), new[] { "en", "bn", "auto" }[target.SelectedIndex])))));
+            content.Children.Add(Pair(target, Btn("Render dubbed audio", () => Safe(() => Dub(segments.ToArray(), assigned.ToArray(), new[] { "en", "bn", "auto", "swara", "swara_m" }[target.SelectedIndex])))));
         }
     }
 }

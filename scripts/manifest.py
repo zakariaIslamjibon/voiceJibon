@@ -2,10 +2,10 @@ import hashlib
 import json
 from pathlib import Path
 
-root = Path("artifacts/v0.2.0")
+root = Path("artifacts/v0.2.1")
 files = []
 for ext in ["zip", "msi"]:
-    p = root / ("voiceJibon-0.2.0-unsigned-x64." + ext)
+    p = root / ("voiceJibon-0.2.1-unsigned-x64." + ext)
     with p.open("rb") as f:
         files.append(
             {
@@ -20,7 +20,7 @@ for ext in ["zip", "msi"]:
 (root / "release.json").write_text(
     json.dumps(
         {
-            "version": "0.2.0-preview.1",
+            "version": "0.2.1-preview.1",
             "target": "win-x64",
             "authenticode": False,
             "files": files,

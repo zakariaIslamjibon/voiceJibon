@@ -37,3 +37,5 @@ with local_session(("en",)) as client:
 For several passages, reuse one session. Call client.cancel(job) to request cancellation. Export completed audio before leaving the context. Only speech is wrapped. Raw contracts appear in [API.md](API.md).
 
 The client launches an authenticated child under the source virtual environment and copies only selected catalog files to a private temporary workspace. Budget extra disk for those copies. It makes no installation or removal requests. Temporary jobs do not appear in the desktop library. Closing the context releases the child and temporary data during normal execution. A system crash may leave temporary files. A WAV exported to a synced directory can be copied by your sync provider.
+
+For Tiny Swara use --voice swara (female) or --voice swara_m (male) with Bengali text. Both accept speed values from 0.6 to 1.6. Install the shared swara pack through AI models.

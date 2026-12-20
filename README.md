@@ -7,17 +7,18 @@
 
 A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narration, work with authorized voices, transcribe recordings and mix clips without an account or speech API. The app uses native WinUI 3 controls, an English interface and a local inference service with optional GPU support.
 
-**0.2.0 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
+**0.2.1 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
 
 ![The speech editor and locally generated waveform](docs/screenshots/speech-dark.jpg)
 
 ## Getting started
 
-This public preview is source-first. Build on Windows x64 using [the developer guide](docs/Development.md). Run voiceJibon.exe from a complete publish folder or install the locally built per-user MSI. Never extract a single executable from the package. Open **AI models** and download a voice. All five packs are optional. The model manager verifies each file before use.
+This public preview is source-first. Build on Windows x64 using [the developer guide](docs/Development.md). Run voiceJibon.exe from a complete publish folder or install the locally built per-user MSI. Never extract a single executable from the package. Open **AI models** and download a voice. All six packs are optional. The model manager verifies each file before use.
 
 | Task | Local engine | Download | Limits |
 |---|---|---:|---|
 | English narration | Piper LJ Speech | 64 MB | One US voice |
+| Bengali narration | Tiny Swara INT8 | 9 MB | Two CPU voices with adjustable speed. See model and data terms |
 | Bengali narration | Meta MMS ONNX | 115 MB | CC BY-NC 4.0, noncommercial only |
 | Voice cloning and conversion | OpenVoice V2 ONNX | 132 MB | Reference tone transfer requires permission |
 | Bengali captions | Bangla Zipformer INT8 | 74 MB | Select Bengali explicitly. CC BY-SA 4.0, review data terms |
@@ -29,7 +30,7 @@ Select **Auto** with both narrators installed for English and Bengali passages. 
 
 ## What works today
 
-The development branch also includes a [Python client and CLI](docs/Python.md) for local WAV generation. This developer tool was added after the [first source preview](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1).
+See [development controls](docs/DevelopmentRunner.md) for bounded local Codex batches. The development branch also includes a [Python client and CLI](docs/Python.md) for local WAV generation. This developer tool was added after the [first source preview](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1).
 
 * Generate a script, selected passage or paragraph batch. Play, seek and export WAV, MP3, OGG or FLAC.
 * Import and record references with consent. [Multi-take voice training](docs/Training.md) adapts 22,816 decoder parameters and saves a speaker embedding, with a separate validation take and checkpoint recovery. Single-reference mode still supports 224 weights. Professional output quality is unverified.

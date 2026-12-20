@@ -6,7 +6,7 @@ import os
 import shutil
 from pathlib import Path
 
-out = Path("artifacts/v0.2.0/portable")
+out = Path("artifacts/v0.2.1/portable")
 notices = out / "licenses"
 notices.mkdir(exist_ok=True)
 components = []
@@ -71,7 +71,7 @@ doc = {
     "specVersion": "1.5",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "voiceJibon", "version": "0.2.0"}
+        "component": {"type": "application", "name": "voiceJibon", "version": "0.2.1"}
     },
     "components": sorted(components, key=lambda c: c["purl"]),
 }

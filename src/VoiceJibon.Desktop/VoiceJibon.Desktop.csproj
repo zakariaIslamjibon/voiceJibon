@@ -11,7 +11,9 @@
     <SelfContained>true</SelfContained>
     <RootNamespace>VoiceJibon</RootNamespace>
     <AssemblyName>voiceJibon</AssemblyName>
-    <Version>0.2.0</Version>
+    <AssemblyName Condition="'$(VoiceJibonUITest)' == 'true'">voiceJibonPreview</AssemblyName>
+    <DefineConstants Condition="'$(VoiceJibonUITest)' == 'true'">$(DefineConstants);VOICEJIBON_UI_TEST</DefineConstants>
+    <Version>0.2.1</Version>
     <Authors>Zakaria Islam Jibon</Authors>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -9,7 +9,11 @@ public partial class App : Application
 {
     private Window? window;
     private IHost? host;
+#if VOICEJIBON_UI_TEST
+    internal static readonly string Root = Path.Combine(AppContext.BaseDirectory, "preview-data", "voiceJibon");
+#else
     internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "voiceJibon");
+#endif
     public App() { InitializeComponent(); }
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

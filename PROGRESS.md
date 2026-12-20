@@ -1,5 +1,11 @@
 # Milestone log
 
+## 2026-12-20 · Two Bengali voices and speed
+
+[Windows CI for normalization](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50638290157) passed. Selected a separate 9 MB Tiny Swara CPU pack after checking its published graph contract and testing the existing phonemizer. Both voices ran through the local job API at three speeds. The full local Python run passed 31 tests in 126.32 s, one hardware test skipped, one test-client deprecation warning. The run included CPU training, checkpoint resume and real recognition. See [speech measurements](docs/SPEECH_EVALUATION.md).
+
+Renaming a WinUI host during testing caused a XAML startup failure. The isolated test build now publishes its own assembly and resources. In that WinUI profile the male narrator rendered a Bengali sentence containing a number, displayed a waveform and saved playable-format audio. The desktop output was independently transcribed. Book and dubbing selections are wired but still need end-to-end tests. The installed 0.2.0 build predates this feature.
+
 ## 2026-12-20 · Runner integration and Bengali speech
 
 The runner verified and pushed 480eea4. [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50637590205) passed. The live detached task selected bn-numbers but could not run a shell under the nested Windows sandbox. It produced no edits. Recorded the blocker and added a preflight check. Continued implementation in the existing desktop session.

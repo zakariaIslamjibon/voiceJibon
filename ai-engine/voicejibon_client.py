@@ -28,12 +28,12 @@ class Client:
     def submit(self, text, *, voice="en", speed=1.0, pause=180, noncommercial=False):
         if not text.strip() or len(text) > 50000:
             raise ValueError("Enter between 1 and 50,000 characters.")
-        if voice not in ("en", "bn", "auto"):
-            raise ValueError("Use en, bn or auto.")
-        if voice != "en" and not noncommercial:
-            raise ValueError("Bengali and Auto require noncommercial use.")
-        if voice != "en" and speed != 1.0:
-            raise ValueError("Only English supports speed control.")
+        if voice not in ("en", "bn", "auto", "swara", "swara_m"):
+            raise ValueError("Use en, bn, auto, swara or swara_m.")
+        if voice in ("bn", "auto") and not noncommercial:
+            raise ValueError("MMS and Auto require noncommercial use.")
+        if voice in ("bn", "auto") and speed != 1.0:
+            raise ValueError("Use English or Tiny Swara for speed control.")
         data = {
             "text": text,
             "voice": voice,
@@ -142,7 +142,9 @@ def main():
     )
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--voice", choices=["en", "bn", "auto"], default="en")
+    parser.add_argument(
+        "--voice", choices=["en", "bn", "auto", "swara", "swara_m"], default="en"
+    )
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--pause", type=int, default=180, help="Pause in milliseconds")
     parser.add_argument(

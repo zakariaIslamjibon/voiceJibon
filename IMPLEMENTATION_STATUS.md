@@ -2,7 +2,7 @@
 
 Development controls and evidence after the source release are tracked in [PROGRESS.md](PROGRESS.md). The 0.2.0 per-user upgrade passed on the original host. Release and package verification are separate from feature acceptance.
 
-Source preview 0.2.0-preview.1 targets Windows x64. [Official repository](https://github.com/zakariaIslamjibon/voiceJibon) and [release history](https://github.com/zakariaIslamjibon/voiceJibon/releases) are the public records. The distribution scope is source and review evidence only.
+Source preview 0.2.1-preview.1 targets Windows x64. [Official repository](https://github.com/zakariaIslamjibon/voiceJibon) and [release history](https://github.com/zakariaIslamjibon/voiceJibon/releases) are the public records. The distribution scope is source and review evidence only.
 
 - [Preview source 6fad125](https://github.com/zakariaIslamjibon/voiceJibon/commit/6fad125e68f89929ef59060cfe1e1d1d50065533) passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50605424305). [The release](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1) has a verified source archive, dependency inventory, manifest and checksums. All four asset digests matched. The release has no publisher signature.
 - The local Release build completed with zero warnings and errors. After the preview, 16 .NET tests passed including the opt-in live channel lookup. The expanded suite passed all 10 Python tests with packs and the optional round trip enabled in 80.06 seconds. The measurements revealed [Bengali transcript failures](docs/SPEECH_EVALUATION.md) despite successful audio transport. One test-client deprecation warning remains. Ruff passed.

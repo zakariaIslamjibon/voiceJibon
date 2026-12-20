@@ -1,0 +1,79 @@
+"""Tiny Swara adapter for Bengali narration using the existing eSpeak runtime."""
+
+import json
+import re
+import unicodedata
+
+import numpy as np
+from accelerator import Session
+from catalog import Problem
+from piper_tts.phonemize_espeak import ESPEAK_LOCK, EspeakPhonemizer
+
+
+class Swara:
+    def __init__(self, root):
+        self.voice = Session(root / "swara.onnx", allow_gpu=False)
+        self.vocab = json.loads(
+            (root / "swara-config.json").read_text(encoding="utf8")
+        )["vocab"]
+        self.fallback = json.loads(
+            (root / "swara-inventory.json").read_text(encoding="utf8")
+        )["fallback"]
+        symbols = set(self.vocab) | set(self.fallback) | {"ˈ", "ˌ", " "}
+        self.pattern = re.compile(
+            "|".join(map(re.escape, sorted(symbols, key=len, reverse=True))) + "|."
+        )
+        with ESPEAK_LOCK:
+            self.phonemizer = EspeakPhonemizer()
+
+    def encode(self, text):
+        with ESPEAK_LOCK:
+            parts = self.phonemizer.phonemize("bn", text.replace("।", "."))
+        for part in parts:
+            ids = [self.vocab["<bos>"]]
+            stress = [0]
+            accent = 0
+            for symbol in self.pattern.findall(
+                unicodedata.normalize("NFD", "".join(part))
+            ):
+                if symbol in ("ˈ", "ˌ"):
+                    accent = 1 if symbol == "ˈ" else 2
+                    continue
+                if symbol == " ":
+                    symbol = "<sp>"
+                phones = (
+                    [symbol]
+                    if symbol in self.vocab
+                    else self.fallback.get(symbol, ["<unk>"])
+                )
+                for phone in phones:
+                    ids.append(self.vocab.get(phone, self.vocab["<unk>"]))
+                    stress.append(accent)
+                    accent = 0
+            if len(ids) == 1:
+                continue
+            if ids[-1] not in {self.vocab[c] for c in ".?!"}:
+                ids.append(self.vocab["."])
+                stress.append(0)
+            ids.append(self.vocab["<eos>"])
+            stress.append(0)
+            if len(ids) > 512:
+                raise Problem("Use shorter Bengali phrases for Tiny Swara.")
+            yield ids, stress
+
+    def render(self, text, speed, speaker):
+        for ids, stress in self.encode(text):
+            wave = self.voice.run(
+                ["audio"],
+                {
+                    "tokens": np.array([ids], np.int64),
+                    "stress": np.array([stress], np.int64),
+                    "voice": np.array([speaker], np.int64),
+                    "speed": np.array([speed], np.float32),
+                    "pitch_shift": np.array([0], np.float32),
+                    "pitch_range": np.array([1], np.float32),
+                },
+            )[0][0]
+            if wave.size == 0 or not np.isfinite(wave).all() or np.std(wave) < 1e-5:
+                raise Problem("Tiny Swara produced invalid audio.")
+            yield wave * (0.92 / np.max(np.abs(wave)))

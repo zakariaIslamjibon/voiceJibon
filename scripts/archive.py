@@ -3,9 +3,9 @@
 import zipfile
 from pathlib import Path
 
-artifacts = Path("artifacts/v0.2.0")
+artifacts = Path("artifacts/v0.2.1")
 root = artifacts / "portable"
-target = artifacts / "voiceJibon-0.2.0-unsigned-x64.zip"
+target = artifacts / "voiceJibon-0.2.1-unsigned-x64.zip"
 for required in [
     "App.xbf",
     "MainWindow.xbf",

@@ -12,7 +12,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     string? profile;
-    string names(string voice) => voice switch { "bn" => "Bengali", "auto" => "Auto", "en" => "English (US)", _ => voice };
+    string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "en" => "English (US)", _ => voice };
     bool Has(string key) => health?.Models.Any(x => x.Id == key && x.Installed) == true;
     bool Noncommercial => db.Get("nc") == "yes";
     static StackPanel Row(params UIElement[] nodes) => Group(Orientation.Horizontal, nodes);
@@ -80,10 +80,10 @@ public sealed partial class MainWindow
     }
     void Home()
     {
-        if (health != null && !Has("en") && !Has("bn"))
+        if (health != null && !Has("en") && !Has("bn") && !Has("swara"))
         {
             Add(Card(Col(Label("Set up local speech", 20, true), Label(health.Device, 13, false, true),
-                Label("Start with LJ Speech for English. The 64 MB download runs on your CPU. You can also import verified files offline."),
+                Label("Choose Tiny Swara for Bengali (9 MB) or LJ Speech for English (64 MB). Both run on CPU. You can also import verified files offline."),
                 Btn("Choose models", () => Go("AI models"), "\uE896", true))));
         }
         var create = Col(Label("Text to speech", 21, true), Label("Turn a script into narration.", 14, false, true), Btn(vm.Draft.Length == 0 ? "Create speech" : "Continue draft", () => Go("Create speech"), "\uE768", true));
@@ -164,7 +164,7 @@ public sealed partial class MainWindow
                 if (m.Installed && !await Confirm("Remove model?", m.Name, "Remove")) return;
                 await Run(m.Installed ? "Removing" : "Downloading", new { action, voice = m.Id, noncommercial = Noncommercial });
                 await Check();
-                if (action == "install" && (m.Id == "en" || m.Id == "bn"))
+                if (action == "install" && (m.Id is "en" or "bn" or "swara"))
                 {
                     vm.Voice = m.Id;
                     await Speak(m.Id == "en" ? "Your voice. Your freedom." : "আপনার কণ্ঠ, আপনার স্বাধীনতা।", null);
@@ -224,7 +224,7 @@ public sealed partial class MainWindow
             if (await Confirm("Published versions", new ScrollViewer { MaxHeight = 360, Content = Label(notes) }, "View releases"))
                 Process.Start(new ProcessStartInfo(ReleaseFeed.Project + "/releases") { UseShellExecute = true });
         }));
-        Add(dict, Card(Col(Label("Updates", 17, true), Label("Only connects to GitHub when you check. Review the release notes before updating.", 13, false, true), Row(previews, check))), Label("voiceJibon   /   0.2.0", 20, true), Label("Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon", 14, false, true));
+        Add(dict, Card(Col(Label("Updates", 17, true), Label("Only connects to GitHub when you check. Review the release notes before updating.", 13, false, true), Row(previews, check))), Label("voiceJibon   /   0.2.1", 20, true), Label("Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon", 14, false, true));
     }
     void Editor()
     {
@@ -232,8 +232,8 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(editor, "Script");
         var count = Label($"{editor.Text.Length:N0} characters", 13, false, true);
         editor.TextChanged += (_, _) => { vm.Draft = editor.Text; count.Text = $"{vm.Draft.Length:N0} characters"; save.Stop(); save.Start(); };
-        var types = new[] { "en", "bn", "auto" };
-        var lang = Choice("Narrator", ["LJ Speech  ·  English", "MMS  ·  Bengali  (noncommercial)", "Auto  ·  English + Bengali"], Math.Max(0, Array.IndexOf(types, vm.Voice)));
+        var types = new[] { "en", "bn", "auto", "swara", "swara_m" };
+        var lang = Choice("Narrator", ["LJ Speech  ·  English", "MMS  ·  Bengali  (noncommercial)", "Auto  ·  English + Bengali", "Tiny Swara  ·  Bengali female", "Tiny Swara  ·  Bengali male"], Math.Max(0, Array.IndexOf(types, vm.Voice)));
         var refs = db.Items.Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
         var timbre = Choice("Voice profile", new[] { "Original voice" }.Concat(refs.Select(i => i.Title)).ToArray(), Array.FindIndex(refs, i => i.Id == profile) + 1);
         timbre.SelectionChanged += (_, _) => profile = timbre.SelectedIndex == 0 ? null : refs[timbre.SelectedIndex - 1].Id;
@@ -244,7 +244,13 @@ public sealed partial class MainWindow
         var note = Label("", 13, false, true);
         void Update()
         {
-            speed.Visibility = vm.Voice == "en" ? Visibility.Visible : Visibility.Collapsed;
+            var swara = vm.Voice is "swara" or "swara_m";
+            speed.Visibility = vm.Voice == "en" || swara ? Visibility.Visible : Visibility.Collapsed;
+            if (swara)
+            {
+                note.Text = "Tiny Swara  ·  Bengali  ·  CPU" + (Has("swara") ? "" : "  ·  Set up in AI models");
+                return;
+            }
             note.Text = vm.Voice == "en" ? "English (US)   ·   Piper" : "Meta MMS   ·   CC BY-NC 4.0   ·   Noncommercial only";
             if ((vm.Voice != "en" && (!Has("bn") || !Noncommercial)) || (vm.Voice != "bn" && !Has("en"))) note.Text += "   ·   Set up in AI models";
         }
@@ -265,7 +271,8 @@ public sealed partial class MainWindow
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
-        if (source == null && voice != "en" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
+        if (voice is "swara" or "swara_m" && !Has("swara")) throw new IOException("Install Tiny Swara in AI models first.");
+        if (voice is "bn" or "auto" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
@@ -275,7 +282,7 @@ public sealed partial class MainWindow
             if (pair.Length == 2 && pair[0].Length > 0) text = text.Replace(pair[0], pair[1], StringComparison.OrdinalIgnoreCase);
         }
         var trained = reference != null && db.Get("trained-" + reference) == "yes";
-        i.Id = await Run(source == null ? "Generating" : "Converting", new { text, voice, trained, speed = voice == "en" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
+        i.Id = await Run(source == null ? "Generating" : "Converting", new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         db.Items.Add(i); db.SaveChanges();
         await Preview(i);
         if (page is "Home" or "Projects" or "Studio") Go(page);

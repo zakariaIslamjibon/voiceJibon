@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1-preview.1 · 2026-12-20
+
+Added a separately downloaded Tiny Swara Bengali pack with two CPU voices and rate control, a local API check with real audio and an isolated WinUI test build.
 
 Expand Bengali numbers and common title and unit abbreviations before voice generation. Limit the size of expanded phrases. Probe Windows sandbox readiness before dispatching a Codex worker.
 

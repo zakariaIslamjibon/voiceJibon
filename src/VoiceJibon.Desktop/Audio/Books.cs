@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         var chapters = JsonSerializer.Deserialize<List<Chapter>>(db.Get("book", "[]")) ?? [];
         var refs = db.Items.Where(i => i.Kind == "reference").ToArray();
         var names = new[] { "Original" }.Concat(refs.Select(i => i.Title)).ToArray();
-        string[] languages = ["en", "bn", "auto"];
+        string[] languages = ["en", "bn", "auto", "swara", "swara_m"];
         void Save() => db.Put("book", JsonSerializer.Serialize(chapters));
         bool Exists(Chapter c) => c.Clip != null && File.Exists(new Item { Id = c.Clip }.FileName);
         async Task Narrate(int index)
@@ -59,7 +59,7 @@ public sealed partial class MainWindow
             int k = n; var c = chapters[n];
             var title = new TextBox { Header = "Chapter name", Text = c.Title };
             var script = new TextBox { Header = "Script", Text = c.Text, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Height = 140 };
-            var lang = Choice("Language", ["English", "Bengali • Noncommercial", "Auto"], Array.IndexOf(languages, c.Voice));
+            var lang = Choice("Language", ["English", "Bengali • Noncommercial", "Auto", "Swara · Bengali female", "Swara · Bengali male"], Array.IndexOf(languages, c.Voice));
             var voice = Choice("Character", names, Array.FindIndex(refs, i => i.Id == c.Profile) + 1);
             var preview = Btn("Preview", () => Safe(() => Preview(db.Items.Find(chapters[k].Clip!)!)));
             preview.IsEnabled = Exists(c);

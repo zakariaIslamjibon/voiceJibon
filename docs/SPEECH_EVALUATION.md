@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Tiny Swara on CPU
+
+Evaluated [Tiny Swara](https://huggingface.co/Xeven7/tiny-swara) and reviewed [Indic Tiny TTS Bengali](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali). Chose the former for this trial because its single INT8 graph fits a 9 MB pack and runs with the existing eSpeak and ONNX dependencies. The alternative uses three graphs and has not been compared on the same host. No quality ranking is established.
+
+Two voices rendered three short Bengali scripts each. The prototype measured 0.046 to 0.078 s per render with the model loaded, excluding file I/O and startup. Zipformer reproduced the words on those six clips. In a separate job test the female voice generated 54,332, 43,277 and 32,928 samples at 0.8, 1.0 and 1.3 speed. The male voice generated 47,746, 38,338 and 29,400 samples. The 22,050 Hz WAV files were finite and below full scale. Both default-speed clips returned the expected river term. Removal preserved the other pack. A 2.857 s male WinUI render returned all words including the spoken value of 25. These short synthetic checks do not establish listener preference or speaker similarity.
+
+The independent frontend prioritizes Bengali script. It does not use a downloaded Python frontend or code-mixed lexicon. Punctuation, unknown phones, borrowed words and accents can vary. Auto retains its previous noncommercial MMS route.
+
 ## Bengali number and abbreviation check
 
 Three short, synthetic MMS clips were decoded by Zipformer on the same Windows host. The 4.66 s clip returned the word for 25. The 3.89 s title and distance clip returned the words for doctor and three kilometers. The 3.89 s temperature clip returned the words for 25.5, but split and altered the word for temperature. The test in ai-engine/test_bangla_text.py checks target phrases. No human intelligibility score is inferred.

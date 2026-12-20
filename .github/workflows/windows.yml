@@ -46,7 +46,7 @@ jobs:
         with:
           name: package-evidence
           path: |
-            artifacts/v0.2.0/SHA256SUMS.txt
-            artifacts/v0.2.0/release.json
-            artifacts/v0.2.0/portable/sbom.cdx.json
+            artifacts/v0.2.1/SHA256SUMS.txt
+            artifacts/v0.2.1/release.json
+            artifacts/v0.2.1/portable/sbom.cdx.json
           if-no-files-found: error

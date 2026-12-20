@@ -10,19 +10,19 @@ base = "https://elevenlabs.io/docs/"
 today = date.today().isoformat()
 docs = Path("docs")
 scope = json.loads((docs / "scope.json").read_text())
-families = """Speech|overview/capabilities/text-to-speech|script|narration|Create speech|Piper, MMS|English or noncommercial Bengali, no emotional conditioning
+families = """Speech|overview/capabilities/text-to-speech|script|narration|Create speech|Piper, MMS, Tiny Swara|English and Bengali. No emotional conditioning. MMS noncommercial only.
 Voices|overview/capabilities/voices|authorized sample|profile|My voices|OpenVoice V2|Reference timbre only, similarity needs listening tests
 Training|eleven-creative/voices/voice-cloning/professional-voice-cloning|consented recording|checkpoint|My voices|OpenVoice V2|22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md
 Audio processing|overview/capabilities/voice-changer|local recording|edited audio|Studio|FFmpeg, OpenVoice V2|Mono offline output
 Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny, Zipformer|Segment accuracy varies, no speaker model
-Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS|English translation, audio export, drift possible
+Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS, Tiny Swara|English translation, audio export, drift possible
 Music|overview/capabilities/music|brief and duration|music track|Create|Undecided|Need cleared music weights and memory benchmark
 Effects|overview/capabilities/sound-effects|description and duration|sound clip|Create|Undecided|Need licensed prompt-to-audio inference
 Images|overview/capabilities/image-video|prompt or image|image asset|Create|Undecided|Need safe compatible image pipeline
 Video|overview/capabilities/image-video|prompt or frames|video asset|Create|Undecided|Need video generation backend and memory profile
 Avatars|overview/capabilities/image-video/avatars|authorized identity and speech|animated video|Create|Undecided|Need consent controls and verified animation model
 Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|One arrangement, mono audio only
-Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS|One book, plain text and chapter voices
+Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS, Tiny Swara|One book, plain text and chapter voices
 Performance|overview/capabilities/voice-changer|performance recording|converted speech|Studio|OpenVoice V2|No explicit performance controller
 Flows|eleven-creative/products/flows|typed graph|workflow results|Automation|Undecided|Need graph editor, execution isolation and caching
 Producer|eleven-creative/overview|creative brief|project plan|Automation|Undecided|Local planning model and safe tools absent
@@ -112,6 +112,7 @@ verified = {
 licenses = {
     "Piper": "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
     "MMS": "CC BY-NC 4.0",
+    "Tiny Swara": "Apache-2.0 model, CC BY 4.0 Rasa data",
     "OpenVoice": "MIT",
     "Whisper": "MIT",
     "Zipformer": "CC BY-SA 4.0, review base and dataset terms",
@@ -122,6 +123,8 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
+            "08.05": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests.",
+            "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
             "08.26": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
             "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",

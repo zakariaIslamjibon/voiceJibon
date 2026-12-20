@@ -20,6 +20,17 @@ class Model:
 EN = "en_US-ljspeech-medium.onnx"
 VOCABULARY_SHA256 = "8edb5b3ef2587207c86cc3966f3f729ec3845250d3b040e5ba916ce935fcae2b"
 MODELS = {
+    "swara": Model(
+        "Tiny Swara  ·  Bengali female and male",
+        "Xeven7 • Apache-2.0 • AI4Bharat Rasa data CC BY 4.0 • see notices",
+        9,
+        "Xeven7/tiny-swara/resolve/9432a340c46249c8acae4ff4b062d46b9cbd1991",
+        {
+            "swara.onnx": "f3080233715cf22ebf519cfc1f81a8ebe4c937c0cdce0285b2cf51998c64eabb",
+            "swara-config.json": "874e6125e316306b8d6cd45ad2829bbdb1f2f0db16159b0f93f3881353bd1835",
+            "swara-inventory.json": "ac19dcd4fbd16daa9d6a446ebc99ee560c554072cf4d6f124479da12beb2f34e",
+        },
+    ),
     "asr_bn": Model(
         "Bangla Zipformer  ·  Bengali transcription",
         "SayedShaun • CC BY-SA 4.0 • INT8 • see model and data terms",
@@ -101,6 +112,12 @@ def install(root, key, tick):
             total += dst.stat().st_size
             continue
         remote = name
+        if key == "swara":
+            remote = (
+                "onnx/tiny-swara-int8.onnx"
+                if name == "swara.onnx"
+                else name.removeprefix("swara-")
+            )
         if key == "asr_bn":
             remote = (
                 "tokens.txt"

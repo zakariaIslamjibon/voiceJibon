@@ -66,6 +66,15 @@ with tempfile.TemporaryDirectory() as folder:
                         assert c.get("audio/" + job["id"]).content[:4] == b"RIFF"
                     return job["id"]
 
+                if turn and "swara" in keys:
+                    for name in ("swara", "swara_m"):
+                        rendered = run(
+                            text="আমি আজ ২৫ টাকা দিয়ে একটি বই কিনেছি।",
+                            voice=name,
+                            speed=1.05,
+                        )
+                        if "asr_bn" in keys:
+                            run(action="transcribe", source=rendered, language="bn")
                 if turn and "en" in keys:
                     ref = run(
                         text="Your voice. Your freedom. The sun rises above the river and the birds begin to sing. "

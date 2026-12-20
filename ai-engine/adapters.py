@@ -8,6 +8,7 @@ from accelerator import Session
 from bangla_text import abbreviations, normalize
 from catalog import EN, Problem, installed
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
+from swara import Swara
 
 
 def session(path, *, allow_gpu=True):
@@ -34,7 +35,7 @@ def chunks(text, voice):
                     if re.search("[a-zA-Z]", word)
                     else last
                 )
-            for token in (normalize(word).split() if lang == "bn" else [word]):
+            for token in normalize(word).split() if lang == "bn" else [word]:
                 if part and (last != lang or len(part) + len(token) > 210):
                     yield last, part.strip()
                     part = ""
@@ -136,9 +137,12 @@ class Studio:
         if key not in self.cache:
             if not installed(self.root, key):
                 raise Problem("Install or repair the required voice in AI models.")
-            self.cache[key] = {"en": English, "bn": Bengali, "tone": Tone}[key](
-                self.root
-            )
+            self.cache[key] = {
+                "en": English,
+                "bn": Bengali,
+                "tone": Tone,
+                "swara": Swara,
+            }[key](self.root)
         return self.cache[key]
 
     def render(self, req, path, tick):
@@ -174,14 +178,21 @@ class Studio:
                         if len(block) > 1024:
                             write(block)
             else:
-                for lang, text in chunks(req.text, req.voice):
-                    if lang == "bn" and not req.noncommercial:
+                swara = req.voice in ("swara", "swara_m")
+                for lang, text in chunks(req.text, "bn" if swara else req.voice):
+                    if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(
                             "Confirm noncommercial use in AI models for Bengali."
                         )
-                    for wave in self.load(lang).render(text, req.speed):
+                    if swara:
+                        audio = self.load("swara").render(
+                            text, req.speed, int(req.voice == "swara_m")
+                        )
+                    else:
+                        audio = self.load(lang).render(text, req.speed)
+                    for wave in audio:
                         tick(min(98, count * 99 // len(req.text)))
-                        write(wave)
+                        write(resample(wave, 24000) if swara else wave)
                         out.write(np.zeros(int(22050 * req.pause / 1000), np.float32))
                     count += len(text)
             if out.tell() == 0:

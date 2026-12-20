@@ -57,6 +57,9 @@ public sealed class Engine : IDisposable
                 WorkingDirectory = packaged ? Path.GetDirectoryName(exe)! : source!
             };
             info.Environment["VJ_ACCELERATION"] = PreferGpu ? "gpu" : "cpu";
+#if VOICEJIBON_UI_TEST
+            info.Environment["LOCALAPPDATA"] = Directory.GetParent(App.Root)!.FullName;
+#endif
             info.ArgumentList.Add("-B");
             info.ArgumentList.Add(packaged ? "server.py" : "ai-engine/server.py");
             child = Process.Start(info)!;

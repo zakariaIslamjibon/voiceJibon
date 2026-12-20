@@ -6,7 +6,7 @@ import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-root = Path("artifacts/v0.2.0/portable").resolve()
+root = Path("artifacts/v0.2.1/portable").resolve()
 if (
     not (root / "voiceJibon.exe").is_file()
     or not (root / "engine/python.exe").is_file()
@@ -19,7 +19,7 @@ product = node(
     "Package",
     Name="voiceJibon",
     Manufacturer="Zakaria Islam Jibon",
-    Version="0.2.0",
+    Version="0.2.1",
     UpgradeCode="F72B095D-E632-4123-857E-8BDE8B58337B",
     Scope="perUser",
     InstallerVersion="500",
@@ -38,13 +38,13 @@ license_text = (
     .replace("}", r"\}")
     .replace("\n", "\\par\n")
 )
-Path("artifacts/v0.2.0/License.rtf").write_text(
+Path("artifacts/v0.2.1/License.rtf").write_text(
     r"{\rtf1\ansi\fs18 " + license_text + "}", encoding="ascii", errors="replace"
 )
 ui = "http://wixtoolset.org/schemas/v4/wxs/ui"
 ET.register_namespace("ui", ui)
 node(product, "{" + ui + "}WixUI", Id="WixUI_Minimal")
-node(product, "WixVariable", Id="WixUILicenseRtf", Value="artifacts/v0.2.0/License.rtf")
+node(product, "WixVariable", Id="WixUILicenseRtf", Value="artifacts/v0.2.1/License.rtf")
 node(product, "MediaTemplate", EmbedCab="yes", CompressionLevel="medium")
 node(product, "Icon", Id="Studio.ico", SourceFile=str(root / "voiceJibon.ico"))
 node(product, "Property", Id="ARPPRODUCTICON", Value="Studio.ico")
@@ -107,7 +107,7 @@ def walk(folder, parent):
 walk(root, install)
 ET.indent(wix)
 ET.ElementTree(wix).write(
-    "artifacts/v0.2.0/Product.wxs", encoding="utf-8", xml_declaration=True
+    "artifacts/v0.2.1/Product.wxs", encoding="utf-8", xml_declaration=True
 )
 subprocess.run(
     [
@@ -121,9 +121,9 @@ subprocess.run(
         "x64",
         "-pdbtype",
         "none",
-        "artifacts/v0.2.0/Product.wxs",
+        "artifacts/v0.2.1/Product.wxs",
         "-out",
-        "artifacts/v0.2.0/voiceJibon-0.2.0-unsigned-x64.msi",
+        "artifacts/v0.2.1/voiceJibon-0.2.1-unsigned-x64.msi",
     ],
     check=True,
 )

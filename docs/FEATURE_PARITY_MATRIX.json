@@ -21,19 +21,20 @@
       "workflow": "Create speech → Natural speech generation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested natural speech generation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify natural speech generation"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify natural speech generation"
     },
     {
       "id": "VJ-08.02",
@@ -48,19 +49,20 @@
       "workflow": "Proposed Create speech → Expressive speech",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested expressive speech workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify expressive speech"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressive speech"
     },
     {
       "id": "VJ-08.03",
@@ -75,19 +77,20 @@
       "workflow": "Proposed Create speech → Emotional speech",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested emotional speech workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify emotional speech"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotional speech"
     },
     {
       "id": "VJ-08.04",
@@ -102,19 +105,20 @@
       "workflow": "Create speech → Multilingual speech",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested multilingual speech workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify multilingual speech"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify multilingual speech"
     },
     {
       "id": "VJ-08.05",
@@ -129,19 +133,20 @@
       "workflow": "Create speech → Bengali speech",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested bengali speech workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify bengali speech"
+      "limitations": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests.",
+      "blockers": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests. • verify bengali speech"
     },
     {
       "id": "VJ-08.06",
@@ -156,18 +161,19 @@
       "workflow": "Create speech → English speech",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Maintain regression coverage",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Verified",
       "testCoverage": "Named evidence",
       "evidence": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
       "blockers": "None for the tested scope"
     },
     {
@@ -183,19 +189,20 @@
       "workflow": "Create speech → Mixed Bengali-English speech",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested mixed bengali-english speech workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify mixed bengali-english speech"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify mixed bengali-english speech"
     },
     {
       "id": "VJ-08.08",
@@ -210,19 +217,20 @@
       "workflow": "Proposed Create speech → Context-aware speech generation",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested context-aware speech generation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify context-aware speech generation"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify context-aware speech generation"
     },
     {
       "id": "VJ-08.09",
@@ -237,19 +245,20 @@
       "workflow": "Create speech → Long-form narration",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested long-form narration workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify long-form narration"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify long-form narration"
     },
     {
       "id": "VJ-08.10",
@@ -264,19 +273,20 @@
       "workflow": "Proposed Create speech → Multi-speaker dialogue",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested multi-speaker dialogue workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify multi-speaker dialogue"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify multi-speaker dialogue"
     },
     {
       "id": "VJ-08.11",
@@ -291,19 +301,20 @@
       "workflow": "Proposed Create speech → Streaming generation",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested streaming generation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify streaming generation"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation"
     },
     {
       "id": "VJ-08.12",
@@ -318,19 +329,20 @@
       "workflow": "Create speech → Batch generation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested batch generation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify batch generation"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify batch generation"
     },
     {
       "id": "VJ-08.13",
@@ -345,19 +357,20 @@
       "workflow": "Create speech → Voice selection",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested voice selection workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify voice selection"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice selection"
     },
     {
       "id": "VJ-08.14",
@@ -372,19 +385,20 @@
       "workflow": "Create speech → Voice preview",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested voice preview workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify voice preview"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice preview"
     },
     {
       "id": "VJ-08.15",
@@ -399,19 +413,20 @@
       "workflow": "Create speech → Speaking speed",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested speaking speed workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify speaking speed"
+      "limitations": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
+      "blockers": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto. • verify speaking speed"
     },
     {
       "id": "VJ-08.16",
@@ -426,19 +441,20 @@
       "workflow": "Proposed Create speech → Pitch control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested pitch control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify pitch control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify pitch control"
     },
     {
       "id": "VJ-08.17",
@@ -453,19 +469,20 @@
       "workflow": "Proposed Create speech → Model-supported stability control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested model-supported stability control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify model-supported stability control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported stability control"
     },
     {
       "id": "VJ-08.18",
@@ -480,19 +497,20 @@
       "workflow": "Proposed Create speech → Model-supported similarity control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested model-supported similarity control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify model-supported similarity control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported similarity control"
     },
     {
       "id": "VJ-08.19",
@@ -507,19 +525,20 @@
       "workflow": "Proposed Create speech → Style control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested style control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify style control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify style control"
     },
     {
       "id": "VJ-08.20",
@@ -534,19 +553,20 @@
       "workflow": "Proposed Create speech → Expressiveness control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested expressiveness control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify expressiveness control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressiveness control"
     },
     {
       "id": "VJ-08.21",
@@ -561,19 +581,20 @@
       "workflow": "Proposed Create speech → Emotion control",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested emotion control workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify emotion control"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotion control"
     },
     {
       "id": "VJ-08.22",
@@ -588,19 +609,20 @@
       "workflow": "Create speech → Pronunciation dictionaries",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested pronunciation dictionaries workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify pronunciation dictionaries"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify pronunciation dictionaries"
     },
     {
       "id": "VJ-08.23",
@@ -615,19 +637,20 @@
       "workflow": "Create speech → Custom pronunciation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested custom pronunciation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify custom pronunciation"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify custom pronunciation"
     },
     {
       "id": "VJ-08.24",
@@ -642,19 +665,20 @@
       "workflow": "Proposed Create speech → Phoneme support",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested phoneme support workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify phoneme support"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify phoneme support"
     },
     {
       "id": "VJ-08.25",
@@ -669,13 +693,14 @@
       "workflow": "Create speech → Text normalization",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested text normalization workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -696,13 +721,14 @@
       "workflow": "Create speech → Number normalization",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested number normalization workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -723,13 +749,14 @@
       "workflow": "Create speech → Abbreviation handling",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested abbreviation handling workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -750,19 +777,20 @@
       "workflow": "Create speech → Natural pauses",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested natural pauses workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify natural pauses"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify natural pauses"
     },
     {
       "id": "VJ-08.29",
@@ -777,19 +805,20 @@
       "workflow": "Proposed Create speech → Emphasis",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested emphasis workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify emphasis"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emphasis"
     },
     {
       "id": "VJ-08.30",
@@ -804,19 +833,20 @@
       "workflow": "Proposed Create speech → Nonverbal expressions where supported",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested nonverbal expressions where supported workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify nonverbal expressions where supported"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify nonverbal expressions where supported"
     },
     {
       "id": "VJ-08.31",
@@ -831,19 +861,20 @@
       "workflow": "Create speech → Selective regeneration",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested selective regeneration workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify selective regeneration"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify selective regeneration"
     },
     {
       "id": "VJ-08.32",
@@ -858,19 +889,20 @@
       "workflow": "Create speech → Segment regeneration",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested segment regeneration workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify segment regeneration"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify segment regeneration"
     },
     {
       "id": "VJ-08.33",
@@ -885,19 +917,20 @@
       "workflow": "Create speech → Generation history",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested generation history workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify generation history"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify generation history"
     },
     {
       "id": "VJ-08.34",
@@ -912,19 +945,20 @@
       "workflow": "Proposed Create speech → Audio comparison",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested audio comparison workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify audio comparison"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify audio comparison"
     },
     {
       "id": "VJ-08.35",
@@ -939,18 +973,19 @@
       "workflow": "Create speech → Waveform preview",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Maintain regression coverage",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Verified",
       "testCoverage": "Named evidence",
       "evidence": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
       "blockers": "None for the tested scope"
     },
     {
@@ -966,19 +1001,20 @@
       "workflow": "Create speech → Audio quality analysis",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested audio quality analysis workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify audio quality analysis"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify audio quality analysis"
     },
     {
       "id": "VJ-08.37",
@@ -993,19 +1029,20 @@
       "workflow": "Create speech → WAV export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested wav export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify wav export"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify wav export"
     },
     {
       "id": "VJ-08.38",
@@ -1020,19 +1057,20 @@
       "workflow": "Create speech → MP3 export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested mp3 export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify mp3 export"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify mp3 export"
     },
     {
       "id": "VJ-08.39",
@@ -1047,19 +1085,20 @@
       "workflow": "Create speech → FLAC export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested flac export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify flac export"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify flac export"
     },
     {
       "id": "VJ-08.40",
@@ -1074,19 +1113,20 @@
       "workflow": "Create speech → OGG export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Create speech with a separately tested ogg export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify ogg export"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify ogg export"
     },
     {
       "id": "VJ-08.41",
@@ -1101,19 +1141,20 @@
       "workflow": "Proposed Create speech → Additional appropriate formats",
       "options": "Not defined",
       "strategy": "Extend Create speech with a separately tested additional appropriate formats workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify additional appropriate formats"
+      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
+      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify additional appropriate formats"
     },
     {
       "id": "VJ-09.01",
@@ -4036,13 +4077,14 @@
       "workflow": "Tools → Automatic audio dubbing",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested automatic audio dubbing workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4064,13 +4106,14 @@
       "workflow": "Proposed Tools → Automatic video dubbing",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested automatic video dubbing workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4092,13 +4135,14 @@
       "workflow": "Proposed Tools → Professional dubbing studio",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested professional dubbing studio workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4120,13 +4164,14 @@
       "workflow": "Proposed Tools → Speaker detection",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested speaker detection workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4148,13 +4193,14 @@
       "workflow": "Proposed Tools → Speaker identification",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested speaker identification workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4176,13 +4222,14 @@
       "workflow": "Tools → Speaker-specific voice assignment",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested speaker-specific voice assignment workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4204,13 +4251,14 @@
       "workflow": "Tools → Multilingual translation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested multilingual translation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4232,13 +4280,14 @@
       "workflow": "Proposed Tools → Bengali translation",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested bengali translation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4260,13 +4309,14 @@
       "workflow": "Tools → English translation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested english translation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4288,13 +4338,14 @@
       "workflow": "Tools → Voice identity preservation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested voice identity preservation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4316,13 +4367,14 @@
       "workflow": "Tools → Timing preservation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested timing preservation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4344,13 +4396,14 @@
       "workflow": "Proposed Tools → Emotion preservation where supported",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested emotion preservation where supported workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4372,13 +4425,14 @@
       "workflow": "Proposed Tools → Background audio preservation",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested background audio preservation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4400,13 +4454,14 @@
       "workflow": "Proposed Tools → Original audio comparison",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested original audio comparison workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4428,13 +4483,14 @@
       "workflow": "Tools → Transcript editing",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested transcript editing workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4456,13 +4512,14 @@
       "workflow": "Tools → Translation editing",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested translation editing workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4484,13 +4541,14 @@
       "workflow": "Proposed Tools → Segment regeneration",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested segment regeneration workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4512,13 +4570,14 @@
       "workflow": "Tools → Timeline synchronization",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested timeline synchronization workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4540,13 +4599,14 @@
       "workflow": "Tools → Subtitle generation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested subtitle generation workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4568,13 +4628,14 @@
       "workflow": "Tools → Subtitle editing",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested subtitle editing workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4596,13 +4657,14 @@
       "workflow": "Proposed Tools → Multiple language versions",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested multiple language versions workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4624,13 +4686,14 @@
       "workflow": "Tools → Audio export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested audio export workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Partially supported",
@@ -4652,13 +4715,14 @@
       "workflow": "Proposed Tools → Video export",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested video export workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4680,13 +4744,14 @@
       "workflow": "Proposed Tools → Lip synchronization",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested lip synchronization workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -4708,13 +4773,14 @@
       "workflow": "Proposed Tools → Singing voice localization where technically and legally supported",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested singing voice localization where technically and legally supported workflow",
-      "models": "Whisper Tiny, Piper, MMS",
+      "models": "Whisper Tiny, Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
         "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data",
         "MIT"
       ],
       "status": "Not started",
@@ -7856,13 +7922,14 @@
       "workflow": "Audiobooks → Document import",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested document import workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -7883,13 +7950,14 @@
       "workflow": "Audiobooks → TXT import",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested txt import workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -7910,13 +7978,14 @@
       "workflow": "Proposed Audiobooks → PDF import where supported",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested pdf import where supported workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -7937,13 +8006,14 @@
       "workflow": "Audiobooks → DOCX import",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested docx import workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -7964,13 +8034,14 @@
       "workflow": "Audiobooks → EPUB import where supported",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested epub import where supported workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -7991,13 +8062,14 @@
       "workflow": "Audiobooks → Chapter management",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested chapter management workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8018,13 +8090,14 @@
       "workflow": "Audiobooks → Long-form narration",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested long-form narration workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8045,13 +8118,14 @@
       "workflow": "Audiobooks → Multiple character voices",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested multiple character voices workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8072,13 +8146,14 @@
       "workflow": "Audiobooks → Narrator selection",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested narrator selection workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8099,13 +8174,14 @@
       "workflow": "Proposed Audiobooks → Paragraph-level voice assignment",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested paragraph-level voice assignment workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8126,13 +8202,14 @@
       "workflow": "Proposed Audiobooks → Paragraph locking",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested paragraph locking workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8153,13 +8230,14 @@
       "workflow": "Audiobooks → Pronunciation management",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested pronunciation management workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8180,13 +8258,14 @@
       "workflow": "Audiobooks → Selective regeneration",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested selective regeneration workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8207,13 +8286,14 @@
       "workflow": "Proposed Audiobooks → Automatic quality checks",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested automatic quality checks workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8234,13 +8314,14 @@
       "workflow": "Audiobooks → Failed segment recovery",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested failed segment recovery workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8261,13 +8342,14 @@
       "workflow": "Proposed Audiobooks → Actor-guided speech delivery",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested actor-guided speech delivery workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8288,13 +8370,14 @@
       "workflow": "Proposed Audiobooks → AI podcast script generation",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested ai podcast script generation workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8315,13 +8398,14 @@
       "workflow": "Proposed Audiobooks → Multi-speaker podcasts",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested multi-speaker podcasts workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8342,13 +8426,14 @@
       "workflow": "Proposed Audiobooks → Document-to-podcast",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested document-to-podcast workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -8369,13 +8454,14 @@
       "workflow": "Audiobooks → Chapter export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested chapter export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8396,13 +8482,14 @@
       "workflow": "Audiobooks → Complete audiobook export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Audiobooks with a separately tested complete audiobook export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -8423,13 +8510,14 @@
       "workflow": "Proposed Audiobooks → Complete podcast export",
       "options": "Not defined",
       "strategy": "Extend Audiobooks with a separately tested complete podcast export workflow",
-      "models": "Piper, MMS",
+      "models": "Piper, MMS, Tiny Swara",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
-        "CC BY-NC 4.0"
+        "CC BY-NC 4.0",
+        "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",

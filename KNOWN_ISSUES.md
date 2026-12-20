@@ -1,5 +1,7 @@
 # Known limitations
 
+* Tiny Swara is CPU-only. It accepts Bengali script with its own independent phoneme mapping. Mixed-language Auto still uses Piper and MMS. Both new voices require listener tests. Book and dubbing selection need separate interactive qualification.
+
 * Only one Windows 11 computer is qualified for this preview. High contrast, Narrator, other DPIs, a physical microphone and clean-machine deployment require testing.
 * The single-voice engines switch across scripts. English prosody, Bengali pronunciations, voice likeness and recognition accuracy need independent listening and benchmark data. MMS use is noncommercial. Choose Bengali with Zipformer for Bengali captions. Auto and translation still use Whisper. Whisper Tiny returned Latin characters on three synthetic Bengali clips. See [speech evaluation](docs/SPEECH_EVALUATION.md).
 * Multi-take training uses up to 12 authorized recordings and updates 22,816 decoder parameters. The full speaker encoder remains frozen. Similarity, noisy data and real-world professional voice quality require separate evaluation.

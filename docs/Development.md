@@ -10,7 +10,7 @@ dotnet test tests/VoiceJibon.Tests -c Release
 dotnet run --project src/VoiceJibon.Desktop -c Release
 ```
 
-Running from bin starts the repo virtual environment. The app uses the same local database as the installer. For real model tests install the five packs, then set VJ_MODELS to the verified local models folder. Only do this for eligible noncommercial MMS evaluation.
+Running from bin starts the repo virtual environment. The app uses the same local database as the installer. For real model tests install the relevant packs, then set VJ_MODELS to the verified local models folder. Only do this for eligible noncommercial MMS evaluation.
 
 ```powershell
 $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
@@ -18,7 +18,9 @@ $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
 ./scripts/Package.ps1
 ```
 
-To enable the optional GPU runtime, follow [Acceleration.md](Acceleration.md) before packaging. Outputs are under artifacts/v0.2.0.
+Set VJ_SWARA_TESTS=1 alongside VJ_MODELS to test Tiny Swara and Bangla Zipformer. Use a trusted local model directory. For a desktop test profile publish with `dotnet publish src/VoiceJibon.Desktop -c Release -p:VoiceJibonUITest=true -o .local/preview`. The resulting voiceJibonPreview.exe writes only test library data under preview-data in that output directory. Keep test artifacts private. Do not rename an existing WinUI executable. Keep its matching PRI and XBF files.
+
+To enable the optional GPU runtime, follow [Acceleration.md](Acceleration.md) before packaging. Outputs are under artifacts/v0.2.1.
 
 The package script builds the portable folder, CPython runtime, third-party inventory, ZIP, English per-user MSI and SHA-256 manifest. Use a fresh artifacts directory. The smoke script checks ordered child startup, shutdown and authenticated requests in a temporary data directory. It optionally uses locally installed models. Do not publish binaries until the distribution review is complete. Source CI excludes all model downloads.
 

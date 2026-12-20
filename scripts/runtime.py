@@ -9,7 +9,7 @@ from pathlib import Path
 from packaging.requirements import Requirement
 
 assert sys.platform == "win32" and sys.version_info[:2] == (3, 12)
-root = Path("artifacts/v0.2.0/portable/engine")
+root = Path("artifacts/v0.2.1/portable/engine")
 root.mkdir(parents=True, exist_ok=True)
 base = Path(sys.base_prefix)
 for name in [

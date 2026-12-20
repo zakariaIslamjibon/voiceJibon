@@ -28,7 +28,9 @@ class Order(BaseModel):
     action: Literal[
         "speech", "train", "inspect", "transcribe", "install", "remove", "unload"
     ] = "speech"
-    voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn"] = "en"
+    voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m"] = (
+        "en"
+    )
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
@@ -61,16 +63,18 @@ class Order(BaseModel):
         ):
             raise ValueError()
         if self.action == "speech":
-            if self.voice not in ("en", "bn", "auto") or not (self.text or self.source):
+            if self.voice not in ("en", "bn", "auto", "swara", "swara_m") or not (
+                self.text or self.source
+            ):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:
                 raise ValueError()
-            if self.voice != "en" and self.speed != 1:
+            if self.voice in ("bn", "auto") and self.speed != 1:
                 raise ValueError()
         elif self.action == "transcribe":
             if not self.source:
                 raise ValueError()
-        elif self.voice == "auto" or (
+        elif self.voice in ("auto", "swara_m") or (
             self.action == "install" and self.voice == "bn" and not self.noncommercial
         ):
             raise ValueError()
@@ -200,7 +204,7 @@ class Worker:
 
 
 def create(root, token, models=None):
-    app = FastAPI(title="voiceJibon", version="0.2.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="voiceJibon", version="0.2.1", docs_url=None, redoc_url=None)
     worker = Worker(root, models or root / "models")
 
     def authorized(headers):

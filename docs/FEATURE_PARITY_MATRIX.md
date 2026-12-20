@@ -8,47 +8,47 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 
 | ID | Category | Workflow | Local status | Evidence or gap |
 |---|---|---|---|---|
-| VJ-08.01 | Speech | [Natural speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.02 | Speech | [Expressive speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.03 | Speech | [Emotional speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.04 | Speech | [Multilingual speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
+| VJ-08.01 | Speech | [Natural speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.02 | Speech | [Expressive speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.03 | Speech | [Emotional speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.04 | Speech | [Multilingual speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests. |
 | VJ-08.06 | Speech | [English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real |
-| VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.08 | Speech | [Context-aware speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.09 | Speech | [Long-form narration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.10 | Speech | [Multi-speaker dialogue](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.11 | Speech | [Streaming generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.12 | Speech | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.13 | Speech | [Voice selection](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.15 | Speech | [Speaking speed](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.17 | Speech | [Model-supported stability control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.18 | Speech | [Model-supported similarity control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.19 | Speech | [Style control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.20 | Speech | [Expressiveness control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.21 | Speech | [Emotion control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.22 | Speech | [Pronunciation dictionaries](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.24 | Speech | [Phoneme support](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
+| VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.08 | Speech | [Context-aware speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.09 | Speech | [Long-form narration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.10 | Speech | [Multi-speaker dialogue](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.11 | Speech | [Streaming generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.12 | Speech | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.13 | Speech | [Voice selection](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.15 | Speech | [Speaking speed](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto. |
+| VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.17 | Speech | [Model-supported stability control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.18 | Speech | [Model-supported similarity control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.19 | Speech | [Style control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.20 | Speech | [Expressiveness control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.21 | Speech | [Emotion control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.22 | Speech | [Pronunciation dictionaries](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.24 | Speech | [Phoneme support](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md |
 | VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review. |
 | VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation. |
-| VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
+| VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg |
-| VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.41 | Speech | [Additional appropriate formats](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
+| VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.41 | Speech | [Additional appropriate formats](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-09.01 | Voices | [Instant Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests |
 | VJ-09.02 | Voices | [Professional Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests |
 | VJ-09.03 | Voices | [Genuine voice model training](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests |
