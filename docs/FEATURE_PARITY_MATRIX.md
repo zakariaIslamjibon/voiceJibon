@@ -2,7 +2,7 @@
 
 2026-12-20
 
-489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 164 partial and 296 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 166 partial and 294 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -449,9 +449,9 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-26.02 | Developer | [WebSocket API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.03 | Developer | [Streaming APIs](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.04 | Developer | [OpenAPI documentation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
-| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
+| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.06 | Developer | [C# SDK](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
-| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
+| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.08 | Developer | [API authentication](https://elevenlabs.io/docs/api-reference/introduction) | Verified | test_security and verify_engine.py • HTTP bearer, session scoped |
 | VJ-26.09 | Developer | [Local API key management](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
 | VJ-26.10 | Developer | [Batch generation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |

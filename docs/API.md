@@ -1,4 +1,6 @@
 # Local API v1
+For speech jobs, see the [Python client and CLI](Python.md). The client uses an isolated workspace.
+
 The desktop owns its child. An integration can instead launch a separate local child with the same library root. Avoid concurrent edits to shared files. See scripts/verify_engine.py for a complete isolated Python example and [OpenAPI](openapi.json) for request types.
 
 Start engine/python.exe -B engine/server.py with pipes. Write a random 32-byte secret encoded as 64 hex characters and a line break to stdin. Read a single decimal port from stdout. Keep stdin open. Send an Authorization header with Bearer, one space and that secret. Use only 127.0.0.1 and disable proxying. Closing the input ends the server. Browser Origin headers are rejected. No persistent user API key is exposed.

@@ -40,7 +40,7 @@ with zipfile.ZipFile(root / "python312.zip", "w", zipfile.ZIP_DEFLATED) as archi
             archive.write(f, rel.as_posix())
 (root / "python312._pth").write_text("python312.zip\n.\npackages\n", encoding="ascii")
 for f in Path("ai-engine").glob("*.py"):
-    if not f.name.startswith("test_"):
+    if not f.name.startswith("test_") and f.name != "voicejibon_client.py":
         shutil.copy2(f, root)
 seen = set()
 

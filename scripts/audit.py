@@ -98,7 +98,7 @@ partial = {
     20: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 15, 20, 21],
     21: [1, 2, 4],
     25: [1, 2, 4, 9, 12, 13, 14, 16, 17, 20, 22, 24],
-    26: [1, 2, 3, 4, 8, 10, 11, 12, 13, 15, 18],
+    26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
     "08.06": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",

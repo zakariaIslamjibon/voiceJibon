@@ -11,6 +11,7 @@ from adapters import chunks
 from catalog import installed
 from fastapi.testclient import TestClient
 from server import create
+from starlette.websockets import WebSocketDisconnect
 
 
 @pytest.fixture
@@ -44,6 +45,26 @@ def test_security(api):
         r = api.post("/v1/jobs", json=payload)
         assert r.status_code == 422 and "private" not in r.text
     assert api.get("/v1/audio/bad").status_code == 422
+
+
+def test_session_boundary(tmp_path):
+    auth = {"Authorization": "Bearer session-a"}
+    with TestClient(create(tmp_path, "session-a"), headers=auth) as client:
+        key = client.post("/v1/jobs", json={"text": "a test"}).json()["id"]
+        for headers in (
+            {"Origin": "https://example.com"},
+            {"Authorization": "Bearer session-b"},
+        ):
+            with (
+                pytest.raises(WebSocketDisconnect) as denial,
+                client.websocket_connect("/v1/events/" + key, headers=headers),
+            ):
+                pytest.fail("Unexpected WebSocket access")
+            assert denial.value.code == 1008
+        for endpoint in ("jobs/", "audio/"):
+            assert client.get("/v1/" + endpoint + "b" * 32).status_code == 404
+        assert client.delete("/v1/jobs/" + "b" * 32).status_code == 404
+        assert client.get("/v1/audio/" + key).status_code == 404
 
 
 def test_hash(tmp_path):

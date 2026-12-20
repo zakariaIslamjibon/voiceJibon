@@ -20,6 +20,8 @@ $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
 
 The package script builds the portable folder, CPython runtime, third-party inventory, ZIP, English per-user MSI and SHA-256 manifest. Use a fresh artifacts directory. The smoke script checks ordered child startup, shutdown and authenticated requests in a temporary data directory. It optionally uses locally installed models. Do not publish binaries until the distribution review is complete. Source CI excludes all model downloads.
 
+After installing your local MSI, run `.venv/Scripts/python scripts/verify_install.py` to compare the two package digests and every expected file across the ZIP, portable build and installation. Use a trusted local build directory. This detects mismatches and does not authenticate the publisher. To test live GitHub channel selection set `$env:VJ_TEST_RELEASE_FEED = '1'` before the .NET test command. The default suite skips this network check.
+
 For a signed distribution provide a trusted Windows code-signing certificate and the Windows SDK signtool. Run scripts/Sign.ps1 against the executable before archiving and the MSI after building. Record a new signed manifest separately. Never put private keys in this tree.
 
 For the coverage ledger, fetch the official OpenAPI and AsyncAPI specifications using scripts/Research.ps1, then run scripts/audit.py. The coverage snapshot is date-specific. Keep the order in docs/scope.json stable and verify status changes by hand.

@@ -9,6 +9,8 @@ Tested 2026-12-20 on Windows 11 Pro x64 build 26300 with Ryzen 5 2600, 12 logica
 | Experimental training | Sequential epochs on synthetic audio. Validation loss 0.247732 then 0.247534 after resume |
 | Installed runtime | Authenticated restart, English and Bengali rendering, English recognition, one epoch and post-training synthesis. Separate validation loss 0.275473 |
 | Local package verification | ZIP CRC passed for 7,902 entries. All installed files matched the 7,902 portable source file digests |
+| Post-preview regression | 8 Python tests in 57.89 seconds with packs and 16 .NET tests including live release lookup. The three-way comparison of installed files, ZIP and portable files passed |
+| Mixed CLI example | 4.71 seconds of mono PCM at 22,050 Hz, 207,884-byte WAV. A repeated command preserved the original file |
 
 These observations are workload-specific. Disk cache, processor load and input length matter. No percentile latency, peak RAM, perceptual quality, intelligibility, speaker identity, sustained load or GPU performance baseline is established. Spectral reconstruction loss does not measure speaker similarity.
 

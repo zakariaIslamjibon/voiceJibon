@@ -26,6 +26,8 @@ Select **Auto** with both narrators installed for English and Bengali passages. 
 
 ## What works today
 
+The development branch also includes a [Python client and CLI](docs/Python.md) for local WAV generation. This developer tool was added after the [first source preview](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1).
+
 * Generate a script, selected passage or paragraph batch. Play, seek and export WAV, MP3, OGG or FLAC.
 * Import and record references with consent. Experimental fine-tuning updates 224 OpenVoice decoder weights on CPU. The checkpoint still requires a reference. Professional speaker training remains open.
 * Edit mono clips, mix tracks, assemble chapters, correct subtitles and try audio dubbing. These workflows have different levels of testing. [Known limitations](KNOWN_ISSUES.md) list the gaps.
