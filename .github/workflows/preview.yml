@@ -30,7 +30,7 @@ jobs:
           test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
           git archive --format=zip --prefix=voiceJibon/ HEAD > voiceJibon-source.zip
           sha256sum voiceJibon-source.zip > SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v3
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: voiceJibon-source.zip
       - name: Prepare draft for human review
