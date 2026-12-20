@@ -3,7 +3,7 @@
 Source preview 0.1.0-preview.1 targets Windows x64. [Official repository](https://github.com/zakariaIslamjibon/voiceJibon) and [release history](https://github.com/zakariaIslamjibon/voiceJibon/releases) are the public records. The distribution scope is source and review evidence only.
 
 - [Preview source 6fad125](https://github.com/zakariaIslamjibon/voiceJibon/commit/6fad125e68f89929ef59060cfe1e1d1d50065533) passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50605424305). [The release](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1) has a verified source archive, dependency inventory, manifest and checksums. All four asset digests matched. The release has no publisher signature.
-- The local Release build completed with zero warnings and errors. After the preview, 16 .NET tests passed including the opt-in live channel lookup. All 8 Python tests passed with model packs in 57.89 seconds. One test-client deprecation warning remains. Ruff passed.
+- The local Release build completed with zero warnings and errors. After the preview, 16 .NET tests passed including the opt-in live channel lookup. The expanded suite passed all 10 Python tests with packs and the optional round trip enabled in 80.06 seconds. The measurements revealed [Bengali transcript failures](docs/SPEECH_EVALUATION.md) despite successful audio transport. One test-client deprecation warning remains. Ruff passed.
 - Added a source-only Python client and CLI. An English and Bengali noncommercial test script produced 103,920 samples at 22,050 Hz. The CLI refused to overwrite that WAV. Neither tool is part of the original release tag.
 - Real audio checks covered English, Bengali, mixed input, reference conversion, recognition, checkpoint training and resume. [Hardware results](docs/HARDWARE_COMPATIBILITY.md) and [screens](docs/UX_AUDIT.md) record the tested scope.
 - Built unsigned ZIP and per-user MSI. Installation returned success. Both shortcuts exist. All 7,902 installed files matched portable copies by SHA-256. The installed engine passed restart and real inference checks. This is a same-host installation.
@@ -11,7 +11,7 @@ Source preview 0.1.0-preview.1 targets Windows x64. [Official repository](https:
 
 ## Next actions
 
-1. Recheck remote CI and reproduce the package in a clean Windows environment.
+1. Qualify an independent Bengali recognizer. The [developer client milestone](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50606176197) passed Windows CI. Reproduce the full package in a clean Windows environment.
 2. Exercise keyboard, Narrator, scaled displays, microphone and interrupted downloads.
 3. Extend authorized training and bilingual evaluation, isolate timelines and improve dubbing timing.
 4. Review all binary dependencies, source obligations and publisher signing. Test upgrades and data recovery before enabling update installation.

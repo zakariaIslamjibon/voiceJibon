@@ -22,6 +22,8 @@ This public preview is source-first. Build on Windows x64 using [the developer g
 | Voice cloning and conversion | OpenVoice V2 ONNX | 132 MB | Reference tone transfer requires permission |
 | Captions and translation | Whisper Tiny Q5 | 33 MB | Review transcription errors. Translation targets English |
 
+**Caption warning.** Whisper Tiny returned Latin characters for all three Bengali speech samples in our [synthetic evaluation](docs/SPEECH_EVALUATION.md). Review all text before dubbing or export.
+
 Select **Auto** with both narrators installed for English and Bengali passages. Rendering, import and recognition stay local. Downloading packs contacts Hugging Face. A manual release check contacts GitHub. There is no mandatory telemetry. See [model terms](THIRD_PARTY_NOTICES.md) before using a model or sharing output.
 
 ## What works today

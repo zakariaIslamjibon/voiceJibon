@@ -1,7 +1,7 @@
 # Known limitations
 
 * Only one Windows 11 computer is qualified for this preview. High contrast, Narrator, other DPIs, a physical microphone and clean-machine deployment require testing.
-* The single-voice engines switch across scripts. English prosody, Bengali pronunciations, voice likeness and recognition accuracy need independent listening and benchmark data. MMS use is noncommercial.
+* The single-voice engines switch across scripts. English prosody, Bengali pronunciations, voice likeness and recognition accuracy need independent listening and benchmark data. MMS use is noncommercial. Whisper Tiny returned Latin characters on three synthetic Bengali clips. See [speech evaluation](docs/SPEECH_EVALUATION.md).
 * Experimental decoder tuning requires a reference and updates 224 weights. Professional voice training, training dataset management and speaker quality certification remain open.
 * Clips are mono. Timeline and book workflows are limited. Dubbing can drift and only produces audio. No streaming synthesis or GPU inference is provided.
 * Music generation, prompt sound effects, visual media generation, avatars, full performance control, visual automation, AI Producer, conversational agents and shared workspaces are missing. See docs/FEATURE_GAP_ANALYSIS.md.

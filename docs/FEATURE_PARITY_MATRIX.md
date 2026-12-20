@@ -139,9 +139,9 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-11.28 | Audio processing | [Channel conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output |
 | VJ-11.29 | Audio processing | [Real-time voice conversion where supported](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output |
 | VJ-12.01 | Recognition | [Multilingual transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |
-| VJ-12.02 | Recognition | [Bengali transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |
+| VJ-12.02 | Recognition | [Bengali transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Latin characters on three Bengali clips. See SPEECH_EVALUATION.md |
 | VJ-12.03 | Recognition | [English transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Verified | Tools on English test clip • docs/screenshots/transcript.jpg and test_real |
-| VJ-12.04 | Recognition | [Mixed-language transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |
+| VJ-12.04 | Recognition | [Mixed-language transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md |
 | VJ-12.05 | Recognition | [Automatic language detection](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |
 | VJ-12.06 | Recognition | [Real-time transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model |
 | VJ-12.07 | Recognition | [Word-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model |
@@ -449,9 +449,9 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-26.02 | Developer | [WebSocket API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.03 | Developer | [Streaming APIs](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
 | VJ-26.04 | Developer | [OpenAPI documentation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
-| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
+| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Speech jobs only. Tested in test_client.py. See Python.md |
 | VJ-26.06 | Developer | [C# SDK](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
-| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |
+| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | UTF-8 script to WAV only. See Python.md |
 | VJ-26.08 | Developer | [API authentication](https://elevenlabs.io/docs/api-reference/introduction) | Verified | test_security and verify_engine.py • HTTP bearer, session scoped |
 | VJ-26.09 | Developer | [Local API key management](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only |
 | VJ-26.10 | Developer | [Batch generation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only |

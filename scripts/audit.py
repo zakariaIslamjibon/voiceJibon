@@ -120,6 +120,12 @@ for i, f in enumerate(families, 8):
     family, slug, source, result, place, models, limit = f.split("|")
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
+        row_limit = {
+            "12.02": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md",
+            "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
+            "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",
+            "26.07": "UTF-8 script to WAV only. See Python.md",
+        }.get(ident, limit)
         status = (
             "Verified"
             if ident in verified
@@ -164,10 +170,10 @@ for i, f in enumerate(families, 8):
                     if present
                     else "None",
                 ),
-                "limitations": limit,
+                "limitations": row_limit,
                 "blockers": "None for the tested scope"
                 if ident in verified
-                else limit + " • verify " + name.lower(),
+                else row_limit + " • verify " + name.lower(),
             }
         )
 for n, line in enumerate(

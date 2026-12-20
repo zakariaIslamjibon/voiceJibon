@@ -3478,8 +3478,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Tools • see Manual.md",
-      "limitations": "Segment accuracy varies, no speaker model",
-      "blockers": "Segment accuracy varies, no speaker model • verify bengali transcription"
+      "limitations": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md",
+      "blockers": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md • verify bengali transcription"
     },
     {
       "id": "VJ-12.03",
@@ -3530,8 +3530,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Tools • see Manual.md",
-      "limitations": "Segment accuracy varies, no speaker model",
-      "blockers": "Segment accuracy varies, no speaker model • verify mixed-language transcription"
+      "limitations": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
+      "blockers": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md • verify mixed-language transcription"
     },
     {
       "id": "VJ-12.05",
@@ -11610,8 +11610,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Local API • see Manual.md",
-      "limitations": "Session token and loopback only",
-      "blockers": "Session token and loopback only • verify python sdk"
+      "limitations": "Speech jobs only. Tested in test_client.py. See Python.md",
+      "blockers": "Speech jobs only. Tested in test_client.py. See Python.md • verify python sdk"
     },
     {
       "id": "VJ-26.06",
@@ -11662,8 +11662,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Local API • see Manual.md",
-      "limitations": "Session token and loopback only",
-      "blockers": "Session token and loopback only • verify cli tools"
+      "limitations": "UTF-8 script to WAV only. See Python.md",
+      "blockers": "UTF-8 script to WAV only. See Python.md • verify cli tools"
     },
     {
       "id": "VJ-26.08",

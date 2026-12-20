@@ -1,0 +1,29 @@
+# Bilingual speech round trip
+
+On 2026-12-20 a synthetic test generated seven short mono clips on the reference CPU and transcribed them locally with Whisper Tiny Q5. English used Piper, Bengali used MMS for noncommercial evaluation and the mixed script used Auto. No personal recordings were used.
+
+| Input group | Clips | Reference words | Word edits | Observation |
+|---|---:|---:|---:|---|
+| English | 3 | 45 | 3 | One mismatch involved the number seven appearing as a digit |
+| Bengali | 3 | 34 | 34 | Every transcript used Latin characters in place of Bengali script |
+| Mixed | 1 | 9 | 4 | The English portion survived. The Bengali portion did not |
+
+The table records the first run. A second fresh synthesis and transcription of the same sentences produced 1 edit against 45 English words, 38 against 34 Bengali words and 6 against 9 mixed words. All three Bengali transcripts again used Latin characters. Insertions can make the edit count exceed the number of reference words. Each edit is an insertion, deletion or substitution after lowercasing, normalizing Unicode to NFC and dropping punctuation. Spelled numbers, transliteration and alternate spellings count as differences. The results combine front-end normalization, synthesis, recognition and formatting. They do not estimate the quality of any component in isolation. The sample is too small to generalize. No listener evaluation was conducted.
+
+**Bengali recognition is unreliable.** Review every cue against the original before exporting or dubbing. For important material use a verified transcript. The language selector is a decoding hint. It does not guarantee the output script.
+
+## Alternatives tested
+
+Three Bengali initial prompts on the same three scripts failed to restore consistent Bengali orthography. A separate trial with [Whisper Small Q5](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin) also emitted an incorrect script on the first Bengali clip. That trial was stopped early and is excluded from the table. No additional model was enabled in the application. Evaluate a Bengali-specific recognizer with documented weight terms and consented real speech before recommending this workflow.
+
+## Repeat the measurement
+
+Install the English, Bengali and transcription packs. Follow [the developer guide](Development.md) and confirm eligibility under [the model terms](../THIRD_PARTY_NOTICES.md). From the repository root in PowerShell run the following only for permitted noncommercial evaluation.
+
+```powershell
+$env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
+$env:VJ_ROUNDTRIP = '1'
+.venv/Scripts/python -m pytest ai-engine/test_roundtrip.py -qs
+```
+
+The optional test writes a timestamped JSON report under artifacts. It checks that the audio is finite and audible in amplitude, cues are nonempty and timestamps are in range. A passing test confirms signal processing and timing only. Inspect the text and word edits manually. Generated audio stays in pytest temporary storage. No recordings or transcripts are uploaded.
