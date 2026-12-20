@@ -32,9 +32,9 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.22 | Speech | [Pronunciation dictionaries](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
 | VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
 | VJ-08.24 | Speech | [Phoneme support](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
-| VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
+| VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md |
+| VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review. |
+| VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation. |
 | VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English or noncommercial Bengali, no emotional conditioning |
 | VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English or noncommercial Bengali, no emotional conditioning |

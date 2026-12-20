@@ -1,5 +1,11 @@
 # Milestone log
 
+## 2026-12-20 · Runner integration and Bengali speech
+
+The runner verified and pushed 480eea4. [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50637590205) passed. The live detached task selected bn-numbers but could not run a shell under the nested Windows sandbox. It produced no edits. Recorded the blocker and added a preflight check. Continued implementation in the existing desktop session.
+
+Implemented Bengali number normalization and selected abbreviation expansion. Twelve offline fixtures passed. The separate MMS and Zipformer run produced the three target phrases in [speech evaluation](docs/SPEECH_EVALUATION.md). Full date, unit, phone and listener coverage remains open.
+
 Read [implementation status](IMPLEMENTATION_STATUS.md) for historical evidence and [the coverage ledger](docs/FEATURE_PARITY_MATRIX.md) for acceptance status. A runner turn does not count as a verified feature.
 
 ## 2026-12-20 · Windows 0.2.0 preview

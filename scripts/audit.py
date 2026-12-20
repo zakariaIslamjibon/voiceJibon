@@ -122,6 +122,9 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
+            "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
+            "08.26": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
+            "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",

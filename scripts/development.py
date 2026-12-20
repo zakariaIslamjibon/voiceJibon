@@ -142,6 +142,35 @@ def cli_args(thread, workspace):
     return [*args, "-"]
 
 
+def probe_sandbox():
+    """Fail before spending a turn if the Windows sandbox cannot start a shell."""
+    p = subprocess.run(
+        [
+            "codex.exe",
+            "sandbox",
+            "--",
+            "pwsh.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Write-Output voiceJibon-ready",
+        ],
+        check=False,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=30,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    check(
+        b"registered Core process has no package identity" not in p.stderr + p.stdout,
+        "Windows sandbox: registered Core process has no package identity",
+    )
+    check(
+        p.returncode == 0 and b"voiceJibon-ready" in p.stdout,
+        "Codex sandbox unavailable",
+    )
+
+
 class Runner:
     def __init__(self, folder):
         self.folder = folder
@@ -398,11 +427,13 @@ class Runner:
             "Checkout changed",
         )
         self.save(phase="publishing")
-        self.invoke(["git", "push", OFFICIAL, sha + ":refs/heads/main"])
+        self.invoke(["git", "push", "origin", sha + ":refs/heads/main"])
         check(remote() == sha, "Verify remote before retrying")
         self.save(phase="published", published=sha)
 
     def work(self, options, ready, head):
+        self.save(phase="sandbox")
+        probe_sandbox()
         active = self.s.get("workspace")
         if active:
             check(options.action == "resume", "Use Resume for the existing batch")
@@ -454,8 +485,16 @@ Finish with a Bengali status and a final line containing exactly VJ_REVIEW or VJ
             check(
                 status in ("VJ_REVIEW", "VJ_BLOCKED"), "Review incomplete worker answer"
             )
+            check(
+                status != "VJ_BLOCKED"
+                or bool(
+                    git("status", "--porcelain", "--", "BLOCKERS.md", cwd=directory)
+                ),
+                "Worker blocked before writing evidence. Review saved thread.",
+            )
             self.save(
                 phase=status,
+                lastOutcome=status,
                 completed=[*self.s["completed"], t["id"]],
                 thread=None,
                 task="",

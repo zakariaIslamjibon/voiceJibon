@@ -6,7 +6,8 @@
       "workflow": "VJ-08.26",
       "goal": "Expand ordinary Bengali integers and decimals before inference. Preserve identifiers. Test chunk limits and real synthesis.",
       "after": [],
-      "state": "ready"
+      "state": "done",
+      "evidence": "ai-engine/test_bangla_text.py and docs/SPEECH_EVALUATION.md"
     },
     {
       "id": "bn-abbreviations",
@@ -15,7 +16,8 @@
       "after": [
         "bn-numbers"
       ],
-      "state": "ready"
+      "state": "done",
+      "evidence": "ai-engine/test_bangla_text.py and docs/SPEECH_EVALUATION.md"
     },
     {
       "id": "long-speech",

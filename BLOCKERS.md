@@ -2,6 +2,7 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
+| Nested CLI tool execution on this desktop | A detached turn returned VJ_BLOCKED. The shell reported "registered Core process has no package identity". The same error occurred with a direct Codex sandbox probe. Continue in the authorized desktop session. | Retry CLI work only when the normal sandbox probe succeeds. Do not override its policy or package identity. |
 | Human Bengali accuracy and voice similarity | Synthetic tests only. Keep recording, cloning and dataset use opt-in. Improve normalization, segmentation and validation independently. | A corpus with documented rights and independent listeners is available. |
 | Public Windows binaries | Local unsigned upgrade passed. No independent installation machine, signing identity or complete redistribution review. Publish audited source only. | Complete the gates in docs/Audit.md. |
 | Universal acceleration | GTX 1650 only. Repeated DirectML speaker embedding crashed. Use CPU for frozen features. | Retest driver and device combinations on available hardware. |

@@ -680,8 +680,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify text normalization"
+      "limitations": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
+      "blockers": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md • verify text normalization"
     },
     {
       "id": "VJ-08.26",
@@ -707,8 +707,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify number normalization"
+      "limitations": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
+      "blockers": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review. • verify number normalization"
     },
     {
       "id": "VJ-08.27",
@@ -734,8 +734,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English or noncommercial Bengali, no emotional conditioning",
-      "blockers": "English or noncommercial Bengali, no emotional conditioning • verify abbreviation handling"
+      "limitations": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
+      "blockers": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation. • verify abbreviation handling"
     },
     {
       "id": "VJ-08.28",

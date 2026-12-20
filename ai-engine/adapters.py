@@ -5,6 +5,7 @@ import unicodedata
 import numpy as np
 import soundfile as sf
 from accelerator import Session
+from bangla_text import abbreviations, normalize
 from catalog import EN, Problem, installed
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
 
@@ -15,7 +16,7 @@ def session(path, *, allow_gpu=True):
 
 def chunks(text, voice):
     text = unicodedata.normalize("NFC", text.strip())
-    text = re.sub(r"(?i)\bDr\.\s+", "Doctor ", text).replace("ডাঃ", "ডাক্তার")
+    text = abbreviations(re.sub(r"(?i)\bDr\.\s+", "Doctor ", text))
     if voice == "en" and re.search("[ঀ-৿]", text):
         raise Problem("Choose Auto or Bengali for Bengali text.")
     if voice == "bn" and re.search("[a-zA-Z]", text):
@@ -33,14 +34,15 @@ def chunks(text, voice):
                     if re.search("[a-zA-Z]", word)
                     else last
                 )
-            if part and (last != lang or len(part) + len(word) > 210):
-                yield last, part.strip()
-                part = ""
-            while len(word) > 210:
-                yield lang, word[:210]
-                word = word[210:]
-            part += word + " "
-            last = lang
+            for token in (normalize(word).split() if lang == "bn" else [word]):
+                if part and (last != lang or len(part) + len(token) > 210):
+                    yield last, part.strip()
+                    part = ""
+                while len(token) > 210:
+                    yield lang, token[:210]
+                    token = token[210:]
+                part += token + " "
+                last = lang
         if part.strip() and any(c.isalnum() for c in part):
             yield last, part.strip()
 
@@ -70,8 +72,6 @@ class Bengali:
         self.vocab = json.loads((root / "vocab.json").read_text(encoding="utf8"))
 
     def render(self, text, speed):
-        numbers = ["শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়"]
-        text = re.sub(r"\d", lambda m: " " + numbers[int(m[0])] + " ", text)
         ids = [0]
         for c in unicodedata.normalize("NFC", text):
             if c in self.vocab:
@@ -180,7 +180,7 @@ class Studio:
                             "Confirm noncommercial use in AI models for Bengali."
                         )
                     for wave in self.load(lang).render(text, req.speed):
-                        tick(count * 99 // len(req.text))
+                        tick(min(98, count * 99 // len(req.text)))
                         write(wave)
                         out.write(np.zeros(int(22050 * req.pause / 1000), np.float32))
                     count += len(text)

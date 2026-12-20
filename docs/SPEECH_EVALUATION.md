@@ -1,5 +1,9 @@
 # Bilingual speech round trip
 
+## Bengali number and abbreviation check
+
+Three short, synthetic MMS clips were decoded by Zipformer on the same Windows host. The 4.66 s clip returned the word for 25. The 3.89 s title and distance clip returned the words for doctor and three kilometers. The 3.89 s temperature clip returned the words for 25.5, but split and altered the word for temperature. The test in ai-engine/test_bangla_text.py checks target phrases. No human intelligibility score is inferred.
+
 ## Bengali recognizer update on main
 
 With explicit Bengali input and translation disabled, the application now selects SayedShaun’s Bangla Zipformer INT8. All three synthesized Bengali clips produced Bengali script. The first trial had 2 word edits against 34 reference words, the integrated repeat had 3 against 34. The first two sentences were exact after normalization. The third showed differences including a split suffix. In the repeat, transcription took 2.16 seconds including initialization, then 0.39 and 0.27 seconds. A longer synthetic clip tested the authenticated job, adjacent cue timing, script and unload. This is not human speech qualification. The opt-in test rejects missing Bengali characters or an edit ratio of 60% or more per Bengali fixture. That coarse regression gate is not an accuracy target.

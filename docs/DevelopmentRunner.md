@@ -1,5 +1,7 @@
 # Bounded local development on Windows
 
+On the reference desktop the bundled CLI could start and resume turns but the nested Windows sandbox failed with a missing registered Core package identity. See [the upstream report](https://github.com/openai/codex/issues/60633). The runner now probes a harmless sandboxed shell before starting a paid or metered turn. It stops on a sandbox error. Verification and reviewed synchronization are independent of that probe. No fallback grants broader permissions.
+
 Run PowerShell 7.4 or later in a trusted checkout after [bootstrap](Development.md). Keep the normal Codex CLI login and sandbox policies. The project does not supply credentials or purchase credits. Developer runs use the account's Codex allowance. The desktop speech application never requires Codex.
 
 ```powershell

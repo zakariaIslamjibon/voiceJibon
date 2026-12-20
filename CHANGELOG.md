@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Expand Bengali numbers and common title and unit abbreviations before voice generation. Limit the size of expanded phrases. Probe Windows sandbox readiness before dispatching a Codex worker.
+
 Added PowerShell development controls, a dependency-aware queue over the workflow ledger, local checkpoints, explicit Codex session recovery and publication checks for independently reviewed source commits.
 
 ## 0.2.0-preview.1 · 2026-12-20
