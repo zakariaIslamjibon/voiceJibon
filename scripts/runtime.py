@@ -95,6 +95,7 @@ for name in [
     "soundfile",
     "safetensors",
     "pywhispercpp",
+    "sherpa-onnx",
 ]:
     install(name)
 shutil.copyfile(

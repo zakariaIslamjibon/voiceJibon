@@ -7,6 +7,7 @@ All measured paths ran on the CPU. The application retrieves files individually 
 | Piper LJ Speech | 64 MB | English to mono WAV | Real sentence and batch synthesis | Single speaker, confirm standalone terms |
 | MMS Bengali VITS | 115 MB | Bengali script to audio | Real synthesis and mixed-language path | Noncommercial CC BY-NC 4.0, no listening study |
 | OpenVoice V2 | 132 MB | Reference and source to converted audio | Conversion, decoder training, resume, inference | MIT, reference still needed, no identity guarantee |
+| Bangla Zipformer INT8 | 74 MB | Bengali speech to Bengali captions | Three synthetic short clips and multi-window job | CC BY-SA 4.0, see data terms, no mixed-language guarantee |
 | Whisper Tiny Q5 | 33 MB | Recording to segments | English recognition on synthetic speech | MIT, [Bengali script failed on three samples](SPEECH_EVALUATION.md), accents and noise unqualified |
 
 Auto switches engines across script boundaries. A voice can change at the boundary. Language recognition, synthesis and translation are different capabilities. No model in this set translates audio into arbitrary target languages.

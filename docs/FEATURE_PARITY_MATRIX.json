@@ -3442,12 +3442,13 @@
       "workflow": "Tools → Multilingual transcription",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested multilingual transcription workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3468,18 +3469,19 @@
       "workflow": "Tools → Bengali transcription",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested bengali transcription workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Tools • see Manual.md",
-      "limitations": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md",
-      "blockers": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md • verify bengali transcription"
+      "limitations": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
+      "blockers": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md • verify bengali transcription"
     },
     {
       "id": "VJ-12.03",
@@ -3494,12 +3496,13 @@
       "workflow": "Tools → English transcription",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Maintain regression coverage",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Verified",
       "testCoverage": "Named evidence",
@@ -3520,12 +3523,13 @@
       "workflow": "Tools → Mixed-language transcription",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested mixed-language transcription workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3546,12 +3550,13 @@
       "workflow": "Tools → Automatic language detection",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested automatic language detection workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3572,12 +3577,13 @@
       "workflow": "Proposed Tools → Real-time transcription",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested real-time transcription workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3598,12 +3604,13 @@
       "workflow": "Proposed Tools → Word-level timestamps",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested word-level timestamps workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3624,12 +3631,13 @@
       "workflow": "Tools → Sentence-level timestamps",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested sentence-level timestamps workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3650,12 +3658,13 @@
       "workflow": "Proposed Tools → Speaker diarization",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested speaker diarization workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3676,12 +3685,13 @@
       "workflow": "Proposed Tools → Speaker labeling",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested speaker labeling workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3702,12 +3712,13 @@
       "workflow": "Proposed Tools → Audio event detection where supported",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested audio event detection where supported workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3728,12 +3739,13 @@
       "workflow": "Tools → Transcript editing",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested transcript editing workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3754,12 +3766,13 @@
       "workflow": "Tools → Transcript search",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested transcript search workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3780,12 +3793,13 @@
       "workflow": "Tools → Subtitle generation",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested subtitle generation workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3806,12 +3820,13 @@
       "workflow": "Tools → Subtitle alignment",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested subtitle alignment workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3832,12 +3847,13 @@
       "workflow": "Tools → Transcript correction",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested transcript correction workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3858,12 +3874,13 @@
       "workflow": "Proposed Tools → Batch transcription",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested batch transcription workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
@@ -3884,12 +3901,13 @@
       "workflow": "Tools → SRT export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested srt export workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3910,12 +3928,13 @@
       "workflow": "Tools → VTT export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested vtt export workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3936,12 +3955,13 @@
       "workflow": "Tools → TXT export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested txt export workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3962,12 +3982,13 @@
       "workflow": "Tools → JSON export",
       "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend Tools with a separately tested json export workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
@@ -3988,12 +4009,13 @@
       "workflow": "Proposed Tools → Additional supported formats",
       "options": "Not defined",
       "strategy": "Extend Tools with a separately tested additional supported formats workflow",
-      "models": "Whisper Tiny",
+      "models": "Whisper Tiny, Zipformer",
       "dependencies": "Selection pending",
       "hardware": "Not qualified",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
-        "MIT"
+        "MIT",
+        "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",

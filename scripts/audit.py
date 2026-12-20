@@ -14,7 +14,7 @@ families = """Speech|overview/capabilities/text-to-speech|script|narration|Creat
 Voices|overview/capabilities/voices|authorized sample|profile|My voices|OpenVoice V2|Reference timbre only, similarity needs listening tests
 Training|eleven-creative/voices/voice-cloning/professional-voice-cloning|consented recording|checkpoint|My voices|OpenVoice V2|224 parameters, no full speaker retraining
 Audio processing|overview/capabilities/voice-changer|local recording|edited audio|Studio|FFmpeg, OpenVoice V2|Mono offline output
-Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny|Segment accuracy varies, no speaker model
+Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny, Zipformer|Segment accuracy varies, no speaker model
 Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS|English translation, audio export, drift possible
 Music|overview/capabilities/music|brief and duration|music track|Create|Undecided|Need cleared music weights and memory benchmark
 Effects|overview/capabilities/sound-effects|description and duration|sound clip|Create|Undecided|Need licensed prompt-to-audio inference
@@ -114,6 +114,7 @@ licenses = {
     "MMS": "CC BY-NC 4.0",
     "OpenVoice": "MIT",
     "Whisper": "MIT",
+    "Zipformer": "CC BY-SA 4.0, review base and dataset terms",
 }
 rows = []
 for i, f in enumerate(families, 8):
@@ -121,7 +122,7 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
-            "12.02": "Latin characters on three Bengali clips. See SPEECH_EVALUATION.md",
+            "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
             "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",
             "26.07": "UTF-8 script to WAV only. See Python.md",

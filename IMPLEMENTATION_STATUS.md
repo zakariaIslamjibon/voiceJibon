@@ -9,9 +9,13 @@ Source preview 0.1.0-preview.1 targets Windows x64. [Official repository](https:
 - Built unsigned ZIP and per-user MSI. Installation returned success. Both shortcuts exist. All 7,902 installed files matched portable copies by SHA-256. The installed engine passed restart and real inference checks. This is a same-host installation.
 - [Coverage](docs/FEATURE_GAP_ANALYSIS.md) records 7 narrow verified tasks out of 489. No aggregate product parity claim.
 
+## Bengali caption milestone
+
+Explicit Bengali transcription now uses a separate hash-pinned Zipformer pack. Two synthetic trials produced Bengali script on all three sentences with 2 then 3 edits against 34 words. Longer authenticated transcription and unload passed. 10 existing Python tests plus 2 Bengali tests passed, as did 15 offline .NET tests. The opt-in release lookup was rate-limited by GitHub. The first preview is unchanged.
+
 ## Next actions
 
-1. Qualify an independent Bengali recognizer. The [developer client milestone](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50606176197) passed Windows CI. Reproduce the full package in a clean Windows environment.
+1. Qualify Bengali recognition on authorized real recordings. The [developer client milestone](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50606176197) passed Windows CI. Reproduce the full package in a clean Windows environment.
 2. Exercise keyboard, Narrator, scaled displays, microphone and interrupted downloads.
 3. Extend authorized training and bilingual evaluation, isolate timelines and improve dubbing timing.
 4. Review all binary dependencies, source obligations and publisher signing. Test upgrades and data recovery before enabling update installation.

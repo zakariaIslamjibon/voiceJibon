@@ -13,16 +13,17 @@ A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narra
 
 ## Getting started
 
-This public preview is source-first. Build on Windows x64 using [the developer guide](docs/Development.md). Run voiceJibon.exe from a complete publish folder or install the locally built per-user MSI. Never extract a single executable from the package. Open **AI models** and download a voice. All four packs are optional. The model manager verifies each file before use.
+This public preview is source-first. Build on Windows x64 using [the developer guide](docs/Development.md). Run voiceJibon.exe from a complete publish folder or install the locally built per-user MSI. Never extract a single executable from the package. Open **AI models** and download a voice. All five packs are optional. The model manager verifies each file before use.
 
 | Task | Local engine | Download | Limits |
 |---|---|---:|---|
 | English narration | Piper LJ Speech | 64 MB | One US voice |
 | Bengali narration | Meta MMS ONNX | 115 MB | CC BY-NC 4.0, noncommercial only |
 | Voice cloning and conversion | OpenVoice V2 ONNX | 132 MB | Reference tone transfer requires permission |
-| Captions and translation | Whisper Tiny Q5 | 33 MB | Review transcription errors. Translation targets English |
+| Bengali captions | Bangla Zipformer INT8 | 74 MB | Select Bengali explicitly. CC BY-SA 4.0, review data terms |
+| Other captions and translation | Whisper Tiny Q5 | 33 MB | Review transcription errors. Translation targets English |
 
-**Caption warning.** Whisper Tiny returned Latin characters for all three Bengali speech samples in our [synthetic evaluation](docs/SPEECH_EVALUATION.md). Review all text before dubbing or export.
+**Bengali captions on main.** Install Bangla Zipformer, open Tools, choose Bengali and leave translation off. Auto and translation still use Whisper Tiny and can miss Bengali speech. Review the [measurements](docs/SPEECH_EVALUATION.md) before dubbing or export. The first preview predates this fix.
 
 Select **Auto** with both narrators installed for English and Bengali passages. Rendering, import and recognition stay local. Downloading packs contacts Hugging Face. A manual release check contacts GitHub. There is no mandatory telemetry. See [model terms](THIRD_PARTY_NOTICES.md) before using a model or sharing output.
 

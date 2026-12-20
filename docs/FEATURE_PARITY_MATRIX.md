@@ -139,7 +139,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-11.28 | Audio processing | [Channel conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output |
 | VJ-11.29 | Audio processing | [Real-time voice conversion where supported](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output |
 | VJ-12.01 | Recognition | [Multilingual transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |
-| VJ-12.02 | Recognition | [Bengali transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Latin characters on three Bengali clips. See SPEECH_EVALUATION.md |
+| VJ-12.02 | Recognition | [Bengali transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md |
 | VJ-12.03 | Recognition | [English transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Verified | Tools on English test clip • docs/screenshots/transcript.jpg and test_real |
 | VJ-12.04 | Recognition | [Mixed-language transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md |
 | VJ-12.05 | Recognition | [Automatic language detection](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model |

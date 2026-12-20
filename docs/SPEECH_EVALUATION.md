@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Bengali recognizer update on main
+
+With explicit Bengali input and translation disabled, the application now selects SayedShaun’s Bangla Zipformer INT8. All three synthesized Bengali clips produced Bengali script. The first trial had 2 word edits against 34 reference words, the integrated repeat had 3 against 34. The first two sentences were exact after normalization. The third showed differences including a split suffix. In the repeat, transcription took 2.16 seconds including initialization, then 0.39 and 0.27 seconds. A longer synthetic clip tested the authenticated job, adjacent cue timing, script and unload. This is not human speech qualification. The opt-in test rejects missing Bengali characters or an edit ratio of 60% or more per Bengali fixture. That coarse regression gate is not an accuracy target.
+
+Choose Bengali explicitly. Auto still uses Whisper and had 7 edits against 9 mixed words in the latest repeat. No Bengali translation improvement is claimed.
+
+## Historical Whisper Tiny baseline
+
 On 2026-12-20 a synthetic test generated seven short mono clips on the reference CPU and transcribed them locally with Whisper Tiny Q5. English used Piper, Bengali used MMS for noncommercial evaluation and the mixed script used Auto. No personal recordings were used.
 
 | Input group | Clips | Reference words | Word edits | Observation |
@@ -18,7 +26,7 @@ Three Bengali initial prompts on the same three scripts failed to restore consis
 
 ## Repeat the measurement
 
-Install the English, Bengali and transcription packs. Follow [the developer guide](Development.md) and confirm eligibility under [the model terms](../THIRD_PARTY_NOTICES.md). From the repository root in PowerShell run the following only for permitted noncommercial evaluation.
+Install the English and Bengali speech packs and both transcription packs. Follow [the developer guide](Development.md) and confirm eligibility under [the model terms](../THIRD_PARTY_NOTICES.md). From the repository root in PowerShell run the following only for permitted noncommercial evaluation.
 
 ```powershell
 $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
@@ -26,4 +34,4 @@ $env:VJ_ROUNDTRIP = '1'
 .venv/Scripts/python -m pytest ai-engine/test_roundtrip.py -qs
 ```
 
-The optional test writes a timestamped JSON report under artifacts. It checks that the audio is finite and audible in amplitude, cues are nonempty and timestamps are in range. A passing test confirms signal processing and timing only. Inspect the text and word edits manually. Generated audio stays in pytest temporary storage. No recordings or transcripts are uploaded.
+The optional test writes a timestamped JSON report under artifacts. It checks that the audio is finite and audible in amplitude, cues are nonempty and timestamps are in range. Bengali cues must also meet the script and edit checks above. Inspect the text and word edits manually. Generated audio stays in pytest temporary storage. No recordings or transcripts are uploaded.

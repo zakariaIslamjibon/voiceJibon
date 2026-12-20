@@ -28,11 +28,14 @@ public sealed partial class MainWindow
         var item = current;
         var content = Col(Label("Speech to text", 19, true), Label("Create editable subtitles or translate speech into English. Review timing and wording before export.", 14, false, true));
         Add(Card(content));
+        content.Children.Add(Label("Select Bengali for Bangla Zipformer. Auto, English and translation use Whisper. Auto can miss Bengali words.", 14, false, true));
+        if (!Has("asr_bn")) content.Children.Add(Btn("Get Bangla Zipformer", () => Go("AI models")));
         if (!Has("asr")) content.Children.Add(Btn("Install Whisper", () => Go("AI models")));
+        if (!Has("asr") && !Has("asr_bn")) return;
         else if (item == null) content.Children.Add(Btn("Choose a project", () => Go("Projects")));
         else
         {
-            var language = Choice("Source language", ["Auto", "English", "Bengali"]);
+            var language = Choice("Source language", ["Auto", "English", "Bengali"], Has("asr_bn") && (!Has("asr") || item.Voice == "bn") ? 2 : 0);
             var translate = new CheckBox { Content = "Translate to English" };
             var key = "captions-" + item.Id;
             content.Children.Add(Label(item.Title, 15, true));
@@ -40,6 +43,11 @@ public sealed partial class MainWindow
             content.Children.Add(Btn("Transcribe", () => Safe(async () =>
             {
                 var lang = new[] { "auto", "en", "bn" }[language.SelectedIndex];
+                if (lang == "bn" && translate.IsChecked != true)
+                {
+                    if (!Has("asr_bn")) throw new IOException("Install Bangla Zipformer in AI models for Bengali captions.");
+                }
+                else if (!Has("asr")) throw new IOException("Install Whisper in AI models for this task.");
                 if (db.Get(key) != "" && !await Confirm("Replace saved transcript?", "This will replace edits to these captions.", "Transcribe")) return;
                 Cue[] cues = [];
                 await Run("Transcribing", new { action = "transcribe", source = item.Id, language = lang, translate = translate.IsChecked == true }, j => cues = j.Cues ?? []);

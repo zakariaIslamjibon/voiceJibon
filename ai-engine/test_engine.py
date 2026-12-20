@@ -91,7 +91,9 @@ def test_missing(tmp_path):
     "VJ_MODELS" not in os.environ, reason="requires all three verified models"
 )
 def test_real(api, tmp_path):
-    assert all(x["installed"] for x in api.get("/v1/health").json()["models"])
+    assert {
+        x["id"] for x in api.get("/v1/health").json()["models"] if x["installed"]
+    } >= {"en", "bn", "tone", "asr"}
 
     def speak(**payload):
         start = time.monotonic()

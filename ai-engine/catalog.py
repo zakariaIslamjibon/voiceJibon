@@ -18,7 +18,20 @@ class Model:
 
 
 EN = "en_US-ljspeech-medium.onnx"
+VOCABULARY_SHA256 = "8edb5b3ef2587207c86cc3966f3f729ec3845250d3b040e5ba916ce935fcae2b"
 MODELS = {
+    "asr_bn": Model(
+        "Bangla Zipformer  ·  Bengali transcription",
+        "SayedShaun • CC BY-SA 4.0 • INT8 • see model and data terms",
+        74,
+        "SayedShaun/bangla-zipformer-onnx/resolve/d3698b7410692c27d99592235fca2bfa824d0940",
+        {
+            "bn_encoder.onnx": "43d5bdfc8e956c8137b8652fca347a4deb8ae6742cc0a2840db47c02a5c4cd4a",
+            "bn_decoder.onnx": "a183a765346a050c8577dc947cb96e69beecb8a83a73ebef48ad0cdd387e18df",
+            "bn_joiner.onnx": "bd9d5b3a02b0550fc09e55f222dce6ac72d38396b5c5087c462d67d0cb840fb4",
+            "bn_tokens.txt": VOCABULARY_SHA256,
+        },
+    ),
     "asr": Model(
         "Whisper Tiny  ·  Speech to text",
         "OpenAI • MIT • multilingual Q5",
@@ -87,7 +100,14 @@ def install(root, key, tick):
         if valid(dst, digest):
             total += dst.stat().st_size
             continue
-        url = f"https://huggingface.co/{m.path}/{name}"
+        remote = name
+        if key == "asr_bn":
+            remote = (
+                "tokens.txt"
+                if name == "bn_tokens.txt"
+                else "int8/" + name.removeprefix("bn_")
+            )
+        url = f"https://huggingface.co/{m.path}/{remote}"
         with NamedTemporaryFile(dir=root, delete=False, suffix=".part") as temp:
             tmp = Path(temp.name)
         try:

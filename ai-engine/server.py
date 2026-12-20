@@ -27,7 +27,7 @@ class Order(BaseModel):
     action: Literal["speech", "train", "transcribe", "install", "remove", "unload"] = (
         "speech"
     )
-    voice: Literal["en", "bn", "auto", "tone", "asr"] = "en"
+    voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn"] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
@@ -49,7 +49,7 @@ class Order(BaseModel):
         ):
             raise ValueError()
         if self.action == "speech":
-            if self.voice in ("tone", "asr") or not (self.text or self.source):
+            if self.voice not in ("en", "bn", "auto") or not (self.text or self.source):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:
                 raise ValueError()

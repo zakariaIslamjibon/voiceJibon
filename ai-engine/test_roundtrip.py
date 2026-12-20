@@ -62,7 +62,7 @@ def test_word_edits():
     reason="Requires eligible noncommercial bilingual evaluation",
 )
 def test_synthetic_measurements(tmp_path):
-    """Check transport and log edit counts. No quality threshold is asserted."""
+    """Check signal, timing, and a coarse Bengali script and edit regression threshold."""
     studio = Studio(Path(os.environ["VJ_MODELS"]))
     rows = []
     for lang, script in SAMPLES:
@@ -79,6 +79,9 @@ def test_synthetic_measurements(tmp_path):
         cues = recognize(studio, wav, order, lambda _: None, lambda: False)
         elapsed = time.monotonic() - start
         transcript = " ".join(c["text"] for c in cues)
+        if lang == "bn":
+            assert any("অ" <= c <= "হ" for c in transcript)
+            assert distance(words(script), words(transcript)) < len(words(script)) * 0.6
         assert transcript.strip() and all(
             0 <= c["start"] < c["end"] <= len(signal) / sr for c in cues
         )

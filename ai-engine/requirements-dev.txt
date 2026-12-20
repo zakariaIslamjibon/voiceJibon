@@ -64,6 +64,8 @@ rich==15.0.0
 ruff==0.17.8
 safetensors==0.8.0
 setuptools==84.2.1
+sherpa-onnx==2.0.4
+sherpa-onnx-core==2.0.4
 sortedcontainers==2.4.0
 soundfile==0.14.0
 starlette==1.11.2

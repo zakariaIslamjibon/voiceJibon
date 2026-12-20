@@ -10,7 +10,7 @@ dotnet test tests/VoiceJibon.Tests -c Release
 dotnet run --project src/VoiceJibon.Desktop -c Release
 ```
 
-Running from bin starts the repo virtual environment. The app uses the same local database as the installer. For real model tests install the four packs, then set VJ_MODELS to the verified local models folder. Only do this for eligible noncommercial MMS evaluation.
+Running from bin starts the repo virtual environment. The app uses the same local database as the installer. For real model tests install the five packs, then set VJ_MODELS to the verified local models folder. Only do this for eligible noncommercial MMS evaluation.
 
 ```powershell
 $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
