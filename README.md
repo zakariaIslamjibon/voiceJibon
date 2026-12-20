@@ -1,0 +1,47 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/dark.svg">
+  <img width="275" alt="voiceJibon" src="assets/branding/light.svg">
+</picture>
+
+**Your Voice. Your Freedom.**
+
+A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narration, work with authorized voices, transcribe recordings and mix clips without an account or speech API. The app uses native WinUI 3 controls, an English interface and an isolated CPU inference service.
+
+**0.1.0 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
+
+![The speech editor and locally generated waveform](docs/screenshots/speech-dark.jpg)
+
+## Getting started
+
+This public preview is source-first. Build on Windows x64 using [the developer guide](docs/Development.md). Run voiceJibon.exe from a complete publish folder or install the locally built per-user MSI. Never extract a single executable from the package. Open **AI models** and download a voice. All four packs are optional. The model manager verifies each file before use.
+
+| Task | Local engine | Download | Limits |
+|---|---|---:|---|
+| English narration | Piper LJ Speech | 64 MB | One US voice |
+| Bengali narration | Meta MMS ONNX | 115 MB | CC BY-NC 4.0, noncommercial only |
+| Voice cloning and conversion | OpenVoice V2 ONNX | 132 MB | Reference tone transfer requires permission |
+| Captions and translation | Whisper Tiny Q5 | 33 MB | Review transcription errors. Translation targets English |
+
+Select **Auto** with both narrators installed for English and Bengali passages. Rendering, import and recognition stay local. Downloading packs contacts Hugging Face. A manual release check contacts GitHub. There is no mandatory telemetry. See [model terms](THIRD_PARTY_NOTICES.md) before using a model or sharing output.
+
+## What works today
+
+* Generate a script, selected passage or paragraph batch. Play, seek and export WAV, MP3, OGG or FLAC.
+* Import and record references with consent. Experimental fine-tuning updates 224 OpenVoice decoder weights on CPU. The checkpoint still requires a reference. Professional speaker training remains open.
+* Edit mono clips, mix tracks, assemble chapters, correct subtitles and try audio dubbing. These workflows have different levels of testing. [Known limitations](KNOWN_ISSUES.md) list the gaps.
+
+![Timeline with a local narration track](docs/screenshots/timeline-light.jpg)
+
+## Compatibility and support
+
+Tested on Windows 11 Pro x64, Ryzen 5 2600, 24 GB RAM and a GTX 1650. This build uses the CPU. Allow about 1 GB for the app plus models and working audio. Other hardware is unqualified. If the engine stops, use **AI models → Refresh**. If the app fails at launch, verify that voiceJibon.pri and all three XBF files are next to the executable.
+
+The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) includes media generation, visual automation and conversational tools. These are goals. The current preview has no hosted service dependency or proprietary model integration. This independent project is not affiliated with ElevenLabs.
+
+See the [audit](docs/ELEVENLABS_FEATURE_AUDIT.md), [architecture](docs/Architecture.md), [API](docs/API.md), [hardware results](docs/HARDWARE_COMPATIBILITY.md) and [design system](docs/DESIGN_SYSTEM.md).
+
+## Verification and contribution
+
+For a locally produced build compare SHA256SUMS.txt with `Get-FileHash -Algorithm SHA256` for each file. A checksum only verifies content against a trusted digest. No official Windows signing certificate is configured. See [release policy](docs/Audit.md) and [contributing](CONTRIBUTING.md).
+
+Copyright © 2026 Zakaria Islam Jibon. Original code is licensed under [AGPL-3.0-only](LICENSE). Dependencies and model weights have [separate terms](THIRD_PARTY_NOTICES.md). See the [brand policy](TRADEMARK.md).

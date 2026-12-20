@@ -1,0 +1,40 @@
+name: Prepare source preview
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing verified preview tag
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tag and prepare source
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          git archive --format=zip --prefix=voiceJibon/ HEAD > voiceJibon-source.zip
+          sha256sum voiceJibon-source.zip > SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: voiceJibon-source.zip
+      - name: Prepare draft for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release create "$TAG" --verify-tag --draft --prerelease --notes-file docs/ReleaseNotes.md voiceJibon-source.zip SHA256SUMS.txt

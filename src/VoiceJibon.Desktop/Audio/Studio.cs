@@ -1,0 +1,158 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using NAudio.Wave;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    WaveInEvent? mic;
+    void InitAudio()
+    {
+        clock.Tick += (_, _) => Sync();
+        save.Tick += (_, _) => { save.Stop(); db.Put("draft", vm.Draft); };
+        Closed += (_, _) =>
+        {
+            if (ready) db.Put("draft", vm.Draft);
+            save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
+        };
+        Root.AllowDrop = true;
+        Root.DragOver += (_, e) => { if (e.DataView.Contains(StandardDataFormats.StorageItems)) e.AcceptedOperation = DataPackageOperation.Copy; };
+        Root.Drop += (_, e) => Safe(async () =>
+        {
+            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f)
+                await Import(false, f.Path);
+        });
+    }
+    void Voices()
+    {
+        Add(Label("Clone my voice", 20, true), Label("OpenVoice uses the first 25 seconds of a reference recording to transfer vocal tone. No model is trained. Use clean speech without music.", 15, false, true));
+        if (!Has("tone")) Add(Btn("Get OpenVoice V2", () => Go("AI models")));
+        Add(Row(Btn("Import reference", () => Safe(() => Import(true)), "\uE8E5", true), RecordButton(true)));
+        Add(Label("Voice library", 18, true));
+        var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").OrderByDescending(i => i.Created).ToArray();
+        if (refs.Length == 0) Add(Label("Saved references will appear here.", 14, false, true));
+        foreach (var i in refs) Add(Entry(i)); Training(refs);
+    }
+    Button RecordButton(bool reference)
+    {
+        Button b = null!;
+        b = Btn(mic == null ? "Record" : "Stop recording", () => Safe(async () =>
+        {
+            if (mic != null) { mic.StopRecording(); return; }
+            if (reference && !await Consent()) return;
+            if (WaveInEvent.DeviceCount == 0) throw new IOException("No microphone found. Connect one or import audio.");
+            var path = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
+            var input = new WaveInEvent { WaveFormat = new WaveFormat(44100, 1) };
+            var writer = new WaveFileWriter(path, input.WaveFormat);
+            mic = input;
+            input.DataAvailable += (_, e) => writer.Write(e.Buffer, 0, e.BytesRecorded);
+            input.RecordingStopped += (_, e) => DispatcherQueue.TryEnqueue(() => Safe(async () =>
+            {
+                writer.Dispose(); input.Dispose(); mic = null; b.Content = "Record"; Note.IsOpen = false;
+                try
+                {
+                    if (e.Exception != null) throw new IOException("Check microphone access and try recording again.");
+                    await Import(reference, path, true);
+                }
+                finally { File.Delete(path); }
+            }));
+            try { input.StartRecording(); b.Content = "Stop recording"; Say("Microphone recording in progress. Stop from My voices or Tools."); }
+            catch { mic = null; writer.Dispose(); input.Dispose(); File.Delete(path); throw new IOException("Check microphone access and retry."); }
+        }), "\uE720");
+        return b;
+    }
+    Task<bool> Consent() => Confirm("Voice permission", "I own this voice or have explicit permission to clone it. The reference will be stored locally for future generation.", "I confirm");
+    async Task Import(bool reference, string? path = null, bool recorded = false)
+    {
+        if (reference && !recorded && !await Consent()) return;
+        path ??= await Pick(".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".aiff", ".mp4", ".webm", ".mkv");
+        if (path == null) return;
+        var item = new Item { Title = recorded ? "Recording " + DateTime.Now.ToString("HH:mm") : Path.GetFileNameWithoutExtension(path), Kind = reference ? "reference" : "import", Voice = reference ? "Consent confirmed" : "Mono" };
+        var keep = false;
+        try
+        {
+            await ProcessAudio(path, item.FileName, reference ? "atrim=end=30,highpass=f=65,silenceremove=start_periods=1:start_threshold=-45dB" : "");
+            var scan = await Task.Run(() => Media.Scan(item.FileName));
+            if (reference)
+            {
+                if (scan.seconds < 2 || scan.peaks.Max() < .01) throw new IOException("Record at least two seconds of clear speech.");
+                var name = new TextBox { Header = "Voice name", Text = item.Title };
+                if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("A quiet room and no clipping work best. Open the voice to preview it.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
+                item.Title = name.Text.Trim();
+            }
+            db.Items.Add(item); db.SaveChanges(); keep = true;
+        }
+        finally { if (!keep) File.Delete(item.FileName); }
+        await Preview(item); Go(reference ? "My voices" : "Studio");
+    }
+    void Tools()
+    {
+        Transcription();
+        Add(Card(Col(Label("Record or extract audio", 19, true), Label("Import a sound file or extract the first available audio stream from video.", 14, false, true), Row(RecordButton(false), Btn("Import file", () => Safe(() => Import(false)), "\uE8E5")))),
+        Card(Col(Label("Clean up and convert", 19, true), Label("Trim silence, reduce noise, normalize or fade in Studio. Export from the player to WAV, MP3, FLAC or OGG.", 14, false, true), Btn("Open Studio", () => Go("Studio"), "\uE8D6"))),
+        Card(Col(Label("Speech to speech", 19, true), Label("Choose a source clip and a reference in Studio to transfer the vocal tone.", 14, false, true), Btn("Manage voices", () => Go("My voices"), "\uE77B"))));
+    }
+    NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
+    readonly Stack<Item> undo = new(), redo = new();
+    async Task Restore(Stack<Item> from, Stack<Item> to)
+    {
+        while (from.TryPop(out var i)) if (File.Exists(i.FileName))
+        {
+            if (current != null) to.Push(current);
+            await Preview(i); Go(page); return;
+        }
+        Say("No more edits.");
+    }
+    void Studio()
+    {
+        var item = current;
+        Add(Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7"), Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6")));
+        if (item == null || reader == null || item.Kind == "reference")
+        {
+            Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); Projects(true); return;
+        }
+        var duration = Math.Round(reader.TotalTime.TotalSeconds, 3);
+        var start = Number("Start (s)", 0, 0, duration); var end = Number("End (s)", duration, 0, duration);
+        var volume = Number("Gain (dB)", 0, -40, 18); var fade = Number("Fade in / out (s)", 0, 0, duration / 2);
+        var mode = Choice("Treatment", ["None", "Normalize loudness", "Reduce noise", "Remove silence", "Speech enhancement"]);
+        var pitch = Number("Pitch (semitones)", 0, -12, 12);
+        var tempo = Number("Speed", 1, .5, 2);
+        var preset = Choice("Effect", Effects.Names);
+        Add(Col(Label(item.Title, 18, true), Label(analysis, 13, false, true)), Pair(start, end, true), Pair(volume, fade, true), Pair(mode, preset, true), new Expander { Header = "Pitch and speed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Pair(pitch, tempo, true) });
+        async Task Edit(string filter, string? second = null)
+        {
+            var result = new Item { Title = "Edit · " + item.Title, Kind = "edit", Voice = "Mono" };
+            await ProcessAudio(item.FileName, result.FileName, filter, second);
+            db.Items.Add(result); db.SaveChanges();
+            undo.Push(item); redo.Clear(); await Preview(result); Go("Studio");
+        }
+        Add(Btn("Render edit", () => Safe(async () =>
+        {
+            var length = end.Value - start.Value;
+            if (!(length > 0 && fade.Value <= length / 2 && double.IsFinite(volume.Value))) throw new IOException("Check the trim range, gain and fade duration.");
+            var filter = $"atrim=start={Media.Sec(start.Value)}:end={Media.Sec(end.Value)},asetpts=PTS-STARTPTS,volume={Media.Sec(volume.Value)}dB";
+            if (fade.Value > 0) filter += $",afade=t=in:d={Media.Sec(fade.Value)},afade=t=out:st={Media.Sec(length - fade.Value)}:d={Media.Sec(fade.Value)}";
+            filter += Effects.Apply(preset.SelectedIndex, pitch.Value, tempo.Value);
+            filter += mode.SelectedIndex switch { 1 => ",loudnorm=I=-16:TP=-1.5:LRA=11", 2 => ",afftdn", 3 => ",silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB", 4 => ",highpass=f=80,afftdn,dynaudnorm", _ => "" };
+            await Edit(filter);
+        }), null, true));
+        var clips = db.Items.AsNoTracking().Where(i => i.Id != item.Id && i.Kind != "reference").OrderByDescending(i => i.Created).ToArray();
+        if (clips.Length > 0)
+        {
+            var track = Choice("Second track", clips.Select(i => i.Title).ToArray());
+            var delay = Number("Offset (s)", 0, 0, 86400);
+            Add(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
+            Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))));
+        }
+        var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").ToArray();
+        if (refs.Length > 0)
+        {
+            var target = Choice("Target voice", refs.Select(i => i.Title).ToArray());
+            Add(Pair(target, Btn("Convert voice", () => Safe(() => Speak("", refs[target.SelectedIndex].Id, item)))));
+        }
+    }
+}
+

@@ -1,0 +1,267 @@
+import asyncio
+import os
+import platform
+import queue
+import secrets
+import socket
+import sys
+import threading
+import uuid
+from pathlib import Path
+from typing import Annotated, Literal
+
+import psutil
+import uvicorn
+from adapters import Studio
+from catalog import MODELS, Problem, install, installed
+from fastapi import FastAPI, HTTPException, Request, WebSocket
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Id = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+
+
+class Order(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    action: Literal["speech", "train", "transcribe", "install", "remove", "unload"] = (
+        "speech"
+    )
+    voice: Literal["en", "bn", "auto", "tone", "asr"] = "en"
+    text: str = ""
+    language: Literal["en", "bn", "auto"] = "auto"
+    translate: bool = False
+    trained: bool = False
+    resume: bool = False
+    epochs: int = Field(default=3, ge=1, le=100)
+    rate: float = Field(default=0.0005, ge=0.00001, le=0.005)
+    speed: float = Field(default=1, ge=0.6, le=1.6)
+    pause: int = Field(default=180, ge=0, le=3000)
+    profile: Id | None = None
+    source: Id | None = None
+    consent: bool = False
+    noncommercial: bool = False
+
+    @model_validator(mode="after")
+    def check(self):
+        if (self.trained or self.action == "train") and not (
+            self.profile and self.consent
+        ):
+            raise ValueError()
+        if self.action == "speech":
+            if self.voice in ("tone", "asr") or not (self.text or self.source):
+                raise ValueError()
+            if self.source and not self.profile or self.profile and not self.consent:
+                raise ValueError()
+            if self.voice != "en" and self.speed != 1:
+                raise ValueError()
+        elif self.action == "transcribe":
+            if not self.source:
+                raise ValueError()
+        elif self.voice == "auto" or (
+            self.action == "install" and self.voice == "bn" and not self.noncommercial
+        ):
+            raise ValueError()
+        return self
+
+
+class Job(BaseModel):
+    id: str
+    state: str = "queued"
+    progress: int = 0
+    error: str | None = None
+    cues: list[dict] | None = None
+    metrics: list[dict] = Field(default_factory=list)
+
+
+class Cancelled(Exception):
+    pass
+
+
+class Worker:
+    def __init__(self, root, models):
+        self.audio = root / "audio"
+        self.audio.mkdir(exist_ok=True, parents=True)
+        models.mkdir(exist_ok=True, parents=True)
+        self.studio = Studio(models)
+        self.jobs = {}
+        self.cancel = set()
+        self.queue = queue.Queue(maxsize=8)
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def submit(self, order):
+        if self.queue.full():
+            raise HTTPException(429, "Queue full")
+        if len(self.jobs) >= 256:
+            del self.jobs[next(iter(self.jobs))]
+        job = Job(id=uuid.uuid4().hex)
+        self.jobs[job.id] = job
+        self.queue.put_nowait((job, order))
+        return job
+
+    def work(self):
+        while True:
+            job, order = self.queue.get()
+            try:
+                self.run(job, order)
+            except Cancelled:
+                job.state = "cancelled"
+            except Exception as exc:  # noqa: BLE001 - isolate failed native inference jobs
+                job.error = (
+                    str(exc)
+                    if isinstance(exc, Problem)
+                    else (
+                        "Download failed. Check the network, available space and retry."
+                        if order.action == "install"
+                        else "Render failed. Check the input, free space and model installation."
+                    )
+                )
+                job.state = "failed"
+            finally:
+                self.cancel.discard(job.id)
+                self.queue.task_done()
+                del order
+
+    def run(self, job, order):
+        def tick(p):
+            if job.id in self.cancel:
+                raise Cancelled()
+            job.progress = min(99, p)
+
+        tick(0)
+        job.state = "running"
+        key = order.voice
+        root = self.studio.root
+        if order.action == "train":
+            from training import train
+
+            train(self.studio, self.audio / (order.profile + ".wav"), order, job, tick)
+        elif order.action == "transcribe":
+            from recognition import recognize
+
+            job.cues = recognize(
+                self.studio,
+                self.audio / (order.source + ".wav"),
+                order,
+                tick,
+                lambda: job.id in self.cancel,
+            )
+        elif order.action == "speech":
+            tmp = self.audio / (job.id + ".partial")
+            try:
+                self.studio.render(order, tmp, tick)
+                tick(99)
+                tmp.replace(tmp.with_suffix(".wav"))
+            finally:
+                tmp.unlink(missing_ok=True)
+        else:
+            self.studio.cache.pop(key, None)
+            if order.action == "install":
+                install(root, key, tick)
+            elif order.action == "remove":
+                for name, digest in MODELS[key].files.items():
+                    from catalog import valid
+
+                    if valid(root / name, digest):
+                        (root / name).unlink()
+        job.progress = 100
+        job.state = "done"
+
+
+def create(root, token, models=None):
+    app = FastAPI(title="voiceJibon", version="0.1.0", docs_url=None, redoc_url=None)
+    worker = Worker(root, models or root / "models")
+
+    def authorized(headers):
+        return "origin" not in headers and secrets.compare_digest(
+            headers.get("authorization", "").encode(), b"Bearer " + token.encode()
+        )
+
+    @app.middleware("http")
+    async def authenticate(req: Request, call_next):
+        if not authorized(req.headers):
+            return JSONResponse({"detail": "Unauthorized"}, 401)
+        return await call_next(req)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(req, exc):
+        return JSONResponse({"detail": "Invalid parameters, consent or text."}, 422)
+
+    @app.get("/v1/health")
+    def health():
+        system = f"{platform.machine()}   •   {os.cpu_count()} logical cores   •   {psutil.virtual_memory().total / 2**30:.1f} GB RAM   •   {psutil.disk_usage(str(root)).free / 2**30:.1f} GB free"
+        return {
+            "device": system,
+            "models": [
+                {
+                    "id": k,
+                    "name": m.name,
+                    "license": m.license,
+                    "mb": m.mb,
+                    "installed": installed(worker.studio.root, k),
+                }
+                for k, m in MODELS.items()
+            ],
+        }
+
+    @app.post("/v1/jobs", status_code=202)
+    async def enqueue(order: Order) -> Job:
+        return worker.submit(order)
+
+    @app.get("/v1/jobs/{key}")
+    async def query(key: Id) -> Job:
+        if key not in worker.jobs:
+            raise HTTPException(404, "Unknown job")
+        return worker.jobs[key]
+
+    @app.delete("/v1/jobs/{key}")
+    async def cancel(key: Id) -> Job:
+        job = await query(key)
+        if job.state in ("running", "queued"):
+            worker.cancel.add(key)
+        return job
+
+    @app.get("/v1/audio/{key}")
+    def audio(key: Id):
+        path = worker.audio / (key + ".wav")
+        if not path.is_file() or path.is_symlink():
+            raise HTTPException(404)
+        return FileResponse(path, media_type="audio/wav")
+
+    @app.websocket("/v1/events/{key}")
+    async def events(ws: WebSocket, key: str):
+        if not authorized(ws.headers) or key not in worker.jobs:
+            return await ws.close(code=1008)
+        await ws.accept()
+        job = worker.jobs[key]
+        while True:
+            await ws.send_json(job.model_dump())
+            if job.state not in ("queued", "running"):
+                return await ws.close()
+            await asyncio.sleep(0.25)
+
+    return app
+
+
+if __name__ == "__main__":
+    token = sys.stdin.readline().strip()
+    if len(token) < 32:
+        sys.exit(1)
+    root = Path(os.environ["LOCALAPPDATA"]) / "voiceJibon"
+    app = create(root, token)
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    sock.listen()
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app, access_log=False, log_level="critical", ws="websockets-sansio"
+        )
+    )
+
+    def monitor():
+        sys.stdin.read()
+        server.should_exit = True
+
+    threading.Thread(target=monitor, daemon=True).start()
+    print(sock.getsockname()[1], flush=True)
+    server.run(sockets=[sock])

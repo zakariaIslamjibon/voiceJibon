@@ -1,0 +1,19 @@
+# Security and distribution review
+
+Review date 2026-12-20. See [threat boundaries](../SECURITY.md), [third-party notices](../THIRD_PARTY_NOTICES.md) and [compatibility evidence](HARDWARE_COMPATIBILITY.md). This is a maintainer review, without external certification.
+
+## Controls and test evidence
+
+- Session-only loopback authorization, invalid requests, missing packs, model hash failures, cancellation and startup were exercised. The server token is passed through a pipe. Browser access and unauthenticated requests are outside the intended use.
+- The desktop tests cover path validation, document parsing, preserving an existing destination after failure, database migration, mix timing, effects and four audio formats. Arbitrary media and third-party runtimes remain a parser risk. The child runs with user permissions.
+- NuGet reported no known vulnerabilities for the restored graph. The Python audit found no known issues for indexed versions but skipped the CPU-specific Torch wheel. A second check of the indexed base Torch version reported no known advisories. Advisory lookup cannot establish binary integrity. Windows and FFmpeg native components need separate review.
+- The portable build excludes model weights. The ZIP is checked for unexpected payload extensions and CRC failures. Local user data is unencrypted. Restrict access to the Windows account and backup directory.
+- Review all staged names and the entire reachable release history, scan for secrets with redacted output and manually inspect images and notices before each push. Do not publish development history containing private material.
+
+## Release gates
+
+Publish original source under AGPL-3.0-only. Use a clean archive tied to a known commit and generate SHA-256 digests. Source previews may include the dependency inventory for a local build. Verify GitHub asset digests against local hashes. A checksum does not establish publisher identity. Never mark an unsigned build as signed.
+
+Keep executable packages local until all redistribution terms, native runtime notices and corresponding sources for copyleft components are addressed. Verify clean installation on a separate system, repair, upgrade, rollback, user data retention and uninstall. Configure a trusted Windows certificate and validate timestamped signatures before enabling automated installation. The current release check displays metadata only.
+
+The Windows workflow tests source on push and pull request. Run it manually for package checks. Only evidence files are uploaded by that job. For future reviewed preview tags at main, use the source workflow to create a draft with provenance where supported. Check the tag, CI, evidence and release notes before publishing. No workflow is authorized to upload models or third-party runtime binaries.

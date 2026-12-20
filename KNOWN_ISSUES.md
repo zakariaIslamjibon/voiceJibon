@@ -1,0 +1,9 @@
+# Known limitations
+
+* Only one Windows 11 computer is qualified for this preview. High contrast, Narrator, other DPIs, a physical microphone and clean-machine deployment require testing.
+* The single-voice engines switch across scripts. English prosody, Bengali pronunciations, voice likeness and recognition accuracy need independent listening and benchmark data. MMS use is noncommercial.
+* Experimental decoder tuning requires a reference and updates 224 weights. Professional voice training, training dataset management and speaker quality certification remain open.
+* Clips are mono. Timeline and book workflows are limited. Dubbing can drift and only produces audio. No streaming synthesis or GPU inference is provided.
+* Music generation, prompt sound effects, visual media generation, avatars, full performance control, visual automation, AI Producer, conversational agents and shared workspaces are missing. See docs/FEATURE_GAP_ANALYSIS.md.
+* Release checks display metadata only. Binary redistribution, signatures, repair, rollback and upgrades remain unqualified. Local workspace data is unencrypted.
+* FastAPI's test client reports an HTTP client deprecation warning. The CPU Torch build needs separate vulnerability monitoring.

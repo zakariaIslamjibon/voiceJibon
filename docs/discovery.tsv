@@ -1,0 +1,22 @@
+Advertising	Ad audio from a brief	overview/capabilities/ads-engine	creative brief	ad render	Mix narration and licensed music manually	Need creative planning, rights checks and duration control
+Audio publishing	Embedded narration player	eleven-creative/audio-tools/audio-native	article	web player	Export an audio file	Need a secure player and a publishing target
+Provenance	Synthetic speech detector	eleven-creative/audio-tools/audio-detector	audio clip	confidence estimate	Retain generation history	Need a calibrated detector and false-positive evaluation
+Music	Music marketplace	overview/capabilities/music/marketplace	catalog query	licensed track	Import authorized local audio	No rights exchange or hosted catalog
+Music	Music fine-tuning	api-reference/music/finetunes/get	licensed music	adapter	Use locally licensed material	Need cleared music weights and training data
+Voices	Voice remixing	overview/capabilities/voice-remixing	voice and prompt	voice variation	Try effects on a consented sample	No text-conditioned voice editor
+Recognition	Forced alignment	api-reference/forced-alignment/create	recording and known script	word timings	Correct Whisper segment times	Need an alignment model and boundary metrics
+Translation	Live translation	api-reference/realtime-translation/v-1-translation-realtime	stream	translated stream	Translate recorded audio into English	Need streaming translation and latency tests
+Deployment	Private infrastructure	overview/capabilities/private-deployment	deployment rules	isolated service	Run on a local PC	No enterprise packaging or policy controls
+Agents	Telephone receptionist	reception-ai/overview	call and policy	conversation	No equivalent	Need call transport, model and consent controls
+Agents	Appointment scheduling	reception-ai/scheduling/overview	availability	booking	Use a separate calendar	Need scoped calendar access and conflict checks
+Agents	WhatsApp integration	eleven-agents/whatsapp	message	reply	No equivalent	Requires external provider and authorization
+Agents	Agent regression tests	eleven-agents/customization/agent-testing	scenarios	results	No equivalent	Need conversation runtime and evaluation harness
+Agents	Conversation redaction	eleven-agents/customization/privacy/conversation-history-redaction	transcript	sanitized text	Edit captions manually	Need entity detection and redaction tests
+Agents	Agent transfer	eleven-agents/customization/tools/system-tools/agent-transfer	conversation	new handler	No equivalent	Need handoff policy and session routing
+Agents	Website widget	eleven-agents/customization/widget	configuration	chat surface	No equivalent	Need web surface and origin controls
+Integration	Model Context Protocol	eleven-creative/mcp	tool request	tool result	Use the internal job protocol	Need tool schemas, permissions and sandboxing
+Administration	Single sign-on	overview/administration/workspaces/sso	identity assertion	session	Use a Windows account	Need a trusted identity provider
+Administration	SCIM provisioning	overview/administration/workspaces/sso/scim	identity change	membership	Single-user operation	Need directory lifecycle support
+Speech	Advanced speech model controls	overview/capabilities/text-to-speech/eleven-v4	script and directions	expressive speech	Change pacing in the speech editor	Need independent expressive multilingual weights
+Developer	Multiple socket contexts	eleven-api/guides/how-to/websockets/multi-context-web-socket	independent streams	interleaved frames	Submit queued jobs	Need context isolation and backpressure
+Privacy	Zero retention option	eleven-api/resources/zero-retention-mode	retention policy	ephemeral results	Delete local copies manually	Need ephemeral processing and verified cleanup

@@ -1,0 +1,2 @@
+# Community standards
+Be respectful, explain technical disagreements with evidence and welcome newcomers. Harassment, impersonation, doxxing and unauthorized use of personal voices are unacceptable. Do not post private media in issue reports. Contact the maintainer privately with safety concerns. Maintainers can remove abusive material and restrict participation. Decisions should be proportionate and open to review.

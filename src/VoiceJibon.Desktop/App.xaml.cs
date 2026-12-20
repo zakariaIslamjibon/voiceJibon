@@ -1,0 +1,26 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.UI.Xaml;
+using Serilog;
+
+namespace VoiceJibon;
+
+public partial class App : Application
+{
+    private Window? window;
+    private IHost? host;
+    internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "voiceJibon");
+    public App() { InitializeComponent(); }
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        Directory.CreateDirectory(Root);
+        Log.Logger = new LoggerConfiguration().WriteTo.File(Path.Combine(Root, "diagnostics.log"), fileSizeLimitBytes: 1_000_000, rollOnFileSizeLimit: true, retainedFileCountLimit: 3).CreateLogger();
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("Fatal {Kind} {Stack}", e.ExceptionObject.GetType().Name, (e.ExceptionObject as Exception)?.StackTrace);
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+        builder.Services.AddSingleton<Library>().AddSingleton<Engine>().AddSingleton<MainWindow>();
+        host = builder.Build();
+        window = host.Services.GetRequiredService<MainWindow>();
+        window.Closed += (_, _) => { host.Dispose(); Log.CloseAndFlush(); };
+        window.Activate();
+    }
+}

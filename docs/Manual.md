@@ -1,0 +1,35 @@
+# voiceJibon user guide
+
+## Install and launch
+Use Windows 11 x64. Run the per-user MSI or extract the entire portable ZIP into a short local path and open voiceJibon.exe. Do not run from inside the archive. This preview is unsigned. Verify the file hash and origin before launching. The release is intended for evaluation. The desktop package includes .NET, Windows App SDK, CPython and FFmpeg. No system Python or account is needed. Allow roughly 1 GB for the unpacked app plus space for models and projects.
+
+## First session
+1. Wait for **Local engine ready**. Open **AI models**. Choose **Download** next to LJ Speech (64 MB). The application verifies SHA-256 before loading and creates a short test clip after installation.
+2. For Bengali, confirm noncommercial use and install MMS (115 MB). Use **Auto** for text with English and Bengali words. Voices can change between languages. Bengali numbers are read digit by digit. Listen carefully to dates and names.
+3. Add OpenVoice V2 (132 MB) for tone transfer and Whisper Tiny (33 MB) for recognition. These are independent downloads. After installation, speech processing runs locally. Offline users can copy the exact files named in [the catalog](https://github.com/zakariaIslamjibon/voiceJibon/blob/main/ai-engine/catalog.py) to the offline model folder and select **Refresh**. Renamed or altered files will fail verification.
+4. Use **Settings** for hardware information, theme, pinned tool and pronunciation replacements. Enter one literal replacement per line, e.g. VJ=voice Jibon. The left waveform toggles the navigation rail. Ctrl+K searches tools and project titles.
+
+## Narration
+Open **Create speech**, enter “The ferry leaves at dawn.” and use Ctrl+Enter. Select a passage to render just that part. Expand **Speech settings** for English speed, pauses and paragraph batch generation. The last draft is saved locally. Choose Play, Pause, Stop or seek with the slider. Export WAV, MP3, FLAC or OGG from the player. The internal signal is mono at 22,050 Hz. Projects lists local copies. Deleting a copy does not remove exports or the current draft.
+
+## Personal voices
+Obtain explicit permission before recording, cloning or training. Do not impersonate people or misrepresent synthetic audio. In **My voices** record or import a clear 8–25 second spoken sample. Confirm permission. Avoid music, silence and clipping. Save and open the reference, then render a new script. This is zero-shot tone transfer. The first 25 seconds condition OpenVoice. It may not match accent, pitch or identity. For speech-to-speech, open source audio in Studio and select the target reference.
+
+**Experimental fine-tuning** appears when OpenVoice and a reference are available. It updates only 224 decoder parameters with a spectral reconstruction objective. Choose a reference, epoch count and learning rate. Each completed epoch saves one replacement checkpoint. Cancellation keeps the last completed epoch. Resume continues from those weights. Enable the checkpoint to compare it with zero-shot generation using the same sentence. Exported weights require the matching base model and reference. This is not a full professional speaker model. Validation loss does not measure speaker similarity.
+
+## Edit and assemble
+* Import or drop a local file. Studio extracts audio from supported video containers. Set start, end, gain and fades. Adjust pitch and speed, choose an effect or a cleanup filter, then render a new copy. Use Undo or Redo during the current session. Choose a second clip to append or mix.
+* Timeline stores one local arrangement. Add tracks from Projects. Set offsets in seconds, level, solo or mute. Lower levels before mixing to avoid clipping. Render the mix to create a project. Removing a source in Projects can make it unavailable to the arrangement.
+* Audiobooks stores one working book. Add chapters or import TXT, DOCX or EPUB. Only readable document text is imported, with a 64 MiB expansion budget for archived documents. Assign each chapter a voice and language. Render and preview a chapter or assemble the book. Previously rendered unchanged chapters can be reused. Export through the player.
+* Open a clip, then **Tools → Transcribe**. Set a language or choose automatic detection. Translation targets English. Search or edit subtitles and export JSON, TXT, SRT or VTT. Dubbing uses edited text, assigned profiles and estimated cue times. It can shorten long cues and introduce drift. It produces audio only. No lip sync or background separation is performed.
+
+## Updates
+Use Settings → Check GitHub releases for a manual check. Choose whether to include previews. This requests public release metadata only. Automatic installation is unavailable. Verify a new package and back up local data before installing.
+
+## Privacy and recovery
+Settings opens the data folder under %LOCALAPPDATA%\\voiceJibon. Close all copies before backing up or restoring the entire folder. Keep library.db, audio and models together. Back up the current folder separately before restoring a trusted copy. Voice files, drafts and transcripts are unencrypted. Avoid cloud-synced destinations for private exports. Uninstalling the MSI should leave this folder intact.
+
+If a model fails verification, check space and connectivity, then retry. If the engine exits, use **AI models → Refresh**. Missing files after moving the executable usually require extracting the full package. Check microphone permissions and the selected Windows audio devices. Export diagnostics from Settings. Do not share recordings, databases or checkpoints in issue reports.
+
+## Scope
+Music and sound generation, image and video synthesis, avatars, visual automation, AI Producer, conversational agents and collaboration are development targets. No installed engine currently provides these workflows. See the feature matrix for precise gaps.

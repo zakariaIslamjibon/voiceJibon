@@ -1,0 +1,311 @@
+"""Rebuild the clean-room coverage ledger from public documentation metadata."""
+
+import hashlib
+import json
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+base = "https://elevenlabs.io/docs/"
+today = date.today().isoformat()
+docs = Path("docs")
+scope = json.loads((docs / "scope.json").read_text())
+families = """Speech|overview/capabilities/text-to-speech|script|narration|Create speech|Piper, MMS|English or noncommercial Bengali, no emotional conditioning
+Voices|overview/capabilities/voices|authorized sample|profile|My voices|OpenVoice V2|Reference timbre only, similarity needs listening tests
+Training|eleven-creative/voices/voice-cloning/professional-voice-cloning|consented recording|checkpoint|My voices|OpenVoice V2|224 parameters, no full speaker retraining
+Audio processing|overview/capabilities/voice-changer|local recording|edited audio|Studio|FFmpeg, OpenVoice V2|Mono offline output
+Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny|Segment accuracy varies, no speaker model
+Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS|English translation, audio export, drift possible
+Music|overview/capabilities/music|brief and duration|music track|Create|Undecided|Need cleared music weights and memory benchmark
+Effects|overview/capabilities/sound-effects|description and duration|sound clip|Create|Undecided|Need licensed prompt-to-audio inference
+Images|overview/capabilities/image-video|prompt or image|image asset|Create|Undecided|Need safe compatible image pipeline
+Video|overview/capabilities/image-video|prompt or frames|video asset|Create|Undecided|Need video generation backend and memory profile
+Avatars|overview/capabilities/image-video/avatars|authorized identity and speech|animated video|Create|Undecided|Need consent controls and verified animation model
+Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|One arrangement, mono audio only
+Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS|One book, plain text and chapter voices
+Performance|overview/capabilities/voice-changer|performance recording|converted speech|Studio|OpenVoice V2|No explicit performance controller
+Flows|eleven-creative/products/flows|typed graph|workflow results|Automation|Undecided|Need graph editor, execution isolation and caching
+Producer|eleven-creative/overview|creative brief|project plan|Automation|Undecided|Local planning model and safe tools absent
+Agents|eleven-agents/overview|agent definition|conversation|Automation|Undecided|No local conversational runtime or telephony
+Library|overview/administration/assets|local files|saved asset|Projects|SQLite|Local audio entries only
+Developer|api-reference/introduction|authenticated request|job or resource|Local API|FastAPI|Session token and loopback only
+Workspace|overview/administration/workspaces/overview|workspace settings|policy or membership|Settings|Undecided|Single Windows account""".splitlines()
+# IDs refer to stable ordered scope.json entries, independent of vendor endpoint counts.
+partial = {
+    8: [
+        1,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        13,
+        14,
+        15,
+        22,
+        23,
+        25,
+        26,
+        27,
+        28,
+        31,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+    ],
+    9: [1, 3, 4, 6, 9, 10, 12, 14, 17, 18, 21],
+    10: [1, 2, 7, 9, 10, 11, 13, 16, 17, 18, 22, 25, 26, 28, 29, 30, 31, 32, 33, 37],
+    11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
+    12: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 18, 19, 20, 21],
+    13: [1, 6, 7, 9, 10, 11, 15, 16, 18, 19, 20, 22],
+    19: [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        28,
+        29,
+        30,
+        32,
+        33,
+        35,
+        36,
+        37,
+        38,
+        40,
+        41,
+        42,
+        43,
+    ],
+    20: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 15, 20, 21],
+    21: [1, 2, 4],
+    25: [1, 2, 4, 9, 12, 13, 14, 16, 17, 20, 22, 24],
+    26: [1, 2, 3, 4, 8, 10, 11, 12, 13, 15, 18],
+}
+verified = {
+    "08.06": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",
+    "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
+    "10.22": "Hardware.Detect and Settings inspection on GTX 1650",
+    "12.03": "Tools on English test clip • docs/screenshots/transcript.jpg and test_real",
+    "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
+    "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
+    "26.12": "test_real • cancelled long speech, no completed file",
+}
+licenses = {
+    "Piper": "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review",
+    "MMS": "CC BY-NC 4.0",
+    "OpenVoice": "MIT",
+    "Whisper": "MIT",
+}
+rows = []
+for i, f in enumerate(families, 8):
+    family, slug, source, result, place, models, limit = f.split("|")
+    for n, name in enumerate(scope[str(i)], 1):
+        ident = f"{i:02}.{n:02}"
+        status = (
+            "Verified"
+            if ident in verified
+            else "Partially supported"
+            if n in partial.get(i, [])
+            else "Not started"
+        )
+        present = status != "Not started"
+        rows.append(
+            {
+                "id": "VJ-" + ident,
+                "category": family,
+                "name": name,
+                "reference": base + slug,
+                "verificationDate": today,
+                "referenceScope": "Related public category, not proof of an exact commercial feature",
+                "description": f"{name} within {family.lower()}",
+                "input": source,
+                "output": result,
+                "workflow": (place if present else "Proposed " + place) + " → " + name,
+                "options": "See Manual.md for currently exposed controls"
+                if present
+                else "Not defined",
+                "strategy": f"Extend {place} with a separately tested {name.lower()} workflow"
+                if status != "Verified"
+                else "Maintain regression coverage",
+                "models": models,
+                "dependencies": "WinUI, local engine or media service"
+                if present
+                else "Selection pending",
+                "hardware": "x64 CPU evaluation" if present else "Not qualified",
+                "sourceLicense": "AGPL-3.0-only for original code",
+                "weightLicense": [v for k, v in licenses.items() if k in models]
+                or ["Not applicable or not selected"],
+                "status": status,
+                "testCoverage": "Named evidence"
+                if ident in verified
+                else "Acceptance suite outstanding",
+                "evidence": verified.get(
+                    ident,
+                    "Partial path in " + place + " • see Manual.md"
+                    if present
+                    else "None",
+                ),
+                "limitations": limit,
+                "blockers": "None for the tested scope"
+                if ident in verified
+                else limit + " • verify " + name.lower(),
+            }
+        )
+for n, line in enumerate(
+    (docs / "discovery.tsv").read_text(encoding="utf8").splitlines(), 1
+):
+    family, name, slug, source, result, alternative, blocker = line.split("\t")
+    rows.append(
+        {
+            "id": f"VJ-28.{n:02}",
+            "category": family,
+            "name": name,
+            "reference": base + slug,
+            "verificationDate": today,
+            "description": f"{name} from {source}",
+            "input": source,
+            "output": result,
+            "workflow": f"{source} → {result}",
+            "options": "Review pending",
+            "strategy": blocker,
+            "models": "Unselected",
+            "dependencies": blocker,
+            "hardware": "Unqualified",
+            "sourceLicense": "AGPL-3.0-only for original code",
+            "weightLicense": "No weights selected",
+            "status": "Researching",
+            "testCoverage": "None",
+            "evidence": "Index entry only",
+            "limitations": blocker,
+            "blockers": blocker,
+            "alternative": alternative,
+        }
+    )
+assert len({r["id"] for r in rows}) == len(rows)
+for r in rows:
+    if r["status"] == "Verified":
+        print(r["id"], r["name"])
+counts = Counter(r["status"] for r in rows)
+# Keep protocol operations distinct from the user workflow denominator.
+operations = {}
+schemas = [
+    Path(".local") / (i + ".json")
+    for i in [
+        "openapi-api-reference",
+        "openapi-api-reference-2",
+        "asyncapi-api-reference",
+        "asyncapi-api-reference-2",
+        "asyncapi-elevenagents",
+    ]
+]
+for path in schemas:
+    spec = json.loads(path.read_text(encoding="utf8"))
+    for endpoint, methods in spec.get("paths", spec.get("channels", {})).items():
+        for method, detail in methods.items():
+            if method not in [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete",
+                "publish",
+                "subscribe",
+                "head",
+                "options",
+            ]:
+                continue
+            key = method.upper() + " " + endpoint
+            args = detail.get("parameters", [])
+            opts = [
+                a["name"]
+                for a in args
+                if "name" in a
+                and a["name"].lower() not in ("xi-api-key", "authorization")
+            ]
+            required = [a["name"] for a in args if a.get("required") and "name" in a]
+            formats = detail.get("requestBody", {}).get("content", {})
+            for content in formats.values():
+                schema = content.get("schema", {})
+                if "$ref" in schema:
+                    schema = spec["components"]["schemas"].get(
+                        schema["$ref"].split("/")[-1], {}
+                    )
+                opts.extend(schema.get("properties", {}))
+                required.extend(schema.get("required", []))
+            out = [
+                v
+                for k, a in detail.get("responses", {}).items()
+                if k.startswith("2")
+                for v in a.get("content", {})
+            ]
+            if key not in operations:
+                operations[key] = {
+                    "id": "API-" + hashlib.sha256(key.encode()).hexdigest()[:12],
+                    "category": detail.get("tags", ["WebSocket"])[0],
+                    "name": key,
+                    "reference": base + path.stem.replace("-", "/", 1) + ".json",
+                    "verificationDate": today,
+                    "input": sorted(set(required)),
+                    "formats": list(formats),
+                    "options": sorted(set(opts)),
+                    "output": sorted(set(out)),
+                    "status": "Researching",
+                    "description": "Public protocol operation indexed by method and resource. Empty fields require schema review.",
+                    "workflow": "Compare request and response with a local task",
+                    "strategy": "Evaluate semantics without duplicating hosted infrastructure",
+                    "models": "Unassessed",
+                    "dependencies": "Protocol mapping pending",
+                    "hardware": "Unassessed",
+                    "sourceLicense": "No third-party code imported",
+                    "weightLicense": "Unassessed",
+                    "testCoverage": "None",
+                    "evidence": "Public schema only",
+                    "limitations": "No wire compatibility claim",
+                    "blockers": "Per-operation acceptance tests",
+                }
+audit = {
+    "date": today,
+    "groups": len({r["category"] for r in rows}),
+    "counts": counts,
+    "workflows": rows,
+    "protocolOperations": list(operations.values()),
+}
+(docs / "FEATURE_PARITY_MATRIX.json").write_text(
+    json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+)
+summary = f"{len(rows)} workflow requirements in {audit['groups']} categories. {counts['Verified']} verified for the stated local scope ({100 * counts['Verified'] / len(rows):.2f}%), {counts['Partially supported']} partial and {counts['Not started']} not started. {counts['Researching']} additional workflows under research are included in the denominator. {len(operations)} distinct documented protocol operations are indexed separately."
+print(summary)
+md = [
+    "# Workflow coverage",
+    today,
+    summary,
+    "This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.",
+    "| ID | Category | Workflow | Local status | Evidence or gap |",
+    "|---|---|---|---|---|",
+]
+for r in rows:
+    md.append(
+        f"| {r['id']} | {r['category']} | [{r['name']}]({r['reference']}) | {r['status']} | {r['evidence'] if r['status'] == 'Verified' else r['limitations']} |"
+    )
+(docs / "FEATURE_PARITY_MATRIX.md").write_text(
+    "\n\n".join(md[:4]) + "\n\n" + "\n".join(md[4:]) + "\n", encoding="utf8"
+)

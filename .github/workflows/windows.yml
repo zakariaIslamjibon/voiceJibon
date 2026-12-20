@@ -1,0 +1,49 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: astral-sh/setup-uv@v7
+      - run: ./scripts/Bootstrap.ps1
+      - run: .venv/Scripts/ruff check ai-engine scripts installer
+      - run: .venv/Scripts/python -m pytest ai-engine -q
+      - run: dotnet build VoiceJibon.sln -c Release --no-restore
+      - run: dotnet test tests/VoiceJibon.Tests -c Release --no-restore
+      - name: Check dependency advisories
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet list VoiceJibon.sln package --vulnerable --include-transitive --format json | Out-File audit.json
+          $report = Get-Content -Raw audit.json | ConvertFrom-Json
+          if ($report.projects.frameworks.topLevelPackages.vulnerabilities -or $report.projects.frameworks.transitivePackages.vulnerabilities) { throw "NuGet advisories found" }
+          .venv/Scripts/pip-audit --no-deps --disable-pip -r ai-engine/requirements-dev.txt
+      - name: Build and verify unsigned Windows packages
+        if: github.event_name == 'workflow_dispatch'
+        run: ./scripts/Package.ps1
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: package-evidence
+          path: |
+            artifacts/SHA256SUMS.txt
+            artifacts/release.json
+            artifacts/portable/sbom.cdx.json
+          if-no-files-found: error

@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace VoiceJibon;
+
+public class Item
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Kind { get; set; } = "speech";
+    public string Title { get; set; } = "";
+    public string Script { get; set; } = "";
+    public string Voice { get; set; } = "";
+    public DateTime Created { get; set; } = DateTime.UtcNow;
+    public string FileName => Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
+}
+public record Preference(string Key, string Value);
+[DbContext(typeof(Library)), Migration("20261220000100_Library")]
+public class Initial : Migration
+{
+    protected override void Up(MigrationBuilder b) => b.Sql("""
+    CREATE TABLE Items (Id TEXT PRIMARY KEY, Kind TEXT NOT NULL, Title TEXT NOT NULL, Script TEXT NOT NULL, Voice TEXT NOT NULL, Created TEXT NOT NULL);
+    CREATE INDEX IX_Items_Kind_Created ON Items(Kind,Created);
+    CREATE TABLE Preferences (Key TEXT PRIMARY KEY, Value TEXT NOT NULL);
+    """);
+    protected override void Down(MigrationBuilder b) => b.Sql("DROP TABLE Items; DROP TABLE Preferences;");
+}
+public class Library : DbContext
+{
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<Preference> Preferences => Set<Preference>();
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<Preference>().HasKey(p => p.Key);
+        b.Entity<Item>().HasIndex(i => new { i.Kind, i.Created });
+    }
+    protected override void OnConfiguring(DbContextOptionsBuilder options) =>
+        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = Path.Combine(App.Root, "library.db") }.ToString());
+    public string Get(string key, string fallback = "") => Preferences.Find(key)?.Value ?? fallback;
+    public void Put(string key, string value)
+    {
+        var p = Preferences.Find(key);
+        if (p == null) Preferences.Add(new(key, value));
+        else Entry(p).Property(x => x.Value).CurrentValue = value;
+        SaveChanges();
+    }
+}
+public partial class Session : ObservableObject
+{
+    [ObservableProperty] public partial string Status { get; set; } = "Starting engine…";
+    [ObservableProperty] public partial string Draft { get; set; } = "";
+    [ObservableProperty] public partial string Voice { get; set; } = "en";
+    [ObservableProperty] public partial double Speed { get; set; } = 1;
+}
+

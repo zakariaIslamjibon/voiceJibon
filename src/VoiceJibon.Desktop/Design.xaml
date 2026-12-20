@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary.ThemeDictionaries>
+<ResourceDictionary x:Key="Light">
+<SolidColorBrush x:Key="Paper" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="Rail" Color="#F7F7F8"/>
+<SolidColorBrush x:Key="Ink" Color="#171717"/>
+<SolidColorBrush x:Key="Hint" Color="#616166"/>
+<SolidColorBrush x:Key="Line" Color="#E4E4E6"/>
+<SolidColorBrush x:Key="Active" Color="#EAEAEC"/>
+</ResourceDictionary>
+<ResourceDictionary x:Key="Default">
+<SolidColorBrush x:Key="Paper" Color="#141414"/>
+<SolidColorBrush x:Key="Rail" Color="#1C1C1C"/>
+<SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
+<SolidColorBrush x:Key="Hint" Color="#B4B4BA"/>
+<SolidColorBrush x:Key="Line" Color="#353537"/>
+<SolidColorBrush x:Key="Active" Color="#303032"/>
+</ResourceDictionary>
+<ResourceDictionary x:Key="HighContrast">
+<SolidColorBrush x:Key="Paper" Color="White"/>
+<SolidColorBrush x:Key="Rail" Color="White"/>
+<SolidColorBrush x:Key="Ink" Color="Black"/>
+<SolidColorBrush x:Key="Hint" Color="Black"/>
+<SolidColorBrush x:Key="Line" Color="Black"/>
+<SolidColorBrush x:Key="Active" Color="Yellow"/>
+</ResourceDictionary>
+</ResourceDictionary.ThemeDictionaries>
+<Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
+<Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
+<Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource SubtleButtonStyle}"><Setter Property="Background" Value="{ThemeResource Active}"/></Style>
+<Style TargetType="Path" x:Key="Wave"><Setter Property="Stroke" Value="{ThemeResource Ink}"/></Style>
+<Style TargetType="Border" x:Key="TopLine"><Setter Property="BorderBrush" Value="{ThemeResource Line}"/></Style>
+<Style TargetType="Button" x:Key="Action" BasedOn="{StaticResource DefaultButtonStyle}">
+<Setter Property="Background" Value="{ThemeResource Ink}"/><Setter Property="Foreground" Value="{ThemeResource Paper}"/><Setter Property="Padding" Value="19,11"/><Setter Property="CornerRadius" Value="8"/><Setter Property="FontWeight" Value="SemiBold"/>
+</Style>
+<Style TargetType="Border" x:Key="Panel">
+<Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/><Setter Property="BorderBrush" Value="{ThemeResource Line}"/><Setter Property="Padding" Value="22"/>
+</Style>
+</ResourceDictionary>
