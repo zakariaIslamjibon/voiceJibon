@@ -5,9 +5,9 @@
 
 **Your Voice. Your Freedom.**
 
-A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narration, work with authorized voices, transcribe recordings and mix clips without an account or speech API. The app uses native WinUI 3 controls, an English interface and an isolated CPU inference service.
+A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narration, work with authorized voices, transcribe recordings and mix clips without an account or speech API. The app uses native WinUI 3 controls, an English interface and a local inference service with optional GPU support.
 
-**0.1.0 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
+**0.2.0 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
 
 ![The speech editor and locally generated waveform](docs/screenshots/speech-dark.jpg)
 
@@ -39,7 +39,7 @@ The development branch also includes a [Python client and CLI](docs/Python.md) f
 
 ## Compatibility and support
 
-Tested on Windows 11 Pro x64, Ryzen 5 2600, 24 GB RAM and a GTX 1650. This build uses the CPU. Allow about 1 GB for the app plus models and working audio. Other hardware is unqualified. If the engine stops, use **AI models → Refresh**. If the app fails at launch, verify that voiceJibon.pri and all three XBF files are next to the executable.
+Tested on Windows 11 Pro x64, Ryzen 5 2600, 24 GB RAM and a GTX 1650. CPU is the default. [Optional acceleration](docs/Acceleration.md) uses DirectML for supported speech operations and CUDA for fine-tuning on compatible NVIDIA systems. Allow about 1 GB for the app plus models and working audio. Other hardware is unqualified. If the engine stops, use **AI models → Refresh**. If the app fails at launch, verify that voiceJibon.pri and all three XBF files are next to the executable.
 
 The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) includes media generation, visual automation and conversational tools. These are goals. The current preview has no hosted service dependency or proprietary model integration. This independent project is not affiliated with ElevenLabs.
 

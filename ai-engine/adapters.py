@@ -3,21 +3,14 @@ import re
 import unicodedata
 
 import numpy as np
-import onnxruntime as ort
 import soundfile as sf
+from accelerator import Session
 from catalog import EN, Problem, installed
-from piper_tts import PiperVoice, SynthesisConfig
+from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
 
 
-def session(path):
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 4
-    opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    return ort.InferenceSession(
-        path if isinstance(path, bytes) else str(path),
-        opts,
-        providers=["CPUExecutionProvider"],
-    )
+def session(path, *, allow_gpu=True):
+    return Session(path, allow_gpu=allow_gpu)
 
 
 def chunks(text, voice):
@@ -61,7 +54,10 @@ def resample(y, rate):
 
 class English:
     def __init__(self, root):
-        self.voice = PiperVoice.load(root / EN)
+        config = json.loads((root / (EN + ".json")).read_text(encoding="utf8"))
+        self.voice = PiperVoice(
+            config=PiperConfig.from_dict(config), session=session(root / EN)
+        )
 
     def render(self, text, speed):
         for a in self.voice.synthesize(text, SynthesisConfig(length_scale=1 / speed)):
@@ -98,7 +94,8 @@ def spectrum(audio):
 
 class Tone:
     def __init__(self, root):
-        self.encoder = session(root / "tone_encoder.onnx")
+        # Repeated variable-length embeddings can crash the native DML encoder.
+        self.encoder = session(root / "tone_encoder.onnx", allow_gpu=False)
         self.converter = session(root / "tone_converter.onnx")
 
     def embedding(self, spec):
@@ -151,7 +148,9 @@ class Studio:
         if req.trained:
             from training import adapted
 
-            converter, target = adapted(self.root, path.parent / (req.profile + ".safetensors"))
+            converter, target = adapted(
+                self.root, path.parent / (req.profile + ".safetensors")
+            )
         if tone and target is None:
             target = tone.reference(path.parent / (req.profile + ".wav"))
         count = 0

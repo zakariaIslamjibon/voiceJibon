@@ -2,7 +2,7 @@
 
 2026-12-20
 
-489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 179 partial and 281 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 180 partial and 280 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -92,8 +92,8 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-10.19 | Training | [Automatic training recommendations](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
 | VJ-10.20 | Training | [Beginner training mode](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
 | VJ-10.21 | Training | [Advanced training mode](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
-| VJ-10.22 | Training | [GPU detection](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Verified | Hardware.Detect and Settings inspection on GTX 1650 |
-| VJ-10.23 | Training | [VRAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
+| VJ-10.22 | Training | [GPU detection](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Verified | Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md |
+| VJ-10.23 | Training | [VRAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart. |
 | VJ-10.24 | Training | [RAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
 | VJ-10.25 | Training | [Real training progress](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |
 | VJ-10.26 | Training | [Training loss visualization](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md |

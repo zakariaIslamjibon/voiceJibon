@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
+import accelerator
 import psutil
 import uvicorn
 from adapters import Studio
@@ -82,6 +83,7 @@ class Job(BaseModel):
     progress: int = 0
     error: str | None = None
     cues: list[dict] | None = None
+    acceleration: dict | None = None
     report: list[str] = Field(default_factory=list)
     metrics: list[dict] = Field(default_factory=list)
 
@@ -147,11 +149,23 @@ class Worker:
         if order.dataset:
             from speaker import train_speaker
 
-            train_speaker(self.studio, self.audio, order, job, tick)
+            if order.action == "inspect":
+                train_speaker(self.studio, self.audio, order, job, tick)
+            else:
+                accelerator.train_with_recovery(
+                    train_speaker, self.studio, self.audio, order, job, tick
+                )
         elif order.action == "train":
             from training import train
 
-            train(self.studio, self.audio / (order.profile + ".wav"), order, job, tick)
+            accelerator.train_with_recovery(
+                train,
+                self.studio,
+                self.audio / (order.profile + ".wav"),
+                order,
+                job,
+                tick,
+            )
         elif order.action == "transcribe":
             from recognition import recognize
 
@@ -180,12 +194,13 @@ class Worker:
 
                     if valid(root / name, digest):
                         (root / name).unlink()
+        job.acceleration = accelerator.status()
         job.progress = 100
         job.state = "done"
 
 
 def create(root, token, models=None):
-    app = FastAPI(title="voiceJibon", version="0.1.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="voiceJibon", version="0.2.0", docs_url=None, redoc_url=None)
     worker = Worker(root, models or root / "models")
 
     def authorized(headers):
@@ -208,6 +223,7 @@ def create(root, token, models=None):
         system = f"{platform.machine()}   •   {os.cpu_count()} logical cores   •   {psutil.virtual_memory().total / 2**30:.1f} GB RAM   •   {psutil.disk_usage(str(root)).free / 2**30:.1f} GB free"
         return {
             "device": system,
+            "acceleration": accelerator.status(),
             "models": [
                 {
                     "id": k,

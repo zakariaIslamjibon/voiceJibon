@@ -9,7 +9,7 @@ from pathlib import Path
 from packaging.requirements import Requirement
 
 assert sys.platform == "win32" and sys.version_info[:2] == (3, 12)
-root = Path("artifacts/portable/engine")
+root = Path("artifacts/v0.2.0/portable/engine")
 root.mkdir(parents=True, exist_ok=True)
 base = Path(sys.base_prefix)
 for name in [
@@ -103,3 +103,18 @@ shutil.copyfile(
     root.parent / "ffmpeg.exe",
 )
 print(sorted(seen))
+
+# Keep DirectML in a private directory so the CPU runtime is always available.
+dml = Path(".local/dml/onnxruntime")
+if dml.is_dir():
+    for source in dml.rglob("*"):
+        relative = source.relative_to(dml)
+        if (
+            source.is_file()
+            and not source.is_symlink()
+            and (len(relative.parts) == 1 or relative.parts[0] == "capi")
+            and source.suffix.lower() not in {".pyc", ".pdb", ".onnx"}
+        ):
+            target = root / "dml/onnxruntime" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)

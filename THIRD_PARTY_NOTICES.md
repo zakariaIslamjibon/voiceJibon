@@ -6,6 +6,10 @@ This preview is for local evaluation. The build inventory in sbom.cdx.json inclu
 * [FFmpeg](https://ffmpeg.org/legal.html) 9.0.2 essentials is supplied through imageio-ffmpeg from Gyan's builds. The wrapper's license does not cover all codecs. Review the actual configure flags, GPL obligations, codec patents and corresponding source before distribution.
 * Python, NumPy, FastAPI, Uvicorn, Pydantic, ONNX Runtime, PyTorch CPU and Whisper.cpp retain their upstream licenses and notices. Verify the CPython standalone build notices and full transitive inventory before external use.
 
+## Optional acceleration dependencies
+
+DirectML uses a separately pinned onnxruntime-directml wheel and Microsoft's native library. PyTorch CUDA builds use NVIDIA CUDA and cuDNN components. Review the bundled notices, [CUDA terms](https://docs.nvidia.com/cuda/eula/index.html), [cuDNN terms](https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html) and package licensing before redistribution. Runtime wheels and NVIDIA libraries are excluded from public source artifacts. The optional dependencies are recorded in scripts/DirectML.txt and scripts/Cuda.txt. The source preview does not grant redistribution rights to those products.
+
 ## Optional model downloads
 See ai-engine/catalog.py for SHA-256 pins and revision paths in the source tree. No weights are included. Do not infer speaker permissions from software licensing.
 

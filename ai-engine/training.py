@@ -35,11 +35,15 @@ def adapted(root, path):
 
 
 def train(studio, reference, order, job, tick):
+    import accelerator
     import onnx
+
+    device = accelerator.training_backend()
     import torch
     from adapters import session, spectrum
 
     torch.set_num_threads(4)
+    job.report = ["Weight updates  ·  " + accelerator.training_device]
     tone = studio.load("tone")
     g, weight = graph(studio.root)
     start = onnx.numpy_helper.to_array(weight).copy()
@@ -50,7 +54,7 @@ def train(studio, reference, order, job, tick):
             output, onnx.TensorProto.FLOAT, [1, 32, None]
         )
     )
-    activations = session(g.SerializeToString())
+    activations = session(g.SerializeToString(), allow_gpu=False)
     del g
     y, sr = sf.read(reference, frames=22050 * 30, dtype="float32")
     if sr != 22050 or y.ndim != 1:
@@ -67,7 +71,7 @@ def train(studio, reference, order, job, tick):
         )
     examples = []
     identity = tone.reference(reference)
-    windows = [torch.hann_window(n) for n in (256, 1024)]
+    windows = [torch.hann_window(n, device=device) for n in (256, 1024)]
 
     def features(wave):
         return [
@@ -91,11 +95,16 @@ def train(studio, reference, order, job, tick):
             "tau": np.zeros(1, np.float32),
         }
         hidden = activations.run([output], feed)[0]
-        examples.append((torch.from_numpy(hidden), features(torch.from_numpy(clip))))
+        examples.append(
+            (
+                torch.from_numpy(hidden).to(device),
+                features(torch.from_numpy(clip).to(device)),
+            )
+        )
     heldout = examples[::5]
     train_set = [e for i, e in enumerate(examples) if i % 5]
     path = reference.with_suffix(".safetensors")
-    base = torch.from_numpy(start)
+    base = torch.from_numpy(start).to(device)
     params = base.clone()
     offset = 0
     if order.resume:
@@ -104,7 +113,7 @@ def train(studio, reference, order, job, tick):
         state = read_state(path)
         if "speaker" in state:
             raise Problem("Choose multi-take training to resume this checkpoint.")
-        params = torch.from_numpy(state["weight"])
+        params = torch.from_numpy(state["weight"]).to(device)
         offset = int(state["epoch"].item())
     params.requires_grad_(True)
 
@@ -144,7 +153,7 @@ def train(studio, reference, order, job, tick):
         publish(
             path,
             {
-                "weight": params.detach().numpy(),
+                "weight": params.detach().cpu().numpy(),
                 "epoch": np.array([number]),
                 "validation": np.array([val]),
             },

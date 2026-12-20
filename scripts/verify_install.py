@@ -19,7 +19,7 @@ def check(condition, message):
 def validate(artifacts, installed):
     portable = artifacts / "portable"
     manifest = json.loads((artifacts / "release.json").read_text("utf8"))
-    expected = {f"voiceJibon-0.1.0-unsigned-x64.{ext}" for ext in ("msi", "zip")}
+    expected = {f"voiceJibon-0.2.0-unsigned-x64.{ext}" for ext in ("msi", "zip")}
     check({f["name"] for f in manifest["files"]} == expected, "Unexpected package")
     for entry in manifest["files"]:
         path = artifacts / entry["name"]
@@ -28,7 +28,7 @@ def validate(artifacts, installed):
             check(sha(stream) == entry["sha256"], "Package digest mismatch")
     files = {p.relative_to(portable) for p in portable.rglob("*") if p.is_file()}
     check(Path("voiceJibon.exe") in files, "Missing application")
-    with zipfile.ZipFile(artifacts / "voiceJibon-0.1.0-unsigned-x64.zip") as archive:
+    with zipfile.ZipFile(artifacts / "voiceJibon-0.2.0-unsigned-x64.zip") as archive:
         check(len(archive.namelist()) == len(files), "Unexpected ZIP contents")
         for name in sorted(files):
             target = installed / name
@@ -49,7 +49,7 @@ def validate(artifacts, installed):
 
 if __name__ == "__main__":
     count = validate(
-        Path("artifacts"), Path(os.environ["LOCALAPPDATA"]) / "Programs/voiceJibon"
+        Path("artifacts/v0.2.0"), Path(os.environ["LOCALAPPDATA"]) / "Programs/voiceJibon"
     )
     print(
         f"Verified both package digests and {count} installed, archived and portable files."

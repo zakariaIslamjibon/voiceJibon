@@ -1,7 +1,7 @@
 # Engineering decisions
 
 - Use native unpackaged WinUI 3 on Windows x64. Explicitly publish compiled XAML and PRI resources. Keep the SQLite workspace outside the per-user installation directory.
-- Run a private, isolated CPython child for ONNX, PyTorch and Whisper. Exchange a short-lived bearer token over pipes. CPU is the tested execution provider. No implicit remote fallback.
+- Run a private, isolated CPython child for ONNX, PyTorch and Whisper. Exchange a short-lived bearer token over pipes. Default to CPU. Allow opt-in DirectML for speech and OpenVoice conversion and a separate optional CUDA runtime for PyTorch updates. Keep the variable-length speaker encoder on CPU after a native failure during resumed training. No implicit remote fallback.
 - Separate model downloads from source distribution. Require verified hashes and explicit acceptance for noncommercial Bengali synthesis. Use only authorized reference recordings.
 - Keep the English interface separate from the language of input or generated media. Use the existing project waveform and wordmark. Use public product descriptions for functional research.
 - License original code under AGPL-3.0-only. Publish a source preview while native runtime redistribution, signing and upgrade tests remain open. Never install unverified updates.

@@ -1,12 +1,10 @@
-# voiceJibon 0.1.0-preview.1
+# voiceJibon 0.2.0-preview.1
 
-First public source preview by Zakaria Islam Jibon. This is a development release for Windows x64. The desktop interface is in English. CPU inference runs locally.
+Windows x64 source preview by Zakaria Islam Jibon. Includes the English WinUI application, Python engine, development tools and tests. CPU processing remains the default.
 
-- English and noncommercial Bengali narration, mixed script rendering and waveform playback
-- Authorized voice references, conversion and experimental 224-parameter OpenVoice adjustment
-- Whisper transcription, subtitle editing, audio-only dubbing, chapters, effects and mix export
-- Optional model manager, local projects, manual release lookup, build scripts and test suites
+- Select Bengali with translation disabled to use a dedicated local Zipformer pack. On three synthetic sentences, the recognizer returned Bengali script with 2 then 3 edits against 34 reference words. Auto and translation still rely on Whisper and may miss Bengali speech.
+- Train 22,816 OpenVoice decoder parameters on multiple consented takes with separate validation, resume, backup and cancellation. The base model is required. Human speaker likeness is unverified.
+- Enable optional DirectML speech processing and NVIDIA CUDA weight updates in Settings. Tested on a GTX 1650. Speaker embeddings and transcription stay on CPU.
+- Added an isolated Python client, command line and optional hardware regression checks.
 
-Build from source on Windows using docs/Development.md and follow docs/Manual.md for first run. The tested computer had 24 GB RAM and a Ryzen 5 2600. Model packs are downloaded separately. Check THIRD_PARTY_NOTICES.md before use.
-
-The dependency inventory describes a local build environment. No models, installer or portable runtime are included in this public release. Binary distribution review and trusted signing remain open. Professional voice training, visual generation, AI music and effects, autonomous agents and unattended updates are unavailable. See KNOWN_ISSUES.md and docs/FEATURE_PARITY_MATRIX.md. No proprietary quality or full feature equivalence is claimed.
+See docs/Development.md, docs/Manual.md, docs/Training.md, docs/Acceleration.md and THIRD_PARTY_NOTICES.md. Models and acceleration runtimes are separate downloads. MMS Bengali synthesis is for noncommercial use only. The local Windows builds are unsigned. No binaries, model weights, personal recordings or trained voices are distributed with this release. The attached inventory describes a local Windows build including development dependencies. Optional CUDA package pins are separate in scripts/Cuda.txt.

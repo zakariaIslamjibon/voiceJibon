@@ -13,7 +13,11 @@ import httpx
 
 with tempfile.TemporaryDirectory() as folder:
     data = Path(folder) / "voiceJibon"
-    models = Path(os.environ["LOCALAPPDATA"]) / "voiceJibon/models"
+    models = Path(
+        os.environ.get(
+            "VJ_MODELS", Path(os.environ["LOCALAPPDATA"]) / "voiceJibon/models"
+        )
+    )
     if models.exists():
         shutil.copytree(models, data / "models")
     for turn in range(2):
@@ -47,6 +51,17 @@ with tempfile.TemporaryDirectory() as folder:
                         time.sleep(0.2)
                     print(order.get("action", "speech"), job, flush=True)
                     assert job["state"] == "done"
+                    if order.get("language") == "bn":
+                        assert any(
+                            "অ" <= ch <= "হ"
+                            for cue in job["cues"]
+                            for ch in cue["text"]
+                        )
+                    if (
+                        order.get("action") == "train"
+                        and os.environ.get("VJ_CUDA_TESTS") == "1"
+                    ):
+                        assert job["acceleration"]["training"] == "CUDA"
                     if order.get("action", "speech") == "speech":
                         assert c.get("audio/" + job["id"]).content[:4] == b"RIFF"
                     return job["id"]
@@ -57,15 +72,34 @@ with tempfile.TemporaryDirectory() as folder:
                         * 2
                     )
                     if "bn" in keys:
-                        run(
+                        bengali = run(
                             text="আমাদের গ্রামে একটি নদী আছে।",
                             voice="bn",
                             noncommercial=True,
                         )
+                        if "asr_bn" in keys:
+                            run(action="transcribe", source=bengali, language="bn")
                     if "asr" in keys:
                         run(action="transcribe", source=ref, language="en")
                     if "tone" in keys:
-                        run(action="train", profile=ref, consent=True, epochs=1)
+                        dataset = []
+                        if os.environ.get("VJ_MULTITAKE") == "1":
+                            dataset = [
+                                ref,
+                                run(
+                                    text="On a winter morning the first train entered the station, and the silver bell sounded twice."
+                                ),
+                                run(
+                                    text="Please collect the books from the table and set them beside the wooden door before you go outside."
+                                ),
+                            ]
+                        run(
+                            action="train",
+                            profile=ref,
+                            dataset=dataset,
+                            consent=True,
+                            epochs=1,
+                        )
                         run(
                             text="The day is bright and clear.",
                             profile=ref,

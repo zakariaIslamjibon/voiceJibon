@@ -1,6 +1,6 @@
 # Coverage and remaining work
 
-On 2026-12-20 the 489 workflow rows comprise 7 verified for a narrow local task, 179 with partial paths, 281 unstarted and 22 in research. The scoped verification rate is 7 ÷ 489 = 1.43%. The other 482 require further work. Counting a local subtask never establishes model quality, production readiness or vendor parity.
+On 2026-12-20 the 489 workflow rows comprise 7 verified for a narrow local task, 180 with partial paths, 280 unstarted and 22 in research. The scoped verification rate is 7 ÷ 489 = 1.43%. The other 482 require further work. Counting a local subtask never establishes model quality, production readiness or vendor parity.
 
 | Area | Work available | Missing evidence or implementation | Next test |
 |---|---|---|---|

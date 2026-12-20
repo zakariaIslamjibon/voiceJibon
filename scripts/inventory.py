@@ -6,7 +6,7 @@ import os
 import shutil
 from pathlib import Path
 
-out = Path("artifacts/portable")
+out = Path("artifacts/v0.2.0/portable")
 notices = out / "licenses"
 notices.mkdir(exist_ok=True)
 components = []
@@ -60,6 +60,8 @@ for deps in lock["dependencies"].values():
             ):
                 copy(path, notices / "nuget" / name / path.name)
 component("generic", "ffmpeg", "9.0.2")
+if (out / "engine/dml/onnxruntime").exists():
+    component("pypi", "onnxruntime-directml", "1.24.4")
 component("generic", "CPython", ".".join(map(str, os.sys.version_info[:3])))
 copy(Path(os.sys.base_prefix) / "LICENSE.txt", notices / "python" / "CPython.txt") if (
     Path(os.sys.base_prefix) / "LICENSE.txt"
@@ -69,7 +71,7 @@ doc = {
     "specVersion": "1.5",
     "version": 1,
     "metadata": {
-        "component": {"type": "application", "name": "voiceJibon", "version": "0.1.0"}
+        "component": {"type": "application", "name": "voiceJibon", "version": "0.2.0"}
     },
     "components": sorted(components, key=lambda c: c["purl"]),
 }
@@ -82,5 +84,7 @@ for name in [
     "TRADEMARK.md",
     "SECURITY.md",
     "docs/Manual.md",
+    "docs/Training.md",
+    "docs/Acceleration.md",
 ]:
     copy(Path(name), out / Path(name).name)

@@ -1,6 +1,6 @@
 # Local model capability matrix
 
-All measured paths ran on the CPU. The application retrieves files individually with revision and hash checks. See [catalog](../ai-engine/catalog.py) and [license review](../THIRD_PARTY_NOTICES.md).
+The original baseline used CPU. See [GPU measurements](Acceleration.md) for the additional providers. The application retrieves files individually with revision and hash checks. See [catalog](../ai-engine/catalog.py) and [license review](../THIRD_PARTY_NOTICES.md).
 
 | Pack | Approximate size | Input and output | Evidence | Limitation |
 |---|---:|---|---|---|

@@ -28,6 +28,9 @@ Obtain explicit permission before recording, cloning or training. Do not imperso
 * Audiobooks stores one working book. Add chapters or import TXT, DOCX or EPUB. Only readable document text is imported, with a 64 MiB expansion budget for archived documents. Assign each chapter a voice and language. Render and preview a chapter or assemble the book. Previously rendered unchanged chapters can be reused. Export through the player.
 * Open a clip, then **Tools → Transcribe**. Set a language or choose automatic detection. Translation targets English. Search or edit subtitles and export JSON, TXT, SRT or VTT. Dubbing uses edited text, assigned profiles and estimated cue times. It can shorten long cues and introduce drift. It produces audio only. No lip sync or background separation is performed.
 
+## Local GPU processing
+Open Settings, select **Prefer GPU with CPU fallback** and click **Apply and refresh**. This restarts the engine when changing devices. Wait for the ready indicator. Run a narration task or train a voice, then reopen Settings to check the last ONNX session and training device. DirectML and CUDA are separate optional runtimes. GPU inference may be slower on short clips. Transcription, speaker embeddings and frozen training features use CPU. See docs/Acceleration.md in the source repository for setup. Switch back to CPU and apply if GPU work fails.
+
 ## Updates
 Use Settings → Check GitHub releases for a manual check. Choose whether to include previews. This requests public release metadata only. Automatic installation is unavailable. Verify a new package and back up local data before installing.
 

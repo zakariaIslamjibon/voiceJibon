@@ -15,7 +15,7 @@ public sealed partial class MainWindow : Window
     Health? health;
     CancellationTokenSource? active;
     bool compact, ready;
-    string gpuInfo = "CPU inference";
+    string gpuInfo = "Checking graphics hardware…";
     string page = "Home";
     static readonly Dictionary<string, string> routes = new()
     {
@@ -51,8 +51,9 @@ public sealed partial class MainWindow : Window
             vm.Draft = db.Get("draft"); vm.Voice = db.Get("voice", "en");
             ready = true; compact = Root.ActualWidth < 850;
             Go("Home");
-            await Check();
+            await api.Configure(db.Get("compute") == "gpu");
             gpuInfo = await Hardware.Detect();
+            await Check();
         }
         catch (Exception ex) { Report(ex); }
     }
@@ -150,5 +151,3 @@ public sealed partial class MainWindow : Window
     }
     partial void Open(Item i);
 }
-
-

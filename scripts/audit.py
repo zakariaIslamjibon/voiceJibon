@@ -60,7 +60,7 @@ partial = {
         40,
     ],
     9: [1, 3, 4, 6, 9, 10, 12, 14, 17, 18, 21],
-    10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 17, 18, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
+    10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 17, 18, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
     12: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 18, 19, 20, 21],
     13: [1, 6, 7, 9, 10, 11, 15, 16, 18, 19, 20, 22],
@@ -103,7 +103,7 @@ partial = {
 verified = {
     "08.06": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",
     "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
-    "10.22": "Hardware.Detect and Settings inspection on GTX 1650",
+    "10.22": "Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md",
     "12.03": "Tools on English test clip • docs/screenshots/transcript.jpg and test_real",
     "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
@@ -122,6 +122,7 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
+            "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
             "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",

@@ -10,6 +10,10 @@ Review date 2026-12-20. See [threat boundaries](../SECURITY.md), [third-party no
 - The portable build excludes model weights. The ZIP is checked for unexpected payload extensions and CRC failures. Local user data is unencrypted. Restrict access to the Windows account and backup directory.
 - Review all staged names and the entire reachable release history, scan for secrets with redacted output and manually inspect images and notices before each push. Do not publish development history containing private material.
 
+## 0.2 hardware preview
+
+A CUDA dependency check flagged setuptools 78.1.0. The optional environment now pins 84.2.1. The repeat check found no known advisories for the indexed versions in the CPU, CUDA and DirectML lists. The Torch advisory queries used the base version for the CPU and CUDA local suffixes. This does not certify the native binaries. DirectML event counts, training measurements and the CPU encoder workaround appear in [Acceleration.md](Acceleration.md). The official release is source only.
+
 ## Release gates
 
 Publish original source under AGPL-3.0-only. Use a clean archive tied to a known commit and generate SHA-256 digests. Source previews may include the dependency inventory for a local build. Verify GitHub asset digests against local hashes. A checksum does not establish publisher identity. Never mark an unsigned build as signed.

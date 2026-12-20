@@ -2,8 +2,8 @@
   "date": "2026-12-20",
   "groups": 28,
   "counts": {
-    "Partially supported": 179,
-    "Not started": 281,
+    "Partially supported": 180,
+    "Not started": 280,
     "Verified": 7,
     "Researching": 22
   },
@@ -2255,7 +2255,7 @@
       ],
       "status": "Verified",
       "testCoverage": "Named evidence",
-      "evidence": "Hardware.Detect and Settings inspection on GTX 1650",
+      "evidence": "Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md",
       "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
       "blockers": "None for the tested scope"
     },
@@ -2269,21 +2269,21 @@
       "description": "VRAM monitoring within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → VRAM monitoring",
-      "options": "Not defined",
+      "workflow": "My voices → VRAM monitoring",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested vram monitoring workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
-      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify vram monitoring"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
+      "blockers": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart. • verify vram monitoring"
     },
     {
       "id": "VJ-10.24",

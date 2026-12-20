@@ -11,7 +11,7 @@
     <SelfContained>true</SelfContained>
     <RootNamespace>VoiceJibon</RootNamespace>
     <AssemblyName>voiceJibon</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Zakaria Islam Jibon</Authors>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -35,6 +35,9 @@ jobs:
           $report = Get-Content -Raw audit.json | ConvertFrom-Json
           if ($report.projects.frameworks.topLevelPackages.vulnerabilities -or $report.projects.frameworks.transitivePackages.vulnerabilities) { throw "NuGet advisories found" }
           .venv/Scripts/pip-audit --no-deps --disable-pip -r ai-engine/requirements-dev.txt
+          .venv/Scripts/pip-audit --no-deps --disable-pip -r scripts/DirectML.txt
+          (Get-Content scripts/Cuda.txt) -replace '\+cu132$', '' | Set-Content cuda-audit.txt
+          .venv/Scripts/pip-audit --no-deps --disable-pip -r cuda-audit.txt
       - name: Build and verify unsigned Windows packages
         if: github.event_name == 'workflow_dispatch'
         run: ./scripts/Package.ps1
@@ -43,7 +46,7 @@ jobs:
         with:
           name: package-evidence
           path: |
-            artifacts/SHA256SUMS.txt
-            artifacts/release.json
-            artifacts/portable/sbom.cdx.json
+            artifacts/v0.2.0/SHA256SUMS.txt
+            artifacts/v0.2.0/release.json
+            artifacts/v0.2.0/portable/sbom.cdx.json
           if-no-files-found: error

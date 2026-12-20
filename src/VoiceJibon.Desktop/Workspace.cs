@@ -58,7 +58,7 @@ public sealed partial class MainWindow
         Progress.Value = 0; Stage.Text = caption;
         try
         {
-            return await api.Run(payload, j => { update?.Invoke(j); if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
+            return await api.Run(payload, j => { if (health != null && j.Acceleration != null) health = health with { Acceleration = j.Acceleration }; update?.Invoke(j); if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
         }
         finally { Job.Visibility = Visibility.Collapsed; active = null; }
     }
@@ -187,7 +187,32 @@ public sealed partial class MainWindow
         var options = new[] { "None", "Create speech", "My voices", "AI models", "Projects" };
         var pin = Choice("Pin to Home", options, Math.Max(0, Array.IndexOf(options, db.Get("pin"))));
         pin.SelectionChanged += (_, _) => db.Put("pin", pin.SelectedIndex == 0 ? "" : (string)pin.SelectedItem);
-        Add(Pair(theme, pin, true), Card(Col(Label("Hardware", 18, true), Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true))),
+        var device = Choice("Processing preference", ["CPU", "Prefer GPU with CPU fallback"], api.PreferGpu ? 1 : 0);
+        var status = health?.Acceleration;
+        var state = status == null ? "Engine status unavailable" :
+            !status.Requested ? "CPU selected" :
+            (status.DirectML ? "DirectML available" : "DirectML unavailable or failed  ·  using CPU") +
+            (status.CudaInstalled ? "   ·   CUDA runtime installed" : "   ·   CPU training") +
+            $"\nLast ONNX session: {status.Last}   ·   Last training device: {status.Training}";
+        var apply = Btn("Apply and refresh", () => Safe(async () =>
+        {
+            if (active != null) throw new IOException("Wait for the active job to finish.");
+            var useGpu = device.SelectedIndex == 1;
+            await api.Configure(useGpu);
+            gpuInfo = await Hardware.Detect();
+            await Check();
+            if (health == null && useGpu)
+            {
+                await api.Configure(false);
+                await Check();
+                db.Put("compute", "cpu");
+                throw new IOException("GPU initialization failed. Returned to CPU mode.");
+            }
+            db.Put("compute", useGpu ? "gpu" : "cpu");
+            Say(useGpu ? "GPU preference applied. Check hardware status for availability." : "CPU mode selected.");
+        }));
+        Add(Pair(theme, pin, true), Card(Col(Label("Hardware", 18, true), Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
+            device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply)),
             Card(Col(Label("Privacy and storage", 18, true), Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics))))),
             Label("Pronunciation dictionary", 17, true));
         var dict = new TextBox { AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
@@ -199,7 +224,7 @@ public sealed partial class MainWindow
             if (await Confirm("Published versions", new ScrollViewer { MaxHeight = 360, Content = Label(notes) }, "View releases"))
                 Process.Start(new ProcessStartInfo(ReleaseFeed.Project + "/releases") { UseShellExecute = true });
         }));
-        Add(dict, Card(Col(Label("Updates", 17, true), Label("Only connects to GitHub when you check. Review the release notes before updating.", 13, false, true), Row(previews, check))), Label("voiceJibon   /   0.1.0", 20, true), Label("Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon", 14, false, true));
+        Add(dict, Card(Col(Label("Updates", 17, true), Label("Only connects to GitHub when you check. Review the release notes before updating.", 13, false, true), Row(previews, check))), Label("voiceJibon   /   0.2.0", 20, true), Label("Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon", 14, false, true));
     }
     void Editor()
     {

@@ -127,7 +127,10 @@ def publish(path, state):
 
 
 def train_speaker(studio, audio, order, job, tick):
+    import accelerator
     import onnx
+
+    device = accelerator.training_backend()
     import torch
     import torch.nn.functional as F
     from adapters import session, spectrum
@@ -138,6 +141,7 @@ def train_speaker(studio, audio, order, job, tick):
     job.report[-1] += "  ·  validation only"
     if order.action == "inspect":
         return
+    job.report.insert(0, "Weight updates  ·  " + accelerator.training_device)
     path = audio / (order.profile + ".safetensors")
     offset = 0
     prior = None
@@ -168,13 +172,16 @@ def train_speaker(studio, audio, order, job, tick):
                 name, onnx.TensorProto.FLOAT, [1, 32, None]
             )
         )
-    features = session(g.SerializeToString())
+    features = session(g.SerializeToString(), allow_gpu=False)
     del g
+    base = {k: v.to(device) for k, v in base.items()}
     params = {
-        k: (torch.from_numpy(prior[k]) if prior else value.clone()).requires_grad_()
+        k: (
+            torch.from_numpy(prior[k]).to(device) if prior else value.clone()
+        ).requires_grad_()
         for k, value in base.items()
     }
-    windows = [torch.hann_window(n) for n in (256, 1024)]
+    windows = [torch.hann_window(n, device=device) for n in (256, 1024)]
 
     def stfts(samples):
         return [
@@ -205,9 +212,9 @@ def train_speaker(studio, audio, order, job, tick):
                 },
             )
             item = (
-                torch.from_numpy(x),
-                torch.from_numpy(branches),
-                stfts(torch.from_numpy(clip)),
+                torch.from_numpy(x).to(device),
+                torch.from_numpy(branches).to(device),
+                stfts(torch.from_numpy(clip).to(device)),
             )
             (validation if i == len(takes) - 1 else train).append(item)
     del features
@@ -259,7 +266,7 @@ def train_speaker(studio, audio, order, job, tick):
         if not np.isfinite(total + val):
             raise Problem("Training diverged. Reduce the learning rate.")
         number = offset + epoch + 1
-        state = {k: v.detach().numpy() for k, v in params.items()}
+        state = {k: v.detach().cpu().numpy() for k, v in params.items()}
         state.update(
             epoch=np.array([number]),
             dataset=signature,

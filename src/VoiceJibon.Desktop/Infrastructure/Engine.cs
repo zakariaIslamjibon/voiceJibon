@@ -7,10 +7,23 @@ namespace VoiceJibon;
 public record ModelInfo(string Id, string Name, string License, int Mb, bool Installed);
 public record Cue(double Start, double End, string Text);
 public record Metric(int Epoch, double Loss, double Validation);
-public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report);
-public record Health(string Device, ModelInfo[] Models);
+public record Acceleration(bool Requested, bool DirectML, bool Fallback, string Last, string Training, bool CudaInstalled);
+public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report, Acceleration? Acceleration);
+public record Health(string Device, ModelInfo[] Models, Acceleration? Acceleration);
 public sealed class Engine : IDisposable
 {
+    public bool PreferGpu { get; private set; }
+    public async Task Configure(bool gpu)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (PreferGpu == gpu) return;
+            PreferGpu = gpu;
+            Stop();
+        }
+        finally { gate.Release(); }
+    }
     private Process? child;
     private HttpClient? http;
     private readonly SemaphoreSlim gate = new(1);
@@ -43,6 +56,7 @@ public sealed class Engine : IDisposable
                 CreateNoWindow = true,
                 WorkingDirectory = packaged ? Path.GetDirectoryName(exe)! : source!
             };
+            info.Environment["VJ_ACCELERATION"] = PreferGpu ? "gpu" : "cpu";
             info.ArgumentList.Add("-B");
             info.ArgumentList.Add(packaged ? "server.py" : "ai-engine/server.py");
             child = Process.Start(info)!;

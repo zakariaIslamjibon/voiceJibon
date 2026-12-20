@@ -18,6 +18,8 @@ $env:VJ_MODELS = Join-Path $env:LOCALAPPDATA 'voiceJibon/models'
 ./scripts/Package.ps1
 ```
 
+To enable the optional GPU runtime, follow [Acceleration.md](Acceleration.md) before packaging. Outputs are under artifacts/v0.2.0.
+
 The package script builds the portable folder, CPython runtime, third-party inventory, ZIP, English per-user MSI and SHA-256 manifest. Use a fresh artifacts directory. The smoke script checks ordered child startup, shutdown and authenticated requests in a temporary data directory. It optionally uses locally installed models. Do not publish binaries until the distribution review is complete. Source CI excludes all model downloads.
 
 After installing your local MSI, run `.venv/Scripts/python scripts/verify_install.py` to compare the two package digests and every expected file across the ZIP, portable build and installation. Use a trusted local build directory. This detects mismatches and does not authenticate the publisher. To test live GitHub channel selection set `$env:VJ_TEST_RELEASE_FEED = '1'` before the .NET test command. The default suite skips this network check.

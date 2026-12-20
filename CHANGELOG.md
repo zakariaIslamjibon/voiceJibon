@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-preview.1 · 2026-12-20
+
+Added opt-in DirectML speech inference and CUDA training, CPU recovery and device status in Settings. Kept embedding and training feature extraction on CPU after a native DirectML crash. Added local acceleration qualification tests and versioned Windows package output.
 
 Added multi-take decoder training, a held-out recording, input checks, per-epoch validation, resumed training and a previous-version backup.
 

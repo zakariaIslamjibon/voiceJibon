@@ -15,6 +15,10 @@ The local worker runs the pinned OpenVoice converter. It averages embeddings fro
 
 This is speaker-specific fine-tuning. It does not create a standalone text-to-speech model or provide independently certified professional quality. A grapheme-to-speech engine and the base OpenVoice weights are still necessary. The workflow does not include a speaker verification service, extensive corpus curation or a human listening benchmark.
 
+## Hardware
+
+The default is CPU. The optional [CUDA runtime](Acceleration.md) can move loss calculation, gradients and parameter updates to a compatible NVIDIA GPU. The training report identifies the device. Keep the CPU selected if your system cannot load the optional libraries. Frozen feature extraction remains on CPU.
+
 ## Recovery and privacy
 
 Cancel at any time. Work stops at the next checkpoint between compute operations. A completed epoch writes a temporary safetensors file before replacing the current checkpoint. One previous version is kept. Resume requires the same dataset in the same order for multi-take training. Changed recordings, changing modes or reordered takes require a fresh run. The checkbox for using a trained voice is switched off when a new checkpoint is observed. Restore previous switches the current and backup checkpoints. Export a copy before a longer run if an older version matters.

@@ -1,6 +1,6 @@
 # Status · 2026-12-20
 
-Source preview 0.1.0-preview.1 targets Windows x64. [Official repository](https://github.com/zakariaIslamjibon/voiceJibon) and [release history](https://github.com/zakariaIslamjibon/voiceJibon/releases) are the public records. The distribution scope is source and review evidence only.
+Source preview 0.2.0-preview.1 targets Windows x64. [Official repository](https://github.com/zakariaIslamjibon/voiceJibon) and [release history](https://github.com/zakariaIslamjibon/voiceJibon/releases) are the public records. The distribution scope is source and review evidence only.
 
 - [Preview source 6fad125](https://github.com/zakariaIslamjibon/voiceJibon/commit/6fad125e68f89929ef59060cfe1e1d1d50065533) passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50605424305). [The release](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1) has a verified source archive, dependency inventory, manifest and checksums. All four asset digests matched. The release has no publisher signature.
 - The local Release build completed with zero warnings and errors. After the preview, 16 .NET tests passed including the opt-in live channel lookup. The expanded suite passed all 10 Python tests with packs and the optional round trip enabled in 80.06 seconds. The measurements revealed [Bengali transcript failures](docs/SPEECH_EVALUATION.md) despite successful audio transport. One test-client deprecation warning remains. Ruff passed.
@@ -16,6 +16,10 @@ Explicit Bengali transcription now uses a separate hash-pinned Zipformer pack. T
 ## Multi-take training milestone
 
 My voices supports 3–12 consented recordings, validation by recording, profile-specific parameter updates and a previous checkpoint. The synthetic reference test saved and resumed two epochs and generated a new utterance. See [training](docs/Training.md). The base converter remains necessary. Human similarity testing is pending.
+
+## Acceleration milestone
+
+Opt-in DirectML inference, a CPU recovery path and optional NVIDIA CUDA weight updates were exercised on a GTX 1650. The training test used 115,748,352 peak allocated PyTorch bytes. A native DirectML failure on a second variable-length embedding led to keeping speaker embeddings and frozen training features on CPU. See [measurements](docs/Acceleration.md). Standard CI runs without hardware-dependent tests. CPU evaluation passed 16 tests with one GPU test skipped. The separate DirectML and CUDA run passed all five training and provider tests. The portable package passed multilingual speech, recognition, multi-take training and trained synthesis in an isolated workspace. All 7,950 ZIP entries passed CRC checks.
 
 ## Next actions
 

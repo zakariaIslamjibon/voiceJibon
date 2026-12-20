@@ -81,6 +81,17 @@ def test_multitake(tmp_path):
         }
         assert "validation only" in run(action="inspect", **args)["report"][-1]
         result = run(action="train", **args)
+        if os.environ.get("VJ_CUDA_TESTS") == "1":
+            assert result["acceleration"]["training"] == "CUDA"
+            import torch
+
+            torch.cuda.synchronize()
+            assert torch.cuda.max_memory_allocated() > 0
+            print(
+                "CUDA peak allocated bytes",
+                torch.cuda.max_memory_allocated(),
+                flush=True,
+            )
         print(result["metrics"], result["report"], flush=True)
         path = tmp_path / "audio" / (keys[0] + ".safetensors")
         initial = read_state(path)
