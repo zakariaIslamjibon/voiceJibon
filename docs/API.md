@@ -19,4 +19,6 @@ Start engine/python.exe -B engine/server.py with pipes. Write a random 32-byte s
 {"action":"speech","voice":"en","text":"The ferry leaves at dawn.","speed":1.0,"pause":180}
 ```
 
+For multi-take training pass action inspect or train, consent true, a profile ID and an ordered dataset array of 3–12 distinct local audio IDs starting with the profile. The last ID is held out. Inspect returns a report array without training. Progress includes metrics after each epoch. See [training](Training.md). Omitting dataset on train retains single-reference mode.
+
 Job actions include speech, transcribe, train, install, unload and remove. Use local audio IDs, never arbitrary paths. Set consent only with explicit permission. Set noncommercial only for permitted MMS use. Final states are done, failed and cancelled. 401 indicates invalid authentication, 422 invalid data and 429 a full queue. The process keeps up to 256 recent job records. Audio can outlive that history. This protocol is independent of any hosted vendor API.

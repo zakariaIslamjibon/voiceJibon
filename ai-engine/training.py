@@ -7,7 +7,6 @@ Train only the final 32 x 7 convolution against the reference STFT magnitudes.
 import numpy as np
 import soundfile as sf
 from catalog import Problem, installed
-from safetensors.numpy import load_file, save_file
 
 WEIGHT = "model.dec.conv_post.weight"
 
@@ -25,15 +24,14 @@ def graph(root):
 def adapted(root, path):
     import onnx
     from adapters import session
+    from speaker import bindings, read_state
 
-    if not path.is_file() or path.stat().st_size > 65536:
-        raise Problem("No valid trained checkpoint for this profile.")
-    w = load_file(path)["weight"]
-    if w.shape != (1, 32, 7) or not np.isfinite(w).all():
-        raise Problem("Invalid checkpoint.")
+    state = read_state(path)
     g, weight = graph(root)
-    weight.CopyFrom(onnx.numpy_helper.from_array(w.astype("float32"), WEIGHT))
-    return session(g.SerializeToString())
+    active = bindings(g) if "speaker" in state else {"weight": weight}
+    for name, w in active.items():
+        w.CopyFrom(onnx.numpy_helper.from_array(state[name], w.name))
+    return session(g.SerializeToString()), state.get("speaker")
 
 
 def train(studio, reference, order, job, tick):
@@ -100,8 +98,12 @@ def train(studio, reference, order, job, tick):
     base = torch.from_numpy(start)
     params = base.clone()
     offset = 0
-    if order.resume and path.exists():
-        state = load_file(path)
+    if order.resume:
+        from speaker import read_state
+
+        state = read_state(path)
+        if "speaker" in state:
+            raise Problem("Choose multi-take training to resume this checkpoint.")
         params = torch.from_numpy(state["weight"])
         offset = int(state["epoch"].item())
     params.requires_grad_(True)
@@ -137,16 +139,16 @@ def train(studio, reference, order, job, tick):
         if not np.isfinite(total + val):
             raise Problem("Unstable loss. Retry with a lower learning rate.")
         number = offset + epoch + 1
-        temp = path.with_suffix(".pending")
-        save_file(
+        from speaker import publish
+
+        publish(
+            path,
             {
                 "weight": params.detach().numpy(),
                 "epoch": np.array([number]),
                 "validation": np.array([val]),
             },
-            str(temp),
         )
-        temp.replace(path)
         job.metrics.append(
             {"epoch": number, "loss": total / len(train_set), "validation": val}
         )

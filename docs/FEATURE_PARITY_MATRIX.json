@@ -2,8 +2,8 @@
   "date": "2026-12-20",
   "groups": 28,
   "counts": {
-    "Partially supported": 166,
-    "Not started": 294,
+    "Partially supported": 179,
+    "Not started": 281,
     "Verified": 7,
     "Researching": 22
   },
@@ -1710,8 +1710,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify guided microphone recording"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify guided microphone recording"
     },
     {
       "id": "VJ-10.02",
@@ -1736,8 +1736,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify audio file import"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify audio file import"
     },
     {
       "id": "VJ-10.03",
@@ -1749,21 +1749,21 @@
       "description": "Recording scripts within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Recording scripts",
-      "options": "Not defined",
+      "workflow": "My voices → Recording scripts",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested recording scripts workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify recording scripts"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify recording scripts"
     },
     {
       "id": "VJ-10.04",
@@ -1775,21 +1775,21 @@
       "description": "Bengali recording scripts within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Bengali recording scripts",
-      "options": "Not defined",
+      "workflow": "My voices → Bengali recording scripts",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested bengali recording scripts workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify bengali recording scripts"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify bengali recording scripts"
     },
     {
       "id": "VJ-10.05",
@@ -1801,21 +1801,21 @@
       "description": "English recording scripts within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → English recording scripts",
-      "options": "Not defined",
+      "workflow": "My voices → English recording scripts",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested english recording scripts workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify english recording scripts"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify english recording scripts"
     },
     {
       "id": "VJ-10.06",
@@ -1827,21 +1827,21 @@
       "description": "Multilingual recording scripts within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Multilingual recording scripts",
-      "options": "Not defined",
+      "workflow": "My voices → Multilingual recording scripts",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested multilingual recording scripts workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify multilingual recording scripts"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify multilingual recording scripts"
     },
     {
       "id": "VJ-10.07",
@@ -1866,8 +1866,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify dataset creation"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify dataset creation"
     },
     {
       "id": "VJ-10.08",
@@ -1879,21 +1879,21 @@
       "description": "Dataset organization within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Dataset organization",
-      "options": "Not defined",
+      "workflow": "My voices → Dataset organization",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested dataset organization workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify dataset organization"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify dataset organization"
     },
     {
       "id": "VJ-10.09",
@@ -1918,8 +1918,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify automatic transcription"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify automatic transcription"
     },
     {
       "id": "VJ-10.10",
@@ -1944,8 +1944,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify audio segmentation"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify audio segmentation"
     },
     {
       "id": "VJ-10.11",
@@ -1970,8 +1970,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify silence detection"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify silence detection"
     },
     {
       "id": "VJ-10.12",
@@ -1996,8 +1996,8 @@
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify noise detection"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify noise detection"
     },
     {
       "id": "VJ-10.13",
@@ -2022,8 +2022,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify clipping detection"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify clipping detection"
     },
     {
       "id": "VJ-10.14",
@@ -2048,8 +2048,8 @@
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify audio quality scoring"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify audio quality scoring"
     },
     {
       "id": "VJ-10.15",
@@ -2061,21 +2061,21 @@
       "description": "Duplicate detection within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Duplicate detection",
-      "options": "Not defined",
+      "workflow": "My voices → Duplicate detection",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested duplicate detection workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify duplicate detection"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify duplicate detection"
     },
     {
       "id": "VJ-10.16",
@@ -2100,8 +2100,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify dataset cleaning"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify dataset cleaning"
     },
     {
       "id": "VJ-10.17",
@@ -2126,8 +2126,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify dataset validation"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify dataset validation"
     },
     {
       "id": "VJ-10.18",
@@ -2152,8 +2152,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify training configuration"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify training configuration"
     },
     {
       "id": "VJ-10.19",
@@ -2178,8 +2178,8 @@
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify automatic training recommendations"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify automatic training recommendations"
     },
     {
       "id": "VJ-10.20",
@@ -2191,21 +2191,21 @@
       "description": "Beginner training mode within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Beginner training mode",
-      "options": "Not defined",
+      "workflow": "My voices → Beginner training mode",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested beginner training mode workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify beginner training mode"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify beginner training mode"
     },
     {
       "id": "VJ-10.21",
@@ -2217,21 +2217,21 @@
       "description": "Advanced training mode within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Advanced training mode",
-      "options": "Not defined",
+      "workflow": "My voices → Advanced training mode",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested advanced training mode workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify advanced training mode"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify advanced training mode"
     },
     {
       "id": "VJ-10.22",
@@ -2256,7 +2256,7 @@
       "status": "Verified",
       "testCoverage": "Named evidence",
       "evidence": "Hardware.Detect and Settings inspection on GTX 1650",
-      "limitations": "224 parameters, no full speaker retraining",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
       "blockers": "None for the tested scope"
     },
     {
@@ -2282,8 +2282,8 @@
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify vram monitoring"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify vram monitoring"
     },
     {
       "id": "VJ-10.24",
@@ -2308,8 +2308,8 @@
       "status": "Not started",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify ram monitoring"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify ram monitoring"
     },
     {
       "id": "VJ-10.25",
@@ -2334,8 +2334,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify real training progress"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify real training progress"
     },
     {
       "id": "VJ-10.26",
@@ -2360,8 +2360,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify training loss visualization"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify training loss visualization"
     },
     {
       "id": "VJ-10.27",
@@ -2373,21 +2373,21 @@
       "description": "Estimated remaining time within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Estimated remaining time",
-      "options": "Not defined",
+      "workflow": "My voices → Estimated remaining time",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested estimated remaining time workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify estimated remaining time"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify estimated remaining time"
     },
     {
       "id": "VJ-10.28",
@@ -2412,8 +2412,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify training logs"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify training logs"
     },
     {
       "id": "VJ-10.29",
@@ -2438,8 +2438,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify training checkpoints"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify training checkpoints"
     },
     {
       "id": "VJ-10.30",
@@ -2464,8 +2464,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify pause and resume where supported"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify pause and resume where supported"
     },
     {
       "id": "VJ-10.31",
@@ -2490,8 +2490,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify training cancellation"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify training cancellation"
     },
     {
       "id": "VJ-10.32",
@@ -2516,8 +2516,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify failed training recovery"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify failed training recovery"
     },
     {
       "id": "VJ-10.33",
@@ -2542,8 +2542,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify model evaluation"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify model evaluation"
     },
     {
       "id": "VJ-10.34",
@@ -2555,21 +2555,21 @@
       "description": "Reference comparison within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Reference comparison",
-      "options": "Not defined",
+      "workflow": "My voices → Reference comparison",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested reference comparison workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify reference comparison"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify reference comparison"
     },
     {
       "id": "VJ-10.35",
@@ -2581,21 +2581,21 @@
       "description": "Test sentence generation within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Test sentence generation",
-      "options": "Not defined",
+      "workflow": "My voices → Test sentence generation",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested test sentence generation workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify test sentence generation"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify test sentence generation"
     },
     {
       "id": "VJ-10.36",
@@ -2607,21 +2607,21 @@
       "description": "Trained model version management within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Trained model version management",
-      "options": "Not defined",
+      "workflow": "My voices → Trained model version management",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested trained model version management workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify trained model version management"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify trained model version management"
     },
     {
       "id": "VJ-10.37",
@@ -2646,8 +2646,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify trained model export"
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify trained model export"
     },
     {
       "id": "VJ-10.38",
@@ -2659,21 +2659,21 @@
       "description": "Local model backup within training",
       "input": "consented recording",
       "output": "checkpoint",
-      "workflow": "Proposed My voices → Local model backup",
-      "options": "Not defined",
+      "workflow": "My voices → Local model backup",
+      "options": "See Manual.md for currently exposed controls",
       "strategy": "Extend My voices with a separately tested local model backup workflow",
       "models": "OpenVoice V2",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "MIT"
       ],
-      "status": "Not started",
+      "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "224 parameters, no full speaker retraining",
-      "blockers": "224 parameters, no full speaker retraining • verify local model backup"
+      "evidence": "Partial path in My voices • see Manual.md",
+      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
+      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify local model backup"
     },
     {
       "id": "VJ-11.01",

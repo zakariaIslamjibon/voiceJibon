@@ -7,7 +7,7 @@ namespace VoiceJibon;
 public record ModelInfo(string Id, string Name, string License, int Mb, bool Installed);
 public record Cue(double Start, double End, string Text);
 public record Metric(int Epoch, double Loss, double Validation);
-public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics);
+public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report);
 public record Health(string Device, ModelInfo[] Models);
 public sealed class Engine : IDisposable
 {

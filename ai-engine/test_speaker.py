@@ -1,0 +1,129 @@
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+from catalog import Problem
+from fastapi.testclient import TestClient
+from server import create
+from speaker import inspect, read_state
+
+
+def test_bad_corpus(tmp_path):
+    y = np.sin(np.arange(22050 * 6) * 0.1).astype("float32") * 0.05
+    for key in ("a", "b"):
+        sf.write(tmp_path / (key + ".wav"), y, 22050)
+    with pytest.raises(Problem, match="duplicates"):
+        inspect(tmp_path, ["a", "b"], lambda _: None)
+    for bad in [np.ones_like(y), np.zeros_like(y)]:
+        sf.write(tmp_path / "c.wav", bad, 22050)
+        with pytest.raises(Problem, match="quiet or clipped"):
+            inspect(tmp_path, ["c"], lambda _: None)
+
+
+def test_permissions(tmp_path):
+    with TestClient(
+        create(tmp_path, "sample"), headers={"Authorization": "Bearer sample"}
+    ) as api:
+        ids = [str(i) * 32 for i in (1, 2, 3)]
+        for permitted, keys in [
+            (False, ids),
+            (True, ids[:2]),
+            (True, ids[::-1]),
+            (True, [ids[0]] * 3),
+            (True, ids + ["../escape"]),
+        ]:
+            resp = api.post(
+                "/v1/jobs",
+                json={
+                    "action": "train",
+                    "profile": ids[0],
+                    "dataset": keys,
+                    "consent": permitted,
+                },
+            )
+            assert resp.status_code == 422
+
+
+@pytest.mark.skipif(
+    "VJ_MODELS" not in os.environ, reason="Requires English and OpenVoice packs"
+)
+def test_multitake(tmp_path):
+    with TestClient(
+        create(tmp_path, "sample", Path(os.environ["VJ_MODELS"])),
+        headers={"Authorization": "Bearer sample"},
+    ) as api:
+
+        def run(expect="done", **data):
+            task = api.post("/v1/jobs", json=data).raise_for_status().json()
+            for _ in range(2400):
+                task = api.get("/v1/jobs/" + task["id"]).json()
+                if task["state"] not in ("queued", "running"):
+                    break
+                time.sleep(0.1)
+            assert task["state"] == expect, task
+            return task
+
+        scripts = [
+            "On a winter morning, the first train slowly entered the station and the silver bell sounded twice.",
+            "The air was warm and clear as our small boat crossed the river on the way to the market.",
+            "Please collect the books from the table and set them beside the wooden door before you go outside.",
+        ]
+        keys = [run(text=t)["id"] for t in scripts]
+        args = {
+            "profile": keys[0],
+            "dataset": keys,
+            "consent": True,
+            "epochs": 1,
+            "rate": 0.0001,
+        }
+        assert "validation only" in run(action="inspect", **args)["report"][-1]
+        result = run(action="train", **args)
+        print(result["metrics"], result["report"], flush=True)
+        path = tmp_path / "audio" / (keys[0] + ".safetensors")
+        initial = read_state(path)
+        assert initial["epoch"].item() == 1
+        assert initial["speaker"].shape == (1, 256, 1)
+        before = path.read_bytes()
+        args["resume"] = True
+        changed = {**args, "dataset": [keys[0], keys[2], keys[1]]}
+        assert "Resume requires" in run("failed", action="train", **changed)["error"]
+        assert path.read_bytes() == before
+        resumed = run(action="train", **args)
+        print(resumed["metrics"], resumed["report"], flush=True)
+        final = read_state(path)
+        assert (
+            final["epoch"].item() == 2
+            and path.with_suffix(".previous.safetensors").read_bytes() == before
+        )
+        for key in ("first", "second", "weight"):
+            assert not np.array_equal(initial[key], final[key])
+        saved = path.read_bytes()
+        running = api.post("/v1/jobs", json={"action": "train", **args}).json()
+        endpoint = "/v1/jobs/" + running["id"]
+        for _ in range(900):
+            if api.get(endpoint).json()["progress"] >= 5:
+                break
+            time.sleep(0.05)
+        api.delete(endpoint).raise_for_status()
+        for _ in range(900):
+            if api.get(endpoint).json()["state"] == "cancelled":
+                break
+            time.sleep(0.05)
+        assert api.get(endpoint).json()["state"] == "cancelled"
+        assert path.read_bytes() == saved
+        result = run(
+            text="She can hear the bells ringing in the distance.",
+            profile=keys[0],
+            consent=True,
+            trained=True,
+        )
+        signal, sr = sf.read(tmp_path / "audio" / (result["id"] + ".wav"))
+        assert (
+            sr == 22050
+            and len(signal) > sr
+            and np.isfinite(signal).all()
+            and np.std(signal) > 0.002
+        )

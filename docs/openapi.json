@@ -233,6 +233,13 @@
             ],
             "title": "Cues"
           },
+          "report": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Report"
+          },
           "metrics": {
             "items": {
               "additionalProperties": true,
@@ -255,6 +262,7 @@
             "enum": [
               "speech",
               "train",
+              "inspect",
               "transcribe",
               "install",
               "remove",
@@ -300,6 +308,15 @@
             "type": "boolean",
             "title": "Trained",
             "default": false
+          },
+          "dataset": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Dataset"
           },
           "resume": {
             "type": "boolean",

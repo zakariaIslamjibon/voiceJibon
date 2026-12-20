@@ -13,6 +13,10 @@ Source preview 0.1.0-preview.1 targets Windows x64. [Official repository](https:
 
 Explicit Bengali transcription now uses a separate hash-pinned Zipformer pack. Two synthetic trials produced Bengali script on all three sentences with 2 then 3 edits against 34 words. Longer authenticated transcription and unload passed. 10 existing Python tests plus 2 Bengali tests passed, as did 15 offline .NET tests. The opt-in release lookup was rate-limited by GitHub. The first preview is unchanged.
 
+## Multi-take training milestone
+
+My voices supports 3–12 consented recordings, validation by recording, profile-specific parameter updates and a previous checkpoint. The synthetic reference test saved and resumed two epochs and generated a new utterance. See [training](docs/Training.md). The base converter remains necessary. Human similarity testing is pending.
+
 ## Next actions
 
 1. Qualify Bengali recognition on authorized real recordings. The [developer client milestone](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50606176197) passed Windows CI. Reproduce the full package in a clean Windows environment.

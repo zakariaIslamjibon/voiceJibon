@@ -24,14 +24,15 @@ Id = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
 
 class Order(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    action: Literal["speech", "train", "transcribe", "install", "remove", "unload"] = (
-        "speech"
-    )
+    action: Literal[
+        "speech", "train", "inspect", "transcribe", "install", "remove", "unload"
+    ] = "speech"
     voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn"] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
     trained: bool = False
+    dataset: list[Id] = Field(default_factory=list, max_length=12)
     resume: bool = False
     epochs: int = Field(default=3, ge=1, le=100)
     rate: float = Field(default=0.0005, ge=0.00001, le=0.005)
@@ -44,6 +45,16 @@ class Order(BaseModel):
 
     @model_validator(mode="after")
     def check(self):
+        if self.action == "inspect" and not self.dataset:
+            raise ValueError()
+        if self.dataset and (
+            self.action not in ("train", "inspect")
+            or not self.consent
+            or len(self.dataset) < 3
+            or len(set(self.dataset)) != len(self.dataset)
+            or self.dataset[0] != self.profile
+        ):
+            raise ValueError()
         if (self.trained or self.action == "train") and not (
             self.profile and self.consent
         ):
@@ -71,6 +82,7 @@ class Job(BaseModel):
     progress: int = 0
     error: str | None = None
     cues: list[dict] | None = None
+    report: list[str] = Field(default_factory=list)
     metrics: list[dict] = Field(default_factory=list)
 
 
@@ -132,7 +144,11 @@ class Worker:
         job.state = "running"
         key = order.voice
         root = self.studio.root
-        if order.action == "train":
+        if order.dataset:
+            from speaker import train_speaker
+
+            train_speaker(self.studio, self.audio, order, job, tick)
+        elif order.action == "train":
             from training import train
 
             train(self.studio, self.audio / (order.profile + ".wav"), order, job, tick)

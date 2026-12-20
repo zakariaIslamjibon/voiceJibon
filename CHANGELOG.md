@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added multi-take decoder training, a held-out recording, input checks, per-epoch validation, resumed training and a previous-version backup.
+
 Added a Python speech client and command line, isolated job workspaces, an installed-file comparison tool, WebSocket access tests, EPUB ordering and traversal tests and an opt-in check of release channels. Added an opt-in bilingual speech evaluation and documented Bengali script failures. Added optional offline Bengali captions via Zipformer and a long-clip regression test.
 
 ## 0.1.0-preview.1 · 2026-12-20

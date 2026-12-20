@@ -2,7 +2,7 @@
 
 * Only one Windows 11 computer is qualified for this preview. High contrast, Narrator, other DPIs, a physical microphone and clean-machine deployment require testing.
 * The single-voice engines switch across scripts. English prosody, Bengali pronunciations, voice likeness and recognition accuracy need independent listening and benchmark data. MMS use is noncommercial. Choose Bengali with Zipformer for Bengali captions. Auto and translation still use Whisper. Whisper Tiny returned Latin characters on three synthetic Bengali clips. See [speech evaluation](docs/SPEECH_EVALUATION.md).
-* Experimental decoder tuning requires a reference and updates 224 weights. Professional voice training, training dataset management and speaker quality certification remain open.
+* Multi-take training uses up to 12 authorized recordings and updates 22,816 decoder parameters. The full speaker encoder remains frozen. Similarity, noisy data and real-world professional voice quality require separate evaluation.
 * Clips are mono. Timeline and book workflows are limited. Dubbing can drift and only produces audio. No streaming synthesis or GPU inference is provided.
 * Music generation, prompt sound effects, visual media generation, avatars, full performance control, visual automation, AI Producer, conversational agents and shared workspaces are missing. See docs/FEATURE_GAP_ANALYSIS.md.
 * Release checks display metadata only. Binary redistribution, signatures, repair, rollback and upgrades remain unqualified. Local workspace data is unencrypted.

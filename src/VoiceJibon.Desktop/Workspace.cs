@@ -49,7 +49,7 @@ public sealed partial class MainWindow
         catch (OperationCanceledException) { Say("Cancelled."); }
         catch (Exception ex) { Report(ex); }
     }
-    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null)
+    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null, Action<Ticket>? update = null)
     {
         if (active != null) throw new IOException("Wait for the current job or cancel it first.");
         Note.IsOpen = false;
@@ -58,7 +58,7 @@ public sealed partial class MainWindow
         Progress.Value = 0; Stage.Text = caption;
         try
         {
-            return await api.Run(payload, j => { if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
+            return await api.Run(payload, j => { update?.Invoke(j); if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
         }
         finally { Job.Visibility = Visibility.Collapsed; active = null; }
     }
@@ -126,8 +126,8 @@ public sealed partial class MainWindow
                     if (current?.Id == i.Id) ClearPlayer();
                     if (profile == i.Id) profile = null;
                     if (active != null) throw new IOException("Wait for the current job before deleting.");
-                    File.Delete(i.FileName); File.Delete(Weights(i));
-                    foreach (var prefix in new[] { "captions-", "trained-", "loss-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
+                    File.Delete(i.FileName); File.Delete(Weights(i)); File.Delete(Previous(i));
+                    foreach (var prefix in new[] { "captions-", "trained-", "loss-", "takes-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
                     db.Items.Remove(db.Items.Find(i.Id)!); db.SaveChanges(); Go(page);
                 }
             })));
@@ -257,4 +257,3 @@ public sealed partial class MainWindow
         return i;
     }
 }
-

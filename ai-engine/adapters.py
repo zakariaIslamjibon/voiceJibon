@@ -146,12 +146,14 @@ class Studio:
 
     def render(self, req, path, tick):
         tone = self.load("tone") if req.profile else None
-        target = tone.reference(path.parent / (req.profile + ".wav")) if tone else None
+        target = None
         converter = None
         if req.trained:
             from training import adapted
 
-            converter = adapted(self.root, path.parent / (req.profile + ".safetensors"))
+            converter, target = adapted(self.root, path.parent / (req.profile + ".safetensors"))
+        if tone and target is None:
+            target = tone.reference(path.parent / (req.profile + ".wav"))
         count = 0
         with sf.SoundFile(
             path, mode="w", format="WAV", channels=1, samplerate=22050, subtype="PCM_16"

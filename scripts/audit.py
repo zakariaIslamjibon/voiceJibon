@@ -12,7 +12,7 @@ docs = Path("docs")
 scope = json.loads((docs / "scope.json").read_text())
 families = """Speech|overview/capabilities/text-to-speech|script|narration|Create speech|Piper, MMS|English or noncommercial Bengali, no emotional conditioning
 Voices|overview/capabilities/voices|authorized sample|profile|My voices|OpenVoice V2|Reference timbre only, similarity needs listening tests
-Training|eleven-creative/voices/voice-cloning/professional-voice-cloning|consented recording|checkpoint|My voices|OpenVoice V2|224 parameters, no full speaker retraining
+Training|eleven-creative/voices/voice-cloning/professional-voice-cloning|consented recording|checkpoint|My voices|OpenVoice V2|22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md
 Audio processing|overview/capabilities/voice-changer|local recording|edited audio|Studio|FFmpeg, OpenVoice V2|Mono offline output
 Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny, Zipformer|Segment accuracy varies, no speaker model
 Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS|English translation, audio export, drift possible
@@ -60,7 +60,7 @@ partial = {
         40,
     ],
     9: [1, 3, 4, 6, 9, 10, 12, 14, 17, 18, 21],
-    10: [1, 2, 7, 9, 10, 11, 13, 16, 17, 18, 22, 25, 26, 28, 29, 30, 31, 32, 33, 37],
+    10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 17, 18, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
     12: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 18, 19, 20, 21],
     13: [1, 6, 7, 9, 10, 11, 15, 16, 18, 19, 20, 22],

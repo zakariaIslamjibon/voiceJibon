@@ -1,11 +1,11 @@
 # Coverage and remaining work
 
-On 2026-12-20 the 489 workflow rows comprise 7 verified for a narrow local task, 166 with partial paths, 294 unstarted and 22 in research. The scoped verification rate is 7 ÷ 489 = 1.43%. The other 482 require further work. Counting a local subtask never establishes model quality, production readiness or vendor parity.
+On 2026-12-20 the 489 workflow rows comprise 7 verified for a narrow local task, 179 with partial paths, 281 unstarted and 22 in research. The scoped verification rate is 7 ÷ 489 = 1.43%. The other 482 require further work. Counting a local subtask never establishes model quality, production readiness or vendor parity.
 
 | Area | Work available | Missing evidence or implementation | Next test |
 |---|---|---|---|
 | Speech | Two base voices and script splitting | Emotion, phoneme editing, stream latency, accent and quality | Bilingual listening panel with consent |
-| Voices | Tone transfer and small decoder update | Speaker encoder training, authorized corpus, export portability | Held-out speaker similarity and intelligibility |
+| Voices | Tone transfer, pooled embeddings and held-out decoder training | Speaker encoder training, authorized corpus, export portability | Held-out speaker similarity and intelligibility |
 | Studio | Mono mixes, offsets, effects, trim and captions | Multi-project timelines, video, automation and crash recovery | Save, reopen and compare render |
 | Dubbing and books | Audio replacement and chapter assembly | Diarization, video timing, PDF, script generation and recovery | Measure drift on corrected cues |
 | Generative media | Import existing audio | No music, prompt effects, image, video, avatar or lip-sync provider | Validate weights, memory and consent before UI work |
