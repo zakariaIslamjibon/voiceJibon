@@ -1,4 +1,10 @@
-# Project state · 2026-12-21
+# Project state · direction approval pending
+
+The owner rejected the native design at 07fab37. The [design review](design/DESIGN_DIRECTIONS.md) contains three options and 17 proposal views. [Visual QA](design/VISUAL_QA_REPORT.md) separates those stills from the 78 historical captures. The proposed River design has no implementation approval. No XAML, backend, executable, personal library or model changed during this review. The ledger records design requirements only. Seven scoped workflow acceptances remain unchanged.
+
+[Next decision](NEXT_TASK.md) supersedes prior design execution instructions. Do not publish review materials or start a development run while the decision is pending.
+
+## Historical implementation · 2026-12-21
 
 Phases 06–07 are active. Continue the native Windows design only. The owner selected original design without supplied reference screenshots. The review gate remains open. No new functional research, engine work, release or training is authorized by this design task.
 

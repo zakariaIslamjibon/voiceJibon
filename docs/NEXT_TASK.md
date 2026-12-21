@@ -1,4 +1,10 @@
-# Continue native design verification
+# Await owner selection
+
+Present [River, Splice and Folio](design/DESIGN_DIRECTIONS.md). No application code changes before explicit direction approval. If the owner requests revisions, update the proposals and repeat design review only.
+
+After approval, record the selected direction and scope. Implement centralized WinUI resources, one adaptive shell and a connected Home → All tools → Text to speech path first. Reuse current commands and storage. Confirm script persistence, model checks, disabled reasons, real playback and recovery. Extend the selected design across the [inventory](design/SCREEN_INVENTORY.md), keeping the full design-only boundary. Capture [matched native pairs](design/BEFORE_AFTER_REVIEW.md), run the [matrix](design/VISUAL_QA_REPORT.md), correct defects and request final visual approval before major feature work.
+
+## Deferred native verification after direction approval
 
 Stay in phases 06–07. Use the [screen inventory](design/SCREEN_INVENTORY.md) and [design review evidence](design/DESIGN_QA_REPORT.md). No reference images are required. Keep the application and documentation in English.
 

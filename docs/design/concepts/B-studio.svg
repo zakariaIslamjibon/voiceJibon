@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><title>voiceJibon · Splice · Arrange · Design proposal</title>
+<desc>Unimplemented design proposal. Example content from isolated synthetic tests and original manuscript drafts. No product or availability claims.</desc>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#14171c" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1440" height="55" rx="0" fill="#1f242b" stroke="none" stroke-width="1"/>
+<g transform="translate(23 28) scale(0.9)">
+<path d="M0 -4.5L0 4.5" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.7 -10L4.7 10" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.4 -16L9.4 16" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.100000000000001 -7L14.100000000000001 7" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.8 -12L18.8 12" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.5 -5L23.5 5" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.200000000000003 -2.5L28.200000000000003 2.5" fill="none" stroke="#edf0f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="41" y="8" font-family="Segoe UI" font-size="23" font-weight="400" text-anchor="start" letter-spacing="0" fill="#edf0f5">voice</text>
+<text x="95" y="8" font-family="Segoe UI" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#edf0f5">Jibon</text>
+</g>
+<text x="207" y="34" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Overview</text>
+<text x="323" y="34" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Speech</text>
+<text x="439" y="34" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Record</text>
+<text x="555" y="34" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#ffbc63">Arrange</text>
+<rect x="555" y="52" width="81" height="3" rx="1" fill="#ffbc63" stroke="none" stroke-width="1"/>
+<text x="671" y="34" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Deliver</text>
+<rect x="866" y="10" width="275" height="34" rx="6" fill="#14171c" stroke="#363e49" stroke-width="1"/>
+<g transform="translate(876 19) scale(0.6666666666666666)">
+<path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L22 22" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="900" y="32" font-family="Segoe UI" font-size="13" font-weight="400" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Commands</text>
+<rect x="1082" y="16" width="51" height="22" rx="4" fill="#14171c" stroke="#363e49" stroke-width="1"/>
+<text x="1107" y="31" font-family="Segoe UI" font-size="12" font-weight="500" text-anchor="middle" letter-spacing="0" fill="#a7b1bf">Ctrl K</text>
+<g transform="translate(1163 18) scale(0.75)">
+<path d="M10 2H14L15 5L17 6L20 5L22 9L20 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4 13V11L2 9L4 5L7 6L9 5ZM16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(1205 18) scale(0.75)">
+<path d="M5 16L6 9A6 6 0 0 1 18 9L19 16L21 18H3ZM10 21Q12 23 14 21" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M1325 27L1335 27" fill="none" stroke="#a7b1bf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1370" y="22" width="10" height="10" rx="0.5" fill="none" stroke="#a7b1bf" stroke-width="1"/>
+<path d="M1415 22L1425 32" fill="none" stroke="#a7b1bf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1415 32L1425 22" fill="none" stroke="#a7b1bf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="56" width="60" height="844" rx="0" fill="#1f242b" stroke="none" stroke-width="1"/>
+<g transform="translate(20 80) scale(0.8333333333333334)">
+<path d="M2 4H22V20H2ZM9 4V20" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 136) scale(0.8333333333333334)">
+<path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM3 10H21" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 192) scale(0.8333333333333334)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 248) scale(0.8333333333333334)">
+<path d="M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM4 10A8 8 0 0 0 20 10M12 18V22M8 22H16" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 304) scale(0.8333333333333334)">
+<path d="M2 4H22V20H2ZM5 11H12M15 11H19M5 15H9M12 15H19" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 360) scale(0.8333333333333334)">
+<path d="M10 17V6L21 3V15M10 17A4 3 0 1 1 2 17A4 3 0 1 1 10 17M21 15A4 3 0 1 1 13 15A4 3 0 1 1 21 15" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="8" y="405" width="44" height="42" rx="6" fill="#3b352e" stroke="none" stroke-width="1"/>
+<g transform="translate(20 416) scale(0.8333333333333334)">
+<path d="M5 3V9M5 13V21M12 3V14M12 18V21M19 3V6M19 10V21M2 9H8V13H2ZM9 14H15V18H9ZM16 6H22V10H16Z" fill="none" stroke="#ffbc63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 472) scale(0.8333333333333334)">
+<path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 528) scale(0.8333333333333334)">
+<path d="M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22M7 4.5L17 9.5" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(20 584) scale(0.8333333333333334)">
+<path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="61" y="56" width="267" height="810" rx="0" fill="#191d23" stroke="none" stroke-width="1"/>
+<path d="M328 56L328 866" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="81" y="97" font-family="Segoe UI" font-size="18" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">Media pool</text>
+<g transform="translate(289 81) scale(0.75)">
+<path d="M4 12H20M12 4V20" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="80" y="117" width="226" height="34" rx="6" fill="#14171c" stroke="#363e49" stroke-width="1"/>
+<g transform="translate(90 126) scale(0.6666666666666666)">
+<path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L22 22" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="114" y="139" font-family="Segoe UI" font-size="13" font-weight="400" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Find a clip</text>
+<text x="81" y="192" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#a7b1bf">CURRENT SESSION</text>
+<g transform="translate(91.5 214.5) scale(0.7083333333333334)">
+<path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM3 10H21" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="121" y="228" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">River at dawn</text>
+<rect x="74" y="247" width="240" height="37" rx="4" fill="#272d36" stroke="none" stroke-width="1"/>
+<g transform="translate(113.5 256.5) scale(0.7083333333333334)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#6bd7bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="143" y="270" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Full take</text>
+<text x="294" y="270" font-family="Consolas" font-size="13" font-weight="500" text-anchor="end" letter-spacing="0" fill="#a7b1bf">4.46</text>
+<g transform="translate(113.5 298.5) scale(0.7083333333333334)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="143" y="312" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Short take</text>
+<text x="294" y="312" font-family="Consolas" font-size="13" font-weight="500" text-anchor="end" letter-spacing="0" fill="#a7b1bf">1.93</text>
+<g transform="translate(113.5 340.5) scale(0.7083333333333334)">
+<path d="M5 2H14L19 7V22H5ZM14 2V7H19M8 12H16M8 16H14" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="143" y="354" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Script</text>
+<g transform="translate(113.5 382.5) scale(0.7083333333333334)">
+<path d="M2 4H22V20H2ZM5 11H12M15 11H19M5 15H9M12 15H19" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="143" y="396" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Transcript</text>
+<path d="M80 436L308 436" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="81" y="474" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#a7b1bf">ADD MEDIA</text>
+<g transform="translate(85.5 500.5) scale(0.7083333333333334)">
+<path d="M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM4 10A8 8 0 0 0 20 10M12 18V22M8 22H16" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="117" y="514" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Record audio</text>
+<g transform="translate(85.5 543.5) scale(0.7083333333333334)">
+<path d="M4 15V21H20V15M12 3V16M7 11L12 16L17 11" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="117" y="557" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Import a file</text>
+<g transform="translate(85.5 586.5) scale(0.7083333333333334)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="117" y="600" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Create speech</text>
+<g transform="translate(85.5 629.5) scale(0.7083333333333334)">
+<path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM3 10H21" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="117" y="643" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">All projects</text>
+<text x="86" y="734" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#a7b1bf">SOURCE FORMAT</text>
+<text x="86" y="774" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">WAV   /   PCM 16-bit</text>
+<text x="86" y="810" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#a7b1bf">LJ Speech   /   Mono</text>
+<text x="86" y="835" font-family="Segoe UI" font-size="13" font-weight="400" text-anchor="start" letter-spacing="0" fill="#a7b1bf">22,050 Hz</text>
+<text x="355" y="105" font-family="Segoe UI" font-size="26" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">River at dawn</text>
+<rect x="550" y="83" width="85" height="24" rx="5" fill="#272d36" stroke="none" stroke-width="1"/>
+<text x="592.5" y="99" font-family="Segoe UI" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#6bd7bf">Audio mix</text>
+<rect x="1257" y="78" width="153" height="38" rx="6" fill="#ffbc63" stroke="none" stroke-width="1"/>
+<g transform="translate(1267 89) scale(0.6666666666666666)">
+<path d="M4 15V21H20V15M12 3V16M7 8L12 3L17 8" fill="none" stroke="#14171c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1342.5" y="102" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#14171c">Render mix</text>
+<rect x="355" y="145" width="715" height="250" rx="5" fill="#1f242b" stroke="#363e49" stroke-width="1"/>
+<text x="375" y="180" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">Source</text>
+<text x="465" y="180" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Full take    /    Mono    /    22.05 kHz</text>
+<g transform="translate(1037 165) scale(0.75)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#a7b1bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="371" y="200" width="682" height="127" rx="4" fill="#14171c" stroke="none" stroke-width="1"/>
+<path d="M385 259.8v10.5M387 245.3v39.3M389 237.3v55.3M391 236.3v57.4M393 235.3v59.4M395 238.1v53.8M397 243.4v43.3M399 246.6v36.8M401 241.9v46.2M403 237.8v54.5M405 229.5v70.9M407 221.4v87.2M409 218.5v93.0M411 217.2v95.6M413 216.2v97.7M415 218.3v93.4M417 220.5v89.0M419 237.7v54.6M421 245.8v38.3M423 247.7v34.7M425 243.7v42.6M427 227.5v75.0M429 222.8v84.3M431 221.7v86.6M433 225.3v79.5M435 230.0v70.0M437 234.9v60.2M439 241.0v48.0M441 248.6v32.8M443 250.3v29.5M445 253.3v23.3M447 250.6v28.8M449 248.4v33.2M451 252.0v26.0M453 247.3v35.3M455 239.1v51.7M457 228.1v73.9M459 224.1v81.7M461 232.0v65.9M463 239.1v51.8M465 253.0v23.9M467 254.2v21.6M469 253.9v22.2M471 256.3v17.4M473 255.8v18.4M475 243.8v42.4M477 242.1v45.8M479 252.2v25.6M481 254.8v20.4M483 255.8v18.4M485 256.1v17.8M487 243.1v43.8M489 227.6v74.7M491 223.2v83.6M493 219.7v90.6M495 218.9v92.3M497 212.6v104.9M499 211.8v106.4M501 210.0v110.0M503 216.1v97.8M505 218.8v92.4M507 224.3v81.4M509 227.4v75.2M511 230.1v69.7M513 229.8v70.5M515 230.2v69.5M517 231.5v67.0M519 242.1v45.7M521 252.6v24.8M523 255.3v19.5M525 256.0v17.9M527 255.9v18.1M529 248.5v33.0M531 229.2v71.6M533 226.0v78.1M535 231.3v67.4M537 237.0v56.1M539 252.4v25.2M541 255.4v19.1M543 255.5v19.1M545 258.3v13.5M547 259.4v11.3M549 259.3v11.4M551 260.3v9.5M553 259.9v10.3M555 260.1v9.8M557 261.1v7.9M559 261.0v7.9M561 236.2v57.7M563 241.9v46.1M565 233.5v63.0M567 231.8v66.5M569 226.7v76.6M571 225.4v79.1M573 226.2v77.7M575 228.0v73.9M577 229.1v71.9M579 233.5v63.0M581 230.0v70.1M583 226.5v77.1M585 226.4v77.2M587 224.8v80.4M589 226.5v77.0M591 226.7v76.7M593 225.5v79.0M595 226.0v78.0M597 230.6v68.7M599 240.1v49.9M601 247.3v35.5M603 252.0v25.9M605 251.5v26.9M607 252.6v24.8M609 254.5v21.1M611 253.2v23.6M613 255.7v18.6M615 258.3v13.4M617 258.9v12.3M619 258.9v12.1M621 260.3v9.3M623 261.3v7.4M625 261.0v8.1M627 259.8v10.3M629 264.5v1.0M631 264.5v1.0M633 264.5v1.0M635 264.5v1.0M637 264.5v1.0M639 264.5v1.0M641 264.5v1.0M643 264.5v1.0M645 264.5v1.0M647 264.5v1.0M649 264.5v1.0M651 264.5v1.0M653 259.7v10.6M655 257.2v15.6M657 246.0v38.1M659 221.5v87.0M661 220.8v88.4M663 238.0v53.9M665 239.1v51.8M667 225.9v78.1M669 221.8v86.4M671 218.3v93.4M673 217.9v94.2M675 218.3v93.4M677 215.6v98.8M679 212.4v105.1M681 223.5v83.0M683 244.9v40.3M685 248.5v32.9M687 241.2v47.7M689 232.3v65.3M691 233.2v63.6M693 231.8v66.3M695 220.7v88.5M697 210.0v110.0M699 210.1v109.8M701 210.4v109.1M703 212.7v104.6M705 214.9v100.1M707 218.2v93.6M709 218.5v93.1M711 218.5v92.9M713 222.1v85.9M715 220.3v89.3M717 223.2v83.6M719 221.6v86.7M721 224.3v81.4M723 242.9v44.3M725 240.8v48.4M727 245.5v39.0M729 245.9v38.3M731 245.2v39.7M733 250.6v28.8M735 251.8v26.5M737 240.5v49.0M739 216.6v96.9M741 214.5v101.0M743 218.3v93.3M745 225.7v78.6M747 228.0v74.0M749 229.2v71.6M751 232.9v64.2M753 235.8v58.3M755 236.6v56.8M757 239.3v51.3M759 242.0v46.0M761 242.7v44.5M763 249.4v31.1M765 253.8v22.4M767 254.6v20.9M769 256.8v16.5M771 259.9v10.1M773 259.7v10.7M775 247.6v34.7M777 257.0v15.9M779 260.0v10.1M781 260.6v8.7M783 260.2v9.6M785 261.1v7.9M787 259.7v10.6M789 252.6v24.7M791 240.2v49.6M793 237.4v55.1M795 237.7v54.7M797 239.4v51.3M799 235.9v58.1M801 233.5v62.9M803 226.7v76.5M805 228.9v72.2M807 237.7v54.6M809 252.0v26.1M811 253.3v23.4M813 252.6v24.8M815 245.4v39.2M817 245.9v38.3M819 244.9v40.1M821 238.2v53.5M823 233.2v63.7M825 230.7v68.7M827 233.0v64.0M829 229.3v71.3M831 226.7v76.6M833 225.7v78.6M835 227.3v75.3M837 228.9v72.2M839 233.3v63.4M841 237.9v54.1M843 252.2v25.6M845 253.3v23.5M847 246.7v36.6M849 250.4v29.1M851 239.5v51.0M853 234.7v60.6M855 236.9v56.2M857 239.1v51.7M859 240.5v48.9M861 242.3v45.3M863 243.2v43.5M865 241.5v47.0M867 240.7v48.6M869 241.3v47.3M871 243.0v44.0M873 243.2v43.6M875 245.9v38.3M877 255.6v18.9M879 258.2v13.7M881 258.5v12.9M883 258.7v12.7M885 255.7v18.5M887 223.0v84.0M889 222.6v84.8M891 218.2v93.6M893 216.5v97.1M895 213.2v103.5M897 217.0v96.0M899 220.7v88.7M901 226.4v77.1M903 236.1v57.9M905 244.3v41.5M907 248.3v33.3M909 252.3v25.4M911 243.8v42.4M913 237.8v54.4M915 249.7v30.6M917 252.1v25.9M919 253.8v22.4M921 256.6v16.8M923 258.9v12.1M925 260.2v9.7M927 261.1v7.9M929 244.4v41.3M931 251.8v26.3M933 244.2v41.6M935 235.8v58.4M937 232.3v65.5M939 228.2v73.5M941 227.1v75.8M943 227.0v76.0M945 228.1v73.8M947 230.9v68.1M949 231.4v67.2M951 230.0v70.0M953 232.6v64.7M955 232.4v65.2M957 235.0v60.1M959 239.1v51.7M961 244.4v41.2M963 250.0v30.0M965 252.3v25.4M967 253.6v22.9M969 256.5v16.9M971 258.6v12.8M973 259.9v10.2M975 250.5v28.9M977 245.9v38.2M979 245.5v38.9M981 244.5v41.1M983 245.0v39.9M985 244.0v42.0M987 243.7v42.5M989 245.2v39.6M991 248.1v33.8M993 248.9v32.2M995 251.9v26.2M997 257.5v15.1M999 258.3v13.4M1001 258.8v12.3M1003 260.2v9.6M1005 261.0v8.0M1007 260.9v8.2M1009 260.6v8.9M1011 261.0v7.9M1013 261.7v6.5M1015 262.5v4.9M1017 264.5v1.0M1019 264.5v1.0M1021 264.5v1.0M1023 264.5v1.0M1025 264.5v1.0M1027 264.5v1.0M1029 264.5v1.0M1031 264.5v1.0M1033 264.5v1.0M1035 264.5v1.0M1037 264.5v1.0M1039 264.5v1.0" fill="none" stroke="#6bd7bf" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M385 205L385 322" fill="none" stroke="#ffbc63" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(381 352) scale(0.75)">
+<path d="M5 4V20M20 4L7 12L20 20Z" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="436" cy="361" r="17" fill="#ffbc63" stroke="none" stroke-width="1"/>
+<g transform="translate(428.18 353.18) scale(0.6516666666666667)">
+<path d="M6 3L21 12L6 21Z" fill="#14171c" stroke="#14171c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(473 352) scale(0.75)">
+<path d="M5 5H19V19H5Z" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="535" y="367" font-family="Consolas" font-size="18" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">00:00.000</text>
+<text x="656" y="367" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#a7b1bf">/  00:04.458</text>
+<g transform="translate(897 352) scale(0.75)">
+<path d="M3 9H7L12 4V20L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="937" y="359" width="98" height="4" rx="2" fill="#dbe2e0" stroke="none" stroke-width="1"/>
+<rect x="937" y="359" width="63.7" height="4" rx="2" fill="#ffbc63" stroke="none" stroke-width="1"/>
+<circle cx="1000.7" cy="361" r="7" fill="#ffffff" stroke="#ffbc63" stroke-width="2"/>
+<rect x="1086" y="145" width="324" height="250" rx="5" fill="#1f242b" stroke="#363e49" stroke-width="1"/>
+<text x="1104" y="180" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0" fill="#ffbc63">Clip</text>
+<text x="1170" y="180" font-family="Segoe UI" font-size="16" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Effects</text>
+<text x="1260" y="180" font-family="Segoe UI" font-size="16" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Mixer</text>
+<path d="M1105 191L1136 191" fill="none" stroke="#ffbc63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1086 197L1410 197" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1104" y="224" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Start</text>
+<rect x="1104" y="231" width="135" height="30" rx="4" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="1114" y="251" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">0.000 s</text>
+<text x="1254" y="224" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">End</text>
+<rect x="1254" y="231" width="135" height="30" rx="4" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="1264" y="251" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">4.458 s</text>
+<text x="1104" y="305" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Gain</text>
+<rect x="1155" y="298" width="167" height="4" rx="2" fill="#dbe2e0" stroke="none" stroke-width="1"/>
+<rect x="1155" y="298" width="100.2" height="4" rx="2" fill="#6bd7bf" stroke="none" stroke-width="1"/>
+<circle cx="1255.2" cy="300" r="7" fill="#ffffff" stroke="#6bd7bf" stroke-width="2"/>
+<text x="1390" y="305" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="end" letter-spacing="0" fill="#edf0f5">0 dB</text>
+<text x="1104" y="342" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Fade in</text>
+<rect x="1104" y="349" width="135" height="30" rx="4" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="1114" y="369" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">0.0 s</text>
+<text x="1254" y="342" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">Fade out</text>
+<rect x="1254" y="349" width="135" height="30" rx="4" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="1264" y="369" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">0.0 s</text>
+<rect x="355" y="413" width="1055" height="431" rx="5" fill="#1f242b" stroke="#363e49" stroke-width="1"/>
+<text x="374" y="451" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">Arrangement</text>
+<g transform="translate(531 437) scale(0.75)">
+<path d="M3 4V11H10M3 11Q9 3 16 8Q21 10 21 19" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(576 437) scale(0.75)">
+<path d="M21 4V11H14M21 11Q15 3 8 8Q3 10 3 19" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(621 437) scale(0.75)">
+<path d="M5 3V9M5 13V21M12 3V14M12 18V21M19 3V6M19 10V21M2 9H8V13H2ZM9 14H15V18H9ZM16 6H22V10H16Z" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(666 437) scale(0.75)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#a7b1bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(957 437) scale(0.75)">
+<path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L22 22" fill="none" stroke="#a7b1bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="989" y="444" width="146" height="4" rx="2" fill="#dbe2e0" stroke="none" stroke-width="1"/>
+<rect x="989" y="444" width="70.08" height="4" rx="2" fill="#ffbc63" stroke="none" stroke-width="1"/>
+<circle cx="1059.08" cy="446" r="7" fill="#ffffff" stroke="#ffbc63" stroke-width="2"/>
+<g transform="translate(1236 437) scale(0.75)">
+<path d="M4 12H20M12 4V20" fill="none" stroke="#ffbc63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1268" y="451" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#ffbc63">Add audio track</text>
+<rect x="536" y="478" width="872" height="349" rx="0" fill="#14171c" stroke="none" stroke-width="1"/>
+<path d="M547 510L547 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="551" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:00</text>
+<path d="M601 512L601 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M655 510L655 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="659" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:01</text>
+<path d="M709 512L709 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M763 510L763 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="767" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:02</text>
+<path d="M817 512L817 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M871 510L871 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="875" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:03</text>
+<path d="M925 512L925 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M979 510L979 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="983" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:04</text>
+<path d="M1033 512L1033 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1087 510L1087 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1091" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:05</text>
+<path d="M1141 512L1141 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1195 510L1195 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1199" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:06</text>
+<path d="M1249 512L1249 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1303 510L1303 828" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1307" y="501" font-family="Consolas" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">0:07</text>
+<path d="M1357 512L1357 828" fill="none" stroke="#252b33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M356 519L1408 519" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(374 542) scale(0.75)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#6bd7bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="405" y="556" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">Full take</text>
+<g transform="translate(505 542) scale(0.75)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#a7b1bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="375" y="580" width="29" height="25" rx="3" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="389" y="597" font-family="Segoe UI" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#edf0f5">M</text>
+<rect x="411" y="580" width="29" height="25" rx="3" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="425" y="597" font-family="Segoe UI" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#edf0f5">S</text>
+<rect x="378" y="628" width="127" height="4" rx="2" fill="#dbe2e0" stroke="none" stroke-width="1"/>
+<rect x="378" y="628" width="82.55" height="4" rx="2" fill="#6bd7bf" stroke="none" stroke-width="1"/>
+<circle cx="460.55" cy="630" r="7" fill="#ffffff" stroke="#6bd7bf" stroke-width="2"/>
+<rect x="547" y="530" width="481" height="122" rx="4" fill="#163d39" stroke="#6bd7bf" stroke-width="1"/>
+<text x="558" y="554" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#6bd7bf">Full take    /    4.46 s</text>
+<path d="M553 597.4v9.2M555 581.4v41.2M557 579.9v44.3M559 580.5v43.0M561 583.7v36.6M563 588.3v27.5M565 581.7v40.6M567 575.6v52.9M569 567.3v69.3M571 566.4v71.2M573 565.6v72.8M575 567.2v69.6M577 578.0v48.0M579 587.7v28.6M581 581.0v42.1M583 570.6v62.9M585 569.7v64.5M587 572.4v59.2M589 575.9v52.1M591 579.6v44.9M593 589.8v24.4M595 593.3v17.4M597 591.3v21.5M599 589.6v24.7M601 588.8v26.3M603 579.6v44.8M605 571.5v60.9M607 574.3v55.4M609 582.7v38.6M611 593.1v17.8M613 593.7v16.5M615 595.2v13.7M617 586.2v31.6M619 584.9v34.1M621 594.4v15.2M623 595.1v13.7M625 585.7v32.6M627 574.1v55.7M629 570.2v63.6M631 567.6v68.8M633 562.3v79.3M635 561.0v82.0M637 563.5v77.0M639 567.6v68.9M641 574.0v56.1M643 575.7v52.6M645 576.1v51.8M647 577.0v49.9M649 592.7v18.5M651 594.7v14.5M653 595.3v13.5M655 589.7v24.6M657 575.3v53.4M659 572.9v58.2M661 577.5v49.0M663 592.6v18.8M665 594.9v14.2M667 595.4v13.3M669 597.8v8.5M671 598.2v7.6M673 598.4v7.3M675 599.1v5.9M677 580.5v43.0M679 581.4v41.2M681 578.5v47.0M683 575.1v53.9M685 572.5v59.0M687 573.1v57.9M689 574.4v55.1M691 578.1v47.8M693 575.8v52.4M695 573.3v57.5M697 572.0v59.9M699 573.3v57.4M701 572.6v58.9M703 574.0v55.9M705 583.4v37.2M707 588.8v26.4M709 592.0v20.1M711 592.8v18.5M713 593.2v17.6M715 595.1v13.9M717 597.0v10.0M719 597.5v9.1M721 598.5v7.0M723 599.2v5.5M725 598.2v7.7M727 601.5v1.0M729 601.5v1.0M731 601.5v1.0M733 601.5v1.0M735 601.5v1.0M737 601.5v1.0M739 601.5v1.0M741 601.5v1.0M743 601.5v1.0M745 596.2v11.6M747 571.3v61.3M749 569.0v65.9M751 576.5v51.1M753 575.1v53.9M755 569.8v64.4M757 567.2v69.6M759 566.9v70.2M761 565.2v73.7M763 562.8v78.4M765 576.7v50.7M767 589.7v24.6M769 577.7v48.7M771 578.3v47.4M773 577.3v49.4M775 561.0v82.0M777 561.1v81.9M779 562.0v80.0M781 564.6v74.8M783 567.1v69.8M785 567.3v69.4M787 568.7v66.6M789 569.9v64.1M791 569.7v64.7M793 575.3v53.5M795 584.0v36.1M797 587.4v29.1M799 587.2v29.6M801 591.3v21.5M803 587.2v29.6M805 565.9v72.2M807 564.3v75.3M809 572.2v59.5M811 574.4v55.2M813 575.3v53.4M815 578.1v47.9M817 582.7v38.5M819 582.9v38.3M821 585.4v33.2M823 590.4v23.2M825 593.6v16.7M827 595.9v12.3M829 598.0v8.0M831 589.1v25.9M833 596.1v11.9M835 598.6v6.9M837 598.4v7.1M839 598.1v7.8M841 592.8v18.4M843 581.8v40.5M845 581.5v41.1M847 584.9v34.2M849 578.5v46.9M851 573.5v57.0M853 578.8v46.3M855 590.5v22.9M857 592.9v18.2M859 587.4v29.2M861 587.7v28.5M863 585.3v33.4M865 578.3v47.5M867 576.4v51.2M869 577.0v49.9M871 573.4v57.1M873 572.7v58.6M875 575.1v53.8M877 578.4v47.2M879 582.6v38.8M881 588.4v27.3M883 591.1v21.7M885 583.0v38.0M887 579.4v45.2M889 581.1v41.9M891 583.8v36.5M893 585.1v33.8M895 584.5v35.1M897 583.9v36.3M899 585.0v33.9M901 585.6v32.8M903 587.7v28.5M905 596.9v10.2M907 597.2v9.5M909 595.1v13.8M911 570.7v62.6M913 567.1v69.8M915 565.8v72.4M917 563.4v77.2M919 567.8v68.4M921 573.3v57.5M923 580.4v43.2M925 589.6v24.8M927 591.0v21.9M929 584.3v35.5M931 581.7v40.6M933 592.4v19.3M935 595.7v12.5M937 598.4v7.2M939 599.1v5.9M941 586.6v30.8M943 586.5v31.0M945 580.2v43.5M947 574.6v54.8M949 573.7v56.5M951 573.7v56.6M953 576.2v51.6M955 576.6v50.8M957 575.9v52.2M959 577.9v48.3M961 577.7v48.6M963 582.7v38.6M965 590.8v22.4M967 592.7v18.6M969 595.1v13.7M971 597.2v9.5M973 591.2v21.6M975 587.7v28.5M977 587.5v29.0M979 586.7v30.6M981 586.4v31.3M983 586.1v31.7M985 587.2v29.6M987 590.0v24.0M989 594.7v14.5M991 597.0v10.0M993 597.9v8.2M995 599.0v6.0M997 598.7v6.6M999 599.0v5.9M1001 599.6v4.9M1003 601.5v1.0M1005 601.5v1.0M1007 601.5v1.0M1009 601.5v1.0M1011 601.5v1.0M1013 601.5v1.0M1015 601.5v1.0M1017 601.5v1.0M1019 601.5v1.0" fill="none" stroke="#6bd7bf" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M356 664L1408 664" fill="none" stroke="#363e49" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(374 687) scale(0.75)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#b5a3f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="405" y="701" font-family="Segoe UI" font-size="15" font-weight="600" text-anchor="start" letter-spacing="0" fill="#edf0f5">Short take</text>
+<g transform="translate(505 687) scale(0.75)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#a7b1bf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="375" y="725" width="29" height="25" rx="3" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="389" y="742" font-family="Segoe UI" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#edf0f5">M</text>
+<rect x="411" y="725" width="29" height="25" rx="3" fill="#272d36" stroke="#363e49" stroke-width="1"/>
+<text x="425" y="742" font-family="Segoe UI" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#edf0f5">S</text>
+<rect x="378" y="773" width="127" height="4" rx="2" fill="#dbe2e0" stroke="none" stroke-width="1"/>
+<rect x="378" y="773" width="82.55" height="4" rx="2" fill="#b5a3f1" stroke="none" stroke-width="1"/>
+<circle cx="460.55" cy="775" r="7" fill="#ffffff" stroke="#b5a3f1" stroke-width="2"/>
+<rect x="1044" y="675" width="209" height="122" rx="4" fill="#38304e" stroke="#b5a3f1" stroke-width="1"/>
+<text x="1055" y="699" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#b5a3f1">Short take    /    1.93 s</text>
+<path d="M1050 736.2v21.7M1052 723.6v46.7M1054 722.7v48.7M1056 733.3v27.4M1058 735.6v22.9M1060 735.7v22.5M1062 729.3v35.3M1064 718.5v57.0M1066 711.3v71.3M1068 706.9v80.1M1070 706.0v82.0M1072 709.5v75.0M1074 723.0v48.1M1076 730.8v32.4M1078 727.9v38.2M1080 722.6v48.7M1082 721.5v51.1M1084 722.8v48.4M1086 723.8v46.3M1088 724.6v44.8M1090 727.4v39.2M1092 736.0v22.0M1094 736.3v21.3M1096 732.6v28.8M1098 729.8v34.5M1100 728.3v37.4M1102 730.2v33.6M1104 725.5v43.1M1106 724.1v45.8M1108 727.9v38.3M1110 738.2v17.6M1112 740.6v12.9M1114 741.7v10.7M1116 738.3v17.4M1118 732.8v28.4M1120 738.3v17.3M1122 741.4v11.2M1124 722.7v48.6M1126 719.7v54.5M1128 714.2v65.7M1130 710.5v72.9M1132 710.5v73.1M1134 711.5v71.0M1136 713.5v67.1M1138 719.8v54.4M1140 721.7v50.6M1142 722.4v49.3M1144 722.2v49.7M1146 723.5v47.1M1148 728.7v36.6M1150 739.7v14.6M1152 733.8v26.4M1154 740.6v12.7M1156 740.4v13.2M1158 728.3v37.4M1160 721.3v51.4M1162 719.5v54.9M1164 724.8v44.4M1166 730.2v33.6M1168 741.2v11.6M1170 741.3v11.3M1172 743.1v7.7M1174 743.3v7.3M1176 744.3v5.3M1178 744.5v5.0M1180 744.7v4.6M1182 733.5v27.0M1184 727.7v38.6M1186 722.8v48.3M1188 720.4v53.3M1190 722.0v50.0M1192 725.3v43.3M1194 726.8v40.5M1196 725.9v42.3M1198 724.0v46.0M1200 724.2v45.6M1202 722.7v48.7M1204 726.0v42.0M1206 732.2v29.7M1208 735.7v22.6M1210 736.1v21.8M1212 740.7v12.6M1214 741.3v11.5M1216 742.1v9.8M1218 743.9v6.2M1220 744.0v6.0M1222 744.3v5.4M1224 744.4v5.1M1226 744.9v4.3M1228 746.5v1.0M1230 746.5v1.0M1232 746.5v1.0M1234 746.5v1.0M1236 746.5v1.0M1238 746.5v1.0M1240 746.5v1.0M1242 746.5v1.0M1244 746.5v1.0" fill="none" stroke="#b5a3f1" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M547 513L547 826" fill="none" stroke="#ffbc63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 510H554L547 521Z" fill="#ffbc63" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="867" width="1440" height="33" rx="0" fill="#272d36" stroke="none" stroke-width="1"/>
+<circle cx="26" cy="883" r="4" fill="#6bd7bf" stroke="none" stroke-width="1"/>
+<text x="40" y="888" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#edf0f5">Local engine ready</text>
+<text x="354" y="888" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#a7b1bf">2 tracks   /   Audio only</text>
+<text x="1407" y="888" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="end" letter-spacing="0" fill="#a7b1bf">Render queue    /    Idle</text>
+</svg>

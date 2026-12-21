@@ -1,5 +1,9 @@
 # Milestone log
 
+## 2026-12-21 · Direction review pending
+
+The native visual baseline was rejected. Completed a [design audit](docs/design/UI_AUDIT.md), public interaction research and 17 original visual proposals across three directions. [Review the concepts](docs/design/DESIGN_DIRECTIONS.md) before authorizing implementation. Revised eight design entries without changing any functional acceptance or verification date. Native after captures and owner approval remain outstanding.
+
 ## 2026-12-21 · Native design review
 
 Added a grouped rail, task search, 17 quickstarts, session-only briefs, regional study planning, typed flow planning and caption review. The [design report](docs/design/DESIGN_QA_REPORT.md) records 78 viewport captures across 26 routes, the Ctrl+Enter fix, real local speech and a bilingual saved cue. Review remains open. [Continue design QA](docs/NEXT_TASK.md) before any new functional work.
