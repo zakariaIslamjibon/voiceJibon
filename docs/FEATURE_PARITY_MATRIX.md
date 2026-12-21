@@ -43,7 +43,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg |
-| VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
+| VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score. |
 | VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |
 | VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. |

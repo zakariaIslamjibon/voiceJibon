@@ -1,5 +1,7 @@
 # Desktop inspection · 2026-12-20
 
+**Studio on 2026-12-21.** An isolated preview opened a 9.772 s synthetic Bengali clip with seven inserted near-full samples. The first display rounded a slightly negative peak to negative zero. After correcting the display and fractional window timing, the summary showed 0.0 dBFS, all seven samples, and a 1.70 s quiet run at 2.50 s. The two buttons changed the playback slider to 2.500 and 6.91469 seconds. The trim start remained zero. Tests cover a partial final window, cross-buffer quiet passages, a silent clip and the 300 ms boundary at 22,050 Hz.
+
 **Follow-up on 2026-12-21.** The isolated WinUI build used three local synthetic references. Selected the additional recordings in My voices, started multi-take training with three epochs, and inspected the report, validation graph and saved metrics at 1146 × 793. After closing and reopening the preview the profile still showed peak, near-full-scale percentage and quiet-window counts for each epoch. No personal recordings or screenshots were published. Small changes in loss were legible in the numeric labels but visually indistinguishable on the zero-based bars.
 
 The first portable publish could not load compiled XAML. Restoring App.xbf, MainWindow.xbf, Design.xbf and voiceJibon.pri in the publish target enabled actual launch and interaction. Package validation checks those files.

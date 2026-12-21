@@ -121,7 +121,23 @@ public sealed partial class MainWindow
         var pitch = Number("Pitch (semitones)", 0, -12, 12);
         var tempo = Number("Speed", 1, .5, 2);
         var preset = Choice("Effect", Effects.Names);
-        Add(Col(Label(item.Title, 18, true), Label(analysis, 13, false, true)), Pair(start, end, true), Pair(volume, fade, true), Pair(mode, preset, true), new Expander { Header = "Pitch and speed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Pair(pitch, tempo, true) });
+        var summary = Col(Label(item.Title, 18, true), Label(analysis?.details ?? "", 13, false, true));
+        void SeekTo(double seconds)
+        {
+            if (current != item || reader == null) return;
+            reader.CurrentTime = TimeSpan.FromSeconds(seconds);
+            Sync();
+        }
+        if (analysis is { } scan)
+        {
+            var links = Row();
+            if (scan.LongestPause > 0)
+                links.Children.Add(Btn("Go to longest pause", () => SeekTo(scan.PauseStart)));
+            if (scan.FirstNearFull is double first)
+                links.Children.Add(Btn("Go to first peak", () => SeekTo(first)));
+            if (links.Children.Count > 0) summary.Children.Add(links);
+        }
+        Add(summary, Pair(start, end, true), Pair(volume, fade, true), Pair(mode, preset, true), new Expander { Header = "Pitch and speed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Pair(pitch, tempo, true) });
         async Task Edit(string filter, string? second = null)
         {
             var result = new Item { Title = "Edit · " + item.Title, Kind = "edit", Voice = "Mono" };

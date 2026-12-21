@@ -13,7 +13,7 @@ public sealed partial class MainWindow
     Item? current;
     WaveOutEvent? output;
     AudioFileReader? reader;
-    string analysis = "";
+    Media.ScanResult? analysis;
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(150) };
     bool seeking;
     Slider? scrub;
@@ -21,7 +21,7 @@ public sealed partial class MainWindow
     TextBlock? timer;
     void ClearPlayer()
     {
-        current = null; clock.Stop();
+        current = null; analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
         output = null; reader = null; scrub = null; play = null;
         Player.Children.Clear();
@@ -42,7 +42,7 @@ public sealed partial class MainWindow
         current = i;
         var data = await Task.Run(() => Media.Scan(i.FileName));
         if (current != i) return;
-        analysis = data.details;
+        analysis = data;
         reader = new AudioFileReader(i.FileName);
         play = Btn("Play", () =>
         {

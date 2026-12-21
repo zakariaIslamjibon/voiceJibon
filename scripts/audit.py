@@ -129,6 +129,7 @@ for i, f in enumerate(families, 8):
             "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
             "08.26": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
             "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
+            "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
             "10.13": "Near-full-scale checks on inputs and rendered validation windows. No intersample peak detection.",
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",

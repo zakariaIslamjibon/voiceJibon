@@ -31,24 +31,79 @@ internal static class Media
         }
         finally { File.Delete(temp); }
     }
-    internal static (float[] peaks, string details, double seconds) Scan(string path)
+    internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
+        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds)
+    {
+        static string Db(double level)
+        {
+            if (level == 0) return "−∞";
+            var rounded = Math.Round(20 * Math.Log10(level), 1);
+            return rounded == 0 ? "0.0" : rounded.ToString("0.0", CultureInfo.InvariantCulture);
+        }
+        public string details => $"{seconds:0.0} s   ·   RMS {Db(Rms)} dBFS   ·   Peak {Db(peaks.Max())} dBFS   ·   {NearFullSamples:N0} near-full samples"
+            + (LongestPause > 0 ? $"\nQuiet passages {QuietSeconds:0.00} s   ·   Longest {LongestPause:0.00} s at {PauseStart:0.00} s" : "")
+            + (FirstNearFull is double first ? $"\nFirst near-full sample at {first:0.000} s. Listen for distortion before export." : "");
+    }
+
+    internal static ScanResult Scan(string path)
     {
         using var f = new WaveFileReader(path);
-        if (f.WaveFormat.BitsPerSample != 16 || f.WaveFormat.Channels != 1 || f.Length < 2) throw new IOException("Expected mono 16-bit WAV.");
-        var peaks = new float[168]; var buffer = new byte[32768]; long n = 0, quiet = 0, clipped = 0; double energy = 0;
+        var rate = f.WaveFormat.SampleRate;
+        if (f.WaveFormat.BitsPerSample != 16 || f.WaveFormat.Channels != 1 ||
+            f.Length < 2 || f.Length % 2 != 0 || rate <= 0)
+            throw new IOException("Expected mono 16-bit WAV.");
+        var peaks = new float[168];
+        var buffer = new byte[32768];
+        long n = 0, clipped = 0, quiet = 0, longest = 0, pauseStart = 0, run = 0;
+        double energy = 0, windowEnergy = 0;
+        double? first = null;
+        int window = 0;
+        long nextWindow = rate;
+
+        void EndRun(long end)
+        {
+            if (run >= rate * 0.30)
+            {
+                quiet += run;
+                if (run > longest) { longest = run; pauseStart = end - run; }
+            }
+            run = 0;
+        }
+        void CheckWindow()
+        {
+            if (windowEnergy <= 0.005 * 0.005 * window) run += window;
+            else EndRun(n - window);
+            window = 0;
+            windowEnergy = 0;
+        }
+
         int read;
         while ((read = f.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            if (read % 2 != 0) throw new IOException("Incomplete WAV sample.");
             for (int i = 0; i < read; i += 2)
             {
                 var v = Math.Abs(BitConverter.ToInt16(buffer, i) / 32768f);
-                var bin = (int)(n++ * peaks.Length / (f.Length / 2));
+                var bin = (int)(n * peaks.Length / (f.Length / 2));
                 peaks[bin] = Math.Max(peaks[bin], v);
                 energy += v * v;
-                if (v < .003) quiet++;
-                if (v > .995) clipped++;
+                windowEnergy += v * v;
+                if (v > .995) { clipped++; first ??= (double)n / rate; }
+                n++;
+                window++;
+                // Compare in twentieths of a sample so 22,050 Hz never accumulates half-frame drift.
+                if (n * 20 >= nextWindow)
+                {
+                    CheckWindow();
+                    nextWindow += rate;
+                }
             }
-        var seconds = f.TotalTime.TotalSeconds;
-        return (peaks, $"{seconds:0.0} s   ·   RMS {10 * Math.Log10(Math.Max(1e-10, energy / n)):0} dBFS   ·   {100.0 * quiet / n:0}% quiet samples   ·   {clipped} near clipping", seconds);
+        }
+        if (n != f.Length / 2) throw new IOException("Incomplete WAV stream.");
+        if (window > 0) CheckWindow();
+        EndRun(n);
+        return new(peaks, (double)n / rate, Math.Sqrt(energy / n), clipped, first,
+            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate);
     }
     public static string Sec(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
 }

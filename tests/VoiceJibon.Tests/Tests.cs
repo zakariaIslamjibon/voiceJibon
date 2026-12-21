@@ -10,6 +10,57 @@ internal static class App
 }
 public sealed class Tests
 {
+    private static Media.ScanResult Inspect(params (int Frames, float Level)[] runs)
+    {
+        var file = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
+        using (var writer = new WaveFileWriter(file, new WaveFormat(16000, 1)))
+            foreach (var (frames, level) in runs)
+                for (int i = 0; i < frames; i++) writer.WriteSample(i % 2 == 0 ? level : -level);
+        return Media.Scan(file);
+    }
+
+    [Fact]
+    public void TracksQuietRunsAcrossBuffersAndIncludesTheTail()
+    {
+        var scan = Inspect((4800, 0), (8000, .2f), (12800, 0), (800, 1f), (9602, 0));
+        Assert.Equal(168, scan.peaks.Length);
+        Assert.Equal(.8, scan.PauseStart, 5);
+        Assert.Equal(.8, scan.LongestPause, 5);
+        Assert.Equal(1.700125, scan.QuietSeconds, 6);
+        Assert.Equal(1.6, scan.FirstNearFull!.Value, 5);
+        Assert.Equal(800, scan.NearFullSamples);
+        Assert.Contains("Listen for distortion", scan.details);
+    }
+
+    [Fact]
+    public void FiftyMillisecondWindowsStayAlignedAtNativeSampleRate()
+    {
+        var file = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
+        using (var writer = new WaveFileWriter(file, new WaveFormat(22050, 1)))
+        {
+            for (var i = 0; i < 6615; i++) writer.WriteSample(0);
+            writer.WriteSample(1);
+        }
+        var scan = Media.Scan(file);
+        Assert.Equal(.3, scan.LongestPause, 6);
+        Assert.Equal(.3, scan.FirstNearFull!.Value, 6);
+        Assert.DoesNotContain("Peak -0.0", scan.details);
+    }
+    [Fact]
+    public void SeparatesQuietSamplesFromSustainedSilence()
+    {
+        var signal = Inspect((16000, .25f), (4000, 0), (16000, .25f));
+        Assert.Null(signal.FirstNearFull);
+        Assert.Equal(0, signal.LongestPause);
+        Assert.InRange(signal.Rms, .23, .24);
+        Assert.DoesNotContain("Quiet passages", signal.details);
+        var quiet = Inspect((20001, 0));
+        Assert.Equal(quiet.seconds, quiet.LongestPause);
+        Assert.Equal(0, quiet.PauseStart);
+        Assert.Equal(0, quiet.Rms);
+        Assert.Equal(0, quiet.peaks.Max());
+    }
+
     [Fact]
     public void MigrationsAndPersistence()
     {

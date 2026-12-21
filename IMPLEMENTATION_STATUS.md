@@ -1,5 +1,7 @@
 # Status · 2026-12-21
 
+Studio now measures sustained quiet passages and provides playhead navigation to two signal findings. See the isolated [desktop inspection](docs/UX_AUDIT.md).
+
 The current development branch includes incremental long narration, source progress, cancellation checks and multi-take held-out audio diagnostics after the 0.2.1 preview. See [speech evaluation](docs/SPEECH_EVALUATION.md) and [training](docs/Training.md).
 
 Development controls and evidence after the source release are tracked in [PROGRESS.md](PROGRESS.md). The 0.2.0 per-user upgrade passed on the original host. Release and package verification are separate from feature acceptance.

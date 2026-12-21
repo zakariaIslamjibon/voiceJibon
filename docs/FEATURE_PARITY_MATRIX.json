@@ -993,7 +993,7 @@
       "category": "Speech",
       "name": "Audio quality analysis",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Audio quality analysis within speech",
       "input": "script",
@@ -1013,8 +1013,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify audio quality analysis"
+      "limitations": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
+      "blockers": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score. • verify audio quality analysis"
     },
     {
       "id": "VJ-08.37",
