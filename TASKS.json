@@ -65,7 +65,7 @@
       "goal": "Design only. Exercise Caption review with keyboard and Narrator, high contrast, larger text and multiple cues. Review focus, labels, resizing and recovery. Keep new functional work behind owner approval.",
       "after": ["checkpoint-history"],
       "state": "blocked",
-      "reason": "Visual baseline rejected. Await owner selection in docs/design/DESIGN_DIRECTIONS.md before any native work."
+      "reason": "Await explicit owner approval of Direction D in docs/design/SIGNATURE_REVIEW.md before any native work."
     },
     {
       "id": "bn-caption-export",

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Round 02 · Signature
+
+The owner declined the previous three directions. Delivered a local [Signature proposal](docs/design/SIGNATURE_REVIEW.md) with 90 PNGs and a linked 96-page PDF. See [QA](docs/design/VISUAL_QA_REPORT.md) for measured limits. No application implementation or release. Await direction approval.
+
 ## 2026-12-21 · Direction review pending
 
 The native visual baseline was rejected. Completed a [design audit](docs/design/UI_AUDIT.md), public interaction research and 17 original visual proposals across three directions. [Review the concepts](docs/design/DESIGN_DIRECTIONS.md) before authorizing implementation. Revised eight design entries without changing any functional acceptance or verification date. Native after captures and owner approval remain outstanding.

@@ -1,4 +1,8 @@
-# Windows design review · 2026-12-21
+# Windows design review
+
+The owner declined all three options for production. [Signature](SIGNATURE_REVIEW.md) is the current round 02 proposal.
+
+## Round 01 · historical review · 2026-12-21
 
 **Awaiting owner selection.** The native design at 07fab37 was rejected. All 17 images here are independent vector proposals. They establish no implemented behavior. [Audit](UI_AUDIT.md) · [Research](COMPETITOR_UX_RESEARCH.md) · [Navigation](INFORMATION_ARCHITECTURE.md) · [Native review still required](VISUAL_QA_REPORT.md)
 

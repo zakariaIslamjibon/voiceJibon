@@ -1,5 +1,9 @@
 # Public interaction research
 
+[Round 02 evidence](SIGNATURE_RESEARCH.md) revisits public control behavior and distinguishes design inferences.
+
+## Earlier benchmark survey
+
 Scope is design quality and workflow organization. These are public guide observations, without vendor sign-in, implementation inspection, image reuse or comparative performance claims. Each design decision below is independent.
 
 | Public evidence | Observation | Design consequence for voiceJibon |

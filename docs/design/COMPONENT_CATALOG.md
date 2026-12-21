@@ -1,4 +1,19 @@
-# Proposed component contracts
+# Signature component catalog
+
+Use a common native command registry and the [round 02 resources](DESIGN_SYSTEM.md). The numbers identify local concept views. All families inherit [state and recovery contracts](SIGNATURE_INTERACTIONS.md). Compact icon commands need automation names and independent hit targets. Use named inspector sections and one selection owner per pane.
+
+| Reusable family | Review views | Critical interaction |
+|---|---|---|
+| Title, breadcrumb context, rail, command palette, menus | 01, 55–57, 82–86, 90 | Label opens default, chevron reveals group, preserve focus on dismissal |
+| Primary, secondary and icon commands | 04, 51, 73 | One dominant task action, destructive confirmation defaults to safety |
+| Text editor, tabs, slider, dropdown and toggle | 04, 43, 47–48, 64 | Keyboard precision, script-specific shaping, supported settings only |
+| Search, filters, tool entry and status | 02, 05, 65 | Place availability and next action with their item. Do not infer identity attributes |
+| Voice, project, recipe and media rows | 03, 05–06, 33–36 | Distinguish preview from selection and commitment |
+| Player, waveform, monitor, ruler and mixer | 18, 22–23, 52, 68, 71 | One selected take, one timebase per source, idle meters and labeled transport |
+| Outline, property inspector and node editor | 20, 30, 69–70 | Selection-specific actions, typed connections and ordered alternative |
+| Progress, notification, error, empty state and dialogs | 38, 46, 49–51, 57–58, 72–73 | State only from a real operation in production. Restore focus and retain recoverable input |
+
+## Shared behavioral baseline from round 01
 
 Bind these families to centralized theme resources and native control templates after approval. All actionable components require default, pointer-over, pressed, keyboard-focused, disabled with reason and busy states. Selectable items expose selected, checked or expanded state to automation. Validation persists until corrected. Use focus indicators independently of selection. Support pointer, keyboard and high contrast.
 

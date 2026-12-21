@@ -1,4 +1,28 @@
-# Proposed task navigation
+# Signature navigation and layout
+
+Use one local Windows shell. The rail is 218 DIP expanded or 68 compact. A 62 DIP title region includes a resizable drag region, pane toggle, local workspace, global search, Tasks, notifications and system caption controls. Preserve native snap, system menu and keyboard behaviors. Show workspace or document context once. The primary action sits by the affected content. Inspectors follow the selection. A compact tool label opens its default destination and the group arrow opens the related menu.
+
+| Entry | Default | Other routes |
+|---|---|---|
+| Home | Resume or start | First run, missing models, recent projects, favorite tools |
+| All tools | Searchable list | Availability, category, favorites, recent and grid. Include transcription, changer, isolation, translation, enhancement and speech detection |
+| Quickstarts | Input and output recipes | Narration, books, podcast, dubbing, documentary and media briefs |
+| Create | Text to speech | Music, sound effects, image, video, avatar and lip synchronization |
+| Voices | Voice library | My voices, instant and professional cloning, design, remix and regional directory |
+| Regional voices | Bangladesh | All eight divisions, 64 districts, independent variety, availability and study readiness |
+| Studio | Audio Studio | Video, dubbing, books, podcasts, documentary, subtitles, enhancement and mixer |
+| Automation | Visual flows | Ordered planning, producer, agent scenarios and batches |
+| Library | Projects | Assets, templates, history, favorites, exported files, local usage and embed briefs |
+| Voice Lab | Recording preparation | Consent, speaker registration, datasets, annotation, validation, training, evaluation and versions |
+| Below the rail | Models, Help, Settings | About, accessibility, storage, permissions, integrations, API and model terms |
+
+Keep regional discovery independent of enrollment. The eight divisions are Dhaka, Chattogram, Rajshahi, Khulna, Barishal, Sylhet, Rangpur and Mymensingh. Allow cross-district descriptions, filtering by variety and speaker metadata only when voluntarily supplied and authorized. Until a model is validated, the directory offers no generated regional preview. Once a cleared version exists, bind preview, speech and export to its actual permission and output checks.
+
+### Layout study
+
+Use the measured client after chrome and text scale. Below 760 wide or 560 high, overlay navigation, collapse settings, retain script and Generate and defer playback/history to a switchable pane. Otherwise use 68 DIP compact navigation below 1200 width. Open an inspector in place only at 1200 × 800 or larger with sufficient remaining working area. The standard detail pane occupies 320–352 DIP plus gap. Keep 520 DIP of editor when possible. At smaller sizes stack controls and allow vertical access without trapping focus. At very large widths bound text measure, permit adjustable media panes and grow the timeline. See the [25 calculated upper bounds](SIGNATURE_LAYOUT_STUDIES.csv). Production geometry must account for actual available width and height.
+
+## Archived River navigation
 
 The local workspace is the scope for project names, files, permissions and job history. Never imply account sync. The title strip contains pane toggle, context trail, command search, Tasks, notifications and native caption buttons. The page header identifies the current document or task and the primary action. Use a native drag area outside interactive controls. Preserve back navigation, selection and unsaved edits.
 

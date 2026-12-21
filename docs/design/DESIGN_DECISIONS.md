@@ -1,5 +1,9 @@
 # Design decisions
 
+## Round 02 · voiceJibon Signature
+
+The owner declined A, B and C as final production directions. The independent fourth design uses neutral surfaces, a monochrome action hierarchy, a single active player, dedicated Bangladesh navigation and separate Voice Lab eligibility. Keep discovery, precision editing and long-form reading within the same shell. The target remains Windows WinUI 3. Only visual design work is authorized.
+
 ## Owner review pending · 2026-12-21
 
 1. The owner rejected the existing visual direction. Preserve verified work and multilingual data. Freeze native and backend edits for the decision.

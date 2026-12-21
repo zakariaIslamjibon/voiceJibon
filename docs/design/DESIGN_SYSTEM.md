@@ -1,4 +1,43 @@
-# River · proposed Windows design system
+# Signature · proposed Windows design system
+
+Round 02 supersedes the color choices and layout defaults below. See [review](SIGNATURE_REVIEW.md), [architecture](INFORMATION_ARCHITECTURE.md) and [interaction contracts](SIGNATURE_INTERACTIONS.md). These specifications are for future WinUI 3 resources. Production XAML remains unchanged.
+
+| Semantic resource | Light | Dark | Contrast role |
+|---|---|---|---|
+| Canvas | #FAFAFA | #101113 | Window |
+| Navigation | #F3F4F5 | #161719 | Window |
+| Surface | #FFFFFF | #1C1D20 | Window |
+| SurfaceSecondary | #F7F7F8 | #222326 | ButtonFace |
+| TextPrimary | #17181A | #F5F5F5 | WindowText |
+| TextSecondary | #62666D | #A5A9B0 | WindowText |
+| Divider | #E4E5E7 | #2D3035 | WindowText when essential |
+| Action / label | #17181A / #FAFAFA | #F5F5F5 / #101113 | ButtonFace / ButtonText |
+| Accent | #0F766E | #5EEAD4 | Highlight |
+| Selection | #E5E7E9 | #2D3034 | Highlight with HighlightText |
+| Warning / error | #8B5018 / #AC382C | #FFCD8E / #FFB9AD | Text with glyph |
+
+Use a theme-aware dictionary shared across all workspaces. Match Windows for System mode. A forced contrast theme overrides local preference. Keep separators decorative. Use TextSecondary or a system control edge where a boundary is essential. Restrict accents to active elements, focus, status, audio and occasional application marks.
+
+### Type and spacing
+
+Use Segoe UI Variable with Segoe UI fallback in native controls. The stills use installed Segoe UI. Use Nirmala UI or Windows script fallback for Bengali, with line room for combining marks. Never map user text to English or replace stored Unicode with shaped outlines. The desktop shell stays in English.
+
+| Style | Size / line DIP | Weight and use |
+|---|---|---|
+| Display | 32 / 42 | Semibold on first run |
+| Page | 28 / 36 | Semibold, one page identity |
+| Section | 20 / 28 | Semibold, pane headings |
+| Component | 16 / 24 | Semibold, item name |
+| Body | 15 / 22 | Regular, menu and controls |
+| Secondary | 14 / 20 | Regular, explanation |
+| Support | 13 / 18 | Semibold, status and accelerator |
+| Script | 24 / 40 | Regular, editable text. Bengali study uses 28 with additional leading |
+| Manuscript | 19 / 34 | Georgia for supported runs, system fallback for others |
+| Time | 14 / 20 | Tabular digits, Consolas where appropriate |
+
+Use 4, 8, 12, 16, 20, 24, 32, 40 and 48 DIP space resources. Inputs begin at 44 DIP, row targets at 40, primary actions at 40–50. Icons use 18–24 DIP with optical centering. Use 4 DIP small radii, 6–8 for fields and 8–10 for surfaces. Use flat separation and reserve native elevation for flyouts. Keep the monochrome waveform, split wordmark, creator attribution and tagline. No gradients or permanent metrics in creative editors.
+
+## Archived River · round 01
 
 Pending owner approval. These semantic names define the intended central WinUI resource dictionary. No native resource has been changed. Use ThemeResource for colors, shared styles for state transitions and system overrides for contrast. Keep the C# MVVM commands, Windows pickers and local processing boundaries.
 

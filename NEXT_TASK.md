@@ -1,6 +1,6 @@
 # Resume here
 
-The owner rejected the visual design at 07fab37. Await an explicit choice from [three design proposals](docs/design/DESIGN_DIRECTIONS.md) before any application implementation. Do not launch the development runner while this gate is open. Only requested concept revisions are eligible. Follow [the design handoff](docs/NEXT_TASK.md) after approval. Use isolated previews and keep the personal library untouched. The previous bn-caption-export task remains deferred until final design acceptance.
+The owner declined the native baseline and directions A, B and C. [Direction D · Signature](docs/design/SIGNATURE_REVIEW.md) awaits explicit owner approval. Only requested concept revisions are eligible. Do not launch the development runner or edit application code while this gate is open. Follow [the handoff](docs/NEXT_TASK.md) after approval. The previous bn-caption-export task remains deferred until final design acceptance.
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

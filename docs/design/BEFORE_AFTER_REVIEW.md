@@ -1,5 +1,9 @@
 # Review pairs
 
+For round 02 use [Signature views 01–45](SCREEN_INVENTORY.md) for visual targets. Preserve the baseline names below for later paired captures. Direction D is pending approval. Native after images do not exist.
+
+## Round 01 comparisons
+
 The owner rejected the native baseline at 07fab37. Private baseline directory from the repository root is `.local/design7/preview-data/voiceJibon/review/`. Each file below has Dark and Default counterparts. Review the native window at equal client size and scale after approval. Every native replacement capture remains pending.
 
 | Baseline image | Proposed composition | Inspect in the eventual native pair |

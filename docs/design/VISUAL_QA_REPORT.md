@@ -1,4 +1,24 @@
-# Visual review · direction selection
+# Signature visual QA · round 02
+
+**Design evidence only.** The local [review](SIGNATURE_REVIEW.md) contains 90 proposal views and 96 pages. There is no new native screenshot, product approval, usability score, release or inference claim. [SHA-256 manifest](SIGNATURE_CHECKSUMS.md) · [view inventory](SCREEN_INVENTORY.md)
+
+| Check | Result | Limit |
+|---|---|---|
+| Render pass | Inspected the layouts in ten sheets and opened selected larger samples including Home, speech, regional, voice library, book, Studio and compact views | Static composition only |
+| Correction pass | Fixed Bengali shaping using the installed Nirmala UI font and proper script shaping, widened filters, moved the About action away from window controls, corrected menu links and separated caption export from audio export | Glyph rendering in a native editor still requires testing |
+| Geometry | All 90 local design sources parsed. Checked text bounds using font advances and overlapping baseline regions, plus navigation target bounds | Does not prove glyph clipping, translated fields, focus order, occlusion or live resize |
+| Output | 87 PNGs at 2880 × 1800 and one each at 2304 × 1656, 2304 × 1296 and 3840 × 2160. All 90 decoded RGB images matched their respective PDF page images exactly | PDF uses fixed appearance. The screen text is rasterized |
+| Navigation | 96 bookmarks and 3,181 internal link annotations. Validated target pages and bounds, both 45-entry indexes and all 2,606 in-screen links against the prototype mapping | Only linked destinations respond. The prototype cannot type, seek, play, save, train, generate or change a device |
+| PDF inspection | Rendered and inspected cover, first index, generated-audio page and design comparison with Poppler. Unused font-name warnings appeared in the renderer | No replacement symbols seen in inspected report text. Narrator and tagged PDF conformance remain unverified |
+| Accessibility | See [measured theme pairs and limitations](ACCESSIBILITY.md). View 81 is an illustrative contrast state | No real Windows contrast theme, IME or Narrator verification for Signature |
+| Responsive | [25 layout calculations](SIGNATURE_LAYOUT_STUDIES.csv) give 7 focused, 7 compact and 11 expanded cases. Separate 640 × 360, 960 × 690 and 1920 × 1080 compositions show possible reflow | Upper bounds before taskbar and chrome. The smallest case needs a scrolling fallback if actual height falls further |
+| Product evidence | The same two prior synthetic speech sources supply audio envelopes. 32 design-index references now point to Signature studies. All workflow evidence remains separate | No newly installed pack, enrollment, media asset or real task implied |
+
+## Gaps before acceptance
+
+The start, model and project examples represent distinct hypothetical sessions. Status, history, permissions and references must come from live state in production. There is no live sound, speaker evaluation, full project recovery, training session, detector, video render or general batch execution in these previews. The reviewed public guides do not cover every authenticated control. Compare all approved destinations against the historical captures in a disposable Windows profile. Apply the matrix below and extend it to the new states.
+
+## Round 01 · earlier direction selection
 
 ## Evidence checked
 
