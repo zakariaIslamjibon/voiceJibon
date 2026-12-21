@@ -8,7 +8,26 @@ import soundfile as sf
 from catalog import Problem
 from fastapi.testclient import TestClient
 from server import create
-from speaker import inspect, read_state
+from speaker import HeldOutAudio, inspect, read_state
+
+
+def test_validation_audio_diagnostics():
+    levels = HeldOutAudio()
+    levels.add(np.zeros(100))
+    with pytest.raises(Problem, match="quiet"):
+        levels.require_usable()
+    levels.add(np.array([1.0, -0.999, 0, 0]))
+    levels.require_usable()
+    assert levels.peak == 1.0
+    assert levels.quiet == 1 and levels.windows == 2
+    assert levels.near_full_percent == pytest.approx(200 / 104)
+    assert "Review audio" in levels.describe()
+    for invalid in (np.array([]), np.array([np.nan]), np.array([np.inf])):
+        with pytest.raises(Problem, match="invalid"):
+            levels.add(invalid)
+    good = HeldOutAudio()
+    good.add(np.array([0.4, -0.2, 0.1]))
+    assert "Review audio" not in good.describe()
 
 
 def test_bad_corpus(tmp_path):
@@ -81,6 +100,12 @@ def test_multitake(tmp_path):
         }
         assert "validation only" in run(action="inspect", **args)["report"][-1]
         result = run(action="train", **args)
+        for label in ("Before training", "Held-out audio"):
+            assert any(line.startswith(label) for line in result["report"])
+        check = result["metrics"][-1]
+        assert 0 < check["peak"] <= 1
+        assert 0 <= check["nearFullPercent"] <= 100
+        assert 0 <= check["quietWindows"] < check["windows"] <= 8
         if os.environ.get("VJ_CUDA_TESTS") == "1":
             assert result["acceleration"]["training"] == "CUDA"
             import torch
@@ -103,6 +128,7 @@ def test_multitake(tmp_path):
         assert "Resume requires" in run("failed", action="train", **changed)["error"]
         assert path.read_bytes() == before
         resumed = run(action="train", **args)
+        assert resumed["metrics"][-1]["windows"] == check["windows"]
         print(resumed["metrics"], resumed["report"], flush=True)
         final = read_state(path)
         assert (

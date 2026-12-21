@@ -2,6 +2,7 @@
 
 import hashlib
 import shutil
+from dataclasses import dataclass
 
 import numpy as np
 import soundfile as sf
@@ -19,6 +20,48 @@ SHAPES = {
 }
 SIZE = 22016
 RATE = 22050
+
+
+@dataclass
+class HeldOutAudio:
+    """Summarize decoded validation windows without retaining any audio."""
+
+    windows: int = 0
+    quiet: int = 0
+    near_full: int = 0
+    samples: int = 0
+    peak: float = 0.0
+
+    def add(self, wave):
+        if wave.size == 0 or not np.isfinite(wave).all():
+            raise Problem(
+                "The validation audio is empty or invalid. No new checkpoint was saved."
+            )
+        absolute = np.abs(wave)
+        self.windows += 1
+        self.quiet += int(np.std(wave) <= 0.005)
+        self.near_full += int(np.count_nonzero(absolute >= 0.999))
+        self.samples += int(wave.size)
+        self.peak = max(self.peak, float(absolute.max()))
+
+    @property
+    def near_full_percent(self):
+        return 100 * self.near_full / self.samples
+
+    def require_usable(self):
+        if self.windows == self.quiet:
+            raise Problem(
+                "All validation windows are quiet. The last checkpoint was kept. Check the recordings and learning rate."
+            )
+
+    def describe(self):
+        warning = (
+            "  ·  Review audio" if self.quiet or self.near_full_percent > 1 else ""
+        )
+        return (
+            f"Held-out audio  ·  peak {self.peak:.3f}  ·  {self.near_full_percent:.3f}% near full scale"
+            f"  ·  {self.quiet}/{self.windows} quiet windows{warning}"
+        )
 
 
 def inspect(audio, ids, tick):
@@ -219,7 +262,7 @@ def train_speaker(studio, audio, order, job, tick):
             (validation if i == len(takes) - 1 else train).append(item)
     del features
 
-    def loss(example):
+    def loss(example, diagnostics=None):
         x, branches, reference = example
         a = F.conv1d(
             F.leaky_relu(x, 0.1),
@@ -236,6 +279,8 @@ def train_speaker(studio, audio, order, job, tick):
                 F.leaky_relu((branches + x + b) / 3, 0.01), params["weight"], padding=3
             )
         )
+        if diagnostics is not None:
+            diagnostics.add(signal.detach().cpu().numpy())
         return sum(
             (p - r).abs().mean() for p, r in zip(stfts(signal), reference, strict=True)
         ) / len(windows)
@@ -243,13 +288,15 @@ def train_speaker(studio, audio, order, job, tick):
     def evaluate():
         with torch.no_grad():
             total = 0
+            diagnostics = HeldOutAudio()
             for item in validation:
                 tick(job.progress)
-                total += loss(item).item()
-            return total / len(validation)
+                total += loss(item, diagnostics).item()
+            return total / len(validation), diagnostics
 
-    initial = evaluate()
+    initial, baseline = evaluate()
     job.report.append(f"Starting validation loss  ·  {initial:.5f}")
+    job.report.append("Before training  ·  " + baseline.describe())
     for epoch in range(order.epochs):
         total = 0
         for i, item in enumerate(train):
@@ -262,7 +309,8 @@ def train_speaker(studio, audio, order, job, tick):
                     p.sub_(order.rate * p.grad / p.grad.norm().clamp_min(0.001))
                     p.copy_(base[k] + (p - base[k]).clamp(-0.01, 0.01))
                     p.grad = None
-        val = evaluate()
+        val, diagnostics = evaluate()
+        diagnostics.require_usable()
         if not np.isfinite(total + val):
             raise Problem("Training diverged. Reduce the learning rate.")
         number = offset + epoch + 1
@@ -276,6 +324,15 @@ def train_speaker(studio, audio, order, job, tick):
         tick(job.progress)
         publish(path, state)
         job.metrics.append(
-            {"epoch": number, "loss": total / len(train), "validation": val}
+            {
+                "epoch": number,
+                "loss": total / len(train),
+                "validation": val,
+                "peak": diagnostics.peak,
+                "nearFullPercent": diagnostics.near_full_percent,
+                "quietWindows": diagnostics.quiet,
+                "windows": diagnostics.windows,
+            }
         )
+    job.report.append(diagnostics.describe())
     job.report.append(f"Validation change  ·  {val - initial:+.5f}  ·  lower is better")

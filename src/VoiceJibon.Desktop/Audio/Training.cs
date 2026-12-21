@@ -130,7 +130,7 @@ public sealed partial class MainWindow
                     report.Text = details + eta;
                     if (history.Length == metrics.Length) return;
                     history = metrics;
-                    var log = string.Join("\n", metrics.Select(m => $"Epoch {m.Epoch}    ·    Loss {m.Loss:F5}    ·    Validation {m.Validation:F5}"));
+                    var log = string.Join("\n", metrics.Select(m => m.Summary()));
                     db.Put("loss-" + i.Id, log);
                     db.Put("takes-" + i.Id, string.Join(",", keys));
                     db.Put("trained-" + i.Id, "no");

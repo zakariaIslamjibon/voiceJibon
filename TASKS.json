@@ -40,6 +40,14 @@
       "workflow": "VJ-09.03",
       "goal": "Extend held-out training quality diagnostics with clipping and silence checks on rendered speech.",
       "after": [],
+      "state": "done",
+      "evidence": "docs/Training.md, docs/UX_AUDIT.md and ai-engine/test_speaker.py, 2026-12-21"
+    },
+    {
+      "id": "audio-inspection",
+      "workflow": "VJ-08.36",
+      "goal": "Show actionable near-full-scale and silence measurements in Studio for a complete rendered clip. Test clean, clipped and silent WAVs.",
+      "after": ["training-quality"],
       "state": "ready"
     }
   ]

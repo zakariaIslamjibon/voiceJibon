@@ -6,7 +6,18 @@ namespace VoiceJibon;
 
 public record ModelInfo(string Id, string Name, string License, int Mb, bool Installed);
 public record Cue(double Start, double End, string Text);
-public record Metric(int Epoch, double Loss, double Validation);
+public record Metric(int Epoch, double Loss, double Validation, double? Peak = null,
+    double? NearFullPercent = null, int? QuietWindows = null, int? Windows = null)
+{
+    public string Summary()
+    {
+        var line = $"Epoch {Epoch}    ·    Loss {Loss:F5}    ·    Validation {Validation:F5}";
+        if (Peak is not double peak || NearFullPercent is not double percent ||
+            QuietWindows is not int quiet || Windows is not int count || count < 1) return line;
+        var review = quiet > 0 || percent > 1 ? "  ·  Review audio" : "";
+        return line + $"\nHeld-out audio  ·  peak {peak:F3}  ·  {percent:F3}% near full scale  ·  {quiet}/{count} quiet windows{review}";
+    }
+}
 public record Acceleration(bool Requested, bool DirectML, bool Fallback, string Last, string Training, bool CudaInstalled);
 public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report, Acceleration? Acceleration);
 public record Health(string Device, ModelInfo[] Models, Acceleration? Acceleration);

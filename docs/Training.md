@@ -9,6 +9,16 @@ Use My voices with OpenVoice V2 installed. Work only with a speaker who has expl
 3. Choose Analyze takes and confirm permission. Each mono 22,050 Hz recording must be 5–120 seconds long. The engine rejects exact duplicates, invalid samples, over 1% near full scale and fewer than four usable windows. Quiet windows with standard deviation at most 0.005 are dropped. Up to eight approximately one-second windows per take are sampled evenly. Review music, overlapping voices and background noise by ear. The checks cannot establish speaker identity or consent.
 4. Begin with one additional epoch and a learning rate of 0.0001. Start training. Inspect validation loss and listen to the same test sentence with the checkpoint disabled and enabled. Lower validation loss measures reconstruction, not likeness. A training run can degrade a voice.
 
+## Read the held-out audio report
+
+Multi-take training checks the actual decoder output for the reserved take before training and after each epoch. The application stores an epoch summary with the existing training log for that profile. A new run or resume replaces the displayed log. The checkpoint format has not changed.
+
+* Peak is the maximum absolute sample value on a linear scale. The near-full-scale percentage counts samples with absolute value at least 0.999. It cannot detect peaks between samples.
+* Quiet windows have standard deviation at or below 0.005. A review prompt appears for any quiet output window or more than 1% of samples near full scale. Listen to a fresh sentence before enabling the checkpoint.
+* Empty or nonfinite output stops the job. If every validation window is quiet after an epoch, that epoch is rejected before replacing the last saved weights. A run without previous weights can finish without any checkpoint on failure.
+
+The report covers sampled validation windows only and measures signal levels. Human speaker similarity and intelligibility need separate testing.
+
 ## How it works
 
 The local worker runs the pinned OpenVoice converter. It averages embeddings from the training takes and leaves the last take out of that average and all weight updates. Each training example uses its own source embedding and the pooled target. The speaker encoder and early decoder remain frozen. A PyTorch implementation of the final residual pair of decoder branch 11 and the output convolution trains 22,816 parameters with two STFT resolutions. Updated tensors are inserted into the ONNX graph at inference. No transcript is required by this reconstruction objective. The original single-reference mode trains only the final 224 weights.
@@ -26,5 +36,7 @@ Cancel at any time. Work stops at the next checkpoint between compute operations
 Files stay in the local voiceJibon audio directory. The multi-take checkpoint contains a speaker embedding, learned tensors, dataset digest, epoch and validation loss. Treat it like a personal recording. Removing an additional take does not erase information already learned. Delete the owning profile to remove its local checkpoint pair. Remove separate exports and backups independently. Do not upload datasets or weights to public issue reports.
 
 ## Verification
+
+On 2026-12-21, three synthetic takes in the isolated WinUI build produced six held-out windows. CPU validation loss moved from 0.31932 to 0.31846 over three epochs. The final peak was 0.745 with 0.000% near full scale and no quiet windows. Reopening My voices after restarting the app showed all three epoch summaries. A separate CUDA run used five validation windows and reached 0.33033 after resume with peak 0.788 and no quiet windows. These different synthetic samples cannot establish a device quality ranking.
 
 The development test creates three distinct synthetic recordings, rejects a changed dataset on resume, checks the two residual convolutions and output weights changed, verifies the prior checkpoint, and renders an unseen sentence. The active-job cancellation test verified the saved checkpoint bytes remained unchanged. Tests also cover duplicate, silent and clipped recordings and invalid authorization. The initial reference run measured validation loss 0.30181 before adaptation, 0.30075 after epoch 1 and 0.30068 after a resumed epoch. These are synthetic measurements on the reference Windows CPU. No private voice was used.

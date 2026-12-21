@@ -1,5 +1,9 @@
 # Milestone log
 
+## 2026-12-21 · Held-out audio
+
+[Long narration CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50712643779) passed. Added decoded validation signal checks and persistent per-epoch summaries for multi-take training. The isolated WinUI preview completed three CPU epochs and restored the summaries after restart. A separate CUDA job trained, resumed and rendered a new utterance. See [training evidence](docs/Training.md) and [UI review](docs/UX_AUDIT.md). No changes to the personal library, checkpoint format or previously released installers.
+
 ## 2026-12-21 · Long narration
 
 The [0.2.1 source release](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.2.1-preview.1) passed Windows CI. Four downloads matched, the local ZIP passed 7,952 CRC checks and the unsigned MSI contained 7,952 file entries. No installation of that build was tested.

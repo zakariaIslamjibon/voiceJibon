@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Show peak, near-full-scale samples and quiet windows for held-out audio during multi-take training. Reject an entirely quiet validation render before checkpoint replacement.
+
 Prepare narration incrementally and report progress using original script offsets. Added an opt-in mixed-language cancellation and recovery test.
 
 ## 0.2.1-preview.1 · 2026-12-20

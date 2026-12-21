@@ -5,6 +5,19 @@ namespace VoiceJibon;
 
 public sealed class PreviewTests
 {
+    [Fact]
+    public void TrainingSummarySupportsBothMetricFormats()
+    {
+        var single = new Metric(1, 0.21, 0.22);
+        Assert.DoesNotContain("Held-out audio", single.Summary());
+        var multi = System.Text.Json.JsonSerializer.Deserialize<Metric>(
+            """{"epoch":2,"loss":0.2,"validation":0.3,"peak":0.999,"nearFullPercent":1.3,"quietWindows":1,"windows":6}""",
+            System.Text.Json.JsonSerializerOptions.Web)!;
+        Assert.Contains("1/6 quiet windows", multi.Summary());
+        Assert.Contains("Review audio", multi.Summary());
+        Assert.DoesNotContain("Review audio", (multi with { QuietWindows = 0, NearFullPercent = 0 }).Summary());
+    }
+
     public sealed class ReleaseFeedFactAttribute : FactAttribute
     {
         public ReleaseFeedFactAttribute()

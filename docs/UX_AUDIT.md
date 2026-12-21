@@ -1,5 +1,7 @@
 # Desktop inspection · 2026-12-20
 
+**Follow-up on 2026-12-21.** The isolated WinUI build used three local synthetic references. Selected the additional recordings in My voices, started multi-take training with three epochs, and inspected the report, validation graph and saved metrics at 1146 × 793. After closing and reopening the preview the profile still showed peak, near-full-scale percentage and quiet-window counts for each epoch. No personal recordings or screenshots were published. Small changes in loss were legible in the numeric labels but visually indistinguishable on the zero-based bars.
+
 The first portable publish could not load compiled XAML. Restoring App.xbf, MainWindow.xbf, Design.xbf and voiceJibon.pri in the publish target enabled actual launch and interaction. Package validation checks those files.
 
 | Screen | Observed evidence | Further checks |

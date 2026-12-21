@@ -1213,7 +1213,7 @@
       "category": "Voices",
       "name": "Genuine voice model training",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/voices",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Genuine voice model training within voices",
       "input": "authorized sample",
@@ -1231,8 +1231,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "Reference timbre only, similarity needs listening tests",
-      "blockers": "Reference timbre only, similarity needs listening tests • verify genuine voice model training"
+      "limitations": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
+      "blockers": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md. • verify genuine voice model training"
     },
     {
       "id": "VJ-09.04",
@@ -2045,7 +2045,7 @@
       "category": "Training",
       "name": "Clipping detection",
       "reference": "https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Clipping detection within training",
       "input": "consented recording",
@@ -2063,8 +2063,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
-      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify clipping detection"
+      "limitations": "Near-full-scale checks on inputs and rendered validation windows. No intersample peak detection.",
+      "blockers": "Near-full-scale checks on inputs and rendered validation windows. No intersample peak detection. • verify clipping detection"
     },
     {
       "id": "VJ-10.14",
@@ -2565,7 +2565,7 @@
       "category": "Training",
       "name": "Model evaluation",
       "reference": "https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Model evaluation within training",
       "input": "consented recording",
@@ -2583,8 +2583,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
-      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify model evaluation"
+      "limitations": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding.",
+      "blockers": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding. • verify model evaluation"
     },
     {
       "id": "VJ-10.34",
