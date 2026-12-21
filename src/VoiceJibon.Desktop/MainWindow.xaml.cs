@@ -25,15 +25,24 @@ public sealed partial class MainWindow : Window
     {
         Body.Margin = (Thickness)Application.Current.Resources[width < 720 ? "CompactMargin" : "DesktopMargin"];
         Job.ColumnSpacing = Token("ColumnGap");
+        SearchHint.Visibility = DisplayIf(width >= 1060);
+        WorkspaceButton.Visibility = DisplayIf(width >= 860);
+        TaskLabel.Visibility = DisplayIf(width >= 760);
+        SystemNav.Visibility = DisplayIf(Root.ActualHeight > 445);
+        updateEditorLayout?.Invoke();
     }
     public MainWindow(Library library, Engine engine)
     {
         db = library; api = engine;
         InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(DragRegion);
+        Root.ActualThemeChanged += (_, _) => RefreshChrome();
+        RefreshChrome();
         Root.DataContext = vm; InitAudio();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "voiceJibon.ico"));
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
-        AppWindow.Resize(new(Math.Min(1160, area.Width), Math.Min(800, area.Height)));
+        AppWindow.Resize(new(Math.Min(1440, area.Width), Math.Min(900, area.Height)));
         Root.SizeChanged += (_, e) => { Layout(e.NewSize.Width);
             var threshold = Token("NavBreakpoint");
             if (ready && e.PreviousSize.Width >= threshold != (e.NewSize.Width >= threshold))
@@ -48,6 +57,9 @@ public sealed partial class MainWindow : Window
             Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
             Root.RequestedTheme = Enum.TryParse<ElementTheme>(db.Get("theme"), out var t) ? t : ElementTheme.Default;
             vm.Draft = db.Get("draft"); vm.Voice = db.Get("voice", "en");
+            options = DraftOptions.Load(db.Get("signature-draft"));
+            vm.Speed = options.Speed; pause = options.Pause;
+            profile = options.Profile;
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
             Go("Home");
             await api.Configure(db.Get("compute") == "gpu");
@@ -65,11 +77,11 @@ public sealed partial class MainWindow : Window
         try
         {
             health = await api.Check();
-            vm.Status = "Local engine ready";
+            vm.Status = "Engine running";
             ToolTipService.SetToolTip(Dot, vm.Status);
-            if (page is "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
+            if (page is "Voice library" or "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
         }
-        catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "Home" or "AI models") Go(page); Report(ex); }
+        catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "Voice library" or "Home" or "AI models") Go(page); Report(ex); }
         refreshNarrator?.Invoke();
     }
     void Report(Exception ex)
@@ -80,10 +92,15 @@ public sealed partial class MainWindow : Window
     void Say(string text, bool error = false)
     {
         Note.Severity = error ? InfoBarSeverity.Error : InfoBarSeverity.Informational;
-        Note.Message = text; Note.IsOpen = true;
+        lastMessage = text; Note.Message = text; Note.IsOpen = true;
     }
     void Toggle(object s, RoutedEventArgs e) { compact = !compact; Sidebar(); }
-    void Cancel(object s, RoutedEventArgs e) => active?.Cancel();
+    void Cancel(object s, RoutedEventArgs e) => Safe(async () =>
+    {
+        var job = active;
+        if (job != null && await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running")
+            && active == job) job.Cancel();
+    });
     Style Design(string key) => (Style)Application.Current.Resources[key];
     TextBlock Label(string text, double size = 14, bool bold = false, bool muted = false) => new()
     {
@@ -108,40 +125,23 @@ public sealed partial class MainWindow : Window
         b.Click += (_, _) => { try { click(); } catch (Exception ex) { Report(ex); } };
         return b;
     }
-    void Sidebar()
-    {
-        Side.Width = Token(compact ? "RailCompact" : "RailWidth");
-        Nav.Children.Clear(); SystemNav.Children.Clear();
-        Brand.Visibility = State.Visibility = SearchHint.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        string? section = null;
-        foreach (var route in Workspaces.Pages.Where(r => r.InRail))
-        {
-            var name = route.Name;
-            var panel = route.Group == "System" ? SystemNav : Nav;
-            if (!compact && section != route.Group && panel == Nav)
-                panel.Children.Add(new TextBlock { Text = route.Group, Style = Design("Section") });
-            section = route.Group;
-            var b = Btn(compact ? "" : name, () => Go(name), route.Glyph);
-            AutomationProperties.SetName(b, name);
-            AutomationProperties.SetItemStatus(b, name == page ? "Current page" : "");
-            ToolTipService.SetToolTip(b, name);
-            b.Style = Design(name == page ? "Current" : "Destination");
-            if (compact) b.HorizontalContentAlignment = HorizontalAlignment.Center;
-            panel.Children.Add(b);
-        }
-    }
-    void DirectoryClick(object sender, RoutedEventArgs e) { if (ready) Go("All tools"); }
     void Go(string name)
     {
-        if (page == "Create speech" && ready) db.Put("draft", vm.Draft);
-        refreshNarrator = null;
-        page = name; Sidebar(); Body.Children.Clear(); Scroll.ChangeView(null, 0, null, true);
-        Crumb.Text = routes[name].Group + "    /    " + name;
-        var heading = Label(name == "Home" ? "Your workspace" : name, Token("TitleSize"), true);
-        AutomationProperties.SetHeadingLevel(heading, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level1);
-        Body.Children.Add(heading);
-        Render(name);
-        if (name != "Home") Scroll.Focus(FocusState.Programmatic);
+        if (!ready) return;
+        if (page == "Create speech") SaveDraft();
+        session.Visit(name);
+        page = name;
+        refreshNarrator = null; updateEditorLayout = null;
+        Sidebar(); Body.Children.Clear(); Scroll.ChangeView(null, 0, null, true);
+        BackButton.IsEnabled = session.CanBack;
+        Body.MaxWidth = name is "Home" or "Create speech" or "Voice library" or "Regional voices" or "Voice Lab"
+            ? double.PositiveInfinity : 1060;
+        if (!Pilot(name))
+        {
+            var heading = Heading(name);
+            Add(heading);
+            Render(name);
+        }
     }
     partial void Render(string name);
     async void Find(object s, RoutedEventArgs e)
@@ -157,7 +157,9 @@ public sealed partial class MainWindow : Window
         void Filter()
         {
             list.Items.Clear();
-            foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)) list.Items.Add(n);
+            foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)
+                .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech" }
+                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase)))) list.Items.Add(n);
             foreach (var item in db.Items.Where(i => i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -170,8 +172,8 @@ public sealed partial class MainWindow : Window
             if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; chosen = list.Items[0]; d.Hide(); }
             if (e.Key == Windows.System.VirtualKey.Down) { e.Handled = true; list.SelectedIndex = 0; list.Focus(FocusState.Keyboard); }
         };
-        await d.ShowAsync();
-        if (chosen is string route) Go(route);
+        await ShowDialog(d);
+        if (chosen is string route) Go(route == "Text to speech" ? "Create speech" : route);
         if (chosen is ListViewItem { Tag: Item item }) Open(item);
     }
     partial void Open(Item i);

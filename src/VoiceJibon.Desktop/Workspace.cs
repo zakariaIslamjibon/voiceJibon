@@ -49,10 +49,10 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(b, title);
         return b;
     }
-    async Task<bool> Confirm(string title, object content, string action)
+    async Task<bool> Confirm(string title, object content, string action, string close = "Cancel")
     {
-        var dialog = new ContentDialog { Title = title, Content = content, PrimaryButtonText = action, CloseButtonText = "Cancel", XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        var dialog = new ContentDialog { Title = title, Content = content, PrimaryButtonText = action, CloseButtonText = close, XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme };
+        return await ShowDialog(dialog) == ContentDialogResult.Primary;
     }
     async void Safe(Func<Task> run)
     {
@@ -65,13 +65,13 @@ public sealed partial class MainWindow
         if (active != null) throw new IOException("Wait for the current job or cancel it first.");
         Note.IsOpen = false;
         using var token = new CancellationTokenSource();
-        active = token; Job.Visibility = Visibility.Visible;
+        active = token; TaskLabel.Text = caption; refreshNarrator?.Invoke(); Job.Visibility = Visibility.Visible;
         Progress.Value = 0; Stage.Text = caption;
         try
         {
             return await api.Run(payload, j => { if (health != null && j.Acceleration != null) health = health with { Acceleration = j.Acceleration }; update?.Invoke(j); if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
         }
-        finally { Job.Visibility = Visibility.Collapsed; active = null; }
+        finally { Job.Visibility = Visibility.Collapsed; active = null; TaskLabel.Text = "Tasks"; refreshNarrator?.Invoke(); }
     }
     partial void Render(string name)
     {
@@ -175,7 +175,7 @@ public sealed partial class MainWindow
                     var checkpoint = new CheckpointHistory(i, db);
                     File.Delete(i.FileName); File.Delete(checkpoint.Active); File.Delete(checkpoint.Previous);
                     File.Delete(checkpoint.History);
-                    foreach (var prefix in new[] { "captions-", "trained-", "loss-", "takes-", "legacy-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
+                    foreach (var prefix in new[] { "take-", "captions-", "trained-", "loss-", "takes-", "legacy-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
                     db.Items.Remove(db.Items.Find(i.Id)!); db.SaveChanges(); Go(page);
                 }
             })));
@@ -190,7 +190,7 @@ public sealed partial class MainWindow
         Safe(async () =>
         {
             if (i.Kind == "reference") { profile = i.Id; Go("Create speech"); }
-            else if (i.Script.Length > 0) { vm.Draft = i.Script; vm.Voice = i.Voice; Go("Create speech"); }
+            else if (i.Script.Length > 0) { await OpenDraft(i); }
             else Go("Studio");
             await Preview(i);
             if (page == "Studio") Go(page);
@@ -209,14 +209,11 @@ public sealed partial class MainWindow
             var manage = Btn(m.Installed ? "Remove" : "Download", () => Safe(async () =>
             {
                 if (m.Id == "bn" && !Noncommercial && !m.Installed) throw new IOException("Confirm noncommercial use first.");
+                if (!m.Installed && !await Confirm("Review voice pack", $"{m.Name}\n{m.License}\n{m.Mb} MB · Download to this device?", "Download")) return;
                 if (m.Installed && !await Confirm("Remove model?", m.Name, "Remove")) return;
                 await Run(m.Installed ? "Removing" : "Downloading", new { action, voice = m.Id, noncommercial = Noncommercial });
                 await Check();
-                if (action == "install" && (m.Id is "en" or "bn" or "swara"))
-                {
-                    vm.Voice = m.Id;
-                    await Speak(m.Id == "en" ? "Your voice. Your freedom." : "আপনার কণ্ঠ, আপনার স্বাধীনতা।", null);
-                }
+                if (action == "install") Say("Pack installed. Choose a voice in the voice library.");
             }), null, !m.Installed);
             manage.IsEnabled = m.Id != "bn" || m.Installed || Noncommercial;
             actions.Children.Add(manage);
@@ -354,9 +351,11 @@ public sealed partial class MainWindow
             var pair = line.Split('=', 2, StringSplitOptions.TrimEntries);
             if (pair.Length == 2 && pair[0].Length > 0) text = text.Replace(pair[0], pair[1], StringComparison.OrdinalIgnoreCase);
         }
+        var settings = $"{(voice is "en" or "swara" or "swara_m" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
+            (reference == null ? "" : " · Reference " + reference[..8]);
         var trained = reference != null && db.Get("trained-" + reference) == "yes";
         i.Id = await Run(source == null ? "Generating" : "Converting", new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
-        db.Items.Add(i); db.SaveChanges();
+        db.Items.Add(i); db.Put("take-" + i.Id, settings);
         await Preview(i);
         if (page is "Home" or "Projects" or "Studio") Go(page);
         return i;

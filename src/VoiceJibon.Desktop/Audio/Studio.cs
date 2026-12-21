@@ -12,10 +12,10 @@ public sealed partial class MainWindow
     void InitAudio()
     {
         clock.Tick += (_, _) => Sync();
-        save.Tick += (_, _) => { save.Stop(); db.Put("draft", vm.Draft); };
+        save.Tick += (_, _) => { save.Stop(); SaveDraft(); };
         Closed += (_, _) =>
         {
-            if (ready) db.Put("draft", vm.Draft);
+            if (ready) SaveDraft();
             save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
         };
         Root.AllowDrop = true;

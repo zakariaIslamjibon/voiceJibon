@@ -1,0 +1,221 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.EntityFrameworkCore;
+using Windows.UI;
+using Windows.Foundation;
+
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    readonly SignatureSession session = new();
+    Action? updateEditorLayout;
+    string lastMessage = "";
+    static Visibility DisplayIf(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
+    void RefreshChrome()
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast) return;
+        var title = AppWindow.TitleBar;
+        title.ButtonBackgroundColor = title.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        title.ButtonForegroundColor = Root.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+    }
+    TextBlock Heading(string name)
+    {
+        var h = Label(name, Token("TitleSize"), true);
+        AutomationProperties.SetHeadingLevel(h, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level1);
+        return h;
+    }
+    Button Quiet(string text, Action click, string glyph, string? tip = null)
+    {
+        var button = Btn(text, click, glyph);
+        button.Style = Design("SubtleButtonStyle");
+        AutomationProperties.SetName(button, tip ?? text);
+        ToolTipService.SetToolTip(button, tip ?? text);
+        return button;
+    }
+    void NavigateBack(object sender, RoutedEventArgs e)
+    {
+        if (session.CanBack) Go(session.Back());
+    }
+    void WorkspaceMenu(object sender, RoutedEventArgs e) =>
+        Menu(WorkspaceButton, ("Projects", "Projects"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
+    void Menu(Button owner, params (string title, string target)[] routes)
+    {
+        var menu = new MenuFlyout();
+        foreach (var (title, route) in routes)
+        {
+            var item = new MenuFlyoutItem { Text = title };
+            item.Click += (_, _) => Go(route);
+            menu.Items.Add(item);
+        }
+        menu.ShowAt(owner);
+    }
+    void ShowTasks(object sender, RoutedEventArgs e)
+    {
+        if (active == null) Say("No running tasks. Saved results are in Projects.");
+        else Say(Stage.Text);
+    }
+    void Notifications(object sender, RoutedEventArgs e) =>
+        Say(lastMessage.Length > 0 ? lastMessage : "No recent notifications.");
+    async Task<ContentDialogResult> ShowDialog(ContentDialog dialog)
+    {
+        var from = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
+        var origin = page;
+        try { return await dialog.ShowAsync(); }
+        finally
+        {
+            if (origin == page && from?.IsLoaded == true)
+                from.Focus(FocusState.Keyboard);
+        }
+    }
+    void Sidebar()
+    {
+        Side.Width = Token(compact ? "RailCompact" : "RailWidth");
+        Nav.Children.Clear(); SystemNav.Children.Clear();
+        Brand.Visibility = State.Visibility = DisplayIf(!compact);
+        void Link(string name, string route, string glyph, bool footer = false, params (string, string)[] more)
+        {
+            bool selected = page == route || more.Any(r => r.Item2 == page);
+            var b = Btn(compact ? "" : name, () => Go(route), glyph);
+            b.Style = Design(selected ? "Current" : "Destination");
+            b.MinHeight = 40;
+            if (compact) { b.HorizontalContentAlignment = HorizontalAlignment.Center; b.Padding = new(4); }
+            AutomationProperties.SetName(b, name);
+            AutomationProperties.SetItemStatus(b, selected ? "Current page" : "");
+            ToolTipService.SetToolTip(b, name);
+            var panel = footer && SystemNav.Visibility == Visibility.Visible ? SystemNav : Nav;
+            if (more.Length == 0 || compact) panel.Children.Add(b);
+            else
+            {
+                Button arrow = null!;
+                arrow = Quiet("", () => Menu(arrow, more), "\uE76C", name + " tools");
+                arrow.Padding = new(3); arrow.Width = 30;
+                var g = Columns(b, arrow, GridLength.Auto, 0);
+                panel.Children.Add(g);
+            }
+        }
+        Link("Home", "Home", "\uE80F");
+        Link("All tools", "All tools", "\uE80A");
+        Link("Quickstarts", "Quickstarts", "\uE8BC");
+        Nav.Children.Add(Rule());
+        Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
+        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),("Voice design","Voice design"));
+        Link("Regional voices", "Regional voices", "\uE774");
+        Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Speech to text","Tools"),("Subtitle editor","Caption review"));
+        Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
+        Nav.Children.Add(Rule());
+        Link("Library", "Projects", "\uE8B7");
+        Link("Voice Lab", "Voice Lab", "\uE9D9");
+        Link("AI models", "AI models", "\uE950", true);
+        Link("Help", "Help", "\uE897", true);
+        Link("Settings", "Settings", "\uE713", true);
+    }
+    Border Rule() => new() { Style = Design("TopLine"), BorderThickness = new(0, 1, 0, 0), Margin = new(0,8,0,8) };
+    static Grid Columns(FrameworkElement left, FrameworkElement right, GridLength width, double gap = 16)
+    {
+        var g = new Grid { ColumnSpacing = gap };
+        g.ColumnDefinitions.Add(new());
+        g.ColumnDefinitions.Add(new() { Width = width });
+        Grid.SetColumn(right, 1); g.Children.Add(left); g.Children.Add(right);
+        return g;
+    }
+    Grid Split(FrameworkElement a, FrameworkElement b, double width = 320)
+    {
+        var g = Columns(a,b,new(width),Token("SpaceLarge"));
+        g.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        g.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        g.SizeChanged += (_, e) =>
+        {
+            bool stack = e.NewSize.Width < width + 400;
+            Grid.SetColumn(b, stack ? 0 : 1); Grid.SetRow(b, stack ? 1 : 0);
+            g.ColumnDefinitions[1].Width = new(stack ? 0 : width);
+            g.ColumnSpacing = stack ? 0 : Token("SpaceLarge");
+            g.RowSpacing = stack ? Token("SectionGap") : 0;
+        };
+        return g;
+    }
+    bool Pilot(string name)
+    {
+        switch (name)
+        {
+            case "Home": SignatureHome(); break;
+            case "Create speech": SpeechDesk(); break;
+            case "Voice library": VoiceBrowser(); break;
+            case "Regional voices": RegionDesk(); break;
+            case "Voice Lab": Lab(); break;
+            case "Help":
+                Add(Heading("Help"), Label("Ctrl + K    Search tools and projects\nCtrl + S    Save your script\nCtrl + Enter    Generate speech\nAlt + Left    Return to the previous workspace",16),
+                    Btn("Review voice packs", () => Go("AI models")), Label("voiceJibon   ·   Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon"));
+                break;
+            default: return false;
+        }
+        return true;
+    }
+    void SignatureHome()
+    {
+        Add(Pair(Heading("Home"), Btn("Create speech", () => Go("Create speech"), "\uE8BD", true)), Label("Quick actions",20,true));
+        var actions = new Grid { ColumnSpacing = 8, RowSpacing = 8 };
+        var tiles = new[] {
+            ("Create voice","Use a reference","My voices","\uE720"),
+            ("Open Studio","Arrange audio","Studio","\uE9D9"),
+            ("Regional voices","Explore Bangladesh","Regional voices","\uE774"),
+            ("Audiobooks","Write a chapter","Audiobooks","\uE736") };
+        foreach (var (title,detail,target,glyph) in tiles)
+        {
+            var tile = Btn(title, () => Go(target));
+            tile.Style = Design("Destination");
+            var icon = new Border { Style = Design("Workbench"), Padding = new(12),
+                Child = new FontIcon { Glyph = glyph, FontSize = 23 } };
+            var labels = Col(Label(title,16,true), Label(detail,14,false,true)); labels.Spacing = 3;
+            tile.Content = Group(Orientation.Horizontal,[icon,labels]);
+            actions.Children.Add(tile);
+        }
+        int last = 0;
+        void Arrange(double w)
+        {
+            int cols = w >= 962 ? 4 : w >= 480 ? 2 : 1;
+            if (cols == last) return;
+            last = cols;
+            actions.ColumnDefinitions.Clear(); actions.RowDefinitions.Clear();
+            for (int j=0;j<cols;j++) actions.ColumnDefinitions.Add(new());
+            for (int j=0;j<4/cols;j++) actions.RowDefinitions.Add(new(){ Height = GridLength.Auto });
+            for (int j=0;j<4;j++) { Grid.SetColumn((FrameworkElement)actions.Children[j],j%cols); Grid.SetRow((FrameworkElement)actions.Children[j],j/cols); }
+        }
+        Arrange(Root.ActualWidth - Side.Width - 72);
+        actions.SizeChanged += (_,e) => Arrange(e.NewSize.Width);
+        Add(actions, Rule());
+        bool draft = !string.IsNullOrWhiteSpace(vm.Draft);
+        bool installed = LocalVoice.Catalog.Any(v => v.Installed(Has));
+        var resumeTitle = draft ? (options.Title.Length > 0 ? options.Title : "Saved script") :
+            health == null ? vm.Status : installed ? "Write your first script" : "Add a local voice";
+        var description = Label(draft ? vm.Draft[..Math.Min(220,vm.Draft.Length)] :
+            installed ? "Write or import a script and listen to the result." :
+            "You can start writing now. Review a voice pack before generating audio.",16,false,true);
+        description.MaxLines = 2; description.TextTrimming = TextTrimming.CharacterEllipsis;
+        var resume = Col(Label(resumeTitle,23,true),description,
+            Row(Quiet(draft ? "Resume script" : "Open editor", () => Go("Create speech"), "\uE70F"),
+                Quiet(installed ? "Browse voices" : "Review models", () => Go(installed ? "Voice library" : "AI models"), "\uE950")));
+        if (health == null) resume.Children.Add(new ProgressRing { IsActive = vm.Status.Contains("Checking"), Width = 24, Height = 24 });
+        Add(Label(draft ? "Continue working" : "Get started",20,true), resume, Rule());
+        var recent = Col(Pair(Label("Recent projects",20,true), Quiet("View all", () => Go("Projects"), "\uE72A")));
+        foreach (var item in db.Items.AsNoTracking().Where(i => i.Kind != "reference").OrderByDescending(i => i.Created).Take(4))
+        {
+            var b = Quiet(item.Title, () => Open(item), "\uE8D6");
+            b.Style = Design("Destination");
+            var titleText = ((StackPanel)b.Content).Children[1] as TextBlock;
+            titleText!.MaxWidth = 285; titleText.TextTrimming = TextTrimming.CharacterEllipsis;
+            recent.Children.Add(Pair(b, Label(item.Kind,14,false,true)));
+        }
+        if (recent.Children.Count == 1) recent.Children.Add(Col(Label("No saved audio yet.",15,false,true),
+            Quiet("Import audio", () => Safe(() => Import(false)), "\uE8E5")));
+        var favorites = Col(Label("Favorite tools",20,true));
+        string pin = db.Get("pin");
+        if (routes.ContainsKey(pin)) favorites.Children.Add(Quiet(pin, () => Go(pin), "\uE735"));
+        foreach (var (label,route,glyph) in new[]{("Speech to text","Tools","\uE8D2"),("Voice library","Voice library","\uE720"),("Regional voices","Regional voices","\uE774")})
+            favorites.Children.Add(Quiet(label, () => Go(route), glyph));
+        Add(Split(recent,favorites));
+    }
+}

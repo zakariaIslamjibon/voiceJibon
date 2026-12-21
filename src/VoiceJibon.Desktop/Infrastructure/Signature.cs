@@ -1,0 +1,115 @@
+using System.Text.Json;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace VoiceJibon;
+
+public enum ScriptLanguage { Empty, English, Bengali, Mixed, Other }
+public enum SpeechState { Empty, Offline, ChooseVoice, WrongLanguage, MissingPack, Terms, Ready, Working }
+public record EditorPosition(int Start, int Length, double Vertical)
+{
+    public EditorPosition Within(int count)
+    {
+        var start = Math.Clamp(Start, 0, count);
+        return new(start, Math.Clamp(Length, 0, count - start), Math.Max(0, Vertical));
+    }
+}
+public record DraftOptions(string Title, double Speed, int Pause, string? Profile, EditorPosition Position)
+{
+    public static DraftOptions Load(string json)
+    {
+        try
+        {
+            if (JsonSerializer.Deserialize<DraftOptions>(json) is { Title: not null, Position: not null } saved)
+                return saved with { Speed = Math.Clamp(saved.Speed, .6, 1.6), Pause = Math.Clamp(saved.Pause, 0, 2000) };
+        }
+        catch (JsonException) { }
+        return new("", 1, 180, null, new(0, 0, 0));
+    }
+}
+public record LocalVoice(string Id, string Title, string Language, string Model, string Pack)
+{
+    public static readonly LocalVoice[] Catalog =
+    [
+        new("en", "LJ Speech", "English (US)", "Piper", "en"),
+        new("swara", "Tiny Swara F", "Bengali", "Tiny Swara", "swara"),
+        new("swara_m", "Tiny Swara M", "Bengali", "Tiny Swara", "swara"),
+        new("bn", "MMS Bengali", "Bengali", "MMS · Noncommercial", "bn"),
+        new("auto", "English + Bengali", "Mixed", "Piper + MMS · Noncommercial", "bn")
+    ];
+    public bool Accepts(ScriptLanguage language) => language == ScriptLanguage.Empty ||
+        (language != ScriptLanguage.Other && (Id == "auto" || language == ScriptLanguage.English && Id == "en" ||
+            language == ScriptLanguage.Bengali && Id is "swara" or "swara_m" or "bn"));
+    public bool Installed(Func<string, bool> has) => has(Pack) && (Id != "auto" || has("en"));
+    public static LocalVoice? Get(string id) => Catalog.FirstOrDefault(v => v.Id == id);
+}
+public record RegionalVoice(string Variety, string Language, string[] Districts, string Accent,
+    string Style, string ProfileId, string ModelVersion, bool Validated, string? Narrator)
+{
+    // Geography alone never qualifies a voice for use.
+    public bool Available(Func<string,bool> installed) =>
+        Validated && Narrator is not null && LocalVoice.Get(Narrator)?.Installed(installed) == true;
+}
+public record TakeContext(string Id, string Project, string Script, string Voice, string Source, double Seconds, string Settings)
+{
+    public static TakeContext From(Item item, double seconds, string settings) =>
+        new(item.Id, item.Title, item.Script, LocalVoice.Get(item.Voice)?.Title ?? item.Voice, item.FileName, seconds, settings);
+    public string Duration => Seconds.ToString("0.00", CultureInfo.InvariantCulture) + " s";
+    public string SuggestedName(string format) => $"voiceJibon-{Id[..8]}.{format}";
+}
+public sealed class SignatureSession : ObservableObject
+{
+    readonly Stack<string> history = new();
+    public string Route { get; private set; } = "Home";
+    public bool CanBack => history.Count > 0;
+    public void Visit(string route)
+    {
+        if (route == Route) return;
+        history.Push(Route);
+        Route = route;
+    }
+    public string Back() => Route = history.TryPop(out var previous) ? previous : "Home";
+    public Item? Selected { get; private set; }
+    public TakeContext? ExportContext { get; private set; }
+    int revision;
+    public int Select(Item? item)
+    {
+        Selected = item;
+        ExportContext = null;
+        return ++revision;
+    }
+    public bool CompleteSelection(int request, double seconds, string settings)
+    {
+        if (request != revision || Selected == null) return false;
+        ExportContext = TakeContext.From(Selected, seconds, settings);
+        OnPropertyChanged(nameof(ExportContext));
+        return true;
+    }
+    public static bool SameScript(Item a, Item b) =>
+        a.Script.ReplaceLineEndings() == b.Script.ReplaceLineEndings();
+    public static ScriptLanguage Detect(string text)
+    {
+        bool bn = false, en = false;
+        foreach (char c in text)
+        {
+            if (c is >= '\u0980' and <= '\u09ff') bn = true;
+            else if (char.IsAsciiLetter(c)) en = true;
+            else if (char.IsLetter(c)) return ScriptLanguage.Other;
+        }
+        return bn ? en ? ScriptLanguage.Mixed : ScriptLanguage.Bengali :
+            string.IsNullOrWhiteSpace(text) ? ScriptLanguage.Empty : ScriptLanguage.English;
+    }
+    public static SpeechState Status(string script, string id, bool online, bool terms, bool reference,
+        Func<string,bool> installed, bool busy)
+    {
+        var language = Detect(script);
+        if (busy) return SpeechState.Working;
+        if (language == ScriptLanguage.Empty) return SpeechState.Empty;
+        if (!online) return SpeechState.Offline;
+        if (LocalVoice.Get(id) is not { } voice) return SpeechState.ChooseVoice;
+        if (!voice.Accepts(language)) return SpeechState.WrongLanguage;
+        if (!voice.Installed(installed) || reference && !installed("tone")) return SpeechState.MissingPack;
+        return Workspaces.CanNarrate(id, reference, terms, installed) ? SpeechState.Ready : SpeechState.Terms;
+    }
+    public static bool InspectorFits(double width, double height) => width >= 846 && height >= 560;
+}
