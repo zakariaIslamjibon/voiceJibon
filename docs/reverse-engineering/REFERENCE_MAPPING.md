@@ -1,0 +1,5 @@
+# Reference boundaries
+
+[Screen analysis](SCREEN_ANALYSIS.md) links each specific observation. Refresh it from screens.tsv with scripts/audit.py. The documented column alone records vendor behavior. Input, controls, destination and result describe original plans. W is entirely independent. The owner selected independent design without reference images. Review focus order, menus, errors, progress, access restrictions and responsive states. Never check in reference images.
+
+[Workspace](https://elevenlabs.io/docs/overview/administration/workspaces/overview) and [asset folders](https://elevenlabs.io/docs/overview/administration/assets) imply different membership and media scopes. Keep membership out of local file actions. [Audio detection](https://elevenlabs.io/docs/eleven-creative/audio-tools/audio-detector) describes a vendor-specific watermark and fallback classifier. A local assessment would need separate calibration. [Voice payouts](https://elevenlabs.io/docs/eleven-creative/voices/payouts) and [managed orders](https://elevenlabs.io/docs/eleven-creative/services/productions/overview) have no direct offline counterpart.

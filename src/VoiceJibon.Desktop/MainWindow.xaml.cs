@@ -15,21 +15,17 @@ public sealed partial class MainWindow : Window
     Health? health;
     CancellationTokenSource? active;
     bool compact, ready;
+    Action? refreshNarrator;
     string gpuInfo = "Checking graphics hardware…";
     string page = "Home";
-    static readonly Dictionary<string, string> routes = new()
+    static readonly Dictionary<string, ToolPage> routes = Workspaces.Pages.ToDictionary(p => p.Name);
+    readonly PlanningSession plans = new();
+    static double Token(string key) => (double)Application.Current.Resources[key];
+    void Layout(double width)
     {
-        ["Home"] = "\uE80F",
-        ["Create speech"] = "\uE8BD",
-        ["My voices"] = "\uE77B",
-        ["Studio"] = "\uE8D6",
-        ["Timeline"] = "\uE9D9",
-        ["Audiobooks"] = "\uE736",
-        ["Tools"] = "\uE90F",
-        ["Projects"] = "\uE8B7",
-        ["AI models"] = "\uE950",
-        ["Settings"] = "\uE713"
-    };
+        Body.Margin = (Thickness)Application.Current.Resources[width < 720 ? "CompactMargin" : "DesktopMargin"];
+        Job.ColumnSpacing = Token("ColumnGap");
+    }
     public MainWindow(Library library, Engine engine)
     {
         db = library; api = engine;
@@ -38,7 +34,10 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "voiceJibon.ico"));
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Resize(new(Math.Min(1160, area.Width), Math.Min(800, area.Height)));
-        Root.SizeChanged += (_, e) => { if (ready && e.PreviousSize.Width >= 850 != (e.NewSize.Width >= 850)) { compact = e.NewSize.Width < 850; Sidebar(); } };
+        Root.SizeChanged += (_, e) => { Layout(e.NewSize.Width);
+            var threshold = Token("NavBreakpoint");
+            if (ready && e.PreviousSize.Width >= threshold != (e.NewSize.Width >= threshold))
+            { compact = e.NewSize.Width < threshold; Sidebar(); } };
     }
     async void Start(object sender, RoutedEventArgs e)
     {
@@ -49,11 +48,14 @@ public sealed partial class MainWindow : Window
             Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
             Root.RequestedTheme = Enum.TryParse<ElementTheme>(db.Get("theme"), out var t) ? t : ElementTheme.Default;
             vm.Draft = db.Get("draft"); vm.Voice = db.Get("voice", "en");
-            ready = true; compact = Root.ActualWidth < 850;
+            ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
             Go("Home");
             await api.Configure(db.Get("compute") == "gpu");
             gpuInfo = await Hardware.Detect();
             await Check();
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            await ReviewScreens();
+#endif
         }
         catch (Exception ex) { Report(ex); }
     }
@@ -64,10 +66,11 @@ public sealed partial class MainWindow : Window
         {
             health = await api.Check();
             vm.Status = "Local engine ready";
-            Dot.Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 36, 155, 105));
-            if (page is "Home" or "AI models" or "Settings") Go(page);
+            ToolTipService.SetToolTip(Dot, vm.Status);
+            if (page is "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
         }
-        catch (Exception ex) { health = null; vm.Status = "Engine offline"; Report(ex); }
+        catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "Home" or "AI models") Go(page); Report(ex); }
+        refreshNarrator?.Invoke();
     }
     void Report(Exception ex)
     {
@@ -93,12 +96,11 @@ public sealed partial class MainWindow : Window
     };
     Button Btn(string title, Action click, string? glyph = null, bool primary = false)
     {
-        var b = new Button { Content = title, CornerRadius = new(7), Padding = new(14, 9, 14, 9) };
-        if (primary) b.Style = (Style)Application.Current.Resources["Action"];
+        var b = new Button { Content = title, Style = Design(primary ? "Action" : "Command") };
         if (glyph != null)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-            row.Children.Add(new FontIcon { Glyph = glyph, FontSize = 17 });
+            row.Children.Add(new FontIcon { Glyph = glyph, FontSize = Token("IconSize") });
             if (title != "") row.Children.Add(new TextBlock { Text = title });
             b.Content = row;
         }
@@ -108,46 +110,69 @@ public sealed partial class MainWindow : Window
     }
     void Sidebar()
     {
-        Side.Width = compact ? 78 : 218; Nav.Children.Clear(); SystemNav.Children.Clear();
+        Side.Width = Token(compact ? "RailCompact" : "RailWidth");
+        Nav.Children.Clear(); SystemNav.Children.Clear();
         Brand.Visibility = State.Visibility = SearchHint.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        foreach (var (name, icon) in routes)
+        string? section = null;
+        foreach (var route in Workspaces.Pages.Where(r => r.InRail))
         {
-            var b = Btn(compact ? "" : name, () => Go(name), icon);
-            AutomationProperties.SetName(b, name); ToolTipService.SetToolTip(b, name);
-            b.Style = (Style)Application.Current.Resources["SubtleButtonStyle"];
-            b.HorizontalAlignment = HorizontalAlignment.Stretch; b.HorizontalContentAlignment = HorizontalAlignment.Left;
-            b.Padding = new(14, 11, 10, 11);
-            if (name == page) { b.Style = Design("Current"); b.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold; }
-            (name is "Settings" or "AI models" ? SystemNav : Nav).Children.Add(b);
+            var name = route.Name;
+            var panel = route.Group == "System" ? SystemNav : Nav;
+            if (!compact && section != route.Group && panel == Nav)
+                panel.Children.Add(new TextBlock { Text = route.Group, Style = Design("Section") });
+            section = route.Group;
+            var b = Btn(compact ? "" : name, () => Go(name), route.Glyph);
+            AutomationProperties.SetName(b, name);
+            AutomationProperties.SetItemStatus(b, name == page ? "Current page" : "");
+            ToolTipService.SetToolTip(b, name);
+            b.Style = Design(name == page ? "Current" : "Destination");
+            if (compact) b.HorizontalContentAlignment = HorizontalAlignment.Center;
+            panel.Children.Add(b);
         }
     }
+    void DirectoryClick(object sender, RoutedEventArgs e) { if (ready) Go("All tools"); }
     void Go(string name)
     {
         if (page == "Create speech" && ready) db.Put("draft", vm.Draft);
+        refreshNarrator = null;
         page = name; Sidebar(); Body.Children.Clear(); Scroll.ChangeView(null, 0, null, true);
-        Crumb.Text = (name is "Settings" or "AI models" ? "System" : "Workspace") + "    /    " + name;
-        Body.Children.Add(Label(name == "Home" ? "Welcome back" : name, 31, true));
+        Crumb.Text = routes[name].Group + "    /    " + name;
+        var heading = Label(name == "Home" ? "Your workspace" : name, Token("TitleSize"), true);
+        AutomationProperties.SetHeadingLevel(heading, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level1);
+        Body.Children.Add(heading);
         Render(name);
+        if (name != "Home") Scroll.Focus(FocusState.Programmatic);
     }
     partial void Render(string name);
     async void Find(object s, RoutedEventArgs e)
     {
         if (!ready) return;
         var input = new TextBox { PlaceholderText = "Search tools and projects" };
-        var list = new ListView { MaxHeight = 300 };
-        var box = new StackPanel { Spacing = 12, Children = { input, list } };
+        AutomationProperties.SetName(input, "Search tools and projects");
+        var list = new ListView { MaxHeight = 300, IsItemClickEnabled = true };
+        AutomationProperties.SetName(list, "Search results");
+        var empty = Label("No matches. Try a tool name or a project title.", 14, false, true);
+        var box = new StackPanel { Spacing = 12, Children = { input, empty, list } };
         var d = new ContentDialog { Title = "Jump to", XamlRoot = Root.XamlRoot, Content = box, CloseButtonText = "Close", RequestedTheme = Root.RequestedTheme };
         void Filter()
         {
             list.Items.Clear();
-            foreach (var n in routes.Keys.Where(n => n.Contains(input.Text, StringComparison.OrdinalIgnoreCase))) list.Items.Add(n);
+            foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)) list.Items.Add(n);
             foreach (var item in db.Items.Where(i => i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
+            empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         input.TextChanged += (_, _) => Filter(); Filter();
-        list.SelectionChanged += (_, _) => { if (list.SelectedItem != null) d.Hide(); };
+        object? chosen = null;
+        list.ItemClick += (_, e) => { chosen = e.ClickedItem; d.Hide(); };
+        input.KeyDown += (_, e) =>
+        {
+            if (list.Items.Count == 0) return;
+            if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; chosen = list.Items[0]; d.Hide(); }
+            if (e.Key == Windows.System.VirtualKey.Down) { e.Handled = true; list.SelectedIndex = 0; list.Focus(FocusState.Keyboard); }
+        };
         await d.ShowAsync();
-        if (list.SelectedItem is string route) Go(route);
-        if (list.SelectedItem is ListViewItem { Tag: Item item }) Open(item);
+        if (chosen is string route) Go(route);
+        if (chosen is ListViewItem { Tag: Item item }) Open(item);
     }
     partial void Open(Item i);
 }

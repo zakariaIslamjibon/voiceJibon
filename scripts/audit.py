@@ -6,6 +6,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+import design_index
+
 base = "https://elevenlabs.io/docs/"
 today = date.today().isoformat()
 docs = Path("docs")
@@ -337,7 +339,10 @@ for path in schemas:
                     "limitations": "No wire compatibility claim",
                     "blockers": "Per-operation acceptance tests",
                 }
+screens = design_index.design_index(rows)
+design_index.render(screens)
 audit = {
+    "designScreens": screens,
     "date": today,
     "groups": len({r["category"] for r in rows}),
     "counts": counts,
@@ -345,6 +350,16 @@ audit = {
     "protocolOperations": list(operations.values()),
 }
 snapshot = docs / "FEATURE_PARITY_MATRIX.json"
+
+
+def functional(entry):
+    """Compare functional evidence independently of the design review."""
+    return {
+        k: v for k, v in entry.items()
+        if k not in ("verificationDate", "acceptance", "designRef")
+    }
+
+
 if snapshot.exists():
     previous = json.loads(snapshot.read_text(encoding="utf8"))
     # Regenerating the index does not re-evaluate unchanged workflows or API entries.
@@ -352,7 +367,7 @@ if snapshot.exists():
         old = {row["id"]: row for row in previous[section]}
         for row in audit[section]:
             prior = old.get(row["id"])
-            if prior and {**prior, "verificationDate": today} == row:
+            if prior and functional(prior) == functional(row):
                 row["verificationDate"] = prior["verificationDate"]
 snapshot.write_text(
     json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
@@ -364,12 +379,12 @@ md = [
     today,
     summary,
     "This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.",
-    "| ID | Category | Workflow | Local status | Evidence or gap |",
-    "|---|---|---|---|---|",
+    "| ID | Category | Workflow | Local status | Evidence or gap | [Design](reverse-engineering/SCREEN_ANALYSIS.md) |",
+    "|---|---|---|---|---|---|",
 ]
 for r in rows:
     md.append(
-        f"| {r['id']} | {r['category']} | [{r['name']}]({r['reference']}) | {r['status']} | {r['evidence'] if r['status'] == 'Verified' else r['limitations']} |"
+        f"| {r['id']} | {r['category']} | [{r['name']}]({r['reference']}) | {r['status']} | {r['evidence'] if r['status'] == 'Verified' else r['limitations']} | {r['designRef']} |"
     )
 (docs / "FEATURE_PARITY_MATRIX.md").write_text(
     "\n\n".join(md[:4]) + "\n\n" + "\n".join(md[4:]) + "\n", encoding="utf8"

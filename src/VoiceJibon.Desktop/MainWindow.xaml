@@ -1,34 +1,39 @@
 <Window x:Class="VoiceJibon.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="voiceJibon">
 <Grid x:Name="Root" Background="{ThemeResource Paper}" Loaded="Start">
 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Grid x:Name="Side" Width="218" Background="{ThemeResource Rail}" BorderBrush="{ThemeResource Line}" BorderThickness="0,0,1,0" Padding="14,22,14,18" RowSpacing="16">
+<Grid x:Name="Side" Width="{StaticResource RailWidth}" Background="{ThemeResource Rail}" BorderBrush="{ThemeResource Line}" BorderThickness="0,0,1,0" Padding="12,16,12,14" RowSpacing="10">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0">
+<StackPanel Orientation="Horizontal" Spacing="10" Margin="3,0">
 <Button Style="{StaticResource SubtleButtonStyle}" Padding="3" Click="Toggle" ToolTipService.ToolTip="Toggle sidebar" AutomationProperties.Name="Toggle sidebar">
 <Path Stroke="{ThemeResource Ink}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,11 L2,17 M7,5 L7,23 M12,1 L12,27 M17,9 L17,19 M22,4 L22,24 M27,10 L27,18 M32,12 L32,16"/>
 </Button>
 <TextBlock x:Name="Brand" FontSize="23" CharacterSpacing="-35" VerticalAlignment="Center" Foreground="{ThemeResource Ink}">voice<Run FontWeight="Bold">Jibon</Run></TextBlock>
 </StackPanel>
-<Button x:Name="Search" Grid.Row="1" HorizontalAlignment="Stretch" Click="Find" AutomationProperties.Name="Search">
+<Button x:Name="Search" Grid.Row="1" Padding="10,8" HorizontalAlignment="Stretch" Click="Find" AutomationProperties.Name="Search">
 <StackPanel Orientation="Horizontal" Spacing="10"><FontIcon Glyph="&#xE721;" FontSize="15"/><TextBlock x:Name="SearchHint" Text="Search          Ctrl + K"/></StackPanel>
 <Button.KeyboardAccelerators><KeyboardAccelerator Key="K" Modifiers="Control"/></Button.KeyboardAccelerators>
 </Button>
-<ScrollViewer Grid.Row="2"><StackPanel x:Name="Nav" Spacing="4"/></ScrollViewer>
-<StackPanel Grid.Row="3" x:Name="SystemNav" Spacing="4"/>
-<StackPanel Grid.Row="4" Orientation="Horizontal" Margin="14,0" Spacing="10"><Ellipse x:Name="Dot" Width="8" Height="8" Fill="{ThemeResource Hint}"/><TextBlock x:Name="State" Foreground="{ThemeResource Hint}" FontSize="12" Text="{Binding Status,Mode=OneWay}"/></StackPanel>
+<ScrollViewer Grid.Row="2"><StackPanel x:Name="Nav" Spacing="2"/></ScrollViewer>
+<StackPanel Grid.Row="3" x:Name="SystemNav" Spacing="2"/>
+<StackPanel Grid.Row="4" Orientation="Horizontal" Margin="15,0" Spacing="10"><Ellipse x:Name="Dot" Width="8" Height="8" Fill="{ThemeResource Hint}"/><TextBlock x:Name="State" AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource Hint}" FontSize="12" Text="{Binding Status,Mode=OneWay}"/></StackPanel>
 </Grid>
 <Grid Grid.Column="1">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border BorderBrush="{ThemeResource Line}" BorderThickness="0,0,0,1" Padding="32,17">
-<TextBlock x:Name="Crumb" Foreground="{ThemeResource Hint}" FontSize="13"/>
+<Border BorderBrush="{ThemeResource Line}" BorderThickness="0,0,0,1" Padding="24,8">
+<Grid ColumnSpacing="12">
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<TextBlock x:Name="Crumb" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{ThemeResource Hint}" FontSize="13"/>
+<Button Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" Click="DirectoryClick" AutomationProperties.Name="All tools">
+<StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE80A;" FontSize="14"/><TextBlock Text="All tools"/></StackPanel>
+</Button></Grid>
 </Border>
 <ScrollViewer x:Name="Scroll" Grid.Row="1" HorizontalContentAlignment="Stretch">
-<StackPanel x:Name="Body" MaxWidth="1024" Margin="40,32,40,40" Spacing="20"/>
+<StackPanel x:Name="Body" MaxWidth="1024" Margin="{StaticResource DesktopMargin}" Spacing="{StaticResource SectionGap}"/>
 </ScrollViewer>
 <InfoBar x:Name="Note" Grid.Row="2" Margin="24,4"/>
 <Grid x:Name="Job" Grid.Row="3" Padding="32,12" Visibility="Collapsed" ColumnSpacing="16">
 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<TextBlock x:Name="Stage" VerticalAlignment="Center"/><ProgressBar x:Name="Progress" Grid.Column="1" VerticalAlignment="Center"/><Button Grid.Column="2" Content="Cancel" Click="Cancel"/>
+<TextBlock x:Name="Stage" VerticalAlignment="Center"/><ProgressBar x:Name="Progress" AutomationProperties.Name="Job progress" Grid.Column="1" VerticalAlignment="Center"/><Button Grid.Column="2" Content="Cancel" Click="Cancel"/>
 </Grid>
 <StackPanel x:Name="Player" Grid.Row="4" Background="{ThemeResource Rail}"/>
 </Grid></Grid></Window>

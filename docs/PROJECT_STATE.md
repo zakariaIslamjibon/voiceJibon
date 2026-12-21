@@ -1,0 +1,9 @@
+# Project state · 2026-12-21
+
+Phases 06–07 are active. Continue the native Windows design only. The owner selected original design without supplied reference screenshots. The review gate remains open. No new functional research, engine work, release or training is authorized by this design task.
+
+The verified starting revision is aa0c3fd. The design milestone is the commit introducing this file. Use `git log -1 --diff-filter=A -- docs/PROJECT_STATE.md` to identify it. See [QA](design/DESIGN_QA_REPORT.md), [destinations](design/SCREEN_INVENTORY.md), [screen requirements](reverse-engineering/SCREEN_ANALYSIS.md), [coverage](FEATURE_PARITY_MATRIX.md) and [next check](NEXT_TASK.md).
+
+Changes include the WinUI shell, design dictionary, workspace, planning session, audio editing views, isolated review mode, linked tests, design index generator and English documentation. The existing backend, database schema, public history, model terms, packaging and licenses remain in place. The ordinary application never enters the disposable capture routine. Keep review images, local databases, model files and synthesized audio outside public source.
+
+Existing functional test evidence is independent of the design mapping. Seven narrow workflow acceptances remain unchanged. The visual study does not establish exhaustive capability coverage. No release approval or functional approval has been requested.

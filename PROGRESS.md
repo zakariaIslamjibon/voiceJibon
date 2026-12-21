@@ -1,5 +1,9 @@
 # Milestone log
 
+## 2026-12-21 · Native design review
+
+Added a grouped rail, task search, 17 quickstarts, session-only briefs, regional study planning, typed flow planning and caption review. The [design report](docs/design/DESIGN_QA_REPORT.md) records 78 viewport captures across 26 routes, the Ctrl+Enter fix, real local speech and a bilingual saved cue. Review remains open. [Continue design QA](docs/NEXT_TASK.md) before any new functional work.
+
 ## 2026-12-21 · Checkpoint reports
 
 [Studio Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50714139602) passed. Reproduced the lost training report, then verified recovery across two swaps and a restart in an isolated WinUI profile. Epoch 2 showed two entries and epoch 3 showed three. See [desktop evidence](docs/UX_AUDIT.md). All 22 desktop tests passed with the live feed enabled. Four isolated speaker tests passed. The two real training tests passed in 90.33 seconds with the local qualification packs after an initial run pointed to an incomplete model folder. The test client still warns about its HTTP dependency. No personal data or model artifacts were published.

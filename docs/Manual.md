@@ -5,6 +5,10 @@ Use Windows 11 x64. Run the per-user MSI or extract the entire portable ZIP into
 
 ## First session
 
+Use **All tools** to filter by task or area. Ctrl+K searches destinations, aliases and project titles. Select a result or press Enter for the first match. **Quickstarts** adds one of 17 prompts to a session brief. **Flows** plans compatible steps and supports zoom and undo. **Regional voices** separates division, district, locality and linguistic notes. These planning tools keep text only until the window closes. They cannot train regional models, generate media or execute workflows. Keep personal and consent records out of study notes.
+
+Open **Caption review** from **Tools**, search or Quickstarts. Select local audio and choose a recognition language. Existing cues can be reviewed without reinstalling the recognizer. Filter, edit or jump to a cue in the player. The line indicator counts text elements. Timing changes and video rendering are unavailable.
+
 For two Bengali voices with adjustable speed, download **Tiny Swara** (9 MB) in AI models. In Create speech choose Tiny Swara Bengali female or male. Open Speech settings to adjust speed. The pack works offline on CPU and uses Bengali script. Auto still switches between LJ Speech and MMS. Tiny Swara and MMS have different terms. See THIRD_PARTY_NOTICES.md before sharing.
 
 1. Wait for **Local engine ready**. Open **AI models**. Choose **Download** next to LJ Speech (64 MB). The application verifies SHA-256 before loading and creates a short test clip after installation.

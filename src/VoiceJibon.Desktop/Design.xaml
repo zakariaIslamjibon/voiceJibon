@@ -6,7 +6,9 @@
 <SolidColorBrush x:Key="Ink" Color="#171717"/>
 <SolidColorBrush x:Key="Hint" Color="#616166"/>
 <SolidColorBrush x:Key="Line" Color="#E4E4E6"/>
-<SolidColorBrush x:Key="Active" Color="#EAEAEC"/>
+<SolidColorBrush x:Key="Active" Color="#E4EFF8"/>
+<SolidColorBrush x:Key="AccentInk" Color="#185B8E"/>
+<SolidColorBrush x:Key="SelectedInk" Color="#153F65"/>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Default">
 <SolidColorBrush x:Key="Paper" Color="#141414"/>
@@ -14,26 +16,86 @@
 <SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
 <SolidColorBrush x:Key="Hint" Color="#B4B4BA"/>
 <SolidColorBrush x:Key="Line" Color="#353537"/>
-<SolidColorBrush x:Key="Active" Color="#303032"/>
+<SolidColorBrush x:Key="Active" Color="#20354A"/>
+<SolidColorBrush x:Key="AccentInk" Color="#97CFFF"/>
+<SolidColorBrush x:Key="SelectedInk" Color="#CDE8FF"/>
 </ResourceDictionary>
 <ResourceDictionary x:Key="HighContrast">
-<SolidColorBrush x:Key="Paper" Color="White"/>
-<SolidColorBrush x:Key="Rail" Color="White"/>
-<SolidColorBrush x:Key="Ink" Color="Black"/>
-<SolidColorBrush x:Key="Hint" Color="Black"/>
-<SolidColorBrush x:Key="Line" Color="Black"/>
-<SolidColorBrush x:Key="Active" Color="Yellow"/>
+<SolidColorBrush x:Key="Paper" Color="{ThemeResource SystemColorWindowColor}"/>
+<SolidColorBrush x:Key="Rail" Color="{ThemeResource SystemColorWindowColor}"/>
+<SolidColorBrush x:Key="Ink" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="Hint" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="Line" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="Active" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="AccentInk" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="SelectedInk" Color="{ThemeResource SystemColorHighlightTextColor}"/>
 </ResourceDictionary>
 </ResourceDictionary.ThemeDictionaries>
+<x:Double x:Key="NavBreakpoint">900</x:Double>
+<x:Double x:Key="RailWidth">224</x:Double>
+<x:Double x:Key="RailCompact">72</x:Double>
+<x:Double x:Key="SectionGap">20</x:Double>
+<x:Double x:Key="FieldGap">12</x:Double>
+<x:Double x:Key="ColumnGap">16</x:Double>
+<x:Double x:Key="TitleSize">30</x:Double>
+<x:Double x:Key="IconSize">16</x:Double>
+<Thickness x:Key="DesktopMargin">36,26,36,36</Thickness>
+<Thickness x:Key="CompactMargin">16,16,16,24</Thickness>
+<DataTemplate x:Key="PlanningNotice">
+    <Border Background="{ThemeResource Rail}" Padding="16,12" CornerRadius="8">
+        <Grid ColumnSpacing="{StaticResource FieldGap}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE70F;" FontSize="{StaticResource IconSize}" Foreground="{ThemeResource AccentInk}"/>
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Planning only" FontWeight="SemiBold" Foreground="{ThemeResource AccentInk}"/>
+                <TextBlock Text="{Binding Limit}" TextWrapping="Wrap" Foreground="{ThemeResource Ink}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</DataTemplate>
+<DataTemplate x:Key="FlowNode">
+    <Border Background="{ThemeResource Paper}" BorderBrush="{ThemeResource Line}" BorderThickness="1"
+            Padding="16" CornerRadius="8" MinWidth="184">
+        <StackPanel Spacing="{StaticResource FieldGap}">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{ThemeResource Ink}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Input}" Foreground="{ThemeResource Hint}"/>
+                <FontIcon Glyph="&#xE72A;" FontSize="12" Foreground="{ThemeResource AccentInk}"/>
+                <TextBlock Text="{Binding Output}" Foreground="{ThemeResource AccentInk}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</DataTemplate>
+<Style TargetType="Border" x:Key="Workbench">
+    <Setter Property="Background" Value="{ThemeResource Rail}"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="16"/>
+</Style>
+<Style TargetType="TextBlock" x:Key="Section">
+    <Setter Property="Foreground" Value="{ThemeResource Hint}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Margin" Value="12,10,0,4"/>
+</Style>
+<Style TargetType="Button" x:Key="Command" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="14,9"/>
+</Style>
+<Style TargetType="Button" x:Key="Destination" BasedOn="{StaticResource SubtleButtonStyle}">
+    <Setter Property="Padding" Value="12,9"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="CornerRadius" Value="6"/>
+</Style>
 <Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
 <Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
-<Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource SubtleButtonStyle}"><Setter Property="Background" Value="{ThemeResource Active}"/></Style>
+<Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource Destination}"><Setter Property="Foreground" Value="{ThemeResource SelectedInk}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="{ThemeResource Active}"/></Style>
 <Style TargetType="Path" x:Key="Wave"><Setter Property="Stroke" Value="{ThemeResource Ink}"/></Style>
 <Style TargetType="Border" x:Key="TopLine"><Setter Property="BorderBrush" Value="{ThemeResource Line}"/></Style>
 <Style TargetType="Button" x:Key="Action" BasedOn="{StaticResource DefaultButtonStyle}">
 <Setter Property="Background" Value="{ThemeResource Ink}"/><Setter Property="Foreground" Value="{ThemeResource Paper}"/><Setter Property="Padding" Value="19,11"/><Setter Property="CornerRadius" Value="8"/><Setter Property="FontWeight" Value="SemiBold"/>
 </Style>
 <Style TargetType="Border" x:Key="Panel">
-<Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/><Setter Property="BorderBrush" Value="{ThemeResource Line}"/><Setter Property="Padding" Value="22"/>
+<Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="BorderBrush" Value="{ThemeResource Line}"/><Setter Property="Padding" Value="18"/>
 </Style>
 </ResourceDictionary>

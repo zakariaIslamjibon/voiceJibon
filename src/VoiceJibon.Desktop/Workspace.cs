@@ -15,20 +15,31 @@ public sealed partial class MainWindow
     string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "en" => "English (US)", _ => voice };
     bool Has(string key) => health?.Models.Any(x => x.Id == key && x.Installed) == true;
     bool Noncommercial => db.Get("nc") == "yes";
-    static StackPanel Row(params UIElement[] nodes) => Group(Orientation.Horizontal, nodes);
     static StackPanel Col(params UIElement[] nodes) => Group(Orientation.Vertical, nodes);
     static StackPanel Group(Orientation o, UIElement[] nodes)
     {
-        var p = new StackPanel { Orientation = o, Spacing = 10 };
+        var p = new StackPanel { Orientation = o, Spacing = Token("FieldGap") };
         foreach (var n in nodes) p.Children.Add(n);
         return p;
     }
     Grid Pair(FrameworkElement a, FrameworkElement b, bool equal = false)
     {
-        var g = new Grid { ColumnSpacing = 16 };
+        var g = new Grid { ColumnSpacing = Token("ColumnGap") };
         g.ColumnDefinitions.Add(new());
         g.ColumnDefinitions.Add(new() { Width = equal ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-        Grid.SetColumn(b, 1); g.Children.Add(a); g.Children.Add(b); return g;
+        g.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        g.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        Grid.SetColumn(b, 1); g.Children.Add(a); g.Children.Add(b);
+        g.SizeChanged += (_, e) =>
+        {
+            bool stack = e.NewSize.Width < (equal ? 490 : 460);
+            if (stack == (Grid.GetRow(b) == 1)) return;
+            Grid.SetColumnSpan(a, stack ? 2 : 1);
+            Grid.SetColumnSpan(b, stack ? 2 : 1);
+            Grid.SetColumn(b, stack ? 0 : 1); Grid.SetRow(b, stack ? 1 : 0);
+            g.RowSpacing = stack ? Token("FieldGap") : 0;
+        };
+        return g;
     }
     Border Card(UIElement child) => new() { Style = (Style)Application.Current.Resources["Panel"], Child = child };
     void Add(params UIElement[] nodes) { foreach (var n in nodes) Body.Children.Add(n); }
@@ -76,22 +87,29 @@ public sealed partial class MainWindow
             case "Audiobooks": Book(); break;
             case "Timeline": Timeline(); break;
             case "Tools": Tools(); break;
+            case "Caption review": Transcription(); break;
+            case "All tools": DirectoryPage(); break;
+            case "Quickstarts": Recipes(); break;
+            case "Regional voices": Regional(); break;
+            case "Flows": FlowEditor(); break;
+            case "Integrations": Integrations(); break;
+            default: BriefEditor(Workspaces.Plans.Single(p => p.Name == name)); break;
         }
     }
     void Home()
     {
-        if (health != null && !Has("en") && !Has("bn") && !Has("swara"))
-        {
-            Add(Card(Col(Label("Set up local speech", 20, true), Label(health.Device, 13, false, true),
-                Label("Choose Tiny Swara for Bengali (9 MB) or LJ Speech for English (64 MB). Both run on CPU. You can also import verified files offline."),
-                Btn("Choose models", () => Go("AI models"), "\uE896", true))));
-        }
-        var create = Col(Label("Text to speech", 21, true), Label("Turn a script into narration.", 14, false, true), Btn(vm.Draft.Length == 0 ? "Create speech" : "Continue draft", () => Go("Create speech"), "\uE768", true));
-        var clone = Col(Label("Personal voices", 21, true), Label("Use a recording as a reference.", 14, false, true), Btn("Clone my voice", () => Go("My voices"), "\uE720"));
-        create.Spacing = clone.Spacing = 16;
-        Add(Pair(Card(create), Card(clone), true));
-        Add(Label("Quick access", 18, true));
-        var quick = Row(Btn("Audio studio", () => Go("Studio"), "\uE9D9"), Btn("Audio tools", () => Go("Tools"), "\uE90F"));
+        var status = health == null ? vm.Status :
+            $"{health.Models.Count(m => m.Installed)} of {health.Models.Length} packs installed";
+        var setup = !Has("en") && !Has("bn") && !Has("swara");
+        var model = Col(Label("Local models", 18, true), Label(status, 14, false, true),
+            Label(setup ? "Choose Tiny Swara for Bengali or LJ Speech for English." : "Review installed voices, licenses and processing options."),
+            Btn(setup ? "Choose models" : "Manage models", () => Go("AI models"), "\uE950"));
+        var speech = Col(Label("Narration", 18, true), Label(vm.Draft.Length == 0 ? "No saved draft" : $"{vm.Draft.Length:N0} characters saved", 14, false, true),
+            Label("Write a script or bring in a document to hear it read aloud."),
+            Btn(vm.Draft.Length == 0 ? "Create speech" : "Continue draft", () => Go("Create speech"), "\uE768", true));
+        Add(Pair(Card(speech), Card(model), true));
+        var quick = Row(Btn("Audio studio", () => Go("Studio"), "\uE8D6"),
+            Btn("Clone my voice", () => Go("My voices"), "\uE720"), Btn("Audio tools", () => Go("Tools"), "\uE90F"));
         if (db.Get("pin") is { Length: > 0 } pin && routes.ContainsKey(pin)) quick.Children.Add(Btn(pin, () => Go(pin), "\uE735"));
         Add(quick, Pair(Label("Recent projects", 18, true), Btn("View all", () => Go("Projects"))));
         Projects(true);
@@ -104,7 +122,35 @@ public sealed partial class MainWindow
         {
             Add(Card(Pair(Col(Label("No projects yet", 16, true), Label("Generated speech, imports and edits will appear here.", 14, false, true)), Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5")))); return;
         }
-        foreach (var i in list) Add(Entry(i, recent));
+        if (recent)
+        {
+            foreach (var i in list) Add(Entry(i, true));
+            return;
+        }
+        var search = new TextBox { Header = "Search projects", PlaceholderText = "Filter by title" };
+        var kinds = Choice("Type", ["All audio", .. list.Select(i => i.Kind).Distinct().Order()]);
+        var results = Col();
+        var shown = 0;
+        Item[] matches = [];
+        Button more = null!;
+        void Append()
+        {
+            foreach (var i in matches.Skip(shown).Take(20)) { results.Children.Add(Entry(i)); shown++; }
+            more.Visibility = shown < matches.Length ? Visibility.Visible : Visibility.Collapsed;
+        }
+        more = Btn("Show more", Append);
+        void Filter()
+        {
+            results.Children.Clear(); shown = 0;
+            matches = list.Where(i => (kinds.SelectedIndex == 0 || i.Kind == kinds.SelectedItem as string)
+                && i.Title.Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+            results.Children.Add(Label(matches.Length == 0 ? "No matching projects. Try another title or type." :
+                matches.Length == 1 ? "1 result" : $"{matches.Length:N0} results  ·  Newest first", 13, false, true));
+            Append();
+        }
+        search.TextChanged += (_, _) => Filter(); kinds.SelectionChanged += (_, _) => Filter();
+        Filter();
+        Add(Pair(search, kinds, true), results, more);
     }
     Border Entry(Item i, bool recent = false)
     {
@@ -160,7 +206,7 @@ public sealed partial class MainWindow
             var action = m.Installed ? "remove" : "install";
             var actions = Row();
             if (m.Installed) actions.Children.Add(Btn("Unload", () => Safe(async () => { await Run("Unloading", new { action = "unload", voice = m.Id }); Say("Model unloaded."); })));
-            actions.Children.Add(Btn(m.Installed ? "Remove" : "Download", () => Safe(async () =>
+            var manage = Btn(m.Installed ? "Remove" : "Download", () => Safe(async () =>
             {
                 if (m.Id == "bn" && !Noncommercial && !m.Installed) throw new IOException("Confirm noncommercial use first.");
                 if (m.Installed && !await Confirm("Remove model?", m.Name, "Remove")) return;
@@ -171,12 +217,19 @@ public sealed partial class MainWindow
                     vm.Voice = m.Id;
                     await Speak(m.Id == "en" ? "Your voice. Your freedom." : "আপনার কণ্ঠ, আপনার স্বাধীনতা।", null);
                 }
-            }), null, !m.Installed));
+            }), null, !m.Installed);
+            manage.IsEnabled = m.Id != "bn" || m.Installed || Noncommercial;
+            actions.Children.Add(manage);
             Add(Card(Pair(Col(Label(m.Name, 17, true), Label(m.License, 13, false, true), Label($"{m.Mb} MB     ·     {(m.Installed ? "Verified" : "Available")}", 13)), actions)));
             if (m.Id == "bn")
             {
                 var consent = new CheckBox { Content = "I will use MMS for noncommercial purposes only", IsChecked = Noncommercial };
-                consent.Click += (_, _) => db.Put("nc", consent.IsChecked == true ? "yes" : "no"); Add(consent);
+                consent.Click += (_, _) =>
+                {
+                    db.Put("nc", consent.IsChecked == true ? "yes" : "no");
+                    manage.IsEnabled = m.Installed || Noncommercial;
+                };
+                Add(consent);
             }
         }
         Add(Btn("Open offline model folder", () => Folder("models"), "\uE8B7"));
@@ -217,7 +270,7 @@ public sealed partial class MainWindow
             device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply)),
             Card(Col(Label("Privacy and storage", 18, true), Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics))))),
             Label("Pronunciation dictionary", 17, true));
-        var dict = new TextBox { AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
+        var dict = new TextBox { Header = "Replacement rules", AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
         dict.LostFocus += (_, _) => db.Put("dict", dict.Text);
         var previews = new CheckBox { Content = "Include preview releases", IsChecked = true };
         var check = Btn("Check GitHub releases", () => Safe(async () =>
@@ -244,27 +297,45 @@ public sealed partial class MainWindow
         var gap = new Slider { Header = "Sentence pause (ms)", Minimum = 0, Maximum = 2000, StepFrequency = 50, Value = pause };
         gap.ValueChanged += (_, e) => pause = (int)e.NewValue;
         var note = Label("", 13, false, true);
+        var generate = Btn("Generate speech", () => Safe(() => Speak(vm.Draft, profile)), "\uE768", true);
+        var selection = Btn("Render selection", () => Safe(() => Speak(editor.SelectedText, profile)));
+        var batch = Btn("Render paragraphs separately", () => Safe(Batch));
+        var setup = Btn("Set up models", () => Go("AI models"));
         void Update()
         {
             var swara = vm.Voice is "swara" or "swara_m";
+            var available = Workspaces.CanNarrate(vm.Voice, profile != null, Noncommercial, Has);
             speed.Visibility = vm.Voice == "en" || swara ? Visibility.Visible : Visibility.Collapsed;
-            if (swara)
-            {
-                note.Text = "Tiny Swara  ·  Bengali  ·  CPU" + (Has("swara") ? "" : "  ·  Set up in AI models");
-                return;
-            }
-            note.Text = vm.Voice == "en" ? "English (US)   ·   Piper" : "Meta MMS   ·   CC BY-NC 4.0   ·   Noncommercial only";
-            if ((vm.Voice != "en" && (!Has("bn") || !Noncommercial)) || (vm.Voice != "bn" && !Has("en"))) note.Text += "   ·   Set up in AI models";
+            note.Text = swara ? "Tiny Swara  ·  Bengali  ·  CPU" : vm.Voice == "en" ? "English (US)  ·  Piper" :
+                (vm.Voice == "auto" ? "Piper + MMS" : "Meta MMS") + "  ·  CC BY-NC 4.0  ·  Noncommercial only";
+            if (!available) note.Text += health == null ? "  ·  " + vm.Status :
+                profile != null && !Has("tone") ? "  ·  OpenVoice required" : "  ·  Setup required";
+            setup.Visibility = available ? Visibility.Collapsed : Visibility.Visible;
+            generate.IsEnabled = batch.IsEnabled = available && !string.IsNullOrWhiteSpace(editor.Text);
+            selection.IsEnabled = available && !string.IsNullOrWhiteSpace(editor.SelectedText);
         }
+        editor.TextChanged += (_, _) => Update();
+        editor.SelectionChanged += (_, _) => Update();
+        timbre.SelectionChanged += (_, _) => Update();
         lang.SelectionChanged += (_, _) => { vm.Voice = types[lang.SelectedIndex]; db.Put("voice", vm.Voice); Update(); };
         Update();
-        var generate = Btn("Generate speech", () => Safe(() => Speak(vm.Draft, profile)), "\uE768", true);
+        refreshNarrator = Update;
+        // A multiline TextBox consumes Enter before a sibling accelerator sees it.
+        editor.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Windows.System.VirtualKey.Enter) return;
+            var control = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control);
+            if (!control.HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
+            e.Handled = true;
+            if (generate.IsEnabled && !e.KeyStatus.WasKeyDown && active == null)
+                Safe(() => Speak(vm.Draft, profile));
+        };
         generate.KeyboardAccelerators.Add(new() { Key = Windows.System.VirtualKey.Enter, Modifiers = Windows.System.VirtualKeyModifiers.Control });
-        Add(Pair(lang, timbre, true), Pair(note, Btn("Import text", () => Safe(async () =>
+        Add(Pair(lang, timbre, true), Pair(note, Row(setup, Btn("Import text", () => Safe(async () =>
         {
             var file = await Pick(".txt", ".docx", ".epub"); if (file != null) editor.Text = await Task.Run(() => DocumentReader.Read(file));
-        }))), editor, Pair(count, Row(Btn("Render selection", () => Safe(() => Speak(editor.SelectedText, profile))), generate)),
-        new Expander { Header = "Speech settings", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(Pair(gap, speed, true), Btn("Render paragraphs separately", () => Safe(Batch))) },
+        })))), editor, Pair(count, Row(selection, generate)),
+        new Expander { Header = "Speech settings", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(Pair(gap, speed, true), batch) },
         Label("Ctrl + Enter to generate   ·   Draft saved locally", 12, false, true));
     }
     int pause = 180;

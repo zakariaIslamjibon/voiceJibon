@@ -60,11 +60,19 @@
       "evidence": "docs/Training.md, docs/UX_AUDIT.md, ai-engine/test_speaker.py and tests/VoiceJibon.Tests/Tests.cs, 2026-12-21"
     },
     {
+      "id": "design-accessibility",
+      "workflow": "VJ-12.12",
+      "goal": "Design only. Exercise Caption review with keyboard and Narrator, high contrast, larger text and multiple cues. Review focus, labels, resizing and recovery. Keep new functional work behind owner approval.",
+      "after": ["checkpoint-history"],
+      "state": "ready"
+    },
+    {
       "id": "bn-caption-export",
       "workflow": "VJ-12.18",
       "goal": "Verify corrected Bengali and mixed captions through SRT and WebVTT export. Preserve text and cue timing across multiline edits and handle empty cues and failed writes safely.",
       "after": ["checkpoint-history"],
-      "state": "ready"
+      "state": "blocked",
+      "reason": "Deferred by the design-only scope. Resume functional export changes after owner approval."
     }
   ]
 }

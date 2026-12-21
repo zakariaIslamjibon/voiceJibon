@@ -13,6 +13,7 @@
     <AssemblyName>voiceJibon</AssemblyName>
     <AssemblyName Condition="'$(VoiceJibonUITest)' == 'true'">voiceJibonPreview</AssemblyName>
     <DefineConstants Condition="'$(VoiceJibonUITest)' == 'true'">$(DefineConstants);VOICEJIBON_UI_TEST</DefineConstants>
+    <DefineConstants Condition="'$(VoiceJibonUITest)' == 'true' and '$(VoiceJibonDesignReview)' == 'true'">$(DefineConstants);VOICEJIBON_DESIGN_REVIEW</DefineConstants>
     <Version>0.2.1</Version>
     <Authors>Zakaria Islam Jibon</Authors>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -43,7 +43,7 @@ public sealed partial class MainWindow
             else throw new IOException("Chapter changed during rendering. Previous audio is in Projects.");
         }
         Add(Label("Build a book one chapter at a time. Edits are saved on this device. Render individual chapters to preview or export them.", 14, false, true));
-        Add(Row(Btn("Add chapter", () => { chapters.Add(new($"Chapter {chapters.Count + 1}", "")); Save(); Go(page); }, null, true),
+        var commands = Row(Btn("Add chapter", () => { chapters.Add(new($"Chapter {chapters.Count + 1}", "")); Save(); Go(page); }, null, true),
             Btn("Import book", () => Safe(async () =>
             {
                 var path = await Pick(".txt", ".docx", ".epub");
@@ -53,7 +53,11 @@ public sealed partial class MainWindow
                 for (int i = 0; i < chapters.Count; i++) if (!Exists(chapters[i])) await Narrate(i);
                 await Combine(chapters.Select(c => new Segment(new Item { Id = c.Clip! }.FileName)).ToArray(), "Audiobook · " + DateTime.Now.ToString("MMM d"), "audiobook");
                 if (page == "Audiobooks") Go(page);
-            }))));
+            })));
+        commands.Children[2].Visibility = chapters.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        Add(commands);
+        if (chapters.Count == 0) Add(Card(Col(Label("No chapters yet", 18, true),
+            Label("Import TXT, DOCX or EPUB, or add a chapter to write your first passage."))));
         for (int n = 0; n < chapters.Count; n++)
         {
             int k = n; var c = chapters[n];

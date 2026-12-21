@@ -20,6 +20,13 @@ public sealed partial class MainWindow
         tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(TimelineKey, "[]")) ?? []).Where(t => library.ContainsKey(t.Id)).ToList();
         var list = Col();
         var choices = library.Values.ToList();
+        if (choices.Count == 0)
+        {
+            Add(Card(Col(Label("Start an arrangement", 18, true),
+                Label("Import audio or create narration, then add clips here to set timing, volume and solo tracks."),
+                Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Create speech", () => Go("Create speech"))))));
+            return;
+        }
         var choice = Choice("Add a clip", choices.Select(i => i.Title).ToArray(), choices.FindIndex(i => i.Id == current?.Id));
         if (choice.SelectedIndex < 0 && choices.Count > 0) choice.SelectedIndex = 0;
         var scale = new Slider { Minimum = 1, Maximum = 8, Value = zoom, Header = "Zoom", StepFrequency = .5 };

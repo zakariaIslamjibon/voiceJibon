@@ -1,0 +1,5 @@
+# Capability index
+
+[Workflow evidence](../FEATURE_PARITY_MATRIX.md) and [structured fields](../FEATURE_PARITY_MATRIX.json) are canonical. Each workflow joins by designRef to designScreens for observed behavior, objective, independent UI requirements, constraints and design status. Its own name, input, output, strategy, dependencies, models, status, testCoverage, evidence, limitations and acceptance describe the implementation target. Family-level checks need feature-specific fixtures before acceptance.
+
+[Screen analysis](SCREEN_ANALYSIS.md) covers request areas A–V, Bangladesh W and specialist paths X–AF. Design-only additions are outside the original workflow denominator. The protocol index stays separate. A family link leaves individual capabilities unconfirmed. Additional leads include voice availability periods, pronunciation aliases, transcription realignment, workspace provisioning, assistant handoff and watermark detection. Do not infer access, local compatibility or universal detection from their documentation.
