@@ -24,7 +24,8 @@
       "workflow": "VJ-08.09",
       "goal": "Bound memory and verify cleanup on cancellation of long mixed-language narration.",
       "after": [],
-      "state": "ready"
+      "state": "done",
+      "evidence": "ai-engine/test_narration.py and docs/SPEECH_EVALUATION.md, 2026-12-21"
     },
     {
       "id": "human-evaluation",

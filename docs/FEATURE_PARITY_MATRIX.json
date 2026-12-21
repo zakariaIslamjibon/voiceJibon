@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "groups": 28,
   "counts": {
     "Partially supported": 180,
@@ -237,7 +237,7 @@
       "category": "Speech",
       "name": "Long-form narration",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Long-form narration within speech",
       "input": "script",
@@ -257,8 +257,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify long-form narration"
+      "limitations": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
+      "blockers": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending. • verify long-form narration"
     },
     {
       "id": "VJ-08.10",

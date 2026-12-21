@@ -1,12 +1,11 @@
 import json
-import re
 import unicodedata
 
 import numpy as np
 import soundfile as sf
 from accelerator import Session
-from bangla_text import abbreviations, normalize
 from catalog import EN, Problem, installed
+from narration import pieces
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
 from swara import Swara
 
@@ -16,36 +15,8 @@ def session(path, *, allow_gpu=True):
 
 
 def chunks(text, voice):
-    text = unicodedata.normalize("NFC", text.strip())
-    text = abbreviations(re.sub(r"(?i)\bDr\.\s+", "Doctor ", text))
-    if voice == "en" and re.search("[ঀ-৿]", text):
-        raise Problem("Choose Auto or Bengali for Bengali text.")
-    if voice == "bn" and re.search("[a-zA-Z]", text):
-        raise Problem("Choose Auto for mixed English and Bengali.")
-    for line in re.split(r"\n+|(?<=[.!?।])\s+", text):
-        last = "bn" if re.search("[ঀ-৿]", line) else "en"
-        part = ""
-        for word in line.split():
-            lang = voice
-            if voice == "auto":
-                lang = (
-                    "bn"
-                    if re.search("[ঀ-৿]", word)
-                    else "en"
-                    if re.search("[a-zA-Z]", word)
-                    else last
-                )
-            for token in normalize(word).split() if lang == "bn" else [word]:
-                if part and (last != lang or len(part) + len(token) > 210):
-                    yield last, part.strip()
-                    part = ""
-                while len(token) > 210:
-                    yield lang, token[:210]
-                    token = token[210:]
-                part += token + " "
-                last = lang
-        if part.strip() and any(c.isalnum() for c in part):
-            yield last, part.strip()
+    for language, phrase, _ in pieces(text, voice):
+        yield language, phrase
 
 
 def resample(y, rate):
@@ -179,7 +150,7 @@ class Studio:
                             write(block)
             else:
                 swara = req.voice in ("swara", "swara_m")
-                for lang, text in chunks(req.text, "bn" if swara else req.voice):
+                for lang, text, end in pieces(req.text, "bn" if swara else req.voice):
                     if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(
                             "Confirm noncommercial use in AI models for Bengali."
@@ -194,6 +165,7 @@ class Studio:
                         tick(min(98, count * 99 // len(req.text)))
                         write(resample(wave, 24000) if swara else wave)
                         out.write(np.zeros(int(22050 * req.pause / 1000), np.float32))
-                    count += len(text)
+                    count = end
+                    tick(count * 99 // len(req.text))
             if out.tell() == 0:
                 raise Problem("Enter a sentence or select a longer clip.")

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Prepare narration incrementally and report progress using original script offsets. Added an opt-in mixed-language cancellation and recovery test.
+
 ## 0.2.1-preview.1 · 2026-12-20
 
 Added a separately downloaded Tiny Swara Bengali pack with two CPU voices and rate control, a local API check with real audio and an isolated WinUI test build.

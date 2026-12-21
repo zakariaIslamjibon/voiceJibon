@@ -124,6 +124,7 @@ for i, f in enumerate(families, 8):
         ident = f"{i:02}.{n:02}"
         row_limit = {
             "08.05": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests.",
+            "08.09": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
             "08.26": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
@@ -303,7 +304,17 @@ audit = {
     "workflows": rows,
     "protocolOperations": list(operations.values()),
 }
-(docs / "FEATURE_PARITY_MATRIX.json").write_text(
+snapshot = docs / "FEATURE_PARITY_MATRIX.json"
+if snapshot.exists():
+    previous = json.loads(snapshot.read_text(encoding="utf8"))
+    # Regenerating the index does not re-evaluate unchanged workflows or API entries.
+    for section in ("workflows", "protocolOperations"):
+        old = {row["id"]: row for row in previous[section]}
+        for row in audit[section]:
+            prior = old.get(row["id"])
+            if prior and {**prior, "verificationDate": today} == row:
+                row["verificationDate"] = prior["verificationDate"]
+snapshot.write_text(
     json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
 )
 summary = f"{len(rows)} workflow requirements in {audit['groups']} categories. {counts['Verified']} verified for the stated local scope ({100 * counts['Verified'] / len(rows):.2f}%), {counts['Partially supported']} partial and {counts['Not started']} not started. {counts['Researching']} additional workflows under research are included in the denominator. {len(operations)} distinct documented protocol operations are indexed separately."

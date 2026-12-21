@@ -1,4 +1,6 @@
-# Status · 2026-12-20
+# Status · 2026-12-21
+
+The current development branch includes incremental long narration, source progress and cancellation checks after the 0.2.1 preview. See [speech evaluation](docs/SPEECH_EVALUATION.md).
 
 Development controls and evidence after the source release are tracked in [PROGRESS.md](PROGRESS.md). The 0.2.0 per-user upgrade passed on the original host. Release and package verification are separate from feature acceptance.
 

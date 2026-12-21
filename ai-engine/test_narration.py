@@ -1,0 +1,119 @@
+"""Fast segmentation fixtures and opt-in mixed-voice cancellation checks."""
+
+import os
+import time
+import tracemalloc
+from pathlib import Path
+
+import psutil
+import pytest
+import soundfile as sf
+from fastapi.testclient import TestClient
+from narration import pieces
+from server import create
+
+
+def test_progress_counts_original_offsets():
+    script = "ডা. রহমান ২৫.৫ কিমি. হেঁটেছেন। Dr. Lee ran. আজ ২৫ টাকা।"
+    parts = list(pieces(script, "auto"))
+    assert [lang for lang, _, _ in parts] == ["bn", "en", "bn"]
+    assert (
+        parts[0][2] == script.index("।") + 1 and parts[1][2] == script.index("ran.") + 4
+    )
+    assert "দশমিক" in parts[0][1] and parts[1][1] == "Doctor Lee ran."
+    assert parts[-1][2] == len(script)
+    text = "১০০০০০০ " * 1000
+    parts = list(pieces(text, "bn"))
+    offsets = [p[2] for p in parts]
+    assert offsets == sorted(offsets) and offsets[-1] == len(text.rstrip())
+    assert 0.4 < offsets[len(parts) // 2] / len(text) < 0.6
+    assert all(0 < len(t) <= 210 for _, t, _ in parts)
+    assert all(len(t) <= 210 for _, t, _ in pieces("a" * 1503, "en"))
+    assert " ".join(t for _, t, _ in pieces("২" * 211 + "৩।", "bn")).endswith(
+        "দুই তিন ।"
+    )
+
+
+def test_first_phrase_memory():
+    # The caller already owns the script. Measure extra allocations to first yield.
+    script = "The small ferry. আজ আমি ২৫ টাকা। " * 50000
+    own = not tracemalloc.is_tracing()
+    if own:
+        tracemalloc.start()
+    try:
+        first = next(pieces(script, "auto"))
+        if own:
+            assert tracemalloc.get_traced_memory()[1] < 512 * 1024
+        assert first[:2] == ("en", "The small ferry.")
+    finally:
+        if own:
+            tracemalloc.stop()
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_ROUNDTRIP") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Authorized noncommercial Piper and MMS checks",
+)
+def test_cancel_during_audio_and_recover(tmp_path):
+    text = "The small ferry crossed the river. আজ আমি ২৫ টাকা দিয়ে একটি বই কিনেছি। "
+    with TestClient(
+        create(tmp_path, "test", Path(os.environ["VJ_MODELS"])),
+        headers={"Authorization": "Bearer test"},
+    ) as api:
+        process = psutil.Process()
+        for repeats in (460, 6):
+            start = time.monotonic()
+            task = (
+                api.post(
+                    "/v1/jobs",
+                    json={
+                        "text": text * repeats,
+                        "voice": "auto",
+                        "noncommercial": True,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            route = "/v1/jobs/" + task["id"]
+            partial = tmp_path / "audio" / (task["id"] + ".partial")
+            final = partial.with_suffix(".wav")
+            cancelled_at = None
+            rss = 0
+            progress = []
+            while time.monotonic() - start < 180:
+                rss = max(rss, process.memory_info().rss)
+                task = api.get(route).raise_for_status().json()
+                progress.append(task["progress"])
+                if task["state"] not in ("queued", "running"):
+                    break
+                if (
+                    repeats == 460
+                    and not cancelled_at
+                    and partial.exists()
+                    and partial.stat().st_size > 160000
+                ):
+                    cancelled_at = time.monotonic()
+                    api.delete(route).raise_for_status()
+                time.sleep(0.04)
+            now = time.monotonic()
+            print(
+                "characters",
+                len(text) * repeats,
+                "peak RSS",
+                rss,
+                "elapsed",
+                round(now - start, 3),
+            )
+            assert progress == sorted(progress)
+            assert not partial.exists()
+            if repeats == 460:
+                assert (
+                    cancelled_at and task["state"] == "cancelled" and not final.exists()
+                )
+                print("cancel seconds", round(now - cancelled_at, 3))
+            else:
+                assert task["state"] == "done" and progress[-1] == 100
+                assert any(0 < p < 98 for p in progress)
+                assert sf.info(final).duration > 10
+                print("recovered duration", sf.info(final).duration)

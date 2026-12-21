@@ -1,5 +1,11 @@
 # Milestone log
 
+## 2026-12-21 · Long narration
+
+The [0.2.1 source release](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.2.1-preview.1) passed Windows CI. Four downloads matched, the local ZIP passed 7,952 CRC checks and the unsigned MSI contained 7,952 file entries. No installation of that build was tested.
+
+Replaced whole-script splitting with incremental original-text spans. Progress no longer advances by the expanded number of characters in spoken numerals. Sixteen focused tests passed including real cancellation, subsequent generation, and numeral recognition. See [measurements](docs/SPEECH_EVALUATION.md). The old detached runner worktree had no changes to integrate.
+
 ## 2026-12-20 · Two Bengali voices and speed
 
 [Windows CI for normalization](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50638290157) passed. Selected a separate 9 MB Tiny Swara CPU pack after checking its published graph contract and testing the existing phonemizer. Both voices ran through the local job API at three speeds. The full local Python run passed 31 tests in 126.32 s, one hardware test skipped, one test-client deprecation warning. The run included CPU training, checkpoint resume and real recognition. See [speech measurements](docs/SPEECH_EVALUATION.md).

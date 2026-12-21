@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Long narration on 2026-12-21
+
+For a mixed 1,650,000-character string already in memory, tracemalloc recorded 13,200,428 bytes of additional peak Python allocation through the first phrase on 1115bd7 and 5,655 bytes after incremental segmentation. Smaller 16,500 and 165,000 character inputs also used 5,655 bytes in the new run. Input storage, native models and full render memory are excluded. The script is still supplied in one request and rendered to a local WAV. Progress comes from completed source words and may pause within an expanded number.
+
+An opt-in authenticated job with 33,120 characters was cancelled after over 160,000 bytes had been written. It reached cancelled in 0.140 seconds without a temporary or final WAV. The following 432-character job completed in 7.657 seconds and yielded 38.253 seconds of audio. Sampled process RSS peaked at 437,915,648 and 496,996,352 bytes respectively. These are observations on one CPU host. The test uses Piper and noncommercial MMS. Run test_narration.py with the environment described below.
+
 ## Tiny Swara on CPU
 
 Evaluated [Tiny Swara](https://huggingface.co/Xeven7/tiny-swara) and reviewed [Indic Tiny TTS Bengali](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali). Chose the former for this trial because its single INT8 graph fits a 9 MB pack and runs with the existing eSpeak and ONNX dependencies. The alternative uses three graphs and has not been compared on the same host. No quality ranking is established.
