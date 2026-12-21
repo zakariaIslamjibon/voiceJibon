@@ -150,6 +150,7 @@ def train(studio, reference, order, job, tick):
         number = offset + epoch + 1
         from speaker import publish
 
+        metric = {"epoch": number, "loss": total / len(train_set), "validation": val}
         publish(
             path,
             {
@@ -157,7 +158,7 @@ def train(studio, reference, order, job, tick):
                 "epoch": np.array([number]),
                 "validation": np.array([val]),
             },
+            [*job.metrics, metric],
+            [],
         )
-        job.metrics.append(
-            {"epoch": number, "loss": total / len(train_set), "validation": val}
-        )
+        job.metrics.append(metric)

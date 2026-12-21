@@ -8,9 +8,6 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    static string Weights(Item i) => Path.ChangeExtension(i.FileName, ".safetensors");
-    static string Previous(Item i) => Path.ChangeExtension(i.FileName, ".previous.safetensors");
-
     void Training(Item[] profiles)
     {
         if (profiles.Length == 0 || !Has("tone")) return;
@@ -65,48 +62,51 @@ public sealed partial class MainWindow
                 graph.Children.Add(Pair(Label($"Epoch {m.Epoch}   ·   {m.Validation:F5}", 13), bar, true));
             }
         }
-        var rollback = Btn("Restore previous", () => Safe(async () =>
+        Button rollback = null!;
+        rollback = Btn("Restore previous", () => Safe(async () =>
         {
             if (active != null) throw new IOException("Wait for the active job to finish.");
             var i = Selected();
             if (!await Confirm("Restore previous checkpoint?", "The current weights will become the backup. This also switches off trained playback until you enable it again.", "Restore")) return;
-            var temp = Path.ChangeExtension(i.FileName, ".swap");
-            File.Copy(Previous(i), temp, false);
-            try { File.Replace(temp, Weights(i), Previous(i)); }
-            finally { File.Delete(temp); }
-            db.Put("trained-" + i.Id, "no");
-            db.Put("loss-" + i.Id, "Restored previous checkpoint.");
-            Go("My voices");
+            try { new CheckpointHistory(i, db).Restore(); }
+            finally { SyncTraining(); }
+            Say("Restored previous checkpoint.");
         }));
-        void SyncTraining()
+        void SyncTraining(bool selectMode = true)
         {
             var i = Selected();
-            var exists = File.Exists(Weights(i));
+            var checkpoint = new CheckpointHistory(i, db);
+            var exists = File.Exists(checkpoint.Active);
+            var saved = checkpoint.Read();
+            if (selectMode && saved.Metrics.Length > 0)
+                mode.SelectedIndex = saved.Takes.Length == 0 ? 1 : 0;
             resume.IsEnabled = enabled.IsEnabled = exists;
-            rollback.IsEnabled = exists && File.Exists(Previous(i));
+            rollback.IsEnabled = exists && File.Exists(checkpoint.Previous);
             resume.IsChecked = false;
             enabled.IsChecked = exists && db.Get("trained-" + i.Id) == "yes";
-            info.Text = exists ? db.Get("loss-" + i.Id, "Checkpoint available") : "No checkpoint yet";
+            info.Text = saved.Text;
             report.Text = "";
-            graph.Children.Clear();
+            ShowLoss(saved.Metrics);
             dataset.Visibility = Multi() ? Visibility.Visible : Visibility.Collapsed;
             advice.Text = Multi()
                 ? "Adapt 22,816 OpenVoice decoder parameters and pool a speaker embedding. Use 3–12 recordings of 5–120 seconds. Start with one epoch and a low learning rate."
                 : "Use 8–25 seconds of clear speech. This updates 224 output weights. Every fifth window is held out.";
-            var saved = db.Get("takes-" + i.Id, "").Split(',');
             foreach (var c in checks)
             {
                 c.Visibility = (string)c.Tag == i.Id ? Visibility.Collapsed : Visibility.Visible;
-                c.IsChecked = (string)c.Tag != i.Id && saved.Contains((string)c.Tag);
+                c.IsChecked = (string)c.Tag != i.Id && saved.Takes.Contains((string)c.Tag);
             }
+            if (Multi() && saved.Takes.Length > 0 && !saved.Takes.SequenceEqual(Keys()))
+                report.Text = "Some recordings are missing or reordered. Check the selection before training.";
         }
         enabled.Click += (_, _) => db.Put("trained-" + Selected().Id, enabled.IsChecked == true ? "yes" : "no");
-        mode.SelectionChanged += (_, _) => SyncTraining();
+        mode.SelectionChanged += (_, _) => SyncTraining(false);
         selection.SelectionChanged += (_, _) => SyncTraining();
         SyncTraining();
 
         async Task Start(bool inspect)
         {
+            if (active != null) throw new IOException("Wait for the active job to finish.");
             var i = Selected();
             var keys = Keys();
             if (Multi() && (keys.Length is < 3 or > 12)) throw new IOException("Select between 2 and 11 additional recordings.");
@@ -114,7 +114,13 @@ public sealed partial class MainWindow
             var continuing = resume.IsEnabled && resume.IsChecked == true;
             var summary = Multi() ? $"Use {keys.Length} recordings of the same speaker. Hold out the last take." : "Use one reference.";
             if (!await Confirm("Confirm permission", $"I have permission to process all selected recordings for this voice. {summary} " +
-                (inspect ? "Analysis does not change weights." : "Each epoch saves a private checkpoint and keeps one previous version. Voice likeness is not guaranteed."), inspect ? "Analyze" : "Train")) return;
+                (inspect ? "Analysis does not change weights." : "Starting training switches off trained playback. Each epoch saves a private checkpoint and keeps one previous version. Voice likeness is not guaranteed."), inspect ? "Analyze" : "Train")) return;
+            var checkpoint = new CheckpointHistory(i, db);
+            if (!inspect)
+            {
+                checkpoint.BeforeChange();
+                enabled.IsChecked = enabled.IsEnabled = false;
+            }
             var watch = Stopwatch.StartNew();
             var details = "";
             Metric[] history = [];
@@ -131,9 +137,6 @@ public sealed partial class MainWindow
                     if (history.Length == metrics.Length) return;
                     history = metrics;
                     var log = string.Join("\n", metrics.Select(m => m.Summary()));
-                    db.Put("loss-" + i.Id, log);
-                    db.Put("takes-" + i.Id, string.Join(",", keys));
-                    db.Put("trained-" + i.Id, "no");
                     info.Text = log;
                     ShowLoss(metrics);
                 });
@@ -142,7 +145,7 @@ public sealed partial class MainWindow
             {
                 mode.IsEnabled = selection.IsEnabled = true;
                 dataset.IsHitTestVisible = containerEnabled;
-                if (history.Length > 0) { SyncTraining(); ShowLoss(history); }
+                if (!inspect && (history.Length > 0 || File.Exists(checkpoint.Active))) SyncTraining();
                 report.Text = details;
             }
             Say(inspect ? "Analysis complete. Check the last take before training." : "Checkpoint saved. Enable it to compare with the reference voice.");
@@ -154,10 +157,10 @@ public sealed partial class MainWindow
         var train = Btn("Start training", () => Safe(() => Start(false)), null, true);
         var export = Btn("Export checkpoint", () => Safe(async () =>
         {
-            var i = Selected();
-            if (!File.Exists(Weights(i))) throw new IOException("Train this voice first.");
+            var weights = new CheckpointHistory(Selected(), db).Active;
+            if (!File.Exists(weights)) throw new IOException("Train this voice first.");
             var path = await SaveAs("decoder", "safetensors");
-            if (path != null) File.Copy(Weights(i), path, true);
+            if (path != null) File.Copy(weights, path, true);
         }));
         Add(Card(Col(Label("Voice training", 18, true), Pair(selection, mode, true), advice, readings, dataset,
             Pair(epochs, rate, true), resume, Row(train, analyze), report, graph, info, enabled, Row(export, rollback))));

@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import time
 from pathlib import Path
@@ -8,7 +10,47 @@ import soundfile as sf
 from catalog import Problem
 from fastapi.testclient import TestClient
 from server import create
-from speaker import HeldOutAudio, inspect, read_state
+from speaker import HeldOutAudio, inspect, publish, read_state
+
+
+def report(path, weights):
+    history = json.loads(path.with_suffix(".history.json").read_bytes())
+    return history[hashlib.sha256(weights).hexdigest()]
+
+
+def test_history_before_and_after_interrupted_publication(tmp_path, monkeypatch):
+    path = tmp_path / "test.safetensors"
+    previous = path.with_suffix(".previous.safetensors")
+    state = {"weight": np.zeros((1, 32, 7), np.float32), "epoch": np.array([1])}
+    takes = [str(i) * 32 for i in range(3)]
+    metrics = [{"epoch": 1, "loss": 0.2, "validation": 0.3}]
+    publish(path, state, metrics, [])
+    first = path.read_bytes()
+    publish(path, state, metrics, takes)
+    second = path.read_bytes()
+    assert first != second
+    assert all(key.encode() not in second for key in takes)
+
+    def interrupt(*args):
+        raise OSError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("speaker.shutil.copyfile", interrupt)
+        with pytest.raises(OSError, match="interrupted"):
+            publish(path, state, metrics, [])
+    assert path.read_bytes() == second and previous.read_bytes() == first
+    assert report(path, first)["takes"] == []
+    assert report(path, second)["takes"] == takes
+    assert not list(tmp_path.glob("*.pending"))
+    publish(path, state, metrics * 2, [])
+    history = path.with_suffix(".history.json")
+    assert len(json.loads(history.read_bytes())) == 3
+    assert report(path, path.read_bytes())["metrics"] == metrics * 2
+    history.write_bytes(b"{")
+    before = path.read_bytes()
+    with pytest.raises(Problem, match="damaged"):
+        publish(path, state, metrics, [])
+    assert path.read_bytes() == before and previous.read_bytes() == second
 
 
 def test_validation_audio_diagnostics():
@@ -138,6 +180,8 @@ def test_multitake(tmp_path):
         for key in ("first", "second", "weight"):
             assert not np.array_equal(initial[key], final[key])
         saved = path.read_bytes()
+        assert report(path, before) == {"metrics": result["metrics"], "takes": keys}
+        assert report(path, saved) == {"metrics": resumed["metrics"], "takes": keys}
         running = api.post("/v1/jobs", json={"action": "train", **args}).json()
         endpoint = "/v1/jobs/" + running["id"]
         for _ in range(900):

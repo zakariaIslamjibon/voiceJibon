@@ -2643,7 +2643,7 @@
       "category": "Training",
       "name": "Trained model version management",
       "reference": "https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-21",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Trained model version management within training",
       "input": "consented recording",
@@ -2661,8 +2661,8 @@
       "status": "Partially supported",
       "testCoverage": "Acceptance suite outstanding",
       "evidence": "Partial path in My voices • see Manual.md",
-      "limitations": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md",
-      "blockers": "22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md • verify trained model version management"
+      "limitations": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
+      "blockers": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md. • verify trained model version management"
     },
     {
       "id": "VJ-10.37",

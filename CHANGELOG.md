@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Restore the training graph, epoch report and selected takes with the active checkpoint. Show a warning if its report is unavailable. Trained playback switches off before training and restore.
+
 Studio reports RMS and peak levels, sustained quiet passages and near-full samples. Jump to the longest pause or first high sample without changing trim settings.
 
 Show peak, near-full-scale samples and quiet windows for held-out audio during multi-take training. Reject an entirely quiet validation render before checkpoint replacement.

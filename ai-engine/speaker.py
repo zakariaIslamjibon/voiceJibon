@@ -1,7 +1,9 @@
 """Multi-take speaker adaptation for the pinned OpenVoice V2 converter."""
 
 import hashlib
+import json
 import shutil
+import uuid
 from dataclasses import dataclass
 
 import numpy as np
@@ -151,15 +153,55 @@ def read_state(path):
         raise Problem("Invalid checkpoint.") from exc
 
 
-def publish(path, state):
+def _history(path, prior, tmp, metrics, takes):
+    """Commit the report first. Only the digest of a real checkpoint selects it."""
+    history = path.with_suffix(".history.json")
+    pending = path.with_suffix(".history.pending")
+    if history.is_symlink() or pending.is_symlink():
+        raise Problem("Invalid checkpoint history location.")
+
+    def digest(file):
+        with file.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    entries = {}
+    if history.exists():
+        try:
+            if history.stat().st_size > 256000:
+                raise ValueError
+            saved = json.loads(history.read_bytes())
+            if not isinstance(saved, dict):
+                raise TypeError
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise Problem(
+                "Back up the damaged checkpoint history before training."
+            ) from exc
+        # Both files must remain readable if publication stops before rotation.
+        for old in (path, prior):
+            if old.exists() and (key := digest(old)) in saved:
+                entries[key] = saved[key]
+    entries[digest(tmp)] = {"metrics": metrics, "takes": takes}
+    data = json.dumps(entries, allow_nan=False, separators=(",", ":")).encode()
+    if len(data) > 256000:
+        raise Problem("Checkpoint history is too large.")
+    try:
+        pending.write_bytes(data)
+        pending.replace(history)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def publish(path, state, metrics, takes):
     tmp = path.with_suffix(".pending")
     prior = path.with_suffix(".previous.safetensors")
     backup = path.with_suffix(".backup-pending")
     if any(p.is_symlink() for p in (path, prior, tmp, backup)):
         raise Problem("Invalid checkpoint location.")
     try:
-        save_file(state, str(tmp))
+        # Distinguish repeated runs even when they produced identical tensors.
+        save_file(state, str(tmp), metadata={"revision": uuid.uuid4().hex})
         read_state(tmp)
+        _history(path, prior, tmp, metrics, takes)
         if path.exists():
             shutil.copyfile(path, backup)
             backup.replace(prior)
@@ -322,17 +364,16 @@ def train_speaker(studio, audio, order, job, tick):
             validation=np.array([val]),
         )
         tick(job.progress)
-        publish(path, state)
-        job.metrics.append(
-            {
-                "epoch": number,
-                "loss": total / len(train),
-                "validation": val,
-                "peak": diagnostics.peak,
-                "nearFullPercent": diagnostics.near_full_percent,
-                "quietWindows": diagnostics.quiet,
-                "windows": diagnostics.windows,
-            }
-        )
+        metric = {
+            "epoch": number,
+            "loss": total / len(train),
+            "validation": val,
+            "peak": diagnostics.peak,
+            "nearFullPercent": diagnostics.near_full_percent,
+            "quietWindows": diagnostics.quiet,
+            "windows": diagnostics.windows,
+        }
+        publish(path, state, [*job.metrics, metric], order.dataset)
+        job.metrics.append(metric)
     job.report.append(diagnostics.describe())
     job.report.append(f"Validation change  ·  {val - initial:+.5f}  ·  lower is better")

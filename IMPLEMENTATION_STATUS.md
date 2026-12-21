@@ -1,5 +1,7 @@
 # Status · 2026-12-21
 
+After the 0.2.1 preview, My voices restores the report and selected takes for either of the two saved checkpoint files. Legacy backups without a report need manual review. See [recovery](docs/Training.md).
+
 Studio now measures sustained quiet passages and provides playhead navigation to two signal findings. See the isolated [desktop inspection](docs/UX_AUDIT.md).
 
 The current development branch includes incremental long narration, source progress, cancellation checks and multi-take held-out audio diagnostics after the 0.2.1 preview. See [speech evaluation](docs/SPEECH_EVALUATION.md) and [training](docs/Training.md).

@@ -11,7 +11,7 @@ Use My voices with OpenVoice V2 installed. Work only with a speaker who has expl
 
 ## Read the held-out audio report
 
-Multi-take training checks the actual decoder output for the reserved take before training and after each epoch. The application stores an epoch summary with the existing training log for that profile. A new run or resume replaces the displayed log. The checkpoint format has not changed.
+Multi-take training checks the actual decoder output for the reserved take before training and after each epoch. The active checkpoint selects its own report and validation graph. A new run or resume starts a fresh series. The graph shows up to ten epochs from that series.
 
 * Peak is the maximum absolute sample value on a linear scale. The near-full-scale percentage counts samples with absolute value at least 0.999. It cannot detect peaks between samples.
 * Quiet windows have standard deviation at or below 0.005. A review prompt appears for any quiet output window or more than 1% of samples near full scale. Listen to a fresh sentence before enabling the checkpoint.
@@ -31,11 +31,17 @@ The default is CPU. The optional [CUDA runtime](Acceleration.md) can move loss c
 
 ## Recovery and privacy
 
-Cancel at any time. Work stops at the next checkpoint between compute operations. A completed epoch writes a temporary safetensors file before replacing the current checkpoint. One previous version is kept. Resume requires the same dataset in the same order for multi-take training. Changed recordings, changing modes or reordered takes require a fresh run. The checkbox for using a trained voice is switched off when a new checkpoint is observed. Restore previous switches the current and backup checkpoints. Export a copy before a longer run if an older version matters.
+Cancel at any time. Work stops between compute operations. A completed epoch writes a temporary safetensors file before replacing the current checkpoint. One previous version is kept. Resume requires the same dataset in the same order for multi-take training. Changed recordings, changing modes or reordered takes require a fresh run. Starting training or restoring weights switches off trained playback. Restore previous exchanges the current and backup checkpoints. Repeat to switch back. Export a copy before a longer run if an older version matters.
+
+Each new checkpoint carries a random revision tag. A local `.history.json` file maps SHA-256 digests to metrics and ordered recording IDs. It is written before weight rotation and holds up to three reports covering the incoming and two existing files. Only the two checkpoint files can be used. Back up this file privately with the profile. Export checkpoint copies only the weights file. Keep the app and engine versions together.
+
+Older profiles can retain their existing text report for the original active file. A previous version with no matching history displays a warning and clears the take selection. Missing reports cannot be reconstructed. If the history is damaged, preserve a copy outside the audio directory before moving it aside. Training can then create a fresh history. A complete interrupted restore copy can be retried. A mismatched staging file requires manual review. No power-loss guarantee is made across the filesystem and database.
 
 Files stay in the local voiceJibon audio directory. The multi-take checkpoint contains a speaker embedding, learned tensors, dataset digest, epoch and validation loss. Treat it like a personal recording. Removing an additional take does not erase information already learned. Delete the owning profile to remove its local checkpoint pair. Remove separate exports and backups independently. Do not upload datasets or weights to public issue reports.
 
 ## Verification
+
+On 2026-12-21 a three-epoch CPU run on synthetic references was restored to epoch 2, reopened and restored to epoch 3. Independent reads confirmed matching epochs, validation values and ordered IDs for both files. See [the desktop check](UX_AUDIT.md). The isolated tests cover a staged swap, a partial copy, legacy data, malformed JSON, repeated identical tensors and interruption after the history write. The model test checks both reports across resume and renders an unseen sentence.
 
 On 2026-12-21, three synthetic takes in the isolated WinUI build produced six held-out windows. CPU validation loss moved from 0.31932 to 0.31846 over three epochs. The final peak was 0.745 with 0.000% near full scale and no quiet windows. Reopening My voices after restarting the app showed all three epoch summaries. A separate CUDA run used five validation windows and reached 0.33033 after resume with peak 0.788 and no quiet windows. These different synthetic samples cannot establish a device quality ranking.
 

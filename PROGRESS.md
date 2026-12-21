@@ -1,5 +1,9 @@
 # Milestone log
 
+## 2026-12-21 · Checkpoint reports
+
+[Studio Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50714139602) passed. Reproduced the lost training report, then verified recovery across two swaps and a restart in an isolated WinUI profile. Epoch 2 showed two entries and epoch 3 showed three. See [desktop evidence](docs/UX_AUDIT.md). All 22 desktop tests passed with the live feed enabled. Four isolated speaker tests passed. The two real training tests passed in 90.33 seconds with the local qualification packs after an initial run pointed to an incomplete model folder. The test client still warns about its HTTP dependency. No personal data or model artifacts were published.
+
 ## 2026-12-21 · Studio signal inspection
 
 [Training diagnostics CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/50713498393) passed. The model-enabled CPU suite passed 35 tests with one hardware skip. The separate GPU run passed eight tests. Studio now links the longest quiet passage and first near-full sample to the playhead. The waveform retains 168 bins. Nineteen offline .NET tests passed with the live release feed disabled. See [the interactive check](docs/UX_AUDIT.md). Sample peaks do not measure intersample peaks or prove distortion.

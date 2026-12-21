@@ -10,6 +10,73 @@ internal static class App
 }
 public sealed class Tests
 {
+    [Fact]
+    public void ReportsFollowWeightsAcrossRestoreRestartAndStagedSwap()
+    {
+        Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
+        var owner = new Item();
+        string[] keys = [owner.Id, new Item().Id, new Item().Id];
+        using (var db = new Library())
+        {
+            db.Database.Migrate();
+            var files = new CheckpointHistory(owner, db);
+            File.WriteAllText(files.Active, "three");
+            File.WriteAllText(files.Previous, "two");
+            static string Hash(string file) => Convert.ToHexStringLower(
+                System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+            var entries = new Dictionary<string, TrainingReport>
+            {
+                [Hash(files.Active)] = new([new(3, .2, .21)], []),
+                [Hash(files.Previous)] = new([new(1, .25, .27), new(2, .23, .24)], keys)
+            };
+            File.WriteAllText(files.History, System.Text.Json.JsonSerializer.Serialize(entries, System.Text.Json.JsonSerializerOptions.Web));
+            Assert.Contains("Epoch 3", files.Read().Text);
+            db.Put("trained-" + owner.Id, "yes");
+            var stage = Path.ChangeExtension(owner.FileName, ".swap");
+            File.WriteAllText(stage, "partial");
+            Assert.Throws<IOException>(files.Restore);
+            Assert.Equal("partial", File.ReadAllText(stage));
+            Assert.Equal("three", File.ReadAllText(files.Active));
+            File.Copy(files.Previous, stage, true);
+            files.Restore();
+            Assert.False(File.Exists(stage));
+        }
+        using var reopened = new Library();
+        var pair = new CheckpointHistory(owner, reopened);
+        Assert.Equal("no", reopened.Get("trained-" + owner.Id));
+        Assert.Equal("two", File.ReadAllText(pair.Active));
+        Assert.Equal(keys, pair.Read().Takes);
+        Assert.Equal(2, pair.Read().Metrics.Length);
+        Assert.DoesNotContain("Epoch 3", pair.Read().Text);
+        pair.Restore();
+        Assert.Equal("three", File.ReadAllText(pair.Active));
+        Assert.Empty(pair.Read().Takes);
+        Assert.Contains("Epoch 3", pair.Read().Text);
+        File.WriteAllText(pair.History, "{");
+        Assert.Contains("No matching report", pair.Read().Text);
+        Assert.Equal("three", File.ReadAllText(pair.Active));
+    }
+
+    [Fact]
+    public void LegacyReportStaysWithOriginalCheckpointOnly()
+    {
+        Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
+        using var db = new Library();
+        db.Database.Migrate();
+        var owner = new Item();
+        var pair = new CheckpointHistory(owner, db);
+        File.WriteAllText(pair.Active, "current");
+        File.WriteAllText(pair.Previous, "unknown");
+        db.Put("loss-" + owner.Id, "Epoch 4");
+        db.Put("takes-" + owner.Id, owner.Id);
+        pair.Restore();
+        Assert.Contains("No matching report", pair.Read().Text);
+        Assert.Empty(pair.Read().Takes);
+        pair.Restore();
+        Assert.Equal("Epoch 4", pair.Read().Text);
+        Assert.Equal(owner.Id, Assert.Single(pair.Read().Takes));
+    }
+
     private static Media.ScanResult Inspect(params (int Frames, float Level)[] runs)
     {
         var file = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");

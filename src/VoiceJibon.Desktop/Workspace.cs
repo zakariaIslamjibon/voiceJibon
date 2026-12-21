@@ -126,8 +126,10 @@ public sealed partial class MainWindow
                     if (current?.Id == i.Id) ClearPlayer();
                     if (profile == i.Id) profile = null;
                     if (active != null) throw new IOException("Wait for the current job before deleting.");
-                    File.Delete(i.FileName); File.Delete(Weights(i)); File.Delete(Previous(i));
-                    foreach (var prefix in new[] { "captions-", "trained-", "loss-", "takes-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
+                    var checkpoint = new CheckpointHistory(i, db);
+                    File.Delete(i.FileName); File.Delete(checkpoint.Active); File.Delete(checkpoint.Previous);
+                    File.Delete(checkpoint.History);
+                    foreach (var prefix in new[] { "captions-", "trained-", "loss-", "takes-", "legacy-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
                     db.Items.Remove(db.Items.Find(i.Id)!); db.SaveChanges(); Go(page);
                 }
             })));

@@ -56,6 +56,14 @@
       "workflow": "VJ-10.36",
       "goal": "Keep the saved per-epoch report and selected recordings tied to their checkpoint across restore and restart. Test interrupted swaps and legacy checkpoints.",
       "after": ["training-quality"],
+      "state": "done",
+      "evidence": "docs/Training.md, docs/UX_AUDIT.md, ai-engine/test_speaker.py and tests/VoiceJibon.Tests/Tests.cs, 2026-12-21"
+    },
+    {
+      "id": "bn-caption-export",
+      "workflow": "VJ-12.18",
+      "goal": "Verify corrected Bengali and mixed captions through SRT and WebVTT export. Preserve text and cue timing across multiline edits and handle empty cues and failed writes safely.",
+      "after": ["checkpoint-history"],
       "state": "ready"
     }
   ]
