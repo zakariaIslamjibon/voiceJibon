@@ -1,17 +1,17 @@
 # Windows pilot recovery
 
-Branch codex/signature-native-pilot. Last synchronized baseline before this documentation update was 6f081e3. Use git log -1 --oneline for the current recovery commit. V3 application reference is a4fe7b0. The baseline has five native destinations with local speech generation and export. The 489 workflow ledger entries and all 90 Signature views are preserved.
+Branch `codex/signature-native-pilot` on origin. Latest application commit `d2dbe35`. This documentation checkpoint follows it. Read `git log -1 --oneline` and compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/codex/signature-native-pilot` before further changes. Never force-push. V3 code a4fe7b0 and recovery 6f081e3 remain in history.
 
-## Phase 3.5 · native refinement
+## Phase 3.5 · owner review
 
-The owner authorized Phase 3.5 on this branch. V3 remains in output/pdf. The four unfinished source changes at d0cc636 were reapplied without overwriting V3 documentation. Last commit at this checkpoint is fde8749. Use git log -1 --oneline to identify the current tip.
+Recovered the partial work without replacing V3. 8439ebb covers the five workspace refinements and the offline map. fde8749 covers compact controls, dialog and player checks, startup and native evidence. d2dbe35 covers eight labeled lab examples and themed progress. Release built clean. Desktop passed 62 and skipped the live feed. The isolated engine passed 24 with six skips and two deselections. Seven development checks passed. Separate local Piper tests verified selected short WAV samples, seek, muted playback, cold draft restoration and picker dismissal.
 
-Native checks and two correction cycles are complete. fde8749 covers 49 native captures, local render, picker cancellation, restart and matching short WAV samples. Eight additional Voice Lab examples are design-only, gated by VJ_LAB_EXAMPLES=1 with a fresh, model-free test profile. Teal progress verified after a theme correction. Release build clean, 62 desktop passes, one skipped.
-
-Next action: Finish the 81-page V4 review and documentation. Verify the branch diff before feature-only synchronization.
+Reuse output/pdf/voiceJibon-native-ui-review-v4.pdf (81 pages, SHA-256 535d834860484b47f3cf12976c3374bbc23371b063cd2050e4ffecf4c5790dd0), output/screenshots/native-v4 and output/reports/native-v4. Preserve the 55-page V3 report. The local authoring source is .local/concepts/reportV4.py. Do not publish local evidence, profile data or model files.
 
 ## Checks
 
-Use dotnet build VoiceJibon.sln -c Release --no-restore and dotnet test tests/VoiceJibon.Tests -c Release --no-build. See docs/VALIDATION_REPORT.md for isolated Python checks and fresh-profile capture instructions. Keep all model results distinct from isolated tests.
+Run `dotnet build VoiceJibon.sln -c Release --no-restore` and `dotnet test tests/VoiceJibon.Tests -c Release --no-build`. See [validation](docs/VALIDATION_REPORT.md) for the isolated Python commands, preview flags, timing boundaries, Pillow advisory, IME, hardware, accessibility and scaling gaps. All 90 views and 489 workflow entries remain in scope with no new functional acceptance.
 
-Keep the V3 evidence, all 90 design views and 489 workflows. No further migration, training, release or merge before approval. See docs/VALIDATION_REPORT.md for environment limits.
+## Exact next action
+
+Wait for the owner's V4 review. Record approval or specific page feedback before further work. If revisions are requested, address only approved changes and repeat affected checks. No further workspace migration, backend expansion, training, release or merge is authorized.

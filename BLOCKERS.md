@@ -2,7 +2,7 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
-| Further UI rollout | Direction D pilot implemented. Review docs/VALIDATION_REPORT.md and the local v3 PDF. | Explicit owner decision. |
+| Further UI rollout | Direction D pilot implemented. Review docs/VALIDATION_REPORT.md and the local V4 PDF. The 40 other workspaces remain outside the pilot. | Explicit owner decision. |
 | Windows validation | High contrast, Narrator, live IME, larger text, 125 to 200 percent scaling and QHD or 4K hardware remain open. | Suitable interactive test sessions. |
 | Distribution review | Base audit flagged Pillow 13.0.0 under CVE-2026-137940. | Reassess exposure and supported remedies before distribution. |
 | New functional and engine work | Current owner direction limits work to design and preservation of existing behavior. | Explicit design approval after review. |

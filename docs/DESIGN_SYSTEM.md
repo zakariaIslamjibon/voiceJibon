@@ -13,8 +13,18 @@ The pilot uses [Design.xaml](../src/VoiceJibon.Desktop/Design.xaml) for semantic
 | Active | #FFFFFF | #222326 |
 | Accent and selected text | #0F766E | #5EEAD4 |
 
-Use Segoe UI Variable with Segoe UI and Nirmala UI fallback. The script is 22 effective pixels. Primary headings are 28. Below 1150 effective pixels the rail narrows from 218 to 68. The inspector needs 846 usable width and 560 client height. The compact expander retains the same live controls.
+Use Segoe UI Variable with Segoe UI and Nirmala UI fallback. The editor uses 21 DIP for English and 23 DIP with Nirmala UI first for Bengali or mixed scripts. The shared title token is 27 DIP. The icon token is 17 DIP. Below 1150 effective pixels the rail narrows from 218 to 68. The inspector needs 846 usable width and 560 client height. The compact expander retains the same live controls.
 
 Panel corners use 8 device-independent pixels, padding 18 and a one-pixel border. The primary button uses an 8-pixel radius, semibold text and horizontal/vertical padding of 19/11. Prefer native focus and pointer feedback. Avoid decorative elevation. Reserve dialogs for short decisions. High contrast has a system color dictionary and needs testing with user palettes.
 
-For new controls favor 12–14 for supporting text, 14–16 for body copy and 24–32 for titles. Prefer a 4-pixel spacing grid, 16 or 20 pixel icons, native motion and no delay on critical feedback. Collapse navigation before compressing the editor. Some page-specific sizes remain inline. Consolidating type, spacing, icons, motion and breakpoint resources is pending.
+## Phase 3.5 decisions
+
+Use 12 DIP between fields, 16 between columns and 20 between sections. Use 36 by 24 desktop margins and 16 DIP on compact screens with 24 below. Use semantic theme brushes for selection, slider fill, progress, active navigation and focus. Use native caption behavior. The map uses #CDE8E3 and #9AD3C8 in light mode and keeps a list alternative. Preserve system color bindings on contrast themes. Validate those themes on real Windows before any conformance claim.
+
+The editor action row stays above playback. Below 520 DIP high, move script actions into the inspector drawer. Keep the selected audio name apart from the script title. Measure peaks from the selected audio, retain a separate seek slider and let the user expand the short player. Use one session selection and one audio output. Keep file identifiers in the technical disclosure. Pair the visible voice name with actual installation and sample availability.
+
+Public [speech workflow documentation](https://elevenlabs.io/docs/eleven-creative/playground/text-to-speech) informed the review of the path from writing to voice choice and generation. Signature uses an independent Windows rail, docked generation action, editable local draft and explicit pack selection. Return to the original route after dismissing dialogs. Match scripts by default during take comparison.
+
+## Voice Lab boundaries
+
+The recording workspace exposes a device selector, local consent, peak trace, clipping warnings, elapsed recorded time, pause and stop. Cancel the save prompt to discard an attempt and record again. My recordings provides playback through the shared player. Keep user recordings private. Review-only examples show missing hardware, permission, noise, clipping, insufficient audio, interrupted or active training and held-out evaluation. The examples are read-only and excluded from normal builds. Never report a noise classifier, training session or evaluation result from these views.

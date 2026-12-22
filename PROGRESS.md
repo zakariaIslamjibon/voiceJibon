@@ -1,5 +1,9 @@
 # Milestone log
 
+## Phase 3.5 · awaiting visual approval
+
+Signature V4 retains the five native destinations. The local 81-page review includes 49 application captures and eight labeled design examples. The workflow ledger still records 489 requirements and seven scoped verifications. See [validation](docs/VALIDATION_REPORT.md) and [recovery](SESSION_RESUME.md). Pause here for the owner.
+
 ## V3 recovery verification
 
 Retained the original report and verified its hashes. Confirmed application restart, draft recovery, three saved takes, navigation shortcuts and sample identity in the disposable Windows profile. See [verification](docs/VALIDATION_REPORT.md) and [session recovery](SESSION_RESUME.md). The review boundary remains in place.
