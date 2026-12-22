@@ -2,7 +2,7 @@
 
 2026-12-22
 
-489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 180 partial and 280 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 185 partial and 275 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -420,30 +420,30 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-24.23 | Agents | [Agent export](https://elevenlabs.io/docs/eleven-agents/overview) | Not started | No local conversational runtime or telephony | Z |
 | VJ-24.24 | Agents | [Local WebSocket API](https://elevenlabs.io/docs/eleven-agents/overview) | Not started | No local conversational runtime or telephony | Z |
 | VJ-24.25 | Agents | [Optional self-hosted communication integrations](https://elevenlabs.io/docs/eleven-agents/overview) | Not started | No local conversational runtime or telephony | Z |
-| VJ-25.01 | Library | [Central asset library](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.02 | Library | [Project management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
+| VJ-25.01 | Library | [Central asset library](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 local audio list and grid. Private references are separate. No image or video library. | T |
+| VJ-25.02 | Library | [Project management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 script projects. Bengali creation, duplication, restart, selected audio and shared file protection exercised. See WINDOWS_VALIDATION.md. | T |
 | VJ-25.03 | Library | [Project folders](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.04 | Library | [Media search](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.05 | Library | [Filtering](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
+| VJ-25.04 | Library | [Media search](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local title and script search. Bengali name lookup verified in V6. | T |
+| VJ-25.05 | Library | [Filtering](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local type filters and sort. Imported audio filter exercised in V6. | T |
 | VJ-25.06 | Library | [Tags](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.07 | Library | [Categories](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.08 | Library | [Favorites](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.09 | Library | [Audio previews](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
+| VJ-25.07 | Library | [Categories](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio categories. Music and effects are user classifications only. | T |
+| VJ-25.08 | Library | [Favorites](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local project, tool and template stars. No synchronization. | T |
+| VJ-25.09 | Library | [Audio previews](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 shared player, measured waveform and muted seek position. No listening score. | T |
 | VJ-25.10 | Library | [Image previews](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.11 | Library | [Video previews](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.12 | Library | [Asset reuse](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
+| VJ-25.12 | Library | [Asset reuse](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 duplicate project shares audio IDs. Removing a copy preserves the original file. | T |
 | VJ-25.13 | Library | [Version history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.14 | Library | [Metadata management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.15 | Library | [Templates](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | S |
-| VJ-25.16 | Library | [Import](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.17 | Library | [Export](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
+| VJ-25.14 | Library | [Metadata management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Title and local classification. Duration and size read from WAV. | T |
+| VJ-25.15 | Library | [Templates](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Eleven original editable script starters. Bengali announcement applied through native UI. No project template marketplace. | S |
+| VJ-25.16 | Library | [Import](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Unicode WAV imported. Other media formats not requalified. | T |
+| VJ-25.17 | Library | [Export](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 selected audio export matched 210342 PCM frames through Windows Save As. | T |
 | VJ-25.18 | Library | [Backup](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, search and export exercised in V5. No shared library. | T |
-| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | A |
+| VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, Bengali search, clock, speed and selection. No shared library. | T |
+| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 restart restored the draft. Missing asset guidance requires the original file. No automatic reconstruction. | T |
+| VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Home reopens scripts and standalone audio from the local library. | A |
 | VJ-25.25 | Library | [Project archiving](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-26.01 | Developer | [Local REST API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
 | VJ-26.02 | Developer | [WebSocket API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |

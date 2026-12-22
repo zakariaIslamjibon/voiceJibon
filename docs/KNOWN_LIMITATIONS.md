@@ -1,3 +1,13 @@
+# V6 open checks
+
+- Regional authenticity, standard pronunciation, naturalness and mixed-language delivery await [independent listening](BANGLA_VOICE_ROADMAP.md). No live Bengali IME was configured for this account. Unicode entry and search do not establish composition support.
+- Narrator, contrast themes, reduced motion, text enlargement, true high DPI and a second physical display remain unqualified. Keyboard coverage was selective. No authorized live microphone or private voice material was used.
+- Only audio is managed here. Music and effects are categories. Starter scripts do not generate other media. Session briefs, flows and unavailable models retain explicit limits. A missing WAV requires manual recovery. Large personal collections and every menu command have not been qualified. A shared take is protected until unlinked. Keep a separate backup before permanent removal.
+- The real retry exercised the installer. Native download retry, destructive pack removal and final deletion of an unlinked file through the UI remain open. No populated personal voice management session was performed. V6 export identity was measured with WAV. V5 codec checks remain historical.
+- Restored NuGet packages had no known vulnerable versions in the consulted feeds. The base Python audit still flags Pillow 13.0.0 as CVE-2026-137940, alias GHSA-rr9w-vmjp-9cg9. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) lists 13.1.0 as patched. The configured index offered only through 13.0.0 and pip-audit supplied no fixed version. Verify a compatible release and rerun tests before distribution. No dependency lock changed.
+
+## Historical record
+
 # V5 validation limits
 
 - The test account lacked a configured Bengali IME. Unicode input, undo and redo were exercised outside live composition. Full keyboard traversal, Narrator, contrast themes, reduced motion, larger Windows text, physical high DPI and large displays remain open.

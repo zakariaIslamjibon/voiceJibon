@@ -1,5 +1,9 @@
 # Milestone log
 
+## Phase 4B · V6 owner review
+
+V5 approved. 7155f86 and 3793b24 deliver All tools, Quickstarts, Projects, Asset library and Templates. The [V6 review](docs/PHASE_4B_PROGRESS.md) records 15 native destinations, a real selected WAV and the [next decision](docs/NEXT_STEPS.md). The ledger preserves 489 entries with 7 scoped verifications, 185 partial, 275 not started and 22 under research.
+
 ## Phase 4A · V5 owner review
 
 V4 approved. Commits 576eeec and 3f9ab62 refine five workspaces and add five. [Windows validation](docs/WINDOWS_VALIDATION.md) covers live Bengali synthesis, cancellation and two selected WAV saves. The 26-page local review uses 41 available V5 originals and selected V4 comparisons. See [recovery](SESSION_RESUME.md) and [remaining limits](docs/KNOWN_LIMITATIONS.md).

@@ -34,3 +34,9 @@ The recording workspace exposes a device selector, local consent, peak trace, cl
 Reuse the neutral surfaces, high-contrast primary action, restrained teal selection, native typography and collapsible shell for all ten destinations. Use one shared player and the same elapsed and duration clock. Preserve a selected audio source independently of subsequent edits. Return focus to the invoking control after dismissal. Allow rows to wrap or scroll vertically in narrow windows. Show status in words as well as color.
 
 Public [voice library guidance](https://elevenlabs.io/docs/eleven-creative/voices/voice-library) and the speech workflow above informed filter and retrieval goals. Signature uses local availability, explicit pack terms, a separate history view and one Windows export path. Compare [V5 evidence](WINDOWS_VALIDATION.md) with the V4 measurements.
+
+## Phase 4B · Discover and reuse
+
+V5 remains the approved baseline. Use a searchable list for tool discovery, a preview next to script templates and a common list or grid for projects and audio. Keep one primary creation or import command. Reserve row menus for infrequent actions. Preserve the command palette and prior session brief tools. Use the shared LibrarySearch style and the SearchMinWidth and TemplatePreviewWidth resources. On narrow screens fold secondary filters and stack actions below metadata. Identify selected takes with words and keep the shared player attached to the same source.
+
+The public [ElevenCreative Studio workflow](https://elevenlabs.io/docs/eleven-creative/products/studio) informed the goals of starting with an example, changing a script and reusing local media. Signature makes a separate editable script before a template can affect the writing surface. The Windows asset row exposes usage and the player's existing export path. No external UI, content, API or asset was imported.

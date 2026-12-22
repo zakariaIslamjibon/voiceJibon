@@ -26,6 +26,8 @@ The owner approved V5 and authorized All tools, Quickstarts, Projects, Asset lib
 
 Commit 7155f86 covers initial integration. Second review in .local/v6r2 passed 150 outer resize probes, disposable project deletion and linked audio protection. The interactive Windows picker saved a 210342-frame WAV that matched its selected source. Release built clean. Desktop 72 passed and one skipped. Isolated engine 24 passed, six skipped and two deselected. Development checks passed seven. Temporary pack retry verified real download hashes after a simulated timeout.
 
+Final V6 application commit 3793b24. Local evidence is under output/screenshots/native-v6, output/reports/native-v6 and output/audio/native-v6. The 28-page output/pdf/voiceJibon-native-ui-review-v6.pdf has SHA-256 333291937e59da094ba7d0c11ae02d7f1c5e5fa02a0cc6f1da627fd5c589f154.
+
 ## Exact next action
 
-Package the second review evidence, V6 PDF and validation notes. Reconcile the 489 workflow ledger and 30 remaining workspaces. Audit and synchronize only codex/signature-native-pilot. No training, backend expansion, public release, main merge or further migration.
+Wait for the V6 owner decision. Compare the local and remote feature branch tips before requested changes. Read docs/PHASE_4B_PROGRESS.md, docs/WINDOWS_VALIDATION.md and docs/KNOWN_LIMITATIONS.md. Reuse the evidence unless affected code changes. Retain private files outside Git. No additional migration, backend expansion, training, public release or main merge.

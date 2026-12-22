@@ -1,5 +1,9 @@
 # Native pilot development log
 
+## Phase 4B · December 2026
+
+7155f86 connected five native destinations to local projects. 3793b24 refined short windows and audio identity. Review [the test matrix](WINDOWS_VALIDATION.md) before making claims about the working scope. Phase 4C remains a proposal.
+
 | Revision | Milestone |
 |---|---|
 | 07fab37 | Preserved pre-pilot native baseline |

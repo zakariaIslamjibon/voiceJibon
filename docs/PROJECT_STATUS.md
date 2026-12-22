@@ -1,5 +1,9 @@
 # Native pilot status
 
+V5 approved. [Phase 4B](PHASE_4B_PROGRESS.md) is ready for V6 owner review. Fifteen Signature destinations have native implementations. Thirty remain [proposals](WORKSPACE_MIGRATION_PLAN.md). A real Bengali story, restored selection and matching Windows export were observed. Review [tests](WINDOWS_VALIDATION.md), [limitations](KNOWN_LIMITATIONS.md) and [the decision](NEXT_STEPS.md). Seven scoped verifications remain in the 489-entry ledger.
+
+## V5 archive
+
 The owner approved the V4 Signature foundation. [Phase 4A](PHASE_4A_PROGRESS.md) is ready for V5 review with five refined and five additional native destinations. Both Tiny Swara voices rendered Bengali locally and two selected WAV exports matched their sources. See [Windows validation](WINDOWS_VALIDATION.md), [limitations](KNOWN_LIMITATIONS.md) and [owner decision](NEXT_STEPS.md). The 489 workflow requirements retain their original acceptance boundaries.
 
 ## Archived V4 review

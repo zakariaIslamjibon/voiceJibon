@@ -25,3 +25,7 @@ The Windows workflow tests source on push and pull request. Run it manually for 
 ## Phase 4A follow-up
 
 The V5 dependency review supersedes the earlier Python advisory snapshot. See [the open Pillow finding](KNOWN_LIMITATIONS.md) and [validation scope](WINDOWS_VALIDATION.md). No dependency, license or distribution change is included.
+
+## Phase 4B follow-up
+
+The [V6 inventory](KNOWN_LIMITATIONS.md) retains the unresolved Pillow finding. No additional dependency, license or release change. The temporary pack download was hash checked in isolation. No recordings, weights, preview binaries or local evidence belong in the source branch.

@@ -1,3 +1,40 @@
+# Windows validation · Signature V6
+
+The final native captures use 3793b24 in an isolated x64 WinUI preview. The earlier pass used 7155f86 for interactive template creation and restart. Use the build and isolated test commands in the archived V5 section below. Publish the desktop project with VoiceJibonUITest and VoiceJibonDesignReview true into a new ignored directory. Use only a blank preview-data profile with authorized, catalog-verified Tiny Swara and LJ Speech files. Set VJ_PILOT_REVIEW=1 and VJ_PHASE4B_REVIEW=1 only for this process. The Windows client still uses the existing local engine. The native run creates disposable items and must never target personal storage.
+
+## Measured results
+
+| Check | Result |
+|---|---|
+| Release x64 | Build succeeded with zero warnings and errors. First-pass WinRT collection warnings were corrected |
+| Desktop | 72 passed, zero failed, one live feed skip. Includes draft migration, Unicode, shared media, template language and deletion guards |
+| Development | 7 passed |
+| Isolated engine | 24 passed, six skipped, two deselected. Starlette test client deprecation warning |
+| Native scope | All 15 destinations captured in light. Five additions also captured in dark and short windows. 43 original client and dialog PNGs |
+| Resize probes | 150 measurements, zero outer horizontal overflows across the five new views. Actual scale 100%. Window sizes simulated 125%, 150%, 175% and 200% |
+| Startup | One populated-pack run reached visible and interactive callbacks at 2.375 and 4.061 s. Health took 1.866 s. Healthy review entry at 6.115 s. Idle sample 208.1 MiB |
+
+For requested 1280 × 720, 1366 × 768, 1600 × 900 and 1920 × 1080 at divisor one, the measured clients were 1264 × 711, 1350 × 759, 1584 × 891 and 1904 × 1071 DIP. Both 2560 × 1440 and 3840 × 2160 were capped at 1924 × 1091. At 624 × 451 the revised history shows the first row and its actions with the player closed. Extent measurements cannot certify every child or mixed DPI behavior.
+
+## Interactive native checks
+
+- Ctrl+K, a Bengali search and Enter opened the saved story. Using Bengali announcement created a separate project with a Bengali name and digits. After restart the announcement survived and the previous story reopened with 1.15x speed, Tiny Swara F and the same selected recording.
+- On the final build, the project menu duplicated the story. Both names appeared on the shared audio row. Removal was absent from its menu. Tab and Shift+Tab visibly moved focus between the row menu and the export notification. UI Automation sometimes reported stale focus.
+- Asset library export through Windows Save As produced a Bengali filename. The selected source, automated WAV export and picker export matched in decoded PCM, including all 210342 mono frames at 22050 Hz, 16 bits, 9.53932 s. PCM SHA-256 b9cd117ab5e1048cf811966a0a8d5b2018b0ec161eb2d458f48dcfd3dca17453.
+
+## Instrumented client and separate model checks
+
+- The actual local engine acknowledged a Bengali cancellation with no saved take. The next generation succeeded. A second English project exercised switching and restoration of a 250 ms pause, rate and selection. Muted preview advanced to 0.750 s.
+- Filter evidence includes a transcription category, Bengali templates, a project favorite, Bengali project and history searches and imported audio. The native dialog checks preserved focus and selection after dismissal.
+- Deleting a disposable duplicate through the project store preserved the media. A linked file refused removal. A temporary import was removed from disk, flagged in the library and restored. The unlinked removal dialog was dismissed.
+- A separate temporary installer test injected a timeout, verified cleanup and retried the pinned Tiny Swara download over the network. All three files passed the catalog digest check. This did not exercise the native retry button.
+
+Local evidence is under output/screenshots/native-v6, output/audio/native-v6 and output/reports/native-v6. The 28-page owner review is output/pdf/voiceJibon-native-ui-review-v6.pdf. See [open checks](KNOWN_LIMITATIONS.md).
+
+---
+
+## Archived V5 evidence
+
 # Windows validation · Signature V5
 
 Release x64, .NET 10 and WinUI 3. The installed-pack run used 3f9ab62. The empty profile and first interactive History save used 576eeec. Each review used isolated temporary local storage. No personal project, voice recording or external service supplied test content.
