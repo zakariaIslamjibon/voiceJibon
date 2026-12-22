@@ -39,7 +39,7 @@ public sealed partial class MainWindow : Window
     void SizeWorkspace()
     {
         // A stretched ScrollViewer can center on desired width before children fill the panel.
-        Body.Width = page is "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
+        Body.Width = page is "Projects" or "Asset library" or "Templates" or "All tools" or "Quickstarts" or "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
             ? Math.Max(0,Math.Min(Body.MaxWidth,Scroll.ActualWidth-Body.Margin.Left-Body.Margin.Right))
             : double.NaN;
     }
@@ -174,6 +174,7 @@ public sealed partial class MainWindow : Window
     {
         if (!ready) return;
         if (page == "Create speech") SaveDraft();
+        RememberTool(name);
         session.Visit(name);
         page = name;
         refreshTasks=null; refreshNarrator = null; updateEditorLayout = null;
@@ -211,9 +212,12 @@ public sealed partial class MainWindow : Window
         {
             list.Items.Clear();
             foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)
+                .Concat(DirectoryTools.Where(t=>t.Name.Contains(input.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Select(t=>t.Name))
                 .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech", "First-run setup", "Background tasks", "Generation history" }
-                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase)))) list.Items.Add(n);
-            foreach (var item in db.Items.Where(i => i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
+                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase))).Distinct()) list.Items.Add(n);
+            foreach(var project in Documents.All().Where(p=>p.Name.Contains(input.Text,StringComparison.OrdinalIgnoreCase)).Take(10))
+                list.Items.Add(new ListViewItem{Content=project.Name+"   ·   "+project.Type,Tag=project});
+            foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         input.TextChanged += (_, _) => Filter(); Filter();
@@ -226,7 +230,8 @@ public sealed partial class MainWindow : Window
             if (e.Key == Windows.System.VirtualKey.Down) { e.Handled = true; list.SelectedIndex = 0; list.Focus(FocusState.Keyboard); }
         };
         await ShowDialog(d);
-        if (chosen is string route) Go(route == "Text to speech" ? "Create speech" : route);
+        if (chosen is string route) Go(route == "Text to speech" ? "Create speech" : ToolRoute(route));
+        if (chosen is ListViewItem { Tag: ScriptProject p }) Safe(()=>UseProject(p));
         if (chosen is ListViewItem { Tag: Item item }) Open(item);
     }
     partial void Open(Item i);

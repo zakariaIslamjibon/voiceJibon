@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         if (session.CanBack) Go(session.Back());
     }
     void WorkspaceMenu(object sender, RoutedEventArgs e) =>
-        Menu(WorkspaceButton, ("Projects", "Projects"), ("Generation history","Generation history"), ("Set up this PC","First-run setup"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
+        Menu(WorkspaceButton, ("Projects", "Projects"), ("Asset library","Asset library"), ("Templates","Templates"), ("Generation history","Generation history"), ("Set up this PC","First-run setup"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
     void Menu(Button owner, params (string title, string target)[] routes)
     {
         var menu = new MenuFlyout();
@@ -120,7 +120,7 @@ public sealed partial class MainWindow
             extra=Quiet(compact ? "" : "More",()=>Menu(extra,
                 ("My voices","My voices"),("Generation history","Generation history"),("Set up this PC","First-run setup"),
                 ("All tools","All tools"),("Quickstarts","Quickstarts"),("Studio","Studio"),
-                ("Automation","Flows"),("Library","Projects"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
+                ("Automation","Flows"),("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
             extra.HorizontalAlignment=HorizontalAlignment.Stretch;
             Nav.Children.Add(extra);
             return;
@@ -134,7 +134,7 @@ public sealed partial class MainWindow
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Speech to text","Tools"),("Subtitle editor","Caption review"));
         Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
         Nav.Children.Add(Rule());
-        Link("Library", "Projects", "\uE8B7");
+        Link("Library", "Projects", "\uE8B7",false,("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"));
         Link("Voice Lab", "Voice Lab", "\uE9D9");
         Link("AI models", "AI models", "\uE950", true);
         Link("Help", "Help", "\uE897", true);
@@ -169,6 +169,11 @@ public sealed partial class MainWindow
         switch (name)
         {
             case "Home": SignatureHome(); break;
+            case "Projects": LibraryDesk(false); break;
+            case "Asset library": LibraryDesk(true); break;
+            case "Templates": TemplateDesk(); break;
+            case "Quickstarts": QuickstartDesk(); break;
+            case "All tools": DirectoryPage(); break;
             case "Create speech": SpeechDesk(); break;
             case "Voice library": VoiceBrowser(); break;
             case "Regional voices": RegionDesk(); break;
@@ -194,7 +199,7 @@ public sealed partial class MainWindow
             ("Create voice","Record or import","Voice Lab","\uE720"),
             ("Open Studio","Arrange audio","Studio","\uE9D9"),
             ("Regional voices","Explore Bangladesh","Regional voices","\uE774"),
-            ("Audiobooks","Write a chapter","Audiobooks","\uE736") };
+            ("Quickstarts","Choose a task","Quickstarts","\uE8BC") };
         foreach (var (title,detail,target,glyph) in tiles)
         {
             var tile = Btn(title, () => Go(target));
@@ -233,7 +238,7 @@ public sealed partial class MainWindow
         optionsRow.Children.Add(Quiet(installed ? "Browse voices" : "Review voice packs",
             () => Go(installed ? "Voice library" : "AI models"), "\uE720"));
         if (!draft) optionsRow.Children.Add(Quiet("Set up this PC", () => Go("First-run setup"), "\uE713"));
-        else optionsRow.Children.Add(Quiet("New project", () => Safe(()=>ReplaceDraft("","")), "\uE710"));
+        else optionsRow.Children.Add(Quiet("New project", () => Safe(()=>NewProject()), "\uE710"));
         resume.Children.Add(optionsRow);
         if (health == null) resume.Children.Add(new ProgressRing { IsActive = vm.Status.Contains("Checking"), Width = 24, Height = 24 });
         var lead = new Grid { ColumnSpacing = 24 };
@@ -249,22 +254,6 @@ public sealed partial class MainWindow
         }
         lead.SizeChanged += (_,_) => AdaptCover();
         Add(Accent(draft ? "Continue working" : "Get started",16), lead, Rule());
-        var recent = Col(Pair(Label("Recent projects",18,true), Quiet("View all", () => Go("Projects"), "\uE72A")));
-        foreach (var item in db.Items.AsNoTracking().Where(i => i.Kind != "reference").OrderByDescending(i => i.Created).Take(4))
-        {
-            var b = Quiet(item.Title, () => Open(item), "\uE8D6");
-            b.Style = Design("Destination");
-            var titleText = ((StackPanel)b.Content).Children[1] as TextBlock;
-            titleText!.MaxWidth = 285; titleText.TextTrimming = TextTrimming.CharacterEllipsis;
-            recent.Children.Add(Pair(b, Label(item.Kind,14,false,true)));
-        }
-        if (recent.Children.Count == 1) recent.Children.Add(Col(Label("No saved audio yet.",15,false,true),
-            Quiet("Import audio", () => Safe(() => Import(false)), "\uE8E5")));
-        var favorites = Col(Label("Favorite tools",18,true));
-        string pin = db.Get("pin");
-        if (routes.ContainsKey(pin)) favorites.Children.Add(Quiet(pin, () => Go(pin), "\uE735"));
-        foreach (var (label,route,glyph) in new[]{("Speech to text","Tools","\uE8D2"),("Voice library","Voice library","\uE720"),("Regional voices","Regional voices","\uE774")})
-            if (pin != route) favorites.Children.Add(Quiet(label, () => Go(route), glyph));
-        Add(Split(recent,favorites));
+        HomeLists();
     }
 }

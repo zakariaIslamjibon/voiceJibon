@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         }
         filter.SelectionChanged+=(_,_)=>Draw(); language.SelectionChanged+=(_,_)=>Draw();
         Draw();
-        Add(Pair(filter,language,true),Rule(),rows,Row(Quiet("Offline model folder",()=>Folder("models"),"\uE8B7"),
+        Add(Columns(filter,language,new GridLength(1,GridUnitType.Star)),Rule(),rows,Row(Quiet("Offline model folder",()=>Folder("models"),"\uE8B7"),
             Quiet("Voice library",()=>Go("Voice library"),"\uE720"),Quiet("Setup",()=>Go("First-run setup"),"\uE713")));
     }
     void Welcome()
@@ -112,7 +112,8 @@ public sealed partial class MainWindow
                 Label($"{pack.Mb} MB   ·   CPU   ·   "+(pack.Installed?"Installed":"Available"),14,false,true)),use));
         }
         if(health==null) Add(Pair(Label(vm.Status),Btn("Refresh",()=>Safe(Check))));
-        Add(Rule(),Label("Your device",17,true),Label((health?.Device??"Checking local engine")+"   ·   "+gpuInfo,14,false,true),
+        Add(Rule(),Label("Your device",17,true),Label(health==null?"Waiting for the local engine. You can still write offline.":"Both recommended voices can run on your processor. No dedicated graphics card is required.",15),
+            new Expander {Header="Device details",Content=Label((health?.Device??"Checking local engine")+"   ·   "+gpuInfo,14,false,true)},
             Label("Scripts, references and audio stay in local storage. Installed voices work offline. Local files are not encrypted by voiceJibon.",15),
             Row(Btn("Start writing",()=>Finish("Create speech"),"\uE8BD",true),Quiet("All models",()=>Go("AI models"),"\uE950")));
     }

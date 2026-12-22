@@ -24,8 +24,10 @@ public static class Workspaces
     public static readonly ToolPage[] Pages =
     [
         new("Home", "Workspace", "\uE80F", "Continue work or set up local speech.", "start dashboard"),
-        new("Projects", "Workspace", "\uE8B7", "Open, rename or export local audio.", "history assets library"),
-        new("Quickstarts", "Workspace", "\uE8BC", "Choose a starting point for a creative brief.", "templates recipes"),
+        new("Projects", "Workspace", "\uE8B7", "Organize scripts and reopen saved audio.", "history assets library"),
+        new("Asset library","Workspace","\uE8B9","Preview, organize or export local audio.","media files sound effects import",false),
+        new("Templates","Workspace","\uE8A5","Start from an editable script.","starter script",false),
+        new("Quickstarts", "Workspace", "\uE8BC", "Start a guided task or plan a creative brief.", "templates recipes"),
         new("Create speech", "Speech", "\uE8BD", "Write a script and render narration.", "tts text to speech Bengali"),
         new("My voices", "Speech", "\uE77B", "Manage references and training checkpoints.", "clone recording adaptation"),
         new("Regional voices", "Speech", "\uE774", "Plan a Bangladesh language study.", "district variety dialect consent dataset"),

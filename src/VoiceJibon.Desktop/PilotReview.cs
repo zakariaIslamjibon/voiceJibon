@@ -136,6 +136,105 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_PHASE4B_REVIEW")=="1")
+            {
+                if(db.Items.Any()||Documents.All().Length>0||vm.Draft.Length>0)
+                    throw new IOException("Use an empty review profile.");
+                void CheckResult(bool ok,string test)
+                {
+                    Mark(test+" "+ok);
+                    if(!ok) throw new IOException(test);
+                }
+                AppWindow.Resize(new(1440,900));await Task.Delay(500);
+                Visit("First-run setup");await Capture("Setup");
+                Visit("Home");Visit("Quickstarts");await Capture("Quickstarts");
+                Visit("Create speech");scriptBox!.Text="প্রথম খসড়া। Draft 01";await Task.Delay(380);
+                var initial=vm.Draft;
+                Visit("Templates");await Capture("Templates");
+                var template=ScriptStarter.All[0];
+                await Modal("CreateProject",()=>NewProject(template));
+                CheckResult(vm.Draft==initial && initial.Length>0,"Dismiss template keeps draft");
+                var project=ScriptProject.New("সিলেটের সকাল","Story",template.Text,"swara");
+                await UseProject(project);await Task.Delay(450);
+                CheckResult(Documents.All().Any(d=>d.Script==initial) && vm.Draft==template.Text,"Template copy keeps earlier mixed draft");
+                await Capture("Story");
+                Visit("All tools");await Capture("Tools");
+                toolsView.Query="voice library";Visit("All tools");await Capture("FindTool");toolsView.Query="";
+                Visit("Voice library");await Capture("Voices");Visit("Create speech");
+                vm.Speed=1.15;pause=250;SaveDraft();
+                if(Has("swara"))
+                {
+                    var job=Speak(string.Join(" ",Enumerable.Repeat(vm.Draft,24)),null,customTitle:"Cancel test");
+                    await Task.Delay(260);Visit("Background tasks");await Capture("Active");
+                    try {if(active!=null) SignatureSession.ConfirmCancellation(active,active,true);await job;}
+                    catch(OperationCanceledException){Mark("Live cancellation acknowledged");}
+                    CheckResult(active==null && !db.Items.Any(),"Cancelled without a stored take");
+                    Visit("Create speech");await Generate(vm.Draft);await Capture("Generated");
+                    var take=current!;
+                    var saved=Documents.Read(project.Id)!;
+                    CheckResult(saved.Selected==take.Id && saved.Takes.Length==1,"Generated take linked");
+                    Mark("Take "+take.Id+" "+session.ExportContext!.Seconds+" s");
+                    var other=ScriptProject.New("Riverside tour","Voiceover","The first ferry is leaving the pier.","en");
+                    await UseProject(other);
+                    if(Has("en")) await Generate(vm.Draft);
+                    await UseProject(saved.Duplicate());await Task.Delay(300);
+                    var copy=Documents.Active;
+                    await UseProject(saved);await Task.Delay(400);
+                    CheckResult(vm.Draft==template.Text && vm.Voice=="swara" && vm.Speed==1.15 && pause==250 && current?.Id==take.Id,"Bengali project restored voice, speed, pause and audio");
+                    Documents.Delete(copy);
+                    CheckResult(Documents.Read(copy)==null && File.Exists(take.FileName),"Duplicate deleted without removing audio");
+                    try {await DeleteLocal(take);throw new InvalidOperationException();}
+                    catch(IOException){CheckResult(File.Exists(take.FileName),"Protected media retained");}
+                    Visit("Generation history");await Capture("History");
+                    historyQuery="সিলেট"; Visit("Generation history");await Capture("HistorySearch");historyQuery="";
+                    Visit("Asset library");
+                    var file=Path.Combine(folder,"চা-বাগান.wav");
+                    await ProcessAudio(session.ExportContext!.Source,file,generated:"yes");
+                    Mark("Unicode export "+Media.Scan(file).seconds+" s");
+                    await Import(false,file);
+                    var imported=current!;
+                    CheckResult(imported.Title=="চা-বাগান","Imported Unicode filename");
+                    ClearPlayer();
+                    File.Delete(imported.FileName);
+                    Visit("Asset library");await Capture("Missing");
+                    File.Copy(file,imported.FileName);
+                    await UseAsset(take);Visit("Asset library");await Capture("Assets");
+                    CheckResult(current?.Id==take.Id && session.ExportContext?.Source==take.FileName,"Asset selection matches export");
+                    await Modal("Export",()=>ExportAsset(take));
+                    await Modal("DeleteAudio",()=>DeleteLocal(imported));
+                    assetsView.Grid=true;Visit("Asset library");await Capture("AssetsGrid");assetsView.Grid=false;
+                    ClearPlayer();
+                }
+                db.Put("tool/Voice library","yes");db.Put("tool/Templates","yes");
+                db.Put("star-project/"+project.Id,"yes");
+                Visit("Projects");await Capture("Projects");
+                projectsView.Grid=true;Visit("Projects");await Capture("Grid");projectsView.Grid=false;
+                projectsView.Query="সিলেট";Visit("Projects");await Capture("Search");projectsView.Query="";
+                foreach(var (route,key) in new[]{("Home","Home"),("AI models","Models"),("Background tasks","Tasks"),
+                    ("My voices","Personal"),("Voice Lab","Lab"),("Regional voices","Regional")})
+                {Visit(route);await Capture(key);}
+                Root.RequestedTheme=ElementTheme.Dark;
+                string[] pages=["All tools","Quickstarts","Templates","Projects","Asset library"];
+                foreach(var route in pages){Visit(route);await Capture("Dark"+route.Replace(" ",""));}
+                Root.RequestedTheme=ElementTheme.Light;
+                AppWindow.Resize(new(640,460));await Task.Delay(500);
+                foreach(var route in pages.Concat(new[]{"Generation history","AI models"}))
+                {Visit(route);await Capture("Small"+route.Replace(" ",""));}
+                var probe=Path.Combine(folder,"layout-probes.csv");
+                File.WriteAllText(probe,"route,requested,divisor,widthDIP,heightDIP,scale,extent,viewport\n");
+                foreach(var (w,h) in new[]{(1280,720),(1366,768),(1600,900),(1920,1080),(2560,1440),(3840,2160)})
+                foreach(double scale in new[]{1d,1.25,1.5,1.75,2})
+                {
+                    AppWindow.Resize(new((int)Math.Round(w/scale),(int)Math.Round(h/scale)));await Task.Delay(140);
+                    foreach(var route in pages)
+                    {
+                        Visit(route);await Task.Delay(90);Root.UpdateLayout();
+                        File.AppendAllText(probe,FormattableString.Invariant($"{route},{w}x{h},{scale},{Root.ActualWidth},{Root.ActualHeight},{Root.XamlRoot.RasterizationScale},{Scroll.ExtentWidth},{Scroll.ViewportWidth}\n"));
+                    }
+                }
+                Mark("Finished Phase 4B");
+                return;
+            }
             if (Environment.GetEnvironmentVariable("VJ_PHASE4_REVIEW")=="1")
             {
                 Mark("Startup route "+page);

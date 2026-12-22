@@ -46,32 +46,6 @@ public sealed partial class MainWindow
         return panel;
     }
 
-    void DirectoryPage()
-    {
-        var query = new TextBox { PlaceholderText = "Find a tool by name or task" };
-        AutomationProperties.SetName(query, "Filter tools");
-        var groups = Choice("Area", ["All areas", "Workspace", "Speech", "Production", "Planning", "System"]);
-        query.Header = "Search";
-        var results = Col();
-        void Refresh()
-        {
-            results.Children.Clear();
-            var matches = Workspaces.Match(query.Text).Where(p => p.Name != "All tools" &&
-                (groups.SelectedIndex == 0 || p.Group == groups.SelectedItem as string));
-            foreach (var group in matches.GroupBy(p => p.Group))
-            {
-                results.Children.Add(Label(group.Key == "Planning" ? "Planning only  ·  No generation" : group.Key, 18, true));
-                foreach (var p in group)
-                    results.Children.Add(Pair(Label(p.Purpose, 14, false, true), Btn(p.Name, () => Go(p.Name), p.Glyph)));
-            }
-            if (results.Children.Count == 0) results.Children.Add(Label("No matching tools. Clear the search or change the area."));
-        }
-        query.TextChanged += (_, _) => Refresh();
-        groups.SelectionChanged += (_, _) => Refresh();
-        Refresh();
-        Add(Pair(query, groups, true), results);
-    }
-
     TextBox Notes(string key, string title, string hint = "", bool multiline = false)
     {
         var field = new TextBox

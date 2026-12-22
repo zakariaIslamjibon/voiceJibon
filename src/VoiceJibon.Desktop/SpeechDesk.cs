@@ -37,7 +37,7 @@ public sealed partial class MainWindow
         if (page == "Create speech" && scriptBox is { IsLoaded:true } editor && editor.Text == vm.Draft)
             options = options with { Position = new(editor.SelectionStart, editor.SelectionLength, ChildOf<ScrollViewer>(editor)?.VerticalOffset ?? 0) };
         options = options with { Speed = vm.Speed, Pause = pause, Profile = profile };
-        db.PutTogether(("draft", vm.Draft), ("voice", vm.Voice), ("signature-draft", JsonSerializer.Serialize(options)));
+        Documents.Save(vm.Draft,vm.Voice,options);
         if (draftIndicator != null) draftIndicator.Text = "Saved locally";
     }
     async Task<bool> ReplaceDraft(string title, string text, string? voice = null)
@@ -71,7 +71,7 @@ public sealed partial class MainWindow
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             if (rejectReviewRequest) throw new IOException("Isolated test only. The speech request was rejected.");
 #endif
-            await Speak(text, profile, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
+            await Speak(text, profile, projectId:Documents.Active, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
             if (page == "Create speech") refreshNarrator?.Invoke();
         }
         catch (OperationCanceledException) { throw; }

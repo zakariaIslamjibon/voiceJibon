@@ -144,11 +144,12 @@ public sealed partial class MainWindow
             }
             db.Items.Add(item);
               if (reference) db.Put("reference-source-"+item.Id,recorded ? "Microphone" : "Imported file");
+              else if(recorded) db.Put("media-type/"+item.Id,"Recorded audio");
               else db.SaveChanges();
               keep = true;
         }
         finally { if (!keep) File.Delete(item.FileName); }
-        await Preview(item); Go(reference ? "My voices" : "Studio");
+        await Preview(item); Go(reference ? "My voices" : page=="Asset library" ? page : "Studio");
     }
     void Tools()
     {

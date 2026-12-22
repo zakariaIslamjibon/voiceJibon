@@ -19,16 +19,18 @@ public sealed partial class MainWindow
     }
     async Task DeleteLocal(Item item)
     {
+        if(Documents.Usage(item.Id).Length>0) throw new IOException("This file is in use. Remove its project links before deleting it.");
         string message=item.Kind=="reference"?"The reference audio and its local checkpoints will be deleted. Existing renders will stay in your library.":
             "The local audio and its saved settings will be deleted. Your open draft will stay unchanged.";
         if(!await Confirm("Delete local copy?",item.Title+"\n\n"+message,"Delete")) return;
         if(active!=null) throw new IOException("Wait for the current job before deleting.");
+        if(Documents.Usage(item.Id).Length>0) throw new IOException("This file is now in use.");
         if(db.Items.Find(item.Id) is not { } saved) return;
         if(current?.Id==item.Id) ClearPlayer();
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         File.Delete(checkpoint.Active);File.Delete(checkpoint.Previous);File.Delete(checkpoint.History);
-        foreach(var prefix in new[]{"take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
+        foreach(var prefix in new[]{"media-type/","take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
         if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
             db.Preferences.Remove(preferred);
@@ -56,9 +58,9 @@ public sealed partial class MainWindow
                 Btn("Create speech",()=>Go("Create speech"),"\uE8BD",true));return;
         }
         string Voice(string id)=>LocalVoice.Get(id)?.Title??names(id);
-        var query=new TextBox {VerticalAlignment=VerticalAlignment.Top,Header="Search takes",PlaceholderText="Title or script",Text=historyQuery};
-        var dates=Choice("Date",["All dates","Today","Last 7 days","Last 30 days"],historyPeriod);
-        var filter=Choice("Voice",["All voices",..voices.Select(Voice)],Array.IndexOf(voices,historyVoice)+1);
+        var query=new TextBox {VerticalAlignment=VerticalAlignment.Top,PlaceholderText="Search title or script",Text=historyQuery};
+        var dates=CompactChoice("Date",["All dates","Today","Last 7 days","Last 30 days"],historyPeriod);
+        var filter=CompactChoice("Voice",["All voices",..voices.Select(Voice)],Array.IndexOf(voices,historyVoice)+1);
         var rows=Col();
         var summary=Label("",14,false,true);
         var selection=Accent("",15);
@@ -93,7 +95,10 @@ public sealed partial class MainWindow
                 var info=Label(item.Script,14,false,true);info.MaxLines=2;info.TextTrimming=TextTrimming.CharacterEllipsis;
                 var title=Label((preferred==item.Id?"Preferred   ·   ":"")+item.Title,17,true);
                 title.MaxLines=2;title.TextTrimming=TextTrimming.CharacterEllipsis;
-                var left=Col(title,Label($"{Voice(item.Voice)}   ·   {DateTime.SpecifyKind(item.Created,DateTimeKind.Utc).ToLocalTime():dd MMM yyyy, HH:mm}",13,false,true),info);
+                var timing=Label("",13,false,true);
+                var speed=db.Get("take-"+item.Id).Split(" · ")[0];
+                ReadAudioLabel(timing,item,(speed.Length>0?"   ·   "+speed:"")+"   ·   "+Modified(item.Created));
+                var left=Col(title,Accent(Voice(item.Voice)),timing,info);
                 left.Spacing=4;
                 var actions=Row(TakeCommand("Play or pause",item,()=>PlayItem(item),"\uE768"),
                     Btn("Select",()=>Safe(()=>Preview(item))),
@@ -104,6 +109,7 @@ public sealed partial class MainWindow
                     },"\uE896"),
                     TakeCommand("Delete",item,()=>DeleteLocal(item),"\uE74D"));
                 AutomationProperties.SetName(actions.Children[1],"Select "+item.Title);
+                ToolTipService.SetToolTip(actions.Children[1],"Select "+item.Title+" for playback or export");
                 rows.Children.Add(Split(left,actions,324));rows.Children.Add(Rule());
             }
             if(list.Length>limit) rows.Children.Add(Btn("Show more",()=>{limit+=15;Show(false);}));
@@ -114,9 +120,10 @@ public sealed partial class MainWindow
         query.TextChanged+=(_,_)=>{delay.Stop();delay.Start();};
         dates.SelectionChanged+=(_,_)=>Show(true);
         filter.SelectionChanged+=(_,_)=>Show(true);
-        Add(Split(query,Columns(dates,filter,new GridLength(1,GridUnitType.Star)),432),
+        AutomationProperties.SetName(query,"Search takes");
+        Add(SearchBar(query,Columns(dates,filter,new GridLength(1,GridUnitType.Star)),432),
             Pair(selection,Row(Quiet("Recent takes",()=>Safe(History),"\uE81C"),Btn("Compare takes",()=>Safe(Compare),"\uE8FD"))),
-            summary,Rule(),rows);
+            Pair(summary,Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),Rule(),rows);
         Show(true);
     }
     void Voices()
@@ -128,8 +135,9 @@ public sealed partial class MainWindow
             Quiet("Voice library",()=>Go("Voice library"),"\uE77B")),Rule());
         if(refs.Length==0)
         {
-            Add(Label("No personal references yet",19,true),
-                Label("Record a clear passage in Voice Lab or import an authorized recording. You can listen and organize recordings without installing a model.",15));
+            Add(Accent("Your first reference"),Label("Start with a clear sample of one voice",20,true),
+                Label("A reference is a short recording that guides the tone of a voice. Review a quiet passage before saving it.",16),
+                Label("Record with your microphone or import a file with permission. You can organize and listen offline without a voice model.",15,false,true));
         }
         else
         {

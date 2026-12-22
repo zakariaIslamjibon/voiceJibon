@@ -20,8 +20,10 @@ Application commits 576eeec and 3f9ab62 deliver the five refinements and five ad
 
 Keep the 26-page output/pdf/voiceJibon-native-ui-review-v5.pdf (SHA-256 aa371a56162671860c3d9e6acde20e402eeee63fafa3b3fd00fea64e5cb269bb), 41 originals under output/screenshots/native-v5 and evidence under output/reports/native-v5. Preserve the V3 and V4 files.
 
+## Phase 4B
+
+The owner approved V5 and authorized All tools, Quickstarts, Projects, Asset library and Templates only. The initial run in .local/v6r1 used isolated storage. It passed 72 desktop tests with one feed skip. Two script projects retained their voices and selected clips. After the review a live Ctrl+K search reopened a Bengali story. A second Bengali template with a Unicode title survived restart, and the earlier story still reopened with speed 1.15 and its original audio.
+
 ## Exact next action
 
-Wait for the V5 owner decision. See docs/NEXT_STEPS.md. Reuse the existing evidence. Verify the branch tip before any requested revisions and rerun only affected checks. The 35 remaining workspaces are proposals.
-
-Keep all generated audio, screenshots, local profiles and PDFs outside version control. Do not train, start a wider migration, release or merge.
+Refine compact history, audio usage controls and tool discovery. Rebuild and review V6 on a new isolated profile, record tests and limitations, update the ledger and roadmap, generate the V6 review and verify the feature branch. Keep all media, models and private evidence local. No training, backend expansion, public release, main merge or further migration.
