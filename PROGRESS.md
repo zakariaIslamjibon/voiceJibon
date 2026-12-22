@@ -1,5 +1,9 @@
 # Milestone log
 
+## V3 recovery verification
+
+Retained the original report and verified its hashes. Confirmed application restart, draft recovery, three saved takes, navigation shortcuts and sample identity in the disposable Windows profile. See [verification](docs/VALIDATION_REPORT.md) and [session recovery](SESSION_RESUME.md). The review boundary remains in place.
+
 ## Native pilot · owner review
 
 Final application checkpoint a4fe7b0. See [validation](docs/VALIDATION_REPORT.md), [the 90-view matrix](docs/FEATURE_MATRIX.md) and [owner decision](docs/NEXT_STEPS.md). The 55-page local native review uses 38 application captures. The workflow ledger still has seven scoped verifications. No release or merge.

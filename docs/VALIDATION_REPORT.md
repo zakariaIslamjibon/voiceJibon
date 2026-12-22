@@ -18,6 +18,14 @@ Code revision a4fe7b0. Two isolated voiceJibonPreview installations used clean d
 
 The export dialog was inspected and dismissed. The selected source then went through the existing render path to an isolated destination. No OS picker action or auditory judgment is claimed. The error capture used an absent file. No forced inference failure was recorded.
 
+## V3 recovery verification
+
+The retained V3 report has 55 pages, ten internal review links and 38 original captures. All screenshot and PDF digests matched. The previous final build and the branch at 06f2ccb have identical application and test sources.
+
+The isolated V3 Windows preview reopened after a process restart. Resume script restored the saved title and the 66-character source. The database retained the English voice key. History showed the short, faster and original takes. Escape closed History and the command palette, Alt+Left returned to Home and Ctrl+K opened search. The observed accessibility focus did not reliably move after Tab or Shift+Tab. Repeat with physical keyboard traversal before accepting keyboard accessibility.
+
+The exported WAV and selected short take had identical decoded PCM bytes across all 43,137 mono samples at 22,050 Hz. Neither longer take matched. The compact 734 by 651 view still requires vertical scrolling to reach Generate speech with playback open. This is a refinement item.
+
 ## Windows and accessibility
 
 | Outer size requested | Measured client at 100 percent |
