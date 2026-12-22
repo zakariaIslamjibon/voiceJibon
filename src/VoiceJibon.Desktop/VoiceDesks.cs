@@ -164,6 +164,9 @@ public sealed partial class MainWindow
             links.Children.Add(b);
         }
         Add(links,Rule());
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+        if (reviewing && labExample != null) { ShowLabExample(labExample); return; }
+#endif
         switch (labStep)
         {
             case 0:

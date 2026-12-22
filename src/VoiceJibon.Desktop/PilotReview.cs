@@ -22,6 +22,47 @@ public sealed partial class MainWindow
         using var p=Process.GetCurrentProcess();
         return (DateTime.Now-p.StartTime).TotalMilliseconds;
     }
+    // Read-only examples only in an explicit, empty-profile design review.
+    string? labExample;
+    void ShowLabExample(string example)
+    {
+        Add(Accent("Design preview   /   Sample data only   /   No recording or training",14));
+        StackPanel Section(string title,string body) =>
+            Col(Label(title,19,true),Label(body,15,false,true));
+        if (labStep==0)
+        {
+            var review=example switch
+            {
+                "NoDevice" => ("Microphone unavailable","Connect a microphone, then reopen Recording. You can also import a local reference with permission.","No input device","Recording is unavailable until a device is connected."),
+                "Permission" => ("Microphone access required","Allow microphone access in Windows privacy settings, then reopen Recording.","Permission required","Permission to record does not grant permission to use another person's voice."),
+                "Noise" => ("Background noise","Move away from fans and other voices. Record a new take in a quieter space.","Review the room tone","Listen for steady noise in the pauses before saving a reference."),
+                "Clipping" => ("Input clipping","Lower the input level or move farther from the microphone. Record another take.","Peak at the input limit","Distorted words can make this reference unsuitable."),
+                _ => ("Insufficient audio","Record at least two seconds of clear speech. Leave a short pause at each end.","1.2 s of speech","This attempt is too short to save as a reference.")
+            };
+            Add(Split(Col(Section("Script reader","Practice script"),
+                Card(Label("The river is quiet at dawn. A small boat is waiting by the bridge.",21))),
+                Col(Section("Personal recording",review.Item3),Card(Col(Accent(review.Item1,17),Label(review.Item2,15))),
+                    Section("Before saving",review.Item4)),390));
+            return;
+        }
+        if (labStep==3)
+        {
+            bool stopped=example=="Interrupted";
+            Add(Section("Personal voice adaptation","Example session   /   Local reference set"),
+                Card(Col(Columns(Label(stopped?"Training interrupted":"Training in progress",18,true),Accent("40%",16),GridLength.Auto),
+                    new ProgressBar {Minimum=0,Maximum=100,Value=40},
+                    Label("Step 40 of 100     /     Last checkpoint at step 30",15,false,true))),
+                Section(stopped?"Review the last checkpoint":"While training",
+                    stopped?"Check available storage and review the saved checkpoint before deciding whether to retry. Keep the earlier model until evaluation is complete.":
+                    "Keep the device connected to power. Evaluate the candidate on separate recordings before replacing a saved version."));
+            return;
+        }
+        Add(Section("Evaluation results","Example comparison   /   Held-out sentences"),
+            Card(Col(Columns(Label("Readability",16,true),Accent("3 of 4 reviewed",15),GridLength.Auto),
+                Rule(),Label("One sentence needs another listen. Check the final word for truncation.",15))),
+            Section("Speaker similarity","Pending independent listener review. Keep the previous version available."),
+            Section("Version decision","Hold this example candidate until all four sentences have been reviewed."));
+    }
     async Task ReviewPilot()
     {
         if (!freshReview || db.Items.Any() || vm.Draft.Length != 0) return;
@@ -96,6 +137,21 @@ public sealed partial class MainWindow
         {
             Root.RequestedTheme = ElementTheme.Light;
             Visit("Home"); await Capture("FirstVisit");
+            if (Environment.GetEnvironmentVariable("VJ_LAB_EXAMPLES")=="1" && health != null && !health.Models.Any(m=>m.Installed))
+            {
+                Mark("Design examples only. No input, dataset or training job.");
+                try
+                {
+                    foreach (var name in new[]{"NoDevice","Permission","Noise","Clipping","TooShort","Progress","Interrupted","Evaluation"})
+                    {
+                        labExample=name;
+                        labStep=name switch { "Progress" or "Interrupted"=>3, "Evaluation"=>4, _=>0 };
+                        Visit("Voice Lab");
+                        await Capture("Lab"+name);
+                    }
+                }
+                finally { labExample=null; labStep=0; }
+            }
             if (health != null && !health.Models.Any(m => m.Installed)) { Mark("No packs installed"); return; }
             Visit("Create speech"); await Capture("Empty");
             var edit = scriptBox!;

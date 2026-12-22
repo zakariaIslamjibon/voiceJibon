@@ -4,11 +4,11 @@ Branch codex/signature-native-pilot. Last synchronized baseline before this docu
 
 ## Phase 3.5 · native refinement
 
-The owner authorized Phase 3.5 on this branch. V3 remains in output/pdf. The four unfinished source changes at d0cc636 were reapplied without overwriting V3 documentation. Last commit at this checkpoint is 8439ebb. Use git log -1 --oneline to identify the current tip.
+The owner authorized Phase 3.5 on this branch. V3 remains in output/pdf. The four unfinished source changes at d0cc636 were reapplied without overwriting V3 documentation. Last commit at this checkpoint is fde8749. Use git log -1 --oneline to identify the current tip.
 
-Native runs 5 and 6 finished. Compact player spacing, action visibility, dialog layout, safe names and cancellation checks are corrected. Release build clean, 62 desktop tests passed and one skipped. Isolated Python 24 passed and 7 development checks passed. Real picker, cold restart and matching WAV samples checked.
+Native checks and two correction cycles are complete. fde8749 covers 49 native captures, local render, picker cancellation, restart and matching short WAV samples. Eight additional Voice Lab examples are design-only, gated by VJ_LAB_EXAMPLES=1 with a fresh, model-free test profile. Teal progress verified after a theme correction. Release build clean, 62 desktop passes, one skipped.
 
-Next action: Preserve the isolated native captures, compare V3 to V4, update the ledger, audit changes and synchronize only this feature branch.
+Next action: Finish the 81-page V4 review and documentation. Verify the branch diff before feature-only synchronization.
 
 ## Checks
 
