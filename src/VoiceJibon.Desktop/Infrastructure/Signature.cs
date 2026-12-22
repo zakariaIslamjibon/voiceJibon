@@ -65,7 +65,10 @@ public record TakeContext(string Id, string Project, string Script, string Voice
     public static string ExportStem(string title)
     {
         var safe = new string(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c).ToArray()).Trim(' ','.');
-        return safe.Length == 0 ? "voiceJibon" : safe[..Math.Min(100,safe.Length)];
+        if (safe.Length>100) safe=safe[..(char.IsHighSurrogate(safe[99]) ? 99 : 100)].TrimEnd(' ','.');
+        if (System.Text.RegularExpressions.Regex.IsMatch(safe,@"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            safe="_"+safe;
+        return safe.Length == 0 ? "voiceJibon" : safe;
     }
     public string SuggestedName(string format) => $"voiceJibon-{Id[..8]}.{format}";
 }
@@ -99,6 +102,12 @@ public sealed class SignatureSession : ObservableObject
         if (request != revision || Selected == null) return false;
         ExportContext = TakeContext.From(Selected, seconds, settings);
         OnPropertyChanged(nameof(ExportContext));
+        return true;
+    }
+    public static bool ConfirmCancellation(CancellationTokenSource? requested, CancellationTokenSource? active, bool confirmed)
+    {
+        if (!confirmed || requested == null || requested != active || requested.IsCancellationRequested) return false;
+        requested.Cancel();
         return true;
     }
     public static bool SameScript(Item a, Item b) =>

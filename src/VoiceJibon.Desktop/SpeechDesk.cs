@@ -68,6 +68,9 @@ public sealed partial class MainWindow
         generationFailure = "";
         try
         {
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            if (rejectReviewRequest) throw new IOException("Isolated test only. The speech request was rejected.");
+#endif
             await Speak(text, profile, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
             if (page == "Create speech") refreshNarrator?.Invoke();
         }
@@ -158,21 +161,34 @@ public sealed partial class MainWindow
         var tools = Row(Quiet("", () => { if (editor.CanUndo) editor.Undo(); }, "\uE7A7", "Undo (Ctrl + Z)"),
             Quiet("", () => { if (editor.CanRedo) editor.Redo(); }, "\uE7A6", "Redo (Ctrl + Y)"),
             Quiet("", () => { SaveDraft(); Say("Draft saved locally."); }, "\uE74E", "Save draft (Ctrl + S)"));
-        var panel = Card(Col(Columns(title,tools,GridLength.Auto),Rule(),editor,setup));
+        var divider=Rule();
+        var contents=Col(Columns(title,tools,GridLength.Auto),divider,editor,setup);
+        var panel=Card(contents);
         var footer = Columns(Row(count,draftIndicator),generate,GridLength.Auto,8);
         footer.MaxWidth = Token("WritingWidth");
         EditorDock.Children.Add(new Border {Style=Design("Dock"),Child=footer});
         var area = Columns(panel,right,new(314),24);
-        var import = Quiet("Import text", () => Safe(async () =>
+        async Task ImportScript()
         {
             var file = await Pick(".txt",".docx",".epub");
             if (file != null) await ReplaceDraft(Path.GetFileNameWithoutExtension(file),await Task.Run(() => DocumentReader.Read(file)));
-        }), "\uE8E5");
-        var fresh = Btn("New script", () => Safe(() => ReplaceDraft("","")), "\uE710");
-        Add(Pair(Heading("Text to speech"),Row(import,fresh)),drawer,area);
+        }
+        ActionPanel FileActions() => Row(Quiet("Import text",()=>Safe(ImportScript),"\uE8E5"),
+            Btn("New script",()=>Safe(()=>ReplaceDraft("","")),"\uE710"));
+        var top = Pair(Heading("Text to speech"),FileActions());
+        var smallActions = FileActions();
+        inspector.Children.Insert(0,smallActions);
+        Add(top,drawer,area);
         bool bengali = false;
         void Adapt()
         {
+            bool low = Root.ActualHeight < 520;
+            top.Visibility = DisplayIf(!low);
+            smallActions.Visibility = DisplayIf(low);
+            drawer.Header = low ? "Script, voice settings and history" : "Voice settings and history";
+            divider.Visibility=DisplayIf(!low);
+            contents.Spacing=low ? 0 : Token("FieldGap");
+            panel.Padding = low ? new(10,4,10,6) : new(18);
             var inline = SignatureSession.InspectorFits(Scroll.ViewportWidth - Body.Margin.Left - Body.Margin.Right, Root.ActualHeight);
             if (inline && right.Children.Count == 0) { drawer.Content = null; right.Children.Add(inspector); }
             if (!inline && drawer.Content == null) { right.Children.Clear(); drawer.Content = inspector; }
@@ -202,7 +218,7 @@ public sealed partial class MainWindow
             batch.IsEnabled = generate.IsEnabled;
             preview.IsEnabled = active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
-            count.Text = $"{editor.Text.Length:N0} characters" + (state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
+            count.Text = $"{editor.Text.Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             details.Text = voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
             guidance.Text = state switch
             {

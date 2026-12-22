@@ -135,7 +135,8 @@ public sealed partial class MainWindow
             if (take != null && current == i) await Preview(take);
         }
         var stop = Quiet("", () => { output?.Stop(); if(reader != null) reader.Position = 0; Sync(); }, "\uE71A", "Stop");
-        var transport = Row(previous,play,stop,next);
+        var transport = Group(Orientation.Horizontal,[previous,play,stop,next]);
+        transport.Spacing = 4;
         var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
         Button fold = null!;
         void Fold()
@@ -147,7 +148,8 @@ public sealed partial class MainWindow
         }
         fold = Quiet("",()=> { collapsedAudio=!collapsedAudio; Fold(); },"\uE70D","Hide waveform");
         Fold();
-        var tools = Row(mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player"));
+        var tools = Group(Orientation.Horizontal,[mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player")]);
+        tools.Spacing = 4;
         var heading = Columns(title,Row(speaker,timer),GridLength.Auto);
         var center = Col(heading,chart); center.Spacing=5;
         var rack = new Grid { ColumnSpacing=12, RowSpacing=4, MaxWidth=Token("WritingWidth") };
@@ -164,7 +166,10 @@ public sealed partial class MainWindow
             bool small = e.NewSize.Width<920;
             Grid.SetColumn(center,small?0:1); Grid.SetColumnSpan(center,small?3:1);
             Grid.SetRow(tools,small?1:0); Grid.SetRow(transport,small?1:0);
-            level.Visibility = DisplayIf(e.NewSize.Width>=575);
+            level.Visibility = DisplayIf(e.NewSize.Width>=475);
+            previous.Visibility = next.Visibility = DisplayIf(e.NewSize.Width>=415);
+            if(e.NewSize.Width<460) { export.Content=new FontIcon { Glyph="\uE896", FontSize=17 }; }
+            else export.Content="Export";
             speaker.Visibility = DisplayIf(e.NewSize.Width>=475);
             if (small && Root.ActualHeight<520 && chart.Visibility==Visibility.Visible && !collapsedAudio)
             {

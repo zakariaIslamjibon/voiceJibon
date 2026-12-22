@@ -15,7 +15,13 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     ContentDialog? reviewDialog;
-    bool reviewing;
+    bool reviewing, rejectReviewRequest;
+    double rootLoaded, visibleFrame, interactiveFrame, healthStart, healthEnd;
+    static double Age()
+    {
+        using var p=Process.GetCurrentProcess();
+        return (DateTime.Now-p.StartTime).TotalMilliseconds;
+    }
     async Task ReviewPilot()
     {
         if (!freshReview || db.Items.Any() || vm.Draft.Length != 0) return;
@@ -29,6 +35,11 @@ public sealed partial class MainWindow
         using var process = Process.GetCurrentProcess();
         Mark($"Process start to healthy review entry {(DateTime.Now-process.StartTime).TotalMilliseconds:F0} ms");
         Mark($"Windows contrast enabled {new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast}");
+        Mark($"Process to App {App.StartupMs:F0} ms, root loaded {rootLoaded:F0} ms, visible render callback {visibleFrame:F0} ms, interactive render callback {interactiveFrame:F0} ms");
+        Mark($"Health start {healthStart:F0} ms, end {healthEnd:F0} ms, initialization {healthEnd-healthStart:F0} ms");
+        await Task.Delay(1200);
+        process.Refresh();
+        Mark($"Idle sample after health {process.WorkingSet64/1048576d:F1} MiB");
         double layout = 0;
         void Visit(string route)
         {
@@ -122,6 +133,12 @@ public sealed partial class MainWindow
             Visit("Create speech"); await Capture("English");
             if (Has("en"))
             {
+                rejectReviewRequest=true;
+                await Generate(vm.Draft);
+                rejectReviewRequest=false;
+                await Capture("GenerationError");
+                Note.IsOpen=false; generationFailure=""; refreshNarrator?.Invoke();
+                var render=Stopwatch.StartNew();
                 var full = Speak(vm.Draft,null,customTitle:"River at dawn");
                 if (active != null)
                 {
@@ -129,6 +146,22 @@ public sealed partial class MainWindow
                     if (active != null) await Modal("KeepRunning",ReviewCancellation);
                 }
                 var a = await full;
+                Mark($"Request to first preview including modal {render.ElapsedMilliseconds} ms");
+                var before = current?.Id;
+                scrub!.Value=1.25;
+                Mark($"Seek requested 1.25, observed {reader!.CurrentTime.TotalSeconds:F3} s");
+                muted=true; reader.Volume=0;
+                try
+                {
+                    var time=reader.CurrentTime;
+                    ToggleAudio();
+                    await Task.Delay(420);
+                    Mark($"Muted playback advanced {reader.CurrentTime > time}, take stable {current?.Id==before}");
+                    if(output?.PlaybackState==NAudio.Wave.PlaybackState.Playing) ToggleAudio();
+                }
+                catch(IOException) {Mark("Audio output unavailable");}
+                finally {muted=false; reader.Volume=(float)volume;}
+                refreshNarrator?.Invoke();
                 Mark("Full take " + session.ExportContext?.Duration);
                 await Capture("Generated");
                 vm.Speed=1.15;
@@ -146,6 +179,11 @@ public sealed partial class MainWindow
                 AppWindow.Resize(new(750,660)); await Task.Delay(500);
                 await Capture("CompactPlayer");
                 await Modal("CompactCompare",Compare);
+                AppWindow.Resize(new(640,460)); await Task.Delay(500);
+                await Capture("SmallPlayer");
+                await Modal("SmallExport",ExportSelected);
+                Mark($"Small generation button {generateButton?.ActualWidth} x {generateButton?.ActualHeight}, visible {generateButton?.Visibility}");
+                collapsedAudio=false;
                 AppWindow.Resize(new(1440,900)); await Task.Delay(500);
                 await Preview(a);
                 ClearPlayer();
@@ -157,9 +195,15 @@ public sealed partial class MainWindow
             Visit("Voice library"); await Capture("VoiceGrid");
             voiceGrid = false;
             Visit("Regional voices"); await Capture("Regional");
+            division="Rangpur"; district="All districts"; Visit("Regional voices"); await Capture("Rangpur");
+            division="Sylhet"; district="Sylhet";
             mapMode=false; Visit("Regional voices"); await Capture("RegionList");
             mapMode=true;
             Visit("Voice Lab"); await Capture("Lab");
+            await Modal("Rights",()=>Consent());
+            labStep=1; Visit("Voice Lab"); await Capture("Recordings");
+            labStep=2; Visit("Voice Lab"); await Capture("Dataset");
+            labStep=0;
             Visit("Create speech");
             try { await Preview(new Item { Title = "Absent media" }); }
             catch (IOException) { ClearPlayer(); Say("The source file is missing. Open Projects to select another take.",true); }
@@ -169,6 +213,8 @@ public sealed partial class MainWindow
             Visit("Create speech"); await Capture("DarkSpeech");
             Visit("Home"); await Capture("DarkHome");
             Visit("Regional voices"); await Capture("DarkRegion");
+            Visit("Voice library"); await Capture("DarkLibrary");
+            Visit("Voice Lab"); await Capture("DarkLab");
             if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter size)
             {
                 size.PreferredMaximumWidth = 4096;

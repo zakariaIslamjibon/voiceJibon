@@ -14,7 +14,7 @@ public sealed partial class MainWindow : Window
     readonly Session vm = new();
     Health? health;
     CancellationTokenSource? active;
-    bool compact, ready;
+    bool compact, ready, shortRail;
     Action? refreshNarrator;
     string gpuInfo = "Checking graphics hardware…";
     string page = "Home";
@@ -28,7 +28,10 @@ public sealed partial class MainWindow : Window
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        var footer = DisplayIf(Root.ActualHeight >= 760);
+        bool previousShort = shortRail;
+        shortRail = Root.ActualHeight < 704;
+        var footer = DisplayIf(!shortRail);
+        if (ready && previousShort != shortRail && SystemNav.Visibility == footer) Sidebar();
         if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
         updateEditorLayout?.Invoke();
     }
@@ -41,6 +44,22 @@ public sealed partial class MainWindow : Window
         Root.ActualThemeChanged += (_, _) => RefreshChrome();
         RefreshChrome();
         Root.DataContext = vm; InitAudio();
+        Add(Heading("Home"),Row(new ProgressRing { IsActive=true,Width=20,Height=20 },
+            Label("Opening your local workspace…",16,false,true)));
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+        if (Environment.GetEnvironmentVariable("VJ_PILOT_REVIEW")=="1")
+        {
+            void Frame(object? sender, object args)
+            {
+                if (!AppWindow.IsVisible) return;
+                if (visibleFrame == 0) visibleFrame=Age();
+                if (!ready || Body.Children.Count==0) return;
+                interactiveFrame=Age();
+                CompositionTarget.Rendering -= Frame;
+            }
+            CompositionTarget.Rendering += Frame;
+        }
+#endif
         Scroll.SizeChanged += (_,_) => updateEditorLayout?.Invoke();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "voiceJibon.ico"));
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
@@ -55,6 +74,9 @@ public sealed partial class MainWindow : Window
         if (ready) return;
         try
         {
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            rootLoaded=Age();
+#endif
             await Task.Run(() => db.Database.Migrate());
             Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
             Root.RequestedTheme = Enum.TryParse<ElementTheme>(db.Get("theme"), out var t) ? t : ElementTheme.Default;
@@ -66,7 +88,13 @@ public sealed partial class MainWindow : Window
             Go("Home");
             await api.Configure(db.Get("compute") == "gpu");
             var hardware = Hardware.Detect();
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            healthStart=Age();
+#endif
             await Check();
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            healthEnd=Age();
+#endif
             gpuInfo = await hardware;
             if (page == "Settings") Go(page);
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
@@ -105,8 +133,9 @@ public sealed partial class MainWindow : Window
     async Task ReviewCancellation()
     {
         var job = active;
-        if (job != null && await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running")
-            && active == job) job.Cancel();
+        if (job == null) return;
+        bool confirmed = await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running");
+        SignatureSession.ConfirmCancellation(job,active,confirmed);
     }
     Style Design(string key) => (Style)Application.Current.Resources[key];
     TextBlock Label(string text, double size = 14, bool bold = false, bool muted = false) => new()

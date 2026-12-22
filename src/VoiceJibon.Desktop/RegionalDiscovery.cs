@@ -71,6 +71,7 @@ public sealed partial class MainWindow
             {
                 shape.Style=Design(key==name?"ChosenArea":"MapPart");
                 labels[key].Style=Design(key==name?"Current":"Destination");
+                ((TextBlock)((Grid)labels[key].Content).Children[0]).Style=Design(key==name?"AccentText":"NormalText");
                 AutomationProperties.SetItemStatus(labels[key],key==name?"Selected":"");
             }
             binding=false;

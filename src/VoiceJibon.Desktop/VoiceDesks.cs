@@ -108,6 +108,8 @@ public sealed partial class MainWindow
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
                 var action = installed && state!="Review terms" ? use : Btn("Review packs", () => Go("AI models"));
                 AutomationProperties.SetName(action, action.Content + " for " + v.Title);
+                if (!compatible && installed)
+                    ToolTipService.SetToolTip(use,"Choose this voice and edit the current script to match.");
                 var buttons = Row(audition,star,more,action);
                 if (voiceGrid) grid.Children.Add(Card(Col(details,badge,buttons)));
                 else
@@ -166,7 +168,7 @@ public sealed partial class MainWindow
         {
             case 0:
                 var prompt = new TextBox { Header = "Practice script", AcceptsReturn=true, TextWrapping=TextWrapping.Wrap,
-                    MinHeight=158, FontSize=19, Text=practice, PlaceholderText="Write a line to read aloud." };
+                    MinHeight=252, FontSize=20, Text=practice, PlaceholderText="Write a line to read aloud." };
                 prompt.TextChanged += (_,_) => practice = prompt.Text;
                 Add(Split(Col(Label("Script reader",19,true),prompt,
                     Label("Your practice text stays in this session.",14,false,true)),RecordingDesk(),390));

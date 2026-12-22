@@ -111,6 +111,20 @@ public sealed partial class MainWindow
             }
         }
         Link("Home", "Home", "\uE80F");
+        if (shortRail)
+        {
+            Link("Create", "Create speech", "\uE710");
+            Link("Voices", "Voice library", "\uE720");
+            Link("Regional voices", "Regional voices", "\uE774");
+            Link("Voice Lab", "Voice Lab", "\uE9D9");
+            Button extra=null!;
+            extra=Quiet(compact ? "" : "More",()=>Menu(extra,
+                ("All tools","All tools"),("Quickstarts","Quickstarts"),("Studio","Studio"),
+                ("Automation","Flows"),("Library","Projects"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
+            extra.HorizontalAlignment=HorizontalAlignment.Stretch;
+            Nav.Children.Add(extra);
+            return;
+        }
         Link("All tools", "All tools", "\uE80A");
         Link("Quickstarts", "Quickstarts", "\uE8BC");
         Nav.Children.Add(Rule());

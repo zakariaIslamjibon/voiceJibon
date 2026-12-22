@@ -116,4 +116,51 @@ public class SignatureTests
     [InlineData(500,360,false)]
     public void InspectorMovesOutOfTheWay(double width, double height, bool inline) =>
         Assert.Equal(inline,SignatureSession.InspectorFits(width,height));
+
+    [Fact]
+    public void CancellationConfirmationBelongsOnlyToTheOriginalJob()
+    {
+        using var next = new CancellationTokenSource();
+        var previous = new CancellationTokenSource();
+        previous.Dispose();
+        Assert.False(SignatureSession.ConfirmCancellation(previous,null,true));
+        Assert.False(SignatureSession.ConfirmCancellation(previous,next,true));
+        Assert.False(SignatureSession.ConfirmCancellation(next,next,false));
+        Assert.False(next.IsCancellationRequested);
+        Assert.True(SignatureSession.ConfirmCancellation(next,next,true));
+        Assert.True(next.IsCancellationRequested);
+        Assert.False(SignatureSession.ConfirmCancellation(next,next,true));
+    }
+
+    [Theory]
+    [InlineData("  ... ","voiceJibon")]
+    [InlineData("CON","_CON")]
+    [InlineData("lpt1.v2","_lpt1.v2")]
+    [InlineData(" নদী: River. ","নদী- River")]
+    public void ExportPreservesSafeMultilingualNames(string input,string expected) =>
+        Assert.Equal(expected,TakeContext.ExportStem(input));
+
+    [Fact]
+    public void OfflineMapMatchesTheGeographicList()
+    {
+        var path = Path.Combine(Engine.SourceRoot!,"src","VoiceJibon.Desktop","Divisions.json");
+        var map = JsonSerializer.Deserialize<Dictionary<string,double[][][]>>(File.ReadAllText(path))!;
+        Assert.Equal(8,map.Count);
+        Assert.Equal(Workspaces.Divisions.Order(),map.Keys.Order());
+        Assert.All(map.Values,rings =>
+        {
+            Assert.NotEmpty(rings);
+            Assert.All(rings,ring =>
+            {
+                Assert.True(ring.Length>=4);
+                Assert.Equal(ring[0],ring[^1]);
+                Assert.All(ring,point =>
+                {
+                    Assert.Equal(2,point.Length);
+                    Assert.InRange(point[0],0,308);
+                    Assert.InRange(point[1],0,432);
+                });
+            });
+        });
+    }
 }
