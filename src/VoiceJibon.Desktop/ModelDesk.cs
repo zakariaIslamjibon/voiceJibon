@@ -78,7 +78,7 @@ public sealed partial class MainWindow
                 }
                 if(m.Id=="bn")
                 {
-                    var terms=new CheckBox {Content="Use MMS for noncommercial purposes only",IsChecked=Noncommercial};
+                    var terms=new CheckBox {Content=Label("I will use MMS only for noncommercial purposes."),IsChecked=Noncommercial};
                     void ConsentState()=>manage.IsEnabled=m.Installed||Noncommercial;
                     terms.Click+=(_,_)=>{db.Put("nc",terms.IsChecked==true?"yes":"no"); ConsentState();};
                     ConsentState(); line.Children.Add(terms);

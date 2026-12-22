@@ -136,6 +136,9 @@
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="CornerRadius" Value="6"/>
 </Style>
+<Style TargetType="TextBlock" x:Key="TaskError">
+    <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
+</Style>
 <Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
 <Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
 <Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource Destination}"><Setter Property="Foreground" Value="{ThemeResource SelectedInk}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="{ThemeResource Active}"/></Style>

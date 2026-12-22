@@ -313,7 +313,8 @@ public sealed partial class MainWindow
         var settings = $"{(voice is "en" or "swara" or "swara_m" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
             (reference == null ? "" : " · Reference " + reference[..8]);
         var trained = reference != null && db.Get("trained-" + reference) == "yes";
-        i.Id = await Run(source == null ? "Generating" : "Converting", new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
+        var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
+        i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         db.Items.Add(i); db.Put("take-" + i.Id, settings);
         await Preview(i);
         if (page is "Home" or "Projects" or "Studio" or "Generation history") Go(page);

@@ -249,7 +249,10 @@ public sealed partial class MainWindow
         using var ct = new CancellationTokenSource(); active = ct; Stage.Text = "Processing audio"; Job.Visibility = Visibility.Visible; Progress.IsIndeterminate = true;
         try
         {
-            await TrackWork("Processing audio",async entry=>
+            var format=System.IO.Path.GetExtension(to).TrimStart('.').ToUpperInvariant();
+            var operation=session.ExportContext is { } take && take.Source==from
+                ? $"Export {format} · {take.Project}" : $"Process audio · {format}";
+            await TrackWork(operation,async entry=>
             {
                 entry.Update(false,null); refreshTasks?.Invoke();
                 await Media.Render(from,to,ct.Token,filter,mix,generated);

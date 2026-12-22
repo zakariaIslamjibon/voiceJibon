@@ -108,8 +108,13 @@ public sealed partial class MainWindow
             }
             if(list.Length>limit) rows.Children.Add(Btn("Show more",()=>{limit+=15;Show(false);}));
         }
-        query.TextChanged+=(_,_)=>Show(true);dates.SelectionChanged+=(_,_)=>Show(true);filter.SelectionChanged+=(_,_)=>Show(true);
-        Add(Split(query,Pair(dates,filter,true),432),
+        var delay=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(160)};
+        delay.Tick+=(_,_)=>{delay.Stop();if(page=="Generation history" && query.IsLoaded) Show(true);};
+        query.Unloaded+=(_,_)=>delay.Stop();
+        query.TextChanged+=(_,_)=>{delay.Stop();delay.Start();};
+        dates.SelectionChanged+=(_,_)=>Show(true);
+        filter.SelectionChanged+=(_,_)=>Show(true);
+        Add(Split(query,Columns(dates,filter,new GridLength(1,GridUnitType.Star)),432),
             Pair(selection,Row(Quiet("Recent takes",()=>Safe(History),"\uE81C"),Btn("Compare takes",()=>Safe(Compare),"\uE8FD"))),
             summary,Rule(),rows);
         Show(true);

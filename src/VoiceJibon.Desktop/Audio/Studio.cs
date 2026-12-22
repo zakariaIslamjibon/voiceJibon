@@ -28,6 +28,7 @@ public sealed partial class MainWindow
     }
     int inputDevice;
     volatile bool recordingPaused;
+    double recordedSeconds;
     Action<double,double>? recordingUpdate;
     StackPanel RecordingDesk()
     {
@@ -42,7 +43,11 @@ public sealed partial class MainWindow
         var record=RecordButton(true);
         record.IsEnabled=connected || mic!=null;
         var pauseCapture=Btn(recordingPaused?"Resume":"Pause",()=>{ recordingPaused=!recordingPaused; });
-        pauseCapture.Click+=(_,_)=>pauseCapture.Content=recordingPaused?"Resume":"Pause";
+        pauseCapture.Click+=(_,_)=>
+        {
+            pauseCapture.Content=recordingPaused?"Resume":"Pause";
+            recordingUpdate?.Invoke(recordedSeconds,0);
+        };
         pauseCapture.IsEnabled=mic!=null;
         var elapsed=Accent("00:00",18);
         var level=new ProgressBar {Maximum=1,Minimum=0,Height=8};
@@ -52,6 +57,7 @@ public sealed partial class MainWindow
         for(int j=0;j<48;j++) trace.Children.Add(new Border {Style=Design("PositionMarker"),Width=3,Height=2,Opacity=.55,VerticalAlignment=VerticalAlignment.Center});
         recordingUpdate=(seconds,peak)=>
         {
+            recordedSeconds=seconds;
             bool live=mic!=null;
             select.IsEnabled=connected&&!live;
             pauseCapture.IsEnabled=live;
@@ -68,6 +74,7 @@ public sealed partial class MainWindow
                 peak>=.98?"Near clipping. Lower the input level." : seconds<2?"Record at least two seconds of clear speech." :
                 peak<.01?"Very low input. Check your microphone.":"Recording on this device";
         };
+        if (mic!=null) recordingUpdate(recordedSeconds,0);
         return Col(Label("Personal recording",19,true),select,
             Card(Col(Columns(Label("Input level",14,true),elapsed,GridLength.Auto),trace,level,feedback)),
             Row(record,pauseCapture,Quiet("Import",()=>Safe(()=>Import(true)),"\uE8E5","Import voice reference")),
@@ -87,13 +94,14 @@ public sealed partial class MainWindow
             var writer = new WaveFileWriter(path, input.WaveFormat);
             mic = input;
             recordingPaused=false;
+            recordedSeconds=0;
             long bytes=0;
             input.DataAvailable += (_, e) =>
             {
                 if (recordingPaused) return;
                 writer.Write(e.Buffer,0,e.BytesRecorded);
                 bytes+=e.BytesRecorded;
-                if(recordingUpdate==null) return;
+                if(recordingUpdate==null) { recordedSeconds=bytes/88200d; return; }
                 double peak=0;
                 for(int j=0;j+1<e.BytesRecorded;j+=2)
                     peak=Math.Max(peak,Math.Abs(BitConverter.ToInt16(e.Buffer,j)/32768d));

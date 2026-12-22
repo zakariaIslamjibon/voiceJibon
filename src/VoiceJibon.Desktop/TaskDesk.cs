@@ -59,7 +59,9 @@ public sealed partial class MainWindow
                 }
                 else
                 {
-                    var actions=Row(Accent(entry.State.ToString()));
+                    var stateLabel = entry.State==WorkState.Completed ? Accent("Completed") : Label(entry.State.ToString(),14,true);
+                    if(entry.State==WorkState.Failed) stateLabel.Style=Design("TaskError");
+                    var actions=Row(stateLabel);
                     if(entry.Retry is { } retry) actions.Children.Add(Btn("Retry",()=>Safe(retry)));
                     rows.Children.Add(Pair(detail,actions));
                 }

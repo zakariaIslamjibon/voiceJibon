@@ -16,10 +16,10 @@ Run `dotnet build VoiceJibon.sln -c Release --no-restore` and `dotnet test tests
 
 The owner approved V4 and authorized five additions only. Keep the branch codex/signature-native-pilot. Use git log -1 --oneline for the latest checkpoint.
 
-The five existing desks and five Phase 4A routes are connected. Fresh runs .local/v5r2 and v5r3 verify Bengali and missing pack behavior. Release built clean with 69 desktop passes, one skipped. Native picker output in .local/v5export matches all 68414 samples of Riverbank. See output/reports/native-v5/export-proof.txt.
+The five V4 refinements and five Phase 4A additions are implemented. Final native runs .local/v5r4 and v5r3 include missing pack, 30 history resize probes, a real cancelled request and Bengali recovery. An interactive Tiny Swara M take exported via Windows Save As matched all 94257 frames and the draft and voice returned after a restart. Release build 0 warnings or errors, 69 desktop passes (one skipped), 24 isolated engine and seven development passes.
 
 ## Exact next action
 
-Finish compact and task refinements, check final build, evidence and branch, complete the V5 PDF and synchronize.
+Finish owner PDF, roadmap and verification notes using output/screenshots/native-v5 and output/reports/native-v5. Audit and synchronize only the existing feature branch.
 
 Keep all generated audio, screenshots, local profiles and PDFs outside version control. Do not train, start a wider migration, release or merge.

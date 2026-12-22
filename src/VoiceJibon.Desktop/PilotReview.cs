@@ -238,6 +238,8 @@ public sealed partial class MainWindow
                 Visit("Voice library");await Capture("SmallLibrary");
                 Visit("First-run setup");await Capture("SmallSetup");
                 Visit("AI models");await Capture("SmallModels");
+                Visit("My voices");await Capture("SmallVoices");
+                Visit("Background tasks");await Capture("SmallTasks");
                 AppWindow.Resize(new(1440,900));await Task.Delay(500);
                 foreach(var (route,key) in new[]{("Home","Home"),("AI models","Models"),("Voice library","Library"),
                     ("Regional voices","Regional"),("Voice Lab","Lab"),("My voices","Personal"),("First-run setup","Setup")})
@@ -255,6 +257,16 @@ public sealed partial class MainWindow
                 if(AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter4)
                 {
                     presenter4.Maximize();await Task.Delay(550);Visit("Home");await Capture("MaxHome");presenter4.Restore();
+                }
+                var sweep=Path.Combine(folder,"layout-probes.csv");
+                File.WriteAllText(sweep,"requested,divisor,widthDIP,heightDIP,scale,extent,viewport\n");
+                Visit("Generation history");
+                foreach(var (width4,height4) in new[]{(1280,720),(1366,768),(1600,900),(1920,1080),(2560,1440),(3840,2160)})
+                foreach(var divisor in new[]{1d,1.25,1.5,1.75,2})
+                {
+                    AppWindow.Resize(new((int)Math.Round(width4/divisor),(int)Math.Round(height4/divisor)));
+                    await Task.Delay(280);Root.UpdateLayout();
+                    File.AppendAllText(sweep,FormattableString.Invariant($"{width4}x{height4},{divisor},{Root.ActualWidth},{Root.ActualHeight},{Root.XamlRoot.RasterizationScale},{Scroll.ExtentWidth},{Scroll.ViewportWidth}\n"));
                 }
                 Mark("Finished Phase 4A");
                 return;

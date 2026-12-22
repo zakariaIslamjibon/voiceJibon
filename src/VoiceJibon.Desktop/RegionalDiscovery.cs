@@ -124,7 +124,10 @@ public sealed partial class MainWindow
         search.QuerySubmitted += (_,e)=>
         {
             var term=e.ChosenSuggestion as string ?? e.QueryText.Trim();
-            var match=locations.FirstOrDefault(x=>x.name.Equals(term,StringComparison.OrdinalIgnoreCase) || x.area.Equals(term,StringComparison.OrdinalIgnoreCase));
+            var match=locations.FirstOrDefault(x=>x.name.Equals(term,StringComparison.OrdinalIgnoreCase) ||
+                x.area!="All districts" && x.area.Equals(term,StringComparison.OrdinalIgnoreCase));
+            if(match.region==null)
+                match=locations.FirstOrDefault(x=>x.region.Equals(term,StringComparison.OrdinalIgnoreCase));
             if(match.region!=null) { Choose(match.region,match.area); search.Text=""; }
             else Say("Select a division or district from the search results.");
         };
