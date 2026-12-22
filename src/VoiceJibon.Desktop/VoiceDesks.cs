@@ -7,7 +7,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    bool filterForScript;
+    bool filterForScript, filterBengali;
     string division = "Dhaka", district = "All districts", variety = "";
     int labStep;
     async Task Audition(string id)
@@ -30,21 +30,24 @@ public sealed partial class MainWindow
                 Quiet("Create a voice", () => Go("Voice Lab"), "\uE720")));
         var query = new TextBox { PlaceholderText = "Search voices and models" };
         AutomationProperties.SetName(query, "Search voices");
-        var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali"], filterForScript ? 1 : 0);
+        var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali"], filterBengali ? 6 : filterForScript ? 1 : 0);
         filters.Header = null; AutomationProperties.SetName(filters,"Filter voices");
-        filterForScript = false;
+        filterBengali = filterForScript = false;
         Add(Pair(query,filters,true), Rule());
         var rows = Col();
+        var recent = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").OrderByDescending(i=>i.Created)
+            .Select(i=>i.Voice).Take(40).ToArray();
+        var samples = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
+        var scriptLanguage = SignatureSession.Detect(vm.Draft);
         void RenderList()
         {
             rows.Children.Clear();
-            var recent = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").OrderByDescending(i=>i.Created)
-                .Select(i=>i.Voice).Take(40).ToArray();
+
             foreach (var v in LocalVoice.Catalog.OrderBy(v => filters.SelectedIndex == 4 ? Array.IndexOf(recent,v.Id) : 0))
             {
                 bool installed = v.Installed(Has);
                 bool favorite = db.Get("star-"+v.Id) == "yes";
-                var compatible = v.Accepts(SignatureSession.Detect(vm.Draft));
+                var compatible = v.Accepts(scriptLanguage);
                 if (!(v.Title+" "+v.Language+" "+v.Model).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
                 if (!(filters.SelectedIndex switch
                 {
@@ -61,7 +64,7 @@ public sealed partial class MainWindow
                 var details = Col(Label(v.Title,18,true), Label(v.Language+"    /    "+v.Model+"    ·    "+state,14,false,true));
                 details.Spacing = 5;
                 var audition = Quiet("", () => Safe(() => Audition(v.Id)), "\uE768", "Play latest saved sample for "+v.Title);
-                audition.IsEnabled = recent.Contains(v.Id);
+                audition.IsEnabled = samples.Contains(v.Id);
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
                 rows.Children.Add(Pair(details,Row(audition,star, installed && state!="Review terms" ? use :
@@ -75,6 +78,8 @@ public sealed partial class MainWindow
         Add(rows, Label("Preview uses a saved take from this device. Personal references stay in My voices.",14,false,true));
         RenderList();
     }
+    // Only reviewed regional releases belong here. A general language pack is not a regional release.
+    static readonly RegionalVoice[] regionalCatalog = [];
     void RegionDesk()
     {
         Add(Pair(Heading("Regional voices"), Quiet("Voice Lab", () => Go("Voice Lab"), "\uE9D9")),
@@ -88,14 +93,33 @@ public sealed partial class MainWindow
             place.SelectedIndex = Math.Max(0, Array.IndexOf(places,district));
         }
         SetDistricts();
-        div.SelectionChanged += (_,_) => { division = (string)div.SelectedItem; district = "All districts"; SetDistricts(); };
-        place.SelectionChanged += (_,_) => { if (place.SelectedItem is string value) district = value; };
+        var results = Col();
+        void Filter()
+        {
+            results.Children.Clear();
+            foreach (var entry in regionalCatalog.Where(v => v.Matches(division,district,variety)))
+            {
+                var available = entry.Available(Has);
+                results.Children.Add(Label(entry.Variety,17,true));
+                results.Children.Add(Label(available ? "Installed" : entry.InResearch ? "Research in progress" : "Model unavailable"));
+                if (!available) continue;
+                var id = entry.Narrator!;
+                results.Children.Add(Row(Btn("Preview", () => Safe(() => Audition(id))), Btn("Use voice", () =>
+                {
+                    vm.Voice = id; db.Put("voice",id); Go("Create speech");
+                })));
+            }
+            if (results.Children.Count == 0) results.Children.Add(Label("No validated regional voices yet.",17));
+        }
+        Filter();
+        div.SelectionChanged += (_,_) => { division = (string)div.SelectedItem; district = "All districts"; SetDistricts(); Filter(); };
+        place.SelectionChanged += (_,_) => { if (place.SelectedItem is string value) district = value; Filter(); };
         var speech = new TextBox { Header = "Language variety", Text = variety, PlaceholderText = "Search across districts" };
-        speech.TextChanged += (_,_) => variety = speech.Text;
+        speech.TextChanged += (_,_) => { variety = speech.Text; Filter(); };
         var left = Col(div,place,speech,Label("A speech variety can span more than one district.",14,false,true));
-        var right = Col(Label("Available voices",19,true), Label("No validated regional voices yet.",17),
+        var right = Col(Label("Available voices",19,true), results,
             Label("Local Bengali voice packs are separate from regional voices.",15,false,true),
-            Quiet("Find Bengali voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
+            Quiet("Find Bengali voices", () => { filterBengali = true; Go("Voice library"); }, "\uE721"),
             Quiet("Return to editor", () => Go("Create speech"), "\uE72B"));
         Add(Split(left,right,388));
     }

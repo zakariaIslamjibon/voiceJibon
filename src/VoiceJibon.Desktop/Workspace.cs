@@ -190,14 +190,18 @@ public sealed partial class MainWindow
         Safe(async () =>
         {
             if (i.Kind == "reference") { profile = i.Id; Go("Create speech"); }
-            else if (i.Script.Length > 0) { await OpenDraft(i); }
+            else if (i.Script.Length > 0) { if (!await OpenDraft(i)) return; }
             else Go("Studio");
             await Preview(i);
             if (page == "Studio") Go(page);
         });
     }
+    Task<bool> ReviewPack(ModelInfo m) =>
+        Confirm("Review voice pack", $"{m.Name}\n{m.License}\n{m.Mb} MB · Download to this device?", "Download");
     void Models()
     {
+        Add(Row(Quiet("Return to editor", () => Go("Create speech"), "\uE72B"),
+            Quiet("Open voice library", () => Go("Voice library"), "\uE720")));
         Add(Pair(Label(health?.Device ?? "Local engine unavailable", 14, false, true), Btn("Refresh", () => Safe(Check), "\uE72C")));
         if (health == null) return;
         Add(Label("Speech runs on this PC. Downloads come from Hugging Face and are checked against pinned SHA-256 hashes.", 14, false, true));
@@ -209,7 +213,7 @@ public sealed partial class MainWindow
             var manage = Btn(m.Installed ? "Remove" : "Download", () => Safe(async () =>
             {
                 if (m.Id == "bn" && !Noncommercial && !m.Installed) throw new IOException("Confirm noncommercial use first.");
-                if (!m.Installed && !await Confirm("Review voice pack", $"{m.Name}\n{m.License}\n{m.Mb} MB · Download to this device?", "Download")) return;
+                if (!m.Installed && !await ReviewPack(m)) return;
                 if (m.Installed && !await Confirm("Remove model?", m.Name, "Remove")) return;
                 await Run(m.Installed ? "Removing" : "Downloading", new { action, voice = m.Id, noncommercial = Noncommercial });
                 await Check();
@@ -337,6 +341,15 @@ public sealed partial class MainWindow
     }
     int pause = 180;
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    string Pronounced(string text)
+    {
+        foreach (var line in db.Get("dict").Split('\n'))
+        {
+            var pair = line.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (pair.Length == 2 && pair[0].Length > 0) text = text.Replace(pair[0], pair[1], StringComparison.OrdinalIgnoreCase);
+        }
+        return text;
+    }
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
@@ -346,11 +359,7 @@ public sealed partial class MainWindow
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
-        foreach (var line in db.Get("dict").Split('\n'))
-        {
-            var pair = line.Split('=', 2, StringSplitOptions.TrimEntries);
-            if (pair.Length == 2 && pair[0].Length > 0) text = text.Replace(pair[0], pair[1], StringComparison.OrdinalIgnoreCase);
-        }
+        text = Pronounced(text);
         var settings = $"{(voice is "en" or "swara" or "swara_m" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
             (reference == null ? "" : " · Reference " + reference[..8]);
         var trained = reference != null && db.Get("trained-" + reference) == "yes";

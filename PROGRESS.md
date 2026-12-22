@@ -1,5 +1,9 @@
 # Milestone log
 
+## Signature native pilot · recovery checkpoint
+
+Direction D approved for the five native workspaces and shell only. Work continues on codex/signature-native-pilot from 44d4108. The fourth isolated preview completed 33 captures including readable compare, history and export dialogs. Script, caret, selection and scroll survived a library visit. The short render and its exported WAV both measured 1.84 s. Five dialog dismissals preserved route, focus and take. Desktop tests passed 56 with one skip. Isolated engine tests passed 24 with six skips and two filtered, excluding speaker training. Seven development tests passed. Keep the native review, display limits and owner approval separate from product readiness.
+
 ## Round 02 · Signature
 
 The owner declined the previous three directions. Delivered a local [Signature proposal](docs/design/SIGNATURE_REVIEW.md) with 90 PNGs and a linked 96-page PDF. See [QA](docs/design/VISUAL_QA_REPORT.md) for measured limits. No application implementation or release. Await direction approval.

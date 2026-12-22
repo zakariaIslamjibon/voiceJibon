@@ -41,10 +41,13 @@ public sealed partial class MainWindow
     {
         ClearPlayer();
         var request = session.Select(i);
-        var data = await Task.Run(() => Media.Scan(i.FileName));
+        Media.ScanResult data;
+        try { data = await Task.Run(() => Media.Scan(i.FileName)); }
+        catch { session.RejectSelection(request); throw; }
         if (!session.CompleteSelection(request, data.seconds, db.Get("take-" + i.Id, "Settings not recorded"))) return;
         analysis = data;
-        reader = new AudioFileReader(i.FileName);
+        try { reader = new AudioFileReader(i.FileName); }
+        catch { ClearPlayer(); throw; }
         reader.Volume = (float)volume;
         play = Btn("Play", ToggleAudio, null, true);
         var level = new Slider { Minimum = 0, Maximum = 1, StepFrequency = .01, Value = volume, Width = 86 };

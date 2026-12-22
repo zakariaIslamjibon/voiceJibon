@@ -38,11 +38,15 @@ public class Library : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = Path.Combine(App.Root, "library.db") }.ToString());
     public string Get(string key, string fallback = "") => Preferences.Find(key)?.Value ?? fallback;
-    public void Put(string key, string value)
+    public void Put(string key, string value) => PutTogether((key, value));
+    public void PutTogether(params (string Key, string Value)[] changes)
     {
-        var p = Preferences.Find(key);
-        if (p == null) Preferences.Add(new(key, value));
-        else Entry(p).Property(x => x.Value).CurrentValue = value;
+        foreach (var (key, value) in changes)
+        {
+            var p = Preferences.Find(key);
+            if (p == null) Preferences.Add(new(key, value));
+            else Entry(p).Property(x => x.Value).CurrentValue = value;
+        }
         SaveChanges();
     }
 }

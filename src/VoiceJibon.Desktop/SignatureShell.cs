@@ -64,6 +64,9 @@ public sealed partial class MainWindow
     {
         var from = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
         var origin = page;
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+        if (reviewing) reviewDialog = dialog;
+#endif
         try { return await dialog.ShowAsync(); }
         finally
         {
@@ -199,7 +202,19 @@ public sealed partial class MainWindow
             Row(Quiet(draft ? "Resume script" : "Open editor", () => Go("Create speech"), "\uE70F"),
                 Quiet(installed ? "Browse voices" : "Review models", () => Go(installed ? "Voice library" : "AI models"), "\uE950")));
         if (health == null) resume.Children.Add(new ProgressRing { IsActive = vm.Status.Contains("Checking"), Width = 24, Height = 24 });
-        Add(Label(draft ? "Continue working" : "Get started",20,true), resume, Rule());
+        var lead = new Grid { ColumnSpacing = 24 };
+        var art = new ContentControl { ContentTemplate = (DataTemplate)Application.Current.Resources["RiverCover"],
+            Content = "Draft", IsTabStop = false, VerticalAlignment = VerticalAlignment.Center };
+        lead.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        lead.ColumnDefinitions.Add(new());
+        Grid.SetColumn(resume,1); lead.Children.Add(art); lead.Children.Add(resume);
+        void AdaptCover()
+        {
+            bool show = draft && lead.ActualWidth >= 740;
+            art.Visibility = DisplayIf(show); lead.ColumnSpacing = show ? 24 : 0;
+        }
+        lead.SizeChanged += (_,_) => AdaptCover();
+        Add(Label(draft ? "Continue working" : "Get started",20,true), lead, Rule());
         var recent = Col(Pair(Label("Recent projects",20,true), Quiet("View all", () => Go("Projects"), "\uE72A")));
         foreach (var item in db.Items.AsNoTracking().Where(i => i.Kind != "reference").OrderByDescending(i => i.Created).Take(4))
         {

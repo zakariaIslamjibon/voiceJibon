@@ -13,7 +13,9 @@ public sealed partial class MainWindow
     {
         var takes = await Narrations.Take(100).ToListAsync();
         if (takes.Count == 0) { Say("Generate a take to see it here."); return; }
-        var rows = new ListView { MaxHeight=350, ItemsSource=takes.Select(Describe).ToArray(), SelectedIndex=0 };
+        var preferred = db.Get("preferred-take");
+        var rows = new ListView { MaxHeight=350, ItemsSource=takes.Select(i => (i.Id == preferred ? "Preferred   ·   " : "") + Describe(i)).ToArray(),
+            SelectedIndex=Math.Max(0,takes.FindIndex(i => i.Id == (current?.Id ?? preferred))) };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(rows,"Recent speech takes");
         if (await Confirm("Generation history", rows, "Select take") && rows.SelectedIndex >= 0)
             await Preview(takes[rows.SelectedIndex]);

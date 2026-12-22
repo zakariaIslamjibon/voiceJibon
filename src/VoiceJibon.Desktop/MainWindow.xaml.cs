@@ -28,7 +28,8 @@ public sealed partial class MainWindow : Window
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        SystemNav.Visibility = DisplayIf(Root.ActualHeight > 445);
+        var footer = DisplayIf(Root.ActualHeight > 445);
+        if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
         updateEditorLayout?.Invoke();
     }
     public MainWindow(Library library, Engine engine)
@@ -40,6 +41,7 @@ public sealed partial class MainWindow : Window
         Root.ActualThemeChanged += (_, _) => RefreshChrome();
         RefreshChrome();
         Root.DataContext = vm; InitAudio();
+        Scroll.SizeChanged += (_,_) => updateEditorLayout?.Invoke();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "voiceJibon.ico"));
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Resize(new(Math.Min(1440, area.Width), Math.Min(900, area.Height)));
@@ -66,7 +68,9 @@ public sealed partial class MainWindow : Window
             gpuInfo = await Hardware.Detect();
             await Check();
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
-            await ReviewScreens();
+            if (Environment.GetEnvironmentVariable("VJ_PILOT_REVIEW") == "1")
+                await ReviewPilot();
+            else await ReviewScreens();
 #endif
         }
         catch (Exception ex) { Report(ex); }
@@ -95,12 +99,13 @@ public sealed partial class MainWindow : Window
         lastMessage = text; Note.Message = text; Note.IsOpen = true;
     }
     void Toggle(object s, RoutedEventArgs e) { compact = !compact; Sidebar(); }
-    void Cancel(object s, RoutedEventArgs e) => Safe(async () =>
+    void Cancel(object s, RoutedEventArgs e) => Safe(ReviewCancellation);
+    async Task ReviewCancellation()
     {
         var job = active;
         if (job != null && await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running")
             && active == job) job.Cancel();
-    });
+    }
     Style Design(string key) => (Style)Application.Current.Resources[key];
     TextBlock Label(string text, double size = 14, bool bold = false, bool muted = false) => new()
     {

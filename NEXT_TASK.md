@@ -1,6 +1,6 @@
 # Resume here
 
-The owner declined the native baseline and directions A, B and C. [Direction D · Signature](docs/design/SIGNATURE_REVIEW.md) awaits explicit owner approval. Only requested concept revisions are eligible. Do not launch the development runner or edit application code while this gate is open. Follow [the handoff](docs/NEXT_TASK.md) after approval. The previous bn-caption-export task remains deferred until final design acceptance.
+Direction D was approved for a native pilot only. Finish native evidence and the v3 review on codex/signature-native-pilot. Do not extend scope, merge, start a runner or train models before owner review. See [progress](PROGRESS.md).
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

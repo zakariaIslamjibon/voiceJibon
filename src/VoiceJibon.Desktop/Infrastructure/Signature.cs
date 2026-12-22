@@ -16,6 +16,7 @@ public record EditorPosition(int Start, int Length, double Vertical)
 }
 public record DraftOptions(string Title, double Speed, int Pause, string? Profile, EditorPosition Position)
 {
+    public string? Language { get; init; }
     public static DraftOptions Load(string json)
     {
         try
@@ -46,6 +47,12 @@ public record LocalVoice(string Id, string Title, string Language, string Model,
 public record RegionalVoice(string Variety, string Language, string[] Districts, string Accent,
     string Style, string ProfileId, string ModelVersion, bool Validated, string? Narrator)
 {
+    public string? Locality { get; init; }
+    public bool InResearch { get; init; }
+    public bool Matches(string division, string district, string query) =>
+        Workspaces.Districts.TryGetValue(division, out var area) &&
+        Districts.Any(d => area.Contains(d) && (district == "All districts" || d == district)) &&
+        Variety.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
     // Geography alone never qualifies a voice for use.
     public bool Available(Func<string,bool> installed) =>
         Validated && Narrator is not null && LocalVoice.Get(Narrator)?.Installed(installed) == true;
@@ -77,6 +84,10 @@ public sealed class SignatureSession : ObservableObject
         Selected = item;
         ExportContext = null;
         return ++revision;
+    }
+    public void RejectSelection(int request)
+    {
+        if (revision == request) Select(null);
     }
     public bool CompleteSelection(int request, double seconds, string settings)
     {

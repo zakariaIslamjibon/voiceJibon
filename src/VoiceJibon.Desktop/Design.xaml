@@ -115,4 +115,39 @@
 <Setter Property="Background" Value="{ThemeResource Surface}"/>
 <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="BorderBrush" Value="{ThemeResource Line}"/><Setter Property="Padding" Value="18"/>
 </Style>
+<DataTemplate x:Key="RiverCover">
+    <Border Width="242" Height="138" CornerRadius="8" Background="{ThemeResource Rail}" AutomationProperties.AccessibilityView="Raw">
+        <Canvas>
+            <Ellipse Width="46" Height="46" Canvas.Left="146" Canvas.Top="20" Fill="{ThemeResource Surface}"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,34 C67,120 110,13 153,50 S205,78 242,24"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,36 C67,121 110,16 153,52 S205,79 242,27"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,38 C67,122 110,19 153,54 S205,80 242,30"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,40 C67,123 110,22 153,56 S205,81 242,33"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,42 C67,124 110,25 153,58 S205,82 242,36"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,44 C67,125 110,28 153,60 S205,83 242,39"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,46 C67,126 110,31 153,62 S205,84 242,42"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,48 C67,127 110,34 153,64 S205,85 242,45"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,50 C67,128 110,37 153,66 S205,86 242,48"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,52 C67,129 110,40 153,68 S205,87 242,51"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,54 C67,130 110,43 153,70 S205,88 242,54"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,56 C67,131 110,46 153,72 S205,89 242,57"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,58 C67,132 110,49 153,74 S205,90 242,60"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,60 C67,133 110,52 153,76 S205,91 242,63"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,62 C67,134 110,55 153,78 S205,92 242,66"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,64 C67,135 110,58 153,80 S205,93 242,69"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,66 C67,136 110,61 153,82 S205,94 242,72"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,68 C67,137 110,64 153,84 S205,95 242,75"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,70 C67,138 110,67 153,86 S205,96 242,78"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,72 C67,139 110,70 153,88 S205,97 242,81"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,74 C67,140 110,73 153,90 S205,98 242,84"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,76 C67,141 110,76 153,92 S205,99 242,87"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,78 C67,142 110,79 153,94 S205,100 242,90"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,80 C67,143 110,82 153,96 S205,101 242,93"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,82 C67,144 110,85 153,98 S205,102 242,96"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,84 C67,145 110,88 153,100 S205,103 242,99"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,86 C67,146 110,91 153,102 S205,104 242,102"/>
+            <Path Stroke="{ThemeResource Hint}" StrokeThickness="0.8" Data="M0,88 C67,147 110,94 153,104 S205,105 242,105"/>
+        </Canvas>
+    </Border>
+</DataTemplate>
 </ResourceDictionary>

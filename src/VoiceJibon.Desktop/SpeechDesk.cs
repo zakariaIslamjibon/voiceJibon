@@ -31,31 +31,29 @@ public sealed partial class MainWindow
         if (page == "Create speech" && scriptBox is { IsLoaded:true } editor && editor.Text == vm.Draft)
             options = options with { Position = new(editor.SelectionStart, editor.SelectionLength, ChildOf<ScrollViewer>(editor)?.VerticalOffset ?? 0) };
         options = options with { Speed = vm.Speed, Pause = pause, Profile = profile };
-        db.Put("draft", vm.Draft);
-        db.Put("voice", vm.Voice);
-        db.Put("signature-draft", JsonSerializer.Serialize(options));
+        db.PutTogether(("draft", vm.Draft), ("voice", vm.Voice), ("signature-draft", JsonSerializer.Serialize(options)));
     }
-    async Task ReplaceDraft(string title, string text, string? voice = null)
+    async Task<bool> ReplaceDraft(string title, string text, string? voice = null)
     {
         if (vm.Draft.Length > 0 && vm.Draft != text &&
-            !await Confirm("Replace the current draft?", "The current script will be replaced. Saved audio stays in Projects.", "Replace")) return;
+            !await Confirm("Replace the current draft?", "The current script will be replaced. Saved audio stays in Projects.", "Replace")) return false;
         scriptBox = null;
         vm.Draft = text;
         if (voice != null && LocalVoice.Get(voice) != null) vm.Voice = voice;
         options = options with { Title = title, Position = new(0,0,0) };
         generationFailure = "";
-        SaveDraft(); Go("Create speech");
+        SaveDraft(); Go("Create speech"); return true;
     }
-    Task OpenDraft(Item item) => ReplaceDraft(item.Title, item.Script, item.Voice);
+    Task<bool> OpenDraft(Item item) => ReplaceDraft(item.Title, item.Script, item.Voice);
     async Task Pronunciation()
     {
         var dict = new TextBox { Header = "One rule per line", PlaceholderText = "Dr.=Doctor",
             Text = db.Get("dict"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 180 };
         if (await Confirm("Pronunciation", Col(Label("Local rules apply to future speech. The original script stays unchanged."), dict), "Save rules"))
-            db.Put("dict",dict.Text);
+            { db.Put("dict",dict.Text); refreshNarrator?.Invoke(); }
     }
     SpeechState Readiness(string text) =>
-        SignatureSession.Status(text,vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
+        SignatureSession.Status(Pronounced(text),vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
     async Task Generate(string text)
     {
         if (composing || Readiness(text) != SpeechState.Ready) return;
@@ -82,6 +80,7 @@ public sealed partial class MainWindow
         title.TextChanged += (_,_) => { options = options with { Title = title.Text }; save.Stop(); save.Start(); };
         var editor = new TextBox { Style = Design("ScriptBox"), Text = vm.Draft,
             PlaceholderText = "Write or paste a script here…", IsSpellCheckEnabled = false };
+        composing = false;
         scriptBox = editor;
         AutomationProperties.SetName(editor, "Script");
         ScrollViewer.SetVerticalScrollBarVisibility(editor, ScrollBarVisibility.Auto);
@@ -112,7 +111,7 @@ public sealed partial class MainWindow
         var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
         var reference = Choice("Voice profile", ["Original voice", ..refs.Select(x=>x.Title)], Array.FindIndex(refs,x=>x.Id == profile)+1);
         var languages = new[] { "English (US)", "Bengali", "Mixed" };
-        var language = Choice("Language", languages, Array.IndexOf(languages,LocalVoice.Get(vm.Voice)?.Language));
+        var language = Choice("Language", languages, Array.IndexOf(languages,LocalVoice.Get(vm.Voice)?.Language ?? options.Language));
         var model = Choice("Voice and model", [], -1);
         LocalVoice[] candidates = [];
         bool binding = false;
@@ -129,7 +128,9 @@ public sealed partial class MainWindow
         var guidanceActions = Row(Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
             Quiet("Review voice packs", () => Go("AI models"), "\uE950"));
         var setup = Col(guidance,guidanceActions);
+        var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
+        ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
         var inspector = Col(Label("Voice settings",19,true), Rule(),
             Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"), preview),
             language, model, details, speed,
@@ -173,7 +174,7 @@ public sealed partial class MainWindow
             generate.IsEnabled = state == SpeechState.Ready;
             selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
             batch.IsEnabled = generate.IsEnabled;
-            preview.IsEnabled = voice?.Installed(Has) == true && active == null;
+            preview.IsEnabled = active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             speed.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
             count.Text = $"{editor.Text.Length:N0} characters" + (state == SpeechState.Ready ? "   ·   Ready" : "");
             details.Text = voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
@@ -204,7 +205,7 @@ public sealed partial class MainWindow
             if (e.Key == VirtualKey.S) { SaveDraft(); Say("Draft saved locally."); }
             else if (generate.IsEnabled) Safe(() => Generate(editor.Text));
         };
-        language.SelectionChanged += (_,_) => { if (language.SelectedIndex < 0) return; vm.Voice = ""; Bind(); Update(); };
+        language.SelectionChanged += (_,_) => { if (language.SelectedIndex < 0) return; options = options with { Language = (string)language.SelectedItem }; vm.Voice = ""; Bind(); Update(); };
         model.SelectionChanged += (_,_) =>
         {
             if (binding || model.SelectedIndex < 0) return;
