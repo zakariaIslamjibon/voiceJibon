@@ -28,7 +28,8 @@ public sealed partial class MainWindow
     {
         if(active!=null) throw new IOException("Finish or cancel the current operation first.");
         save.Stop(); SaveDraft();
-        if(p.Id==Documents.Active) p=Documents.Read(p.Id)??p;
+        if(p.Id==Documents.Active && Documents.Read(p.Id) is { } latest)
+            p=latest with {Selected=p.Selected};
         Documents.Activate(p);
         scriptBox=null;
         vm.Draft=p.Script;vm.Voice=p.Voice;options=p.Options;
@@ -55,6 +56,14 @@ public sealed partial class MainWindow
         await UseProject(ScriptProject.New(name.Text.Trim(),(string)kinds.SelectedItem,starter?.Text??"",
             starter is null ? voice??vm.Voice : starter.Language=="Bengali"?"swara":"en"));
     }
+    ScriptProject FromTake(Item item)
+    {
+        var copy=ScriptProject.New(item.Title,"Narration",item.Script,item.Voice).Attach(item.Id);
+        var parts=db.Get("take-"+item.Id).Split(" · ");
+        if(parts.Length>1 && double.TryParse(parts[0].TrimEnd('×'),out var rate) && int.TryParse(parts[1].Split(' ')[0],out int ms))
+            copy=copy with {Options=copy.Options with {Speed=Math.Clamp(rate,.6,1.6),Pause=Math.Clamp(ms,0,2000)}};
+        return copy;
+    }
     async Task RenameProject(ScriptProject p)
     {
         var box=new TextBox{Header="Project name",Text=p.Name,MaxLength=120};
@@ -66,6 +75,7 @@ public sealed partial class MainWindow
     }
     async Task RemoveProject(ScriptProject p)
     {
+        if(active!=null) throw new IOException("Finish the current operation before deleting a project.");
         if(Documents.Active==p.Id) throw new IOException("Open another project before deleting the current script.");
         if(await Confirm("Delete project?",p.Name+"\n\nThis removes the saved script and settings. Audio stays in the asset library.","Delete"))
         { Documents.Delete(p.Id); Go("Projects"); }
@@ -105,7 +115,7 @@ public sealed partial class MainWindow
         bool? compactFilters=null;
         void Fit(double w)
         {
-            bool small=w<width+280;
+            bool small=w<width+Token("SearchMinWidth");
             if(compactFilters==small) return;
             compactFilters=small;
             Grid.SetRow(panel,small?1:0);Grid.SetColumn(panel,small?0:1);
@@ -119,7 +129,7 @@ public sealed partial class MainWindow
     }
     TextBox SearchField(string hint,string text)
     {
-        var box=new TextBox{PlaceholderText=hint,Text=text};
+        var box=new TextBox{Style=Design("LibrarySearch"),PlaceholderText=hint,Text=text};
         AutomationProperties.SetName(box,hint);return box;
     }
     ComboBox CompactChoice(string name,string[] values,int index)
@@ -181,10 +191,10 @@ public sealed partial class MainWindow
             var file=db.Items.Find(id);
             var text=file!=null&&File.Exists(file.FileName)?file.Title:"Missing audio · Restore "+id+".wav";
             info.Children.Add(Pair(Label((id==p.Selected?"Selected · ":"")+text),Row(
-                Btn("Choose",()=>{Documents.Store(p with {Selected=id,Modified=DateTime.UtcNow});reviewTitle();}),
-                Btn("Unlink",()=>{Documents.Store(p with {Takes=p.Takes.Where(x=>x!=id).ToArray(),Selected=p.Selected==id?null:p.Selected,Modified=DateTime.UtcNow});reviewTitle();}))));
+                Btn("Choose",()=>{Documents.Store(p with {Selected=id,Modified=DateTime.UtcNow});CloseDetails();}),
+                Btn("Unlink",()=>{Documents.Store(p with {Takes=p.Takes.Where(x=>x!=id).ToArray(),Selected=p.Selected==id?null:p.Selected,Modified=DateTime.UtcNow});CloseDetails();}))));
         }
-        void reviewTitle(){details?.Hide();Go("Projects");}
+        void CloseDetails(){details?.Hide();Go("Projects");}
         details=new(){Title=p.Name,Content=new ScrollViewer{Content=info,MaxHeight=370},CloseButtonText="Close",XamlRoot=Root.XamlRoot,RequestedTheme=Root.RequestedTheme};
         await ShowDialog(details);
     }
@@ -195,15 +205,16 @@ public sealed partial class MainWindow
         var docs=Documents.All();
         var clips=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created).ToArray();
         var all=new List<LibraryRow>();
+        var labels=db.Preferences.AsNoTracking().Where(k=>k.Key.StartsWith("media-type/")).ToDictionary(k=>k.Key,k=>k.Value);
         if(!assets) all.AddRange(docs.Select(p=>new LibraryRow(p.Name,p.Type,p.Modified,p,null)));
         var linked=docs.SelectMany(p=>p.Takes).ToHashSet();
-        all.AddRange(clips.Where(i=>assets||!linked.Contains(i.Id)).Select(i=>new LibraryRow(i.Title,MediaType(i),i.Created,null,i)));
+        all.AddRange(clips.Where(i=>assets||!linked.Contains(i.Id)).Select(i=>new LibraryRow(i.Title,labels.GetValueOrDefault("media-type/"+i.Id,ClipType(i)),i.Created,null,i)));
         string key=assets?"Asset library":"Projects";
         var search=SearchField(assets?"Search local audio":"Search projects and scripts",state.Query);
         string[] types=[assets?"All media":"All types",..all.Select(r=>r.Type).Distinct().Order()];
         var kind=CompactChoice("Type",types,Math.Max(0,Array.IndexOf(types,state.Type)));
         var order=CompactChoice("Sort",assets?["Most recent","Name A–Z","Oldest first","Missing files"]:["Last modified","Name A–Z","Oldest first","Favorites"],state.Order);
-        var rows=Col();rows.Spacing=8;
+        var rows=Col();rows.Spacing=Token("SpaceSmall");
         int limit=18;
         var view=Quiet(state.Grid?"List":"Grid",()=>{state.Grid=!state.Grid;Go(key);},state.Grid?"\uEA37":"\uE80A");
         Add(Pair(Heading(key),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
@@ -219,9 +230,9 @@ public sealed partial class MainWindow
             var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,266),Padding=new(0,8,0,8)};
             if(row.Document is { } p)
             {
-                var status=p.Id==Documents.Active?"Open   ·   ":"";
+                var status=p.Id==Documents.Active?"Current   ·   ":"";
                 info.Children.Add(Accent(status+p.Type+"   ·   "+names(p.Voice)));
-                info.Children.Add(Label($"{Modified(p.Modified)}   ·   {p.Script.Length:N0} characters   ·   {p.Takes.Length} audio",13,false,true));
+                info.Children.Add(Label($"{Modified(p.Modified)}   ·   {p.Script.Length:N0} characters   ·   {p.Takes.Length} linked",13,false,true));
                 if(p.Takes.Any(id=>!File.Exists(new Item{Id=id}.FileName))) info.Children.Add(Label("Missing audio · See project info",13));
                 commands.Children.Add(Btn("Open",()=>Safe(()=>UseProject(p)),"\uE8B7"));
                 commands.Children.Add(Star(Favorite(row),p.Name,Draw));
@@ -253,7 +264,7 @@ public sealed partial class MainWindow
                 else commands.Children.Add(Btn("Audio folder",()=>Folder("audio")));
                 var actions=new List<(string,Action)>{("Rename",()=>Safe(()=>RenameLocal(item))),("Reveal in Explorer",()=>Reveal(item)),("Change type",()=>Safe(()=>Classify(item)))};
                 if(exists) actions.Add(("Link to open project",()=>LinkProject(item)));
-                if(item.Script.Length>0) actions.Add(("Copy to new project",()=>Safe(()=>UseProject(ScriptProject.New(item.Title,"Narration",item.Script,item.Voice).Attach(item.Id)))));
+                if(item.Script.Length>0) actions.Add(("Copy to new project",()=>Safe(()=>UseProject(FromTake(item)))));
                 if(used.Length==0) actions.Add(("Remove local copy",()=>Safe(()=>DeleteLocal(item))));
                 commands.Children.Add(MoreActions(host,item.Title,actions.ToArray()));
             }
@@ -268,6 +279,7 @@ public sealed partial class MainWindow
             if(state.Order==3) found=found.Where(x=>assets?!File.Exists(x.Media!.FileName):db.Get(Favorite(x))=="yes");
             var visible=(state.Order switch {1=>found.OrderBy(x=>x.Title),2=>found.OrderBy(x=>x.Date),_=>found.OrderByDescending(x=>x.Date)}).Take(limit+1).ToArray();
             if(visible.Length==0) rows.Children.Add(Label(all.Count==0?(assets?"Import a recording or generate speech to see it here.":"Create your first project or choose a template."):"No matches. Try another name or filter.",16));
+            if(!assets && all.Count==0) rows.Children.Add(Quiet("Browse templates",()=>Go("Templates"),"\uE8A5"));
             for(int n=0;n<Math.Min(limit,visible.Length);n++)
             {
                 var left=Build(visible[n]);

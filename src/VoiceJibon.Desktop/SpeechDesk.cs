@@ -186,7 +186,7 @@ public sealed partial class MainWindow
             if (file != null) await ReplaceDraft(Path.GetFileNameWithoutExtension(file),await Task.Run(() => DocumentReader.Read(file)));
         }
         ActionPanel FileActions() => Row(Quiet("Import text",()=>Safe(ImportScript),"\uE8E5"),
-            Btn("New script",()=>Safe(()=>ReplaceDraft("","")),"\uE710"));
+            Btn("New script",()=>Safe(()=>NewProject()),"\uE710"));
         var top = Pair(Heading("Text to speech"),FileActions());
         var smallActions = FileActions();
         inspector.Children.Insert(0,smallActions);

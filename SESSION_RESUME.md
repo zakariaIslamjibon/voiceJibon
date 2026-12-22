@@ -24,6 +24,8 @@ Keep the 26-page output/pdf/voiceJibon-native-ui-review-v5.pdf (SHA-256 aa371a56
 
 The owner approved V5 and authorized All tools, Quickstarts, Projects, Asset library and Templates only. The initial run in .local/v6r1 used isolated storage. It passed 72 desktop tests with one feed skip. Two script projects retained their voices and selected clips. After the review a live Ctrl+K search reopened a Bengali story. A second Bengali template with a Unicode title survived restart, and the earlier story still reopened with speed 1.15 and its original audio.
 
+Commit 7155f86 covers initial integration. Second review in .local/v6r2 passed 150 outer resize probes, disposable project deletion and linked audio protection. The interactive Windows picker saved a 210342-frame WAV that matched its selected source. Release built clean. Desktop 72 passed and one skipped. Isolated engine 24 passed, six skipped and two deselected. Development checks passed seven. Temporary pack retry verified real download hashes after a simulated timeout.
+
 ## Exact next action
 
-Refine compact history, audio usage controls and tool discovery. Rebuild and review V6 on a new isolated profile, record tests and limitations, update the ledger and roadmap, generate the V6 review and verify the feature branch. Keep all media, models and private evidence local. No training, backend expansion, public release, main merge or further migration.
+Package the second review evidence, V6 PDF and validation notes. Reconcile the 489 workflow ledger and 30 remaining workspaces. Audit and synchronize only codex/signature-native-pilot. No training, backend expansion, public release, main merge or further migration.

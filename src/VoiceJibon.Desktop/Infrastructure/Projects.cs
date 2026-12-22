@@ -11,7 +11,7 @@ public sealed record ScriptProject(string Id, string Type, string Script, string
     public static ScriptProject New(string title, string type, string script, string voice) =>
         new(Guid.NewGuid().ToString("N"),type,script,voice,DraftOptions.Load("") with {Title=title},DateTime.UtcNow,[],null);
     public ScriptProject Duplicate() => this with {Id=Guid.NewGuid().ToString("N"),Modified=DateTime.UtcNow,
-        Options=Options with {Title=Name+" · Copy"}};
+        Options=Options with {Title=Name[..Math.Min(Name.Length,Name.Length>113 && char.IsHighSurrogate(Name[112])?112:113)]+" · Copy"}};
     public ScriptProject Attach(string id) => this with {Takes=[..Takes.Append(id).Distinct()],Selected=id,Modified=DateTime.UtcNow};
     public bool Uses(string id) => Options.Profile==id || Takes.Contains(id);
 }

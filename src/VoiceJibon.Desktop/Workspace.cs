@@ -89,14 +89,11 @@ public sealed partial class MainWindow
             case "Home": Home(); break;
             case "Create speech": Editor(); break;
             case "Settings": Settings(); break;
-            case "Projects": Projects(false); break;
             case "Studio": Studio(); break;
             case "Audiobooks": Book(); break;
             case "Timeline": Timeline(); break;
             case "Tools": Tools(); break;
             case "Caption review": Transcription(); break;
-            case "All tools": DirectoryPage(); break;
-            case "Quickstarts": Recipes(); break;
             case "Regional voices": Regional(); break;
             case "Flows": FlowEditor(); break;
             case "Integrations": Integrations(); break;
@@ -119,54 +116,21 @@ public sealed partial class MainWindow
             Btn("Clone my voice", () => Go("My voices"), "\uE720"), Btn("Audio tools", () => Go("Tools"), "\uE90F"));
         if (db.Get("pin") is { Length: > 0 } pin && routes.ContainsKey(pin)) quick.Children.Add(Btn(pin, () => Go(pin), "\uE735"));
         Add(quick, Pair(Label("Recent projects", 18, true), Btn("View all", () => Go("Projects"))));
-        Projects(true);
+        RecentAudio();
     }
-    void Projects(bool recent)
+    void RecentAudio()
     {
         var items = db.Items.AsNoTracking().Where(x => x.Kind != "reference").OrderByDescending(x => x.Created);
-        var list = recent ? items.Take(4).ToArray() : items.ToArray();
+        var list = items.Take(4).ToArray();
         if (list.Length == 0)
         {
             Add(Card(Pair(Col(Label("No projects yet", 16, true), Label("Generated speech, imports and edits will appear here.", 14, false, true)), Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5")))); return;
         }
-        if (recent)
-        {
-            foreach (var i in list) Add(Entry(i, true));
-            return;
-        }
-        var search = new TextBox { Header = "Search projects", PlaceholderText = "Filter by title" };
-        var kinds = Choice("Type", ["All audio", .. list.Select(i => i.Kind).Distinct().Order()]);
-        var results = Col();
-        var shown = 0;
-        Item[] matches = [];
-        Button more = null!;
-        void Append()
-        {
-            foreach (var i in matches.Skip(shown).Take(20)) { results.Children.Add(Entry(i)); shown++; }
-            more.Visibility = shown < matches.Length ? Visibility.Visible : Visibility.Collapsed;
-        }
-        more = Btn("Show more", Append);
-        void Filter()
-        {
-            results.Children.Clear(); shown = 0;
-            matches = list.Where(i => (kinds.SelectedIndex == 0 || i.Kind == kinds.SelectedItem as string)
-                && i.Title.Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
-            results.Children.Add(Label(matches.Length == 0 ? "No matching projects. Try another title or type." :
-                matches.Length == 1 ? "1 result" : $"{matches.Length:N0} results  ·  Newest first", 13, false, true));
-            Append();
-        }
-        search.TextChanged += (_, _) => Filter(); kinds.SelectionChanged += (_, _) => Filter();
-        Filter();
-        Add(Pair(search, kinds, true), results, more);
+        foreach (var i in list) Add(Entry(i));
     }
-    Border Entry(Item i, bool recent = false)
+    Border Entry(Item i)
     {
         var actions = Row(Btn("Open", () => Open(i)));
-        if (!recent)
-        {
-            actions.Children.Add(Btn("Rename",()=>Safe(()=>RenameLocal(i))));
-            actions.Children.Add(Btn("Delete",()=>Safe(()=>DeleteLocal(i))));
-        }
         var label = Label(i.Title, 15, true); label.MaxLines = 1; label.TextTrimming = TextTrimming.CharacterEllipsis;
         var c = Card(Pair(Col(label, Label($"{i.Kind}   ·   {names(i.Voice)}   ·   {i.Created.ToLocalTime():MMM d, HH:mm}", 12, false, true)), actions));
         c.Padding = new(17, 13, 17, 13);
@@ -177,7 +141,11 @@ public sealed partial class MainWindow
         Safe(async () =>
         {
             if (i.Kind == "reference") { profile = i.Id; Go("Create speech"); }
-            else if (i.Script.Length > 0) { if (!await OpenDraft(i)) return; }
+            else if (i.Script.Length > 0)
+            {
+                var existing=Documents.All().FirstOrDefault(d=>d.Takes.Contains(i.Id) && d.Script==i.Script);
+                await UseProject(existing?.Attach(i.Id)??FromTake(i));return;
+            }
             else Go("Studio");
             await Preview(i);
             if (page == "Studio") Go(page);

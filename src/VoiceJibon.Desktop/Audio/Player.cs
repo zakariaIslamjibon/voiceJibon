@@ -56,6 +56,8 @@ public sealed partial class MainWindow
         try { data = await Task.Run(() => Media.Scan(i.FileName)); }
         catch { session.RejectSelection(request); throw; }
         if (!session.CompleteSelection(request, data.seconds, db.Get("take-" + i.Id, "Settings not recorded"))) return;
+        if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
+            Documents.Store(open with {Selected=i.Id});
         analysis = data;
         try { reader = new AudioFileReader(i.FileName); }
         catch { ClearPlayer(); throw; }

@@ -51,8 +51,8 @@ public sealed partial class MainWindow
         var installed=packs.Where(m=>m.Installed).ToArray();
         Add(Col(Accent($"{installed.Length} installed   /   {packs.Length} packs     ·     About {installed.Sum(m=>m.Mb)} MB installed"),
             Label(status.Device+"   ·   Installed packs work offline. Downloads require your approval and a network connection.",14,false,true)));
-        var filter=Choice("Availability",["All packs","Installed","Available to download"],packFilter);
-        var language=Choice("Language",["All languages","Bengali","English","Multilingual","Voice conversion"],languageFilter);
+        var filter=CompactChoice("Availability",["All packs","Installed","Available to download"],packFilter);
+        var language=CompactChoice("Language",["All languages","Bengali","English","Multilingual","Voice conversion"],languageFilter);
         var rows=Col();
         void Draw()
         {
@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         }
         filter.SelectionChanged+=(_,_)=>Draw(); language.SelectionChanged+=(_,_)=>Draw();
         Draw();
-        Add(Columns(filter,language,new GridLength(1,GridUnitType.Star)),Rule(),rows,Row(Quiet("Offline model folder",()=>Folder("models"),"\uE8B7"),
+        Add(Columns(filter,language,new GridLength(1,GridUnitType.Star)),rows,Row(Quiet("Offline model folder",()=>Folder("models"),"\uE8B7"),
             Quiet("Voice library",()=>Go("Voice library"),"\uE720"),Quiet("Setup",()=>Go("First-run setup"),"\uE713")));
     }
     void Welcome()

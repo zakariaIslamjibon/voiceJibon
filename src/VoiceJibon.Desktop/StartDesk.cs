@@ -120,7 +120,7 @@ public sealed partial class MainWindow
         var rows=Col();rows.Spacing=3;
         var preview=Col();
         Add(Pair(Heading("Templates"),Quiet("Projects",()=>Go("Projects"),"\uE8B7")),
-            SearchBar(query,Columns(filter,language,new GridLength(162),8)),Split(rows,preview,446));
+            SearchBar(query,Columns(filter,language,new GridLength(162),8)),Split(rows,preview,Token("TemplatePreviewWidth")));
         void Draw()
         {
             rows.Children.Clear();preview.Children.Clear();
@@ -132,7 +132,7 @@ public sealed partial class MainWindow
             var activeStarter=match.FirstOrDefault(t=>t==selectedStarter)??match[0];
             foreach(var t in match)
             {
-                var button=Quiet(t.Name,()=>{selectedStarter=t;Draw();if(Root.ActualWidth<1020) preview.StartBringIntoView();},"\uE8A5");
+                var button=Quiet(t.Name,()=>{selectedStarter=t;Draw();if(preview.ActualWidth!=Token("TemplatePreviewWidth")) DispatcherQueue.TryEnqueue(()=>preview.StartBringIntoView());},"\uE8A5");
                 button.Style=Design(t==activeStarter?"Current":"Destination");
                 rows.Children.Add(Columns(button,Star("starter/"+t.Name,t.Name,Draw),GridLength.Auto));
             }

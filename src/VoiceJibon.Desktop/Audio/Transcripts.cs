@@ -11,10 +11,11 @@ public sealed partial class MainWindow
         if (lines.Length == 0) throw new IOException("Enter one paragraph per line.");
         var reference = profile;
         var voice = vm.Voice;
+        var project=Documents.Active;
         for (int n = 0; n < lines.Length; n++)
         {
             if (vm.Voice != voice) throw new IOException("Batch stopped after changing the narrator. Finished paragraphs are saved.");
-            await Speak(lines[n], reference);
+            await Speak(lines[n], reference, projectId:project);
         }
         Say($"Saved {lines.Length} paragraphs in Projects.");
     }

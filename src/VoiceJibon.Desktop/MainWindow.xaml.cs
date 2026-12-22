@@ -208,6 +208,7 @@ public sealed partial class MainWindow : Window
         var empty = Label("No matches. Try a tool name or a project title.", 14, false, true);
         var box = new StackPanel { Spacing = 12, Children = { input, empty, list } };
         var d = new ContentDialog { Title = "Jump to", XamlRoot = Root.XamlRoot, Content = box, CloseButtonText = "Close", RequestedTheme = Root.RequestedTheme };
+        var projects=Documents.All();
         void Filter()
         {
             list.Items.Clear();
@@ -215,9 +216,9 @@ public sealed partial class MainWindow : Window
                 .Concat(DirectoryTools.Where(t=>t.Name.Contains(input.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Select(t=>t.Name))
                 .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech", "First-run setup", "Background tasks", "Generation history" }
                     .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase))).Distinct()) list.Items.Add(n);
-            foreach(var project in Documents.All().Where(p=>p.Name.Contains(input.Text,StringComparison.OrdinalIgnoreCase)).Take(10))
+            foreach(var project in projects.Where(p=>p.Name.Contains(input.Text,StringComparison.OrdinalIgnoreCase)).Take(10))
                 list.Items.Add(new ListViewItem{Content=project.Name+"   ·   "+project.Type,Tag=project});
-            foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
+            foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title+"   ·   "+MediaType(item), Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         input.TextChanged += (_, _) => Filter(); Filter();

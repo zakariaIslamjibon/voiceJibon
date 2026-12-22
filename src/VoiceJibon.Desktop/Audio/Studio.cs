@@ -175,7 +175,7 @@ public sealed partial class MainWindow
         Add(Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7"), Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6")));
         if (item == null || reader == null || item.Kind == "reference")
         {
-            Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); if (db.Items.Any(x => x.Kind != "reference")) Projects(true); return;
+            Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); if (db.Items.Any(x => x.Kind != "reference")) RecentAudio(); return;
         }
         var duration = Math.Round(reader.TotalTime.TotalSeconds, 3);
         var start = Number("Start (s)", 0, 0, duration); var end = Number("End (s)", duration, 0, duration);

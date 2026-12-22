@@ -151,6 +151,8 @@ public sealed partial class MainWindow
                 Visit("Create speech");scriptBox!.Text="প্রথম খসড়া। Draft 01";await Task.Delay(380);
                 var initial=vm.Draft;
                 Visit("Templates");await Capture("Templates");
+                startersView.Type="Bengali";Visit("Templates");await Capture("BengaliTemplates");startersView.Type="";
+                Visit("Templates");
                 var template=ScriptStarter.All[0];
                 await Modal("CreateProject",()=>NewProject(template));
                 CheckResult(vm.Draft==initial && initial.Length>0,"Dismiss template keeps draft");
@@ -159,6 +161,7 @@ public sealed partial class MainWindow
                 CheckResult(Documents.All().Any(d=>d.Script==initial) && vm.Draft==template.Text,"Template copy keeps earlier mixed draft");
                 await Capture("Story");
                 Visit("All tools");await Capture("Tools");
+                toolsView.Type="Transcription";Visit("All tools");await Capture("Transcription");toolsView.Type="";
                 toolsView.Query="voice library";Visit("All tools");await Capture("FindTool");toolsView.Query="";
                 Visit("Voice library");await Capture("Voices");Visit("Create speech");
                 vm.Speed=1.15;pause=250;SaveDraft();
@@ -199,6 +202,16 @@ public sealed partial class MainWindow
                     Visit("Asset library");await Capture("Missing");
                     File.Copy(file,imported.FileName);
                     await UseAsset(take);Visit("Asset library");await Capture("Assets");
+                    muted=true;reader!.Volume=0;
+                    try
+                    {
+                        await PlayItem(take);await Task.Delay(500);
+                        Mark($"Muted playback position {reader.CurrentTime.TotalSeconds:F3}");
+                        if(output?.PlaybackState==NAudio.Wave.PlaybackState.Playing) ToggleAudio();
+                    }
+                    finally {muted=false;reader.Volume=(float)volume;}
+                    assetsView.Type="Imported audio";Visit("Asset library");await Capture("Imports");assetsView.Type="";
+                    Visit("Asset library");
                     CheckResult(current?.Id==take.Id && session.ExportContext?.Source==take.FileName,"Asset selection matches export");
                     await Modal("Export",()=>ExportAsset(take));
                     await Modal("DeleteAudio",()=>DeleteLocal(imported));
@@ -208,6 +221,8 @@ public sealed partial class MainWindow
                 db.Put("tool/Voice library","yes");db.Put("tool/Templates","yes");
                 db.Put("star-project/"+project.Id,"yes");
                 Visit("Projects");await Capture("Projects");
+                await Modal("Details",()=>ProjectDetails(Documents.Read(project.Id)!));
+                projectsView.Order=3;Visit("Projects");await Capture("Favorites");projectsView.Order=0;
                 projectsView.Grid=true;Visit("Projects");await Capture("Grid");projectsView.Grid=false;
                 projectsView.Query="সিলেট";Visit("Projects");await Capture("Search");projectsView.Query="";
                 foreach(var (route,key) in new[]{("Home","Home"),("AI models","Models"),("Background tasks","Tasks"),

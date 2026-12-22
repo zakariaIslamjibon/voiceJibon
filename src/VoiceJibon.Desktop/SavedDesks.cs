@@ -30,7 +30,7 @@ public sealed partial class MainWindow
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         File.Delete(checkpoint.Active);File.Delete(checkpoint.Previous);File.Delete(checkpoint.History);
-        foreach(var prefix in new[]{"media-type/","take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
+        foreach(var prefix in new[]{"star-audio/","media-type/","take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
         if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
             db.Preferences.Remove(preferred);
@@ -65,7 +65,12 @@ public sealed partial class MainWindow
         var summary=Label("",14,false,true);
         var selection=Accent("",15);
         AutomationProperties.SetLiveSetting(selection,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
-        void Selected()=>selection.Text=current is { Kind:"speech" or "cloned speech" } take?"Selected   ·   "+take.Title:"Choose a take for playback or export";
+        var visibleTitles=new Dictionary<string,(TextBlock Label,string Name)>();
+        void Selected()
+        {
+            selection.Text=current is { Kind:"speech" or "cloned speech" } take?"Selected   ·   "+take.Title:"Choose a take";
+            foreach(var (id,entry) in visibleTitles) entry.Label.Text=(current?.Id==id?"Selected   ·   ":"")+entry.Name;
+        }
         Selected();
         selection.Loaded+=(_,_)=>{Selected();session.PropertyChanged+=Changed;};
         selection.Unloaded+=(_,_)=>session.PropertyChanged-=Changed;
@@ -75,7 +80,7 @@ public sealed partial class MainWindow
         void Show(bool reset)
         {
             if(reset) limit=15;
-            rows.Children.Clear();
+            rows.Children.Clear();visibleTitles.Clear();
             historyQuery=query.Text;historyPeriod=dates.SelectedIndex;
             historyVoice=filter.SelectedIndex>0?voices[filter.SelectedIndex-1]:"";
             var start=DateTime.Today.AddDays(historyPeriod switch {2=>-6,3=>-29,_=>0}).ToUniversalTime();
@@ -89,11 +94,13 @@ public sealed partial class MainWindow
                 items=items.Where(i=>i.Title.ToLower().Contains(key)||i.Script.ToLower().Contains(key));
             }
             var list=items.Take(limit+1).ToArray();
-            summary.Text=list.Length==0?"No matching takes. Try a different voice, date or phrase.":"Newest first";
+            summary.Text="No matching takes. Try a different voice, date or phrase.";
+            summary.Visibility=DisplayIf(list.Length==0);
             foreach(var item in list.Take(limit))
             {
                 var info=Label(item.Script,14,false,true);info.MaxLines=2;info.TextTrimming=TextTrimming.CharacterEllipsis;
                 var title=Label((preferred==item.Id?"Preferred   ·   ":"")+item.Title,17,true);
+                visibleTitles[item.Id]=(title,title.Text);
                 title.MaxLines=2;title.TextTrimming=TextTrimming.CharacterEllipsis;
                 var timing=Label("",13,false,true);
                 var speed=db.Get("take-"+item.Id).Split(" · ")[0];
@@ -110,8 +117,9 @@ public sealed partial class MainWindow
                     TakeCommand("Delete",item,()=>DeleteLocal(item),"\uE74D"));
                 AutomationProperties.SetName(actions.Children[1],"Select "+item.Title);
                 ToolTipService.SetToolTip(actions.Children[1],"Select "+item.Title+" for playback or export");
-                rows.Children.Add(Split(left,actions,324));rows.Children.Add(Rule());
+                rows.Children.Add(Split(left,actions,308));rows.Children.Add(Rule());
             }
+            Selected();
             if(list.Length>limit) rows.Children.Add(Btn("Show more",()=>{limit+=15;Show(false);}));
         }
         var delay=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(160)};
@@ -122,8 +130,8 @@ public sealed partial class MainWindow
         filter.SelectionChanged+=(_,_)=>Show(true);
         AutomationProperties.SetName(query,"Search takes");
         Add(SearchBar(query,Columns(dates,filter,new GridLength(1,GridUnitType.Star)),432),
-            Pair(selection,Row(Quiet("Recent takes",()=>Safe(History),"\uE81C"),Btn("Compare takes",()=>Safe(Compare),"\uE8FD"))),
-            Pair(summary,Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),Rule(),rows);
+            Columns(selection,Row(Quiet("",()=>Safe(History),"\uE81C","Recent takes"),Quiet("",()=>Go("Asset library"),"\uE8B9","Asset library"),
+            Btn("Compare takes",()=>Safe(Compare),"\uE8FD")),GridLength.Auto),summary,rows);
         Show(true);
     }
     void Voices()
