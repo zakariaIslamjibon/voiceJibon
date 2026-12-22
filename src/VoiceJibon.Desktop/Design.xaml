@@ -10,6 +10,19 @@
 <SolidColorBrush x:Key="Active" Color="#FFFFFF"/>
 <SolidColorBrush x:Key="AccentInk" Color="#0F766E"/>
 <SolidColorBrush x:Key="SelectedInk" Color="#0F766E"/>
+<SolidColorBrush x:Key="Tint" Color="#CDE8E3"/>
+<SolidColorBrush x:Key="TintDeep" Color="#9AD3C8"/>
+<SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#0F766E"/>
+<SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#0F766E"/>
+<SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#0F766E"/>
+<SolidColorBrush x:Key="SliderTrackValueFill" Color="#0F766E"/>
+<SolidColorBrush x:Key="SliderThumbBackground" Color="#0F766E"/>
+<SolidColorBrush x:Key="ProgressBarIndicatorForeground" Color="#0F766E"/>
+<SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#0F766E"/>
+<SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#0F766E"/>
+<SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#0F766E"/>
+<SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#0F766E"/>
+<SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#0F766E"/>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Default">
 <SolidColorBrush x:Key="Paper" Color="#101113"/>
@@ -21,8 +34,34 @@
 <SolidColorBrush x:Key="Active" Color="#222326"/>
 <SolidColorBrush x:Key="AccentInk" Color="#5EEAD4"/>
 <SolidColorBrush x:Key="SelectedInk" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="Tint" Color="#203F3D"/>
+<SolidColorBrush x:Key="TintDeep" Color="#276B65"/>
+<SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="SliderTrackValueFill" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="SliderThumbBackground" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="ProgressBarIndicatorForeground" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#5EEAD4"/>
+<SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#5EEAD4"/>
 </ResourceDictionary>
 <ResourceDictionary x:Key="HighContrast">
+<SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="SliderTrackValueFill" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="SliderThumbBackground" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="ProgressBarIndicatorForeground" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="ProgressRingForegroundThemeBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+<SolidColorBrush x:Key="Tint" Color="{ThemeResource SystemColorWindowColor}"/>
+<SolidColorBrush x:Key="TintDeep" Color="{ThemeResource SystemColorWindowTextColor}"/>
 <SolidColorBrush x:Key="Surface" Color="{ThemeResource SystemColorWindowColor}"/>
 <SolidColorBrush x:Key="Paper" Color="{ThemeResource SystemColorWindowColor}"/>
 <SolidColorBrush x:Key="Rail" Color="{ThemeResource SystemColorWindowColor}"/>
@@ -41,9 +80,9 @@
 <x:Double x:Key="SectionGap">20</x:Double>
 <x:Double x:Key="FieldGap">12</x:Double>
 <x:Double x:Key="ColumnGap">16</x:Double>
-<x:Double x:Key="TitleSize">28</x:Double>
-<x:Double x:Key="IconSize">19</x:Double>
-<Thickness x:Key="DesktopMargin">36,28,36,28</Thickness>
+<x:Double x:Key="TitleSize">27</x:Double>
+<x:Double x:Key="IconSize">17</x:Double>
+<Thickness x:Key="DesktopMargin">36,24,36,24</Thickness>
 <Thickness x:Key="CompactMargin">16,16,16,24</Thickness>
 <DataTemplate x:Key="PlanningNotice">
     <Border Background="{ThemeResource Rail}" Padding="16,12" CornerRadius="8">
@@ -101,14 +140,48 @@
 </Style>
 <x:Double x:Key="SpaceSmall">8</x:Double>
 <x:Double x:Key="SpaceLarge">24</x:Double>
+<x:Double x:Key="WorkspaceWidth">1200</x:Double>
+<x:Double x:Key="WritingWidth">1416</x:Double>
+<Style TargetType="Button" x:Key="DialogAction" BasedOn="{StaticResource Action}">
+    <Setter Property="Padding" Value="12,8"/><Setter Property="MinHeight" Value="40"/>
+</Style>
+<Style TargetType="Button" x:Key="DialogClose" BasedOn="{StaticResource Command}">
+    <Setter Property="Padding" Value="12,8"/><Setter Property="MinHeight" Value="40"/>
+</Style>
+<Style TargetType="TextBlock" x:Key="AccentText" BasedOn="{StaticResource NormalText}">
+    <Setter Property="Foreground" Value="{ThemeResource AccentInk}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+</Style>
+<Style TargetType="Path" x:Key="MapPart">
+    <Setter Property="Fill" Value="{ThemeResource TintDeep}"/>
+    <Setter Property="Stroke" Value="{ThemeResource Surface}"/>
+    <Setter Property="StrokeThickness" Value="1.6"/>
+    <Setter Property="StrokeLineJoin" Value="Round"/>
+</Style>
+<Style TargetType="Path" x:Key="ChosenArea" BasedOn="{StaticResource MapPart}">
+    <Setter Property="Fill" Value="{ThemeResource AccentInk}"/>
+</Style>
+<Style TargetType="Border" x:Key="Identity">
+    <Setter Property="Background" Value="{ThemeResource Tint}"/>
+    <Setter Property="CornerRadius" Value="24"/>
+    <Setter Property="Width" Value="48"/>
+    <Setter Property="Height" Value="48"/>
+</Style>
+<Style TargetType="Border" x:Key="PositionMarker"><Setter Property="Background" Value="{ThemeResource Ink}"/></Style>
+<Style TargetType="Border" x:Key="Dock">
+    <Setter Property="BorderBrush" Value="{ThemeResource Line}"/>
+    <Setter Property="BorderThickness" Value="0,1,0,0"/>
+    <Setter Property="Background" Value="{ThemeResource Surface}"/>
+    <Setter Property="Padding" Value="24,8"/>
+</Style>
 <Style TargetType="TextBox" x:Key="ScriptBox">
     <Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/>
-    <Setter Property="FontSize" Value="22"/>
+    <Setter Property="FontSize" Value="21"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="AcceptsReturn" Value="True"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>
-    <Setter Property="Padding" Value="12,16"/>
+    <Setter Property="Padding" Value="12,14"/>
     <Setter Property="UseSystemFocusVisuals" Value="True"/>
 </Style>
 <Style TargetType="Border" x:Key="Panel">

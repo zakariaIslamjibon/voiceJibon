@@ -5,17 +5,17 @@
 <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="0"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel Orientation="Horizontal" Spacing="10" Margin="3,0">
 <Button Style="{StaticResource SubtleButtonStyle}" Padding="3" Click="Toggle" ToolTipService.ToolTip="Toggle sidebar" AutomationProperties.Name="Toggle sidebar">
-<Path Stroke="{ThemeResource Ink}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,11 L2,17 M7,5 L7,23 M12,1 L12,27 M17,9 L17,19 M22,4 L22,24 M27,10 L27,18 M32,12 L32,16"/>
+<Path Stroke="{ThemeResource AccentInk}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,11 L2,17 M7,5 L7,23 M12,1 L12,27 M17,9 L17,19 M22,4 L22,24 M27,10 L27,18 M32,12 L32,16"/>
 </Button>
 <TextBlock x:Name="Brand" FontSize="23" CharacterSpacing="-35" VerticalAlignment="Center" Foreground="{ThemeResource Ink}">voice<Run FontWeight="Bold">Jibon</Run></TextBlock>
 </StackPanel>
-<ScrollViewer Grid.Row="2" HorizontalContentAlignment="Stretch"><StackPanel x:Name="Nav" Spacing="2"/></ScrollViewer>
+<ScrollViewer Grid.Row="2" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Nav" Spacing="2"/></ScrollViewer>
 <StackPanel Grid.Row="3" x:Name="SystemNav" Spacing="2"/>
 <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="14,0" Spacing="10"><Ellipse x:Name="Dot" Width="8" Height="8" Fill="{ThemeResource Hint}"/><TextBlock x:Name="State" AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource Hint}" FontSize="13" Text="{Binding Status,Mode=OneWay}"/></StackPanel>
 </Grid>
 <Grid Grid.Column="1">
-<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Grid BorderBrush="{ThemeResource Line}" BorderThickness="0,0,0,1" Height="60" ColumnSpacing="8" Padding="12,0,148,0">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid BorderBrush="{ThemeResource Line}" BorderThickness="0,0,0,1" Height="54" ColumnSpacing="8" Padding="12,0,148,0">
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
@@ -48,10 +48,11 @@
 <ScrollViewer x:Name="Scroll" Grid.Row="1" HorizontalContentAlignment="Stretch">
 <StackPanel x:Name="Body" HorizontalAlignment="Stretch" Margin="{StaticResource DesktopMargin}" Spacing="{StaticResource SectionGap}"/>
 </ScrollViewer>
-<InfoBar x:Name="Note" Grid.Row="2" Margin="24,4"/>
-<Grid x:Name="Job" Grid.Row="3" Padding="32,12" Visibility="Collapsed" ColumnSpacing="16">
+<StackPanel x:Name="EditorDock" Grid.Row="2"/>
+<InfoBar x:Name="Note" Grid.Row="3" Margin="24,4"/>
+<Grid x:Name="Job" Grid.Row="4" Padding="32,12" Visibility="Collapsed" ColumnSpacing="16">
 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <TextBlock MaxWidth="220" TextWrapping="Wrap" x:Name="Stage" VerticalAlignment="Center"/><ProgressBar x:Name="Progress" AutomationProperties.Name="Job progress" Grid.Column="1" VerticalAlignment="Center"/><Button Grid.Column="2" Content="Cancel" Click="Cancel"/>
 </Grid>
-<StackPanel x:Name="Player" Grid.Row="4" Background="{ThemeResource Rail}"/>
+<StackPanel x:Name="Player" Grid.Row="5" Background="{ThemeResource Rail}"/>
 </Grid></Grid></Window>

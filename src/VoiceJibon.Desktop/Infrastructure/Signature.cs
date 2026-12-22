@@ -62,6 +62,11 @@ public record TakeContext(string Id, string Project, string Script, string Voice
     public static TakeContext From(Item item, double seconds, string settings) =>
         new(item.Id, item.Title, item.Script, LocalVoice.Get(item.Voice)?.Title ?? item.Voice, item.FileName, seconds, settings);
     public string Duration => Seconds.ToString("0.00", CultureInfo.InvariantCulture) + " s";
+    public static string ExportStem(string title)
+    {
+        var safe = new string(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c).ToArray()).Trim(' ','.');
+        return safe.Length == 0 ? "voiceJibon" : safe[..Math.Min(100,safe.Length)];
+    }
     public string SuggestedName(string format) => $"voiceJibon-{Id[..8]}.{format}";
 }
 public sealed class SignatureSession : ObservableObject

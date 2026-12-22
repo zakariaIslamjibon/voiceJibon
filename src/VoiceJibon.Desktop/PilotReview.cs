@@ -91,7 +91,7 @@ public sealed partial class MainWindow
             edit.Text = "ভোরের আলোয় নদীটা শান্ত। সেতুর কাছে একটি ছোট নৌকা অপেক্ষা করছে।";
             await Capture("Bengali");
             edit.Text = "ভোরের আলোয় নদীটা শান্ত।\rA small boat is waiting by the bridge.";
-            await Capture("Mixed");
+            await Task.Delay(400); await Capture("Mixed");
             edit.Text = string.Join("\r", Enumerable.Repeat(edit.Text,30));
             await Task.Delay(230);
             edit.Select(9,8);
@@ -152,10 +152,13 @@ public sealed partial class MainWindow
             }
             Visit("Home"); await Capture("Home");
             Visit("Voice library"); await Capture("Library");
+            await Modal("VoiceDetails",()=>VoiceDetail(LocalVoice.Get("en")!));
             voiceGrid = true;
             Visit("Voice library"); await Capture("VoiceGrid");
             voiceGrid = false;
             Visit("Regional voices"); await Capture("Regional");
+            mapMode=false; Visit("Regional voices"); await Capture("RegionList");
+            mapMode=true;
             Visit("Voice Lab"); await Capture("Lab");
             Visit("Create speech");
             try { await Preview(new Item { Title = "Absent media" }); }

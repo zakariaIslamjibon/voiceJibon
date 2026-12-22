@@ -28,7 +28,7 @@ public sealed partial class MainWindow : Window
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        var footer = DisplayIf(Root.ActualHeight >= 620);
+        var footer = DisplayIf(Root.ActualHeight >= 760);
         if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
         updateEditorLayout?.Invoke();
     }
@@ -65,8 +65,10 @@ public sealed partial class MainWindow : Window
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
             Go("Home");
             await api.Configure(db.Get("compute") == "gpu");
-            gpuInfo = await Hardware.Detect();
+            var hardware = Hardware.Detect();
             await Check();
+            gpuInfo = await hardware;
+            if (page == "Settings") Go(page);
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             if (Environment.GetEnvironmentVariable("VJ_PILOT_REVIEW") == "1")
                 await ReviewPilot();
@@ -138,10 +140,16 @@ public sealed partial class MainWindow : Window
         page = name;
         refreshNarrator = null; updateEditorLayout = null;
         composing = false; scriptBox = null; generateButton = null;
+        recordingUpdate=null;
+        EditorDock.Children.Clear(); draftIndicator = null;
         Sidebar(); Body.Children.Clear(); Scroll.ChangeView(null, 0, null, true);
         BackButton.IsEnabled = session.CanBack;
-        Body.MaxWidth = name is "Home" or "Create speech" or "Voice library" or "Regional voices" or "Voice Lab"
-            ? double.PositiveInfinity : 1060;
+        Body.MaxWidth = name switch
+        {
+            "Create speech" => Token("WritingWidth"),
+            "Home" or "Voice library" or "Regional voices" or "Voice Lab" => Token("WorkspaceWidth"),
+            _ => 1060
+        };
         if (!Pilot(name))
         {
             var heading = Heading(name);

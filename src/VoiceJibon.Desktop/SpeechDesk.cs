@@ -15,6 +15,12 @@ public sealed partial class MainWindow
     Button? generateButton;
     string generationFailure = "";
     bool composing;
+    TextBlock? draftIndicator;
+    void QueueDraft()
+    {
+        if (draftIndicator != null) draftIndicator.Text = "Saving…";
+        save.Stop(); save.Start();
+    }
     static T? ChildOf<T>(DependencyObject root) where T : DependencyObject
     {
         for (int j = 0; j < VisualTreeHelper.GetChildrenCount(root); j++)
@@ -32,6 +38,7 @@ public sealed partial class MainWindow
             options = options with { Position = new(editor.SelectionStart, editor.SelectionLength, ChildOf<ScrollViewer>(editor)?.VerticalOffset ?? 0) };
         options = options with { Speed = vm.Speed, Pause = pause, Profile = profile };
         db.PutTogether(("draft", vm.Draft), ("voice", vm.Voice), ("signature-draft", JsonSerializer.Serialize(options)));
+        if (draftIndicator != null) draftIndicator.Text = "Saved locally";
     }
     async Task<bool> ReplaceDraft(string title, string text, string? voice = null)
     {
@@ -75,9 +82,9 @@ public sealed partial class MainWindow
     void SpeechDesk()
     {
         var title = new TextBox { Text = options.Title, PlaceholderText = "Untitled script", MaxLength = 120,
-            FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new(0) };
+            FontSize = 19, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new(0) };
         AutomationProperties.SetName(title, "Script title");
-        title.TextChanged += (_,_) => { options = options with { Title = title.Text }; save.Stop(); save.Start(); };
+        title.TextChanged += (_,_) => { options = options with { Title = title.Text }; QueueDraft(); };
         var editor = new TextBox { Style = Design("ScriptBox"), Text = vm.Draft,
             PlaceholderText = "Write or paste a script here…", IsSpellCheckEnabled = false };
         composing = false;
@@ -97,6 +104,8 @@ public sealed partial class MainWindow
             });
         };
         var count = Label("",14,false,true);
+        draftIndicator = Label(vm.Draft.Length == 0 ? "New draft" : "Saved locally",13,false,true);
+        AutomationProperties.SetLiveSetting(draftIndicator,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var guidance = Label("",15,true);
         var details = Label("",14,false,true);
         var generate = Btn("Generate speech", () => Safe(() => Generate(editor.Text)), "\uE8BD", true);
@@ -104,10 +113,15 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(generate,"Generate speech (Ctrl + Enter)");
         var selection = Btn("Render selection", () => Safe(() => Generate(editor.SelectedText)));
         var batch = Btn("Render paragraphs", () => Safe(Batch));
-        var speed = new Slider { Header = "Speaking speed", Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
+        var speed = new Slider { Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
         var gap = new Slider { Header = "Sentence pause (ms)", Minimum = 0, Maximum = 2000, StepFrequency = 50, Value = pause };
-        speed.ValueChanged += (_,e) => vm.Speed = e.NewValue;
-        gap.ValueChanged += (_,e) => pause = (int)e.NewValue;
+        AutomationProperties.SetName(speed, "Speaking speed");
+        var factor = Accent($"{vm.Speed:0.00}x");
+        var reset = Quiet("", () => speed.Value = 1, "\uE777", "Reset speed to 1.00x");
+        var rate = Col(Columns(Label("Speaking speed",14,true),Row(factor,reset),GridLength.Auto),speed);
+        rate.Spacing = 0;
+        speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
+        gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; QueueDraft(); };
         var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
         var reference = Choice("Voice profile", ["Original voice", ..refs.Select(x=>x.Title)], Array.FindIndex(refs,x=>x.Id == profile)+1);
         var languages = new[] { "English (US)", "Bengali", "Mixed" };
@@ -131,9 +145,9 @@ public sealed partial class MainWindow
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
         ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
-        var inspector = Col(Label("Voice settings",19,true), Rule(),
+        var inspector = Col(Label("Voice settings",19,true),
             Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"), preview),
-            language, model, details, speed,
+            language, model, details, rate,
             Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
             new Expander { Header = "Advanced settings", HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(gap,reference,Row(selection,batch)) },
@@ -144,7 +158,10 @@ public sealed partial class MainWindow
         var tools = Row(Quiet("", () => { if (editor.CanUndo) editor.Undo(); }, "\uE7A7", "Undo (Ctrl + Z)"),
             Quiet("", () => { if (editor.CanRedo) editor.Redo(); }, "\uE7A6", "Redo (Ctrl + Y)"),
             Quiet("", () => { SaveDraft(); Say("Draft saved locally."); }, "\uE74E", "Save draft (Ctrl + S)"));
-        var panel = Card(Col(Columns(title,tools,GridLength.Auto),editor,setup, Rule(),Pair(count,generate)));
+        var panel = Card(Col(Columns(title,tools,GridLength.Auto),Rule(),editor,setup));
+        var footer = Columns(Row(count,draftIndicator),generate,GridLength.Auto,8);
+        footer.MaxWidth = Token("WritingWidth");
+        EditorDock.Children.Add(new Border {Style=Design("Dock"),Child=footer});
         var area = Columns(panel,right,new(314),24);
         var import = Quiet("Import text", () => Safe(async () =>
         {
@@ -153,6 +170,7 @@ public sealed partial class MainWindow
         }), "\uE8E5");
         var fresh = Btn("New script", () => Safe(() => ReplaceDraft("","")), "\uE710");
         Add(Pair(Heading("Text to speech"),Row(import,fresh)),drawer,area);
+        bool bengali = false;
         void Adapt()
         {
             var inline = SignatureSession.InspectorFits(Scroll.ViewportWidth - Body.Margin.Left - Body.Margin.Right, Root.ActualHeight);
@@ -161,7 +179,8 @@ public sealed partial class MainWindow
             drawer.Visibility = DisplayIf(!inline);
             area.ColumnDefinitions[1].Width = new(inline ? 314 : 0);
             area.ColumnSpacing = inline ? 24 : 0;
-            editor.Height = Math.Clamp(Scroll.ViewportHeight - (inline ? 352 : 403) - (setup.Visibility == Visibility.Visible ? 118 : 0), 150,720);
+            editor.Height = Math.Clamp(Scroll.ViewportHeight - (inline ? 278 : 335) - (setup.Visibility == Visibility.Visible ? 98 : 0), 116,860);
+
         }
         updateEditorLayout = Adapt;
         area.SizeChanged += (_,_) => { if (scriptBox == editor) Adapt(); };
@@ -169,21 +188,28 @@ public sealed partial class MainWindow
         {
             var state = Readiness(editor.Text);
             var detected = SignatureSession.Detect(editor.Text);
+            bool useBengali = detected is ScriptLanguage.Bengali or ScriptLanguage.Mixed;
+            if (bengali != useBengali)
+            {
+                bengali = useBengali;
+                editor.FontFamily = new FontFamily(bengali ? "Nirmala UI, Segoe UI Variable" : "Segoe UI Variable, Nirmala UI");
+                editor.FontSize = bengali ? 23 : 21;
+            }
             var voice = LocalVoice.Get(vm.Voice);
             bool missing = state is not (SpeechState.Empty or SpeechState.Ready or SpeechState.Working);
             generate.IsEnabled = state == SpeechState.Ready;
             selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
             batch.IsEnabled = generate.IsEnabled;
             preview.IsEnabled = active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
-            speed.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
-            count.Text = $"{editor.Text.Length:N0} characters" + (state == SpeechState.Ready ? "   ·   Ready" : "");
+            rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
+            count.Text = $"{editor.Text.Length:N0} characters" + (state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             details.Text = voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
             guidance.Text = state switch
             {
                 SpeechState.Offline => vm.Status,
-                SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => "Mixed script. Choose English + Bengali or select a matching section in Advanced settings.",
+                SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => "Bengali + English detected. Choose Mixed, or render a matching selection in Advanced settings.",
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Other => "This script needs a supported language. Your text is preserved.",
-                SpeechState.WrongLanguage => $"Choose a compatible {detected} voice. Your script will stay here.",
+                SpeechState.WrongLanguage => $"{detected} detected   ·   Selected voice is {voice?.Language}. Choose a matching voice.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",
                 SpeechState.MissingPack => profile != null && !Has("tone") ? "Your reference requires OpenVoice." : "The selected voice needs a local pack.",
                 SpeechState.Terms => "Review the noncommercial terms for MMS before generating.",
@@ -193,7 +219,7 @@ public sealed partial class MainWindow
             guidanceActions.Visibility = DisplayIf(missing);
             Adapt();
         }
-        editor.TextChanged += (_,_) => { vm.Draft = editor.Text; generationFailure = ""; save.Stop(); save.Start(); Update(); };
+        editor.TextChanged += (_,_) => { vm.Draft = editor.Text; generationFailure = ""; QueueDraft(); Update(); };
         editor.SelectionChanged += (_,_) => selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
         editor.PreviewKeyDown += (_,e) =>
         {
@@ -205,16 +231,16 @@ public sealed partial class MainWindow
             if (e.Key == VirtualKey.S) { SaveDraft(); Say("Draft saved locally."); }
             else if (generate.IsEnabled) Safe(() => Generate(editor.Text));
         };
-        language.SelectionChanged += (_,_) => { if (language.SelectedIndex < 0) return; options = options with { Language = (string)language.SelectedItem }; vm.Voice = ""; Bind(); Update(); };
+        language.SelectionChanged += (_,_) => { if (language.SelectedIndex < 0) return; options = options with { Language = (string)language.SelectedItem }; vm.Voice = ""; QueueDraft(); Bind(); Update(); };
         model.SelectionChanged += (_,_) =>
         {
             if (binding || model.SelectedIndex < 0) return;
-            vm.Voice = candidates[model.SelectedIndex].Id; Update();
+            vm.Voice = candidates[model.SelectedIndex].Id; QueueDraft(); Update();
         };
         reference.SelectionChanged += (_,_) =>
         {
             profile = reference.SelectedIndex <= 0 ? null : refs[reference.SelectedIndex - 1].Id;
-            Update();
+            QueueDraft(); Update();
         };
         refreshNarrator = Update;
         Update();

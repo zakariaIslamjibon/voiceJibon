@@ -21,3 +21,9 @@ See ai-engine/catalog.py for SHA-256 pins and revision paths in the source tree.
 * [Whisper](https://github.com/openai/whisper) by OpenAI, via [whisper.cpp Q5](https://huggingface.co/ggerganov/whisper.cpp), MIT. The tiny model makes mistakes.
 
 The SPDX [AGPL-3.0-only text](https://github.com/spdx/license-list-data/blob/main/text/AGPL-3.0-only.txt) is included for review alongside the [GNU original](https://www.gnu.org/licenses/agpl-3.0.html).
+
+## Offline Bangladesh division boundaries
+
+The desktop embeds Divisions.json derived from [geoBoundaries gbOpen Bangladesh ADM1](https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM1/), BGD-ADM1-32408957, representing 2015. Source credit to geoBoundaries and [Nafsadh on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bangladesh_divisions_english.svg). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See Runfola et al. (2020), [geoBoundaries](https://doi.org/10.1371/journal.pone.0231866).
+
+The [input GeoJSON](https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/BGD/ADM1/geoBoundaries-BGD-ADM1.geojson) has SHA-256 7cf6ca22a65661c583fd51d1d8f3f8df8067664cae1c19f4da64d8764bdcf382. Keep every polygon ring, transform longitude and latitude to x = (lon - 88) * 65 and y = (26.65 - lat) * 71 and round to two decimals. Display Chittagong, Rajshani and Barisal as Chattogram, Rajshahi and Barishal. The map is an overview for selecting a division. It shows no district boundaries, linguistic borders or claims of regional coverage.

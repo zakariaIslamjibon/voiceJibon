@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media;
 using Windows.Storage.Pickers;
 using NAudio.Wave;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using Microsoft.UI.Xaml.Shapes;
 namespace VoiceJibon;
@@ -16,7 +17,16 @@ public sealed partial class MainWindow
     AudioFileReader? reader;
     Media.ScanResult? analysis;
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(150) };
-    bool seeking;
+    bool seeking, muted, collapsedAudio;
+    Action? updateWave;
+    void PlayIcon(bool running)
+    {
+        if (play == null) return;
+        var label = running ? "Pause" : "Play";
+        ((FontIcon)play.Content).Glyph = running ? "\uE769" : "\uE768";
+        AutomationProperties.SetName(play,label);
+        ToolTipService.SetToolTip(play,label);
+    }
     Slider? scrub;
     Button? play;
     TextBlock? timer;
@@ -24,7 +34,7 @@ public sealed partial class MainWindow
     {
         session.Select(null); analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
-        output = null; reader = null; scrub = null; play = null;
+        output = null; reader = null; scrub = null; play = null; updateWave = null;
         Player.Children.Clear();
     }
     static string Time(double sec) => $"{(int)sec / 60:00}:{(int)sec % 60:00}";
@@ -34,7 +44,8 @@ public sealed partial class MainWindow
         seeking = true;
         scrub.Value = reader.CurrentTime.TotalSeconds;
         timer!.Text = Time(scrub.Value) + " / " + session.ExportContext?.Duration;
-        if (output?.PlaybackState != PlaybackState.Playing) { play!.Content = "Play"; clock.Stop(); }
+        if (output?.PlaybackState != PlaybackState.Playing) { PlayIcon(false); clock.Stop(); }
+        updateWave?.Invoke();
         seeking = false;
     }
     async Task Preview(Item i)
@@ -48,37 +59,120 @@ public sealed partial class MainWindow
         analysis = data;
         try { reader = new AudioFileReader(i.FileName); }
         catch { ClearPlayer(); throw; }
-        reader.Volume = (float)volume;
+        reader.Volume = muted ? 0 : (float)volume;
         play = Btn("Play", ToggleAudio, null, true);
-        var level = new Slider { Minimum = 0, Maximum = 1, StepFrequency = .01, Value = volume, Width = 86 };
+        play.Content = new FontIcon {FontSize=17};
+        play.Padding = new(13);
+        play.CornerRadius = new(24);
+        PlayIcon(false);
+        var level = new Slider { Minimum = 0, Maximum = 1, StepFrequency = .01, Value = volume, Width = 78 };
         AutomationProperties.SetName(level,"Playback volume");
-        ToolTipService.SetToolTip(level,"Volume");
-        level.ValueChanged += (_,e) => { volume = e.NewValue; if (reader != null) reader.Volume = (float)volume; };
-
-        timer = Label("", 14, false, true);
-        var strip = new Microsoft.UI.Xaml.Shapes.Path { Style = Design("Wave"), StrokeThickness = 1.6, Opacity = .7 };
-        var geo = new PathGeometry();
-        for (int j = 0; j < data.peaks.Length; j++)
+        ToolTipService.SetToolTip(level,"Playback volume");
+        Button mute = null!;
+        void Gain()
         {
-            var h = Math.Max(1, Math.Sqrt(data.peaks[j]) * 17);
-            var fig = new PathFigure { StartPoint = new(j * 4, 18 - h) };
-            fig.Segments.Add(new LineSegment { Point = new(j * 4, 18 + h) });
-            geo.Figures.Add(fig);
+            if (reader == null || current != i) return;
+            reader.Volume = muted ? 0 : (float)volume;
+            mute.Content = new FontIcon { Glyph = muted || volume == 0 ? "\uE74F" : "\uE995", FontSize=17 };
+            AutomationProperties.SetName(mute,muted ? "Unmute" : "Mute");
+            ToolTipService.SetToolTip(mute,muted ? "Unmute" : "Mute");
         }
-        strip.Data = geo;
+        mute = Quiet("", () => { muted = !muted; Gain(); }, "\uE995","Mute");
+        level.ValueChanged += (_,e) => { volume = e.NewValue; muted = false; Gain(); };
+        Gain();
+        timer = Label("", 13, false, true);
+        var strip = new Microsoft.UI.Xaml.Shapes.Path { Style = Design("Wave"), StrokeThickness = 2, Opacity = .36 };
+        PathGeometry Peaks()
+        {
+            var geo = new PathGeometry();
+            for (int j = 0; j < data.peaks.Length; j++)
+            {
+                var h = Math.Max(1, Math.Sqrt(data.peaks[j]) * 17);
+                var fig = new PathFigure { StartPoint = new(j * 4, 18 - h) };
+                fig.Segments.Add(new LineSegment { Point = new(j * 4, 18 + h) });
+                geo.Figures.Add(fig);
+            }
+            return geo;
+        }
+        strip.Data = Peaks();
         scrub = new Slider { Minimum = 0, Maximum = data.seconds, StepFrequency = .01, Margin = new(0, -10, 0, -6) };
         AutomationProperties.SetName(scrub, "Playback position in seconds");
         scrub.ValueChanged += (_, e) => { if (!seeking && reader != null) { reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
-        var chart = Col(new Viewbox { Height = 36, Stretch = Stretch.Fill, Child = strip }, scrub);
-        var title = Label(i.Title, 14, true); title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
-        var controls = Row(play, Quiet("", () => { output?.Stop(); reader.Position = 0; Sync(); }, "\uE71A", "Stop"),
-            timer, level, Quiet("Export", () => Safe(ExportSelected), "\uE896"),
-            Quiet("", ClearPlayer, "\uE711", "Close player"));
-        Player.Children.Add(new Border
+        var played = new Microsoft.UI.Xaml.Shapes.Path { Style=Design("Wave"), StrokeThickness=2, Data=Peaks() };
+        var clip = new RectangleGeometry();
+        var overlay = new Viewbox { Stretch=Stretch.Fill, Child=played, Clip=clip };
+        var wave = new Grid { Height=32, Children={ new Viewbox { Stretch=Stretch.Fill, Child=strip }, overlay } };
+        var marker = new Border {Width=2,HorizontalAlignment=HorizontalAlignment.Left,Style=Design("PositionMarker")};
+        wave.Children.Add(marker);
+        void Track()
         {
-            Padding = new(20,8,20,8), Style = Design("TopLine"), BorderThickness = new(0,1,0,0),
-            Child = Split(Col(title,chart),controls,490)
-        });
+            var left = Math.Max(0,wave.ActualWidth - 2) * scrub!.Value / Math.Max(.01,data.seconds);
+            clip.Rect = new(0,0,left,32);
+            marker.Margin = new(left,0,0,0);
+        }
+        updateWave = Track;
+        wave.SizeChanged += (_,_) => { if (current == i && scrub != null) Track(); };
+        wave.Tapped += (_,e) =>
+        {
+            if (scrub != null && wave.ActualWidth>0)
+                scrub.Value = Math.Clamp(e.GetPosition(wave).X/wave.ActualWidth,0,1)*data.seconds;
+        };
+        var chart = Col(wave,scrub);
+        chart.Spacing = 0;
+        var title = Label("Selected   ·   "+i.Title,15,true);
+        title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
+        ToolTipService.SetToolTip(title,i.Title);
+        var speaker = Label(LocalVoice.Get(i.Voice)?.Title ?? i.Kind,13,false,true);
+        var previous = Quiet("",()=>Safe(()=>Adjacent(-1)),"\uE892","Previous take");
+        var next = Quiet("",()=>Safe(()=>Adjacent(1)),"\uE893","Next take");
+        var speech = i.Kind is "speech" or "cloned speech";
+        previous.IsEnabled = speech && Narrations.Any(x=>x.Created<i.Created);
+        next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created);
+        async Task Adjacent(int direction)
+        {
+            var take = direction < 0 ? await Narrations.FirstOrDefaultAsync(x=>x.Created<i.Created) :
+                await Narrations.Where(x=>x.Created>i.Created).OrderBy(x=>x.Created).FirstOrDefaultAsync();
+            if (take != null && current == i) await Preview(take);
+        }
+        var stop = Quiet("", () => { output?.Stop(); if(reader != null) reader.Position = 0; Sync(); }, "\uE71A", "Stop");
+        var transport = Row(previous,play,stop,next);
+        var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
+        Button fold = null!;
+        void Fold()
+        {
+            chart.Visibility=DisplayIf(!collapsedAudio);
+            var label = collapsedAudio ? "Show waveform" : "Hide waveform";
+            fold.Content = new FontIcon {Glyph=collapsedAudio ? "\uE70E" : "\uE70D",FontSize=15};
+            AutomationProperties.SetName(fold,label); ToolTipService.SetToolTip(fold,label);
+        }
+        fold = Quiet("",()=> { collapsedAudio=!collapsedAudio; Fold(); },"\uE70D","Hide waveform");
+        Fold();
+        var tools = Row(mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player"));
+        var heading = Columns(title,Row(speaker,timer),GridLength.Auto);
+        var center = Col(heading,chart); center.Spacing=5;
+        var rack = new Grid { ColumnSpacing=12, RowSpacing=4, MaxWidth=Token("WritingWidth") };
+        rack.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        rack.ColumnDefinitions.Add(new());
+        rack.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        rack.RowDefinitions.Add(new(){Height=GridLength.Auto});
+        rack.RowDefinitions.Add(new(){Height=GridLength.Auto});
+        rack.Children.Add(transport); rack.Children.Add(center); rack.Children.Add(tools);
+        Grid.SetColumn(tools,2); Grid.SetColumn(center,1);
+        transport.VerticalAlignment=tools.VerticalAlignment=VerticalAlignment.Center;
+        rack.SizeChanged += (_,e) =>
+        {
+            bool small = e.NewSize.Width<920;
+            Grid.SetColumn(center,small?0:1); Grid.SetColumnSpan(center,small?3:1);
+            Grid.SetRow(tools,small?1:0); Grid.SetRow(transport,small?1:0);
+            level.Visibility = DisplayIf(e.NewSize.Width>=575);
+            speaker.Visibility = DisplayIf(e.NewSize.Width>=475);
+            if (small && Root.ActualHeight<520 && chart.Visibility==Visibility.Visible && !collapsedAudio)
+            {
+                // Keep transport and the writing surface reachable on short windows.
+                if (rack.Tag == null) { rack.Tag="compact"; collapsedAudio=true; Fold(); }
+            }
+        };
+        Player.Children.Add(new Border {Style=Design("Dock"), Child=rack});
         Sync();
     }
     void ToggleAudio()
@@ -93,7 +187,7 @@ public sealed partial class MainWindow
         else
         {
             if (reader.CurrentTime.TotalSeconds >= reader.TotalTime.TotalSeconds - .01) reader.Position = 0;
-            output.Play(); play.Content = "Pause"; clock.Start();
+            output.Play(); PlayIcon(true); clock.Start();
         }
     }
     async Task<string?> Pick(params string[] types)
@@ -119,15 +213,26 @@ public sealed partial class MainWindow
     {
         if (current is not { } item || session.ExportContext is not { } take) return;
         var format = Choice("Format", ["wav","mp3","flac","ogg"]);
-        var filename = Label(take.SuggestedName("wav"),15,true);
-        format.SelectionChanged += (_,_) => filename.Text = take.SuggestedName((string)format.SelectedItem);
-        var summary = Col(Label(take.Project,18,true),Label(take.Voice+"   /   "+take.Duration+"   /   "+item.Kind),
-            Label("Take "+take.Id,13,false,true),
-            new ScrollViewer { MaxHeight=120, Content=Label(take.Script,15) },format,filename);
-        if (!await Confirm("Export audio",summary,"Choose destination")) return;
+        var filename = new TextBox { Header="File name", MaxLength=100, Text=TakeContext.ExportStem(take.Project) };
+        var hint = Label("",14,false,true);
+        void UpdateFormat()
+        {
+            hint.Text = $"{filename.Text}.{format.SelectedItem}   ·   22,050 Hz mono\n" +
+                ((string)format.SelectedItem is "wav" or "flac" ? "Lossless" : "Standard encoder settings");
+        }
+        filename.TextChanged += (_,_) => UpdateFormat();
+        format.SelectionChanged += (_,_) => UpdateFormat();
+        UpdateFormat();
+        var summary = Col(Label(take.Project,19,true),Accent(take.Voice+"   /   "+take.Duration),
+            Columns(filename,format,new(102)),hint,
+            new Expander { Header="Source and technical details",Content=Col(
+                Label(take.Script,14),Label("Take "+take.Id,13,false,true)) },
+            Label("Choose the destination in the Windows save dialog.",14,false,true));
+        if (!await Confirm("Export audio",summary,"Export to…")) return;
         if (session.ExportContext != take) throw new IOException("The selected take changed. Review it before exporting.");
-        var target = await SaveAs(System.IO.Path.GetFileNameWithoutExtension(filename.Text), (string)format.SelectedItem);
+        var target = await SaveAs(TakeContext.ExportStem(filename.Text), (string)format.SelectedItem);
         if (target == null) return;
+        if (!System.IO.Path.GetExtension(target).Equals("."+format.SelectedItem,StringComparison.OrdinalIgnoreCase)) throw new IOException("Choose the selected file extension.");
         if (System.IO.Path.GetFullPath(target).StartsWith(App.Root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Choose a destination outside the application data folder.");
         if (session.ExportContext != take) throw new IOException("Select the take again before exporting.");
         await ProcessAudio(take.Source, target, generated: item.Kind is "speech" or "cloned speech" or "conversion" ? "yes" : null);

@@ -36,6 +36,54 @@ public sealed partial class MainWindow
         if (refs.Length == 0) Add(Label("Saved references will appear here.", 14, false, true));
         foreach (var i in refs) Add(Entry(i)); Training(refs);
     }
+    int inputDevice;
+    volatile bool recordingPaused;
+    Action<double,double>? recordingUpdate;
+    StackPanel RecordingDesk()
+    {
+        string[] devices;
+        try { devices=Enumerable.Range(0,WaveInEvent.DeviceCount).Select(i=>WaveInEvent.GetCapabilities(i).ProductName).ToArray(); }
+        catch { devices=[]; }
+        bool connected=devices.Length>0;
+        inputDevice=Math.Clamp(inputDevice,0,Math.Max(0,devices.Length-1));
+        var select=Choice("Microphone",connected?devices:["No microphone found"],inputDevice);
+        select.IsEnabled=connected && mic==null;
+        select.SelectionChanged+=(_,_)=>inputDevice=Math.Max(0,select.SelectedIndex);
+        var record=RecordButton(true);
+        record.IsEnabled=connected || mic!=null;
+        var pauseCapture=Btn(recordingPaused?"Resume":"Pause",()=>{ recordingPaused=!recordingPaused; });
+        pauseCapture.Click+=(_,_)=>pauseCapture.Content=recordingPaused?"Resume":"Pause";
+        pauseCapture.IsEnabled=mic!=null;
+        var elapsed=Accent("00:00",18);
+        var level=new ProgressBar {Maximum=1,Minimum=0,Height=8};
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(level,"Peak input level");
+        var feedback=Label(connected?"Start recording to check your input.":"Connect a microphone and reopen Recording, or import a reference.",14,false,true);
+        var trace=new StackPanel { Orientation=Orientation.Horizontal,Spacing=2,Height=48,HorizontalAlignment=HorizontalAlignment.Center };
+        for(int j=0;j<48;j++) trace.Children.Add(new Border {Style=Design("PositionMarker"),Width=3,Height=2,Opacity=.55,VerticalAlignment=VerticalAlignment.Center});
+        recordingUpdate=(seconds,peak)=>
+        {
+            bool live=mic!=null;
+            select.IsEnabled=connected&&!live;
+            pauseCapture.IsEnabled=live;
+            record.Content=live?"Stop recording":"Record";
+            if(!live) pauseCapture.Content="Pause";
+            elapsed.Text=Time(seconds);
+            level.Value=peak;
+            if(live&&!recordingPaused)
+            {
+                for(int j=1;j<trace.Children.Count;j++) ((Border)trace.Children[j-1]).Height=((Border)trace.Children[j]).Height;
+                ((Border)trace.Children[^1]).Height=2+44*peak;
+            }
+            feedback.Text=!live?"Recording stopped. Review your reference." : recordingPaused?"Paused" :
+                peak>=.98?"Near clipping. Lower the input level." : seconds<2?"Record at least two seconds of clear speech." :
+                peak<.01?"Very low input. Check your microphone.":"Recording on this device";
+        };
+        return Col(Label("Personal recording",19,true),select,
+            Card(Col(Columns(Label("Input level",14,true),elapsed,GridLength.Auto),trace,level,feedback)),
+            Row(record,pauseCapture,Quiet("Import",()=>Safe(()=>Import(true)),"\uE8E5","Import voice reference")),
+            Label("Recording rights",16,true),
+            Label("Use your voice or get explicit permission. Record in a quiet room. Review the level before saving locally.",14,false,true));
+    }
     Button RecordButton(bool reference)
     {
         Button b = null!;
@@ -45,13 +93,26 @@ public sealed partial class MainWindow
             if (reference && !await Consent()) return;
             if (WaveInEvent.DeviceCount == 0) throw new IOException("No microphone found. Connect one or import audio.");
             var path = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
-            var input = new WaveInEvent { WaveFormat = new WaveFormat(44100, 1) };
+            var input = new WaveInEvent { DeviceNumber = page=="Voice Lab" ? inputDevice : 0, WaveFormat = new WaveFormat(44100, 1) };
             var writer = new WaveFileWriter(path, input.WaveFormat);
             mic = input;
-            input.DataAvailable += (_, e) => writer.Write(e.Buffer, 0, e.BytesRecorded);
+            recordingPaused=false;
+            long bytes=0;
+            input.DataAvailable += (_, e) =>
+            {
+                if (recordingPaused) return;
+                writer.Write(e.Buffer,0,e.BytesRecorded);
+                bytes+=e.BytesRecorded;
+                if(recordingUpdate==null) return;
+                double peak=0;
+                for(int j=0;j+1<e.BytesRecorded;j+=2)
+                    peak=Math.Max(peak,Math.Abs(BitConverter.ToInt16(e.Buffer,j)/32768d));
+                double seconds=bytes/88200d;
+                DispatcherQueue.TryEnqueue(()=>{ if(mic==input) recordingUpdate?.Invoke(seconds,peak); });
+            };
             input.RecordingStopped += (_, e) => DispatcherQueue.TryEnqueue(() => Safe(async () =>
             {
-                writer.Dispose(); input.Dispose(); mic = null; b.Content = "Record"; Note.IsOpen = false;
+                writer.Dispose(); input.Dispose(); mic = null; recordingPaused=false; recordingUpdate?.Invoke(bytes/88200d,0); b.Content = "Record"; Note.IsOpen = false;
                 try
                 {
                     if (e.Exception != null) throw new IOException("Check microphone access and try recording again.");
@@ -59,7 +120,7 @@ public sealed partial class MainWindow
                 }
                 finally { File.Delete(path); }
             }));
-            try { input.StartRecording(); b.Content = "Stop recording"; Say("Microphone recording in progress. Stop from My voices or Tools."); }
+            try { input.StartRecording(); recordingUpdate?.Invoke(0,0); b.Content = "Stop recording"; Say("Recording locally. Stop from Recording, My voices or Tools."); }
             catch { mic = null; writer.Dispose(); input.Dispose(); File.Delete(path); throw new IOException("Check microphone access and retry."); }
         }), "\uE720");
         return b;
@@ -80,7 +141,7 @@ public sealed partial class MainWindow
             {
                 if (scan.seconds < 2 || scan.peaks.Max() < .01) throw new IOException("Record at least two seconds of clear speech.");
                 var name = new TextBox { Header = "Voice name", Text = item.Title };
-                if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("A quiet room and no clipping work best. Open the voice to preview it.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
+                if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("Cancel to discard this attempt and record again. Review the saved audio in My recordings.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
                 item.Title = name.Text.Trim();
             }
             db.Items.Add(item); db.SaveChanges(); keep = true;

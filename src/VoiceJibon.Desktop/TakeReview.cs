@@ -20,7 +20,7 @@ public sealed partial class MainWindow
         if (await Confirm("Generation history", rows, "Select take") && rows.SelectedIndex >= 0)
             await Preview(takes[rows.SelectedIndex]);
     }
-    string Describe(Item item) => $"{item.Title}   /   {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}   /   {item.Id[..8]}";
+    string Describe(Item item) => $"{item.Title}   /   {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}   /   {item.Created.ToLocalTime():HH:mm:ss}";
     async Task Compare()
     {
         var takes = await Narrations.Take(100).ToListAsync();
@@ -44,15 +44,20 @@ public sealed partial class MainWindow
         {
             var b = B();
             bool valid = current != null && (A().Id == current.Id || b?.Id == current.Id) && session.ExportContext != null;
-            selected.Text = valid ? $"Selected   ·   {current!.Id[..8]}   /   {session.ExportContext!.Duration}" : "Choose A or B to select a take.";
+            selected.Text = valid ? $"Selected   ·   {current!.Title}   /   {session.ExportContext!.Duration}" : "Choose A or B to select a take.";
             playB.IsEnabled = swap.IsEnabled = !loading && b != null;
             first.IsEnabled = other.IsEnabled = versions.IsEnabled = playA.IsEnabled = !loading;
             prefer.IsEnabled = export.IsEnabled = draft.IsEnabled = valid && !loading;
-            string Summary(Item i) => (LocalVoice.Get(i.Voice)?.Title ?? names(i.Voice)) + "   /   " + db.Get("take-"+i.Id,"Settings not recorded");
+            string Summary(Item i)
+            {
+                var voice = LocalVoice.Get(i.Voice);
+                var settings = db.Get("take-"+i.Id,"Settings not recorded").Split(" · Reference ")[0];
+                return $"{voice?.Title ?? names(i.Voice)} · {voice?.Model}   /   {settings}";
+            }
             detail.Text = b == null ? "No other take uses this exact script. Record another take or include different scripts." :
                 (SignatureSession.SameScript(A(),b) ? "Same script" : "Different scripts") +
                 "\nA   "+Summary(A())+"\nB   "+Summary(b)+
-                (SignatureSession.SameScript(A(),b) ? "" : "\nA   "+A().Script+"\nB   "+b.Script);
+                (SignatureSession.SameScript(A(),b) ? "\n"+A().Script : "\nA   "+A().Script+"\nB   "+b.Script);
         }
         async Task Listen(Item? clip,bool playNow)
         {
@@ -91,6 +96,6 @@ public sealed partial class MainWindow
         if (current is not { } item) return;
         if (after=="export") await ExportSelected();
         if (after=="draft") await OpenDraft(item);
-        if (after=="prefer") { db.Put("preferred-take",item.Id); Say("Preferred take saved. " + item.Id[..8]); }
+        if (after=="prefer") { db.Put("preferred-take",item.Id); Say("Preferred take saved. " + item.Title); }
     }
 }

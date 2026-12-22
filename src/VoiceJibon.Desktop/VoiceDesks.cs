@@ -8,7 +8,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     bool filterForScript, filterBengali, voiceGrid;
-    string division = "Dhaka", district = "All districts", variety = "";
+    string division = "Sylhet", district = "Sylhet", variety = "";
     int labStep;
     async Task Audition(string id)
     {
@@ -21,6 +21,34 @@ public sealed partial class MainWindow
         }
         await Preview(sample);
         if (current?.Id == sample.Id) ToggleAudio();
+    }
+    Border VoiceMark(LocalVoice voice)
+    {
+        var art = new Canvas {Width=32,Height=32, IsHitTestVisible=false};
+        int index=Array.IndexOf(LocalVoice.Catalog,voice);
+        for (int j=0;j<6;j++)
+        {
+            double y=5+Math.Abs(Math.Sin((index+2)*(j+1)*.58))*22;
+            var line=new Border { Style=Design("PositionMarker"), Width=3,Height=y,CornerRadius=new(2),Opacity=.45+.1*j };
+            Canvas.SetLeft(line,2+j*5); Canvas.SetTop(line,(32-y)/2);
+            art.Children.Add(line);
+        }
+        return new Border { Style=Design("Identity"), Child=art };
+    }
+    async Task VoiceDetail(LocalVoice voice)
+    {
+        var installed=voice.Installed(Has);
+        bool terms=voice.Id is "bn" or "auto" && !Noncommercial;
+        var use=installed && !terms;
+        var status=use ? "Installed on this device" : terms ? "Review the noncommercial terms" : "Voice pack required";
+        var info=Col(Columns(Col(Label(voice.Title,21,true),Accent(voice.Language+"   /   "+voice.Model)),VoiceMark(voice),GridLength.Auto),
+            Label(status,16,true),Label(voice.Accepts(SignatureSession.Detect(vm.Draft)) ?
+            "Matches the current script language." : "The draft needs a different language. You can still select this voice and edit the text."));
+        if (voice.Id is "swara" or "swara_m") info.Children.Add(Label(voice.Id=="swara" ? "Female voice" : "Male voice"));
+        info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
+        if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
+        if (!use) { Go("AI models"); return; }
+        vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
     }
     void VoiceBrowser()
     {
@@ -66,24 +94,34 @@ public sealed partial class MainWindow
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
                     v.Id is "bn" or "auto" && !Noncommercial ? "Review terms" :
                     compatible ? "Installed" : "Installed · Different script language";
-                var details = Col(Label(v.Title,18,true), Label(v.Language+"    /    "+v.Model+"    ·    "+state,14,false,true));
-                details.Spacing = 5;
+                var name = Label(v.Title,17,true);
+                var identity = Col(name,Label(v.Language+"   /   "+v.Model,14,false,true));
+                identity.Spacing = 3;
+                var details = Columns(VoiceMark(v),identity,new GridLength(1,GridUnitType.Star),14);
+                details.ColumnDefinitions[0].Width=GridLength.Auto;
+                var status = v.Id==vm.Voice ? "Selected   ·   "+state : state;
+                var badge = installed ? Accent(status,13) : Label(status,13,false,true);
+                var more = Quiet("",()=>Safe(()=>VoiceDetail(v)),"\uE946","Details for "+v.Title);
                 var audition = Quiet("", () => Safe(() => Audition(v.Id)), "\uE768", "Play latest saved sample for "+v.Title);
                 audition.IsEnabled = samples.Contains(v.Id);
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
                 var action = installed && state!="Review terms" ? use : Btn("Review packs", () => Go("AI models"));
                 AutomationProperties.SetName(action, action.Content + " for " + v.Title);
-                var buttons = Row(audition,star,action);
-                if (voiceGrid) grid.Children.Add(Card(Col(details,buttons)));
-                else { rows.Children.Add(Pair(details,buttons)); rows.Children.Add(Rule()); }
+                var buttons = Row(audition,star,more,action);
+                if (voiceGrid) grid.Children.Add(Card(Col(details,badge,buttons)));
+                else
+                {
+                    identity.Children.Add(badge);
+                    rows.Children.Add(Split(details,buttons,284)); rows.Children.Add(Rule());
+                }
             }
             if (grid.Children.Count > 0)
             {
                 int previous = 0;
                 void Arrange(double width)
                 {
-                    int columns = Math.Clamp((int)(width/340),1,3);
+                    int columns = Math.Clamp((int)(width/360),1,3);
                     if (columns == previous) return;
                     previous = columns;
                     grid.ColumnDefinitions.Clear();
@@ -111,53 +149,10 @@ public sealed partial class MainWindow
     }
     // Only reviewed regional releases belong here. A general language pack is not a regional release.
     static readonly RegionalVoice[] regionalCatalog = [];
-    void RegionDesk()
-    {
-        Add(Pair(Heading("Regional voices"), Quiet("Voice Lab", () => Go("Voice Lab"), "\uE9D9")),
-            Label("Bangladesh",21,true), Label("8 divisions    /    64 districts",15,false,true),Rule());
-        var div = Choice("Division", Workspaces.Divisions, Array.IndexOf(Workspaces.Divisions,division));
-        var place = Choice("District",[]);
-        void SetDistricts()
-        {
-            string[] places = ["All districts", ..Workspaces.Districts[division]];
-            place.ItemsSource = places;
-            place.SelectedIndex = Math.Max(0, Array.IndexOf(places,district));
-        }
-        SetDistricts();
-        var results = Col();
-        void Filter()
-        {
-            results.Children.Clear();
-            foreach (var entry in regionalCatalog.Where(v => v.Matches(division,district,variety)))
-            {
-                var available = entry.Available(Has);
-                results.Children.Add(Label(entry.Variety,17,true));
-                results.Children.Add(Label(available ? "Installed" : entry.InResearch ? "Research in progress" : "Model unavailable"));
-                if (!available) continue;
-                var id = entry.Narrator!;
-                results.Children.Add(Row(Btn("Preview", () => Safe(() => Audition(id))), Btn("Use voice", () =>
-                {
-                    vm.Voice = id; db.Put("voice",id); Go("Create speech");
-                })));
-            }
-            if (results.Children.Count == 0) results.Children.Add(Label("No validated regional voices yet.",17));
-        }
-        Filter();
-        div.SelectionChanged += (_,_) => { division = (string)div.SelectedItem; district = "All districts"; SetDistricts(); Filter(); };
-        place.SelectionChanged += (_,_) => { if (place.SelectedItem is string value) district = value; Filter(); };
-        var speech = new TextBox { Header = "Language variety", Text = variety, PlaceholderText = "Search across districts" };
-        speech.TextChanged += (_,_) => { variety = speech.Text; Filter(); };
-        var left = Col(div,place,speech,Label("A speech variety can span more than one district.",14,false,true));
-        var right = Col(Label("Available voices",19,true), results,
-            Label("Local Bengali voice packs are separate from regional voices.",15,false,true),
-            Quiet("Find Bengali voices", () => { filterBengali = true; Go("Voice library"); }, "\uE721"),
-            Quiet("Return to editor", () => Go("Create speech"), "\uE72B"));
-        Add(Split(left,right,388));
-    }
     void Lab()
     {
         Add(Pair(Heading("Voice Lab"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774")));
-        var steps = new[] { "Recording", "Datasets", "Training", "Evaluation", "Regional studies" };
+        var steps = new[] { "Recording", "My recordings", "Datasets", "Training", "Evaluation", "Model versions", "Regional studies" };
         var links = Row();
         for (int i=0;i<steps.Length;i++)
         {
@@ -173,22 +168,27 @@ public sealed partial class MainWindow
                 var prompt = new TextBox { Header = "Practice script", AcceptsReturn=true, TextWrapping=TextWrapping.Wrap,
                     MinHeight=158, FontSize=19, Text=practice, PlaceholderText="Write a line to read aloud." };
                 prompt.TextChanged += (_,_) => practice = prompt.Text;
-                var guidance = Col(Label("Before you record",19,true),Label("1    Confirm recording rights",16,true),
-                    Label("Use your own voice or get explicit permission. Recordings stay on this device.",15,false,true),
-                    Label("2    Prepare a quiet space",16,true), Label("Speak clearly without music. Check the recording before saving.",15,false,true),
-                    Label("3    Review your reference",16,true),Quiet("My voices", () => Go("My voices"), "\uE77B"));
-                Add(Split(Col(Label("Personal recording",20,true),prompt,
-                    Row(RecordButton(true),Btn("Import reference", () => Safe(() => Import(true)), "\uE8E5")),
-                    Label("A practice script is kept only for this session.",14,false,true)),guidance,346));
+                Add(Split(Col(Label("Script reader",19,true),prompt,
+                    Label("Your practice text stays in this session.",14,false,true)),RecordingDesk(),390));
                 break;
             case 1:
+                Add(Label("Saved references",20,true));
+                var items=db.Items.AsNoTracking().Where(x=>x.Kind=="reference").OrderByDescending(x=>x.Created).Take(30).ToList();
+                if (items.Count==0) Add(Label("No saved references yet. Record or import a voice you have permission to use.",16,false,true));
+                foreach (var item in items) Add(Pair(Label(item.Title,16,true),Btn("Listen",()=>Safe(async ()=>{
+                    await Preview(item); if(current==item) ToggleAudio();
+                }))));
+                Add(Btn("Manage all references",()=>Go("My voices")));
+                break;
+            case 2:
                 Add(Label("Dataset preparation",20,true),Label("Review recording rights and inspect noise before selecting references. Keep separate evaluation takes.",16),
                     Btn("Review personal recordings", () => Go("My voices")),
                     Label("Regional collection, automatic segmentation and dataset import are unavailable. Use Regional studies to plan annotations.",15,false,true));
                 break;
-            case 2:
             case 3:
-                Add(Label(labStep==2 ? "Personal voice adaptation" : "Evaluation and versions",20,true),
+            case 4:
+            case 5:
+                Add(Label(labStep==3 ? "Personal voice adaptation" : labStep==4 ? "Evaluation" : "Model versions",20,true),
                     Label("Review eligible reference takes, held-out quality checks, saved checkpoints and export in My voices. Regional training is unavailable.",16),
                     Btn("Review references", () => Go("My voices")),
                     new Expander { Header="Advanced details", Content=Label("Local adaptation is limited to the supported decoder. Listener evaluation and speaker similarity are unverified.") });
