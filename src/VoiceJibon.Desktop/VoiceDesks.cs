@@ -7,7 +7,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    bool filterForScript, filterBengali;
+    bool filterForScript, filterBengali, voiceGrid;
     string division = "Dhaka", district = "All districts", variety = "";
     int labStep;
     async Task Audition(string id)
@@ -33,7 +33,7 @@ public sealed partial class MainWindow
         var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali"], filterBengali ? 6 : filterForScript ? 1 : 0);
         filters.Header = null; AutomationProperties.SetName(filters,"Filter voices");
         filterBengali = filterForScript = false;
-        Add(Pair(query,filters,true), Rule());
+        Button layout = null!;
         var rows = Col();
         var recent = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").OrderByDescending(i=>i.Created)
             .Select(i=>i.Voice).Take(40).ToArray();
@@ -42,6 +42,11 @@ public sealed partial class MainWindow
         void RenderList()
         {
             rows.Children.Clear();
+            ((FontIcon)((StackPanel)layout.Content).Children[0]).Glyph = voiceGrid ? "\uE8FD" : "\uE80A";
+            var label = voiceGrid ? "Show list" : "Show grid";
+            AutomationProperties.SetName(layout,label);
+            ToolTipService.SetToolTip(layout,label);
+            var grid = new Grid { RowSpacing=16, ColumnSpacing=16 };
 
             foreach (var v in LocalVoice.Catalog.OrderBy(v => filters.SelectedIndex == 4 ? Array.IndexOf(recent,v.Id) : 0))
             {
@@ -67,12 +72,38 @@ public sealed partial class MainWindow
                 audition.IsEnabled = samples.Contains(v.Id);
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
-                rows.Children.Add(Pair(details,Row(audition,star, installed && state!="Review terms" ? use :
-                    Btn("Review packs", () => Go("AI models")))));
-                rows.Children.Add(Rule());
+                var action = installed && state!="Review terms" ? use : Btn("Review packs", () => Go("AI models"));
+                AutomationProperties.SetName(action, action.Content + " for " + v.Title);
+                var buttons = Row(audition,star,action);
+                if (voiceGrid) grid.Children.Add(Card(Col(details,buttons)));
+                else { rows.Children.Add(Pair(details,buttons)); rows.Children.Add(Rule()); }
+            }
+            if (grid.Children.Count > 0)
+            {
+                int previous = 0;
+                void Arrange(double width)
+                {
+                    int columns = Math.Clamp((int)(width/340),1,3);
+                    if (columns == previous) return;
+                    previous = columns;
+                    grid.ColumnDefinitions.Clear();
+                    grid.RowDefinitions.Clear();
+                    for (int j=0;j<columns;j++) grid.ColumnDefinitions.Add(new());
+                    for (int j=0;j<grid.Children.Count;j++)
+                    {
+                        if (j%columns == 0) grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
+                        Grid.SetRow((FrameworkElement)grid.Children[j],j/columns);
+                        Grid.SetColumn((FrameworkElement)grid.Children[j],j%columns);
+                    }
+                }
+                Arrange(rows.ActualWidth);
+                grid.SizeChanged += (_,e) => Arrange(e.NewSize.Width);
+                rows.Children.Add(grid);
             }
             if (rows.Children.Count == 0) rows.Children.Add(Label("No matching voices. Try another filter or review available packs.",16,false,true));
         }
+        layout = Quiet("", () => { voiceGrid = !voiceGrid; RenderList(); }, "\uE80A", "Change voice layout");
+        Add(Columns(Pair(query,filters,true),layout,GridLength.Auto), Rule());
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
         Add(rows, Label("Preview uses a saved take from this device. Personal references stay in My voices.",14,false,true));

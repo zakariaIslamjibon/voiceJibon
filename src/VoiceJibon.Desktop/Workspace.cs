@@ -51,7 +51,7 @@ public sealed partial class MainWindow
     }
     async Task<bool> Confirm(string title, object content, string action, string close = "Cancel")
     {
-        var dialog = new ContentDialog { Title = title, Content = content, PrimaryButtonText = action, CloseButtonText = close, XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme };
+        var dialog = new ContentDialog { Title = title, Content = content is string message ? Label(message) : content, PrimaryButtonText = action, CloseButtonText = close, XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme };
         return await ShowDialog(dialog) == ContentDialogResult.Primary;
     }
     async void Safe(Func<Task> run)

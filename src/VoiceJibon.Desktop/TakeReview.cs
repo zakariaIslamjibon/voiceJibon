@@ -20,7 +20,7 @@ public sealed partial class MainWindow
         if (await Confirm("Generation history", rows, "Select take") && rows.SelectedIndex >= 0)
             await Preview(takes[rows.SelectedIndex]);
     }
-    string Describe(Item item) => $"{item.Title}   /   {names(item.Voice)}   /   {item.Id[..8]}";
+    string Describe(Item item) => $"{item.Title}   /   {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}   /   {item.Id[..8]}";
     async Task Compare()
     {
         var takes = await Narrations.Take(100).ToListAsync();
@@ -48,7 +48,7 @@ public sealed partial class MainWindow
             playB.IsEnabled = swap.IsEnabled = !loading && b != null;
             first.IsEnabled = other.IsEnabled = versions.IsEnabled = playA.IsEnabled = !loading;
             prefer.IsEnabled = export.IsEnabled = draft.IsEnabled = valid && !loading;
-            string Summary(Item i) => names(i.Voice) + "   /   " + db.Get("take-"+i.Id,"Settings not recorded");
+            string Summary(Item i) => (LocalVoice.Get(i.Voice)?.Title ?? names(i.Voice)) + "   /   " + db.Get("take-"+i.Id,"Settings not recorded");
             detail.Text = b == null ? "No other take uses this exact script. Record another take or include different scripts." :
                 (SignatureSession.SameScript(A(),b) ? "Same script" : "Different scripts") +
                 "\nA   "+Summary(A())+"\nB   "+Summary(b)+

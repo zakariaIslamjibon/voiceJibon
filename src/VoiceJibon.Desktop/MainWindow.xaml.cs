@@ -28,7 +28,7 @@ public sealed partial class MainWindow : Window
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        var footer = DisplayIf(Root.ActualHeight > 445);
+        var footer = DisplayIf(Root.ActualHeight >= 620);
         if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
         updateEditorLayout?.Invoke();
     }
@@ -137,6 +137,7 @@ public sealed partial class MainWindow : Window
         session.Visit(name);
         page = name;
         refreshNarrator = null; updateEditorLayout = null;
+        composing = false; scriptBox = null; generateButton = null;
         Sidebar(); Body.Children.Clear(); Scroll.ChangeView(null, 0, null, true);
         BackButton.IsEnabled = session.CanBack;
         Body.MaxWidth = name is "Home" or "Create speech" or "Voice library" or "Regional voices" or "Voice Lab"
@@ -151,7 +152,7 @@ public sealed partial class MainWindow : Window
     partial void Render(string name);
     async void Find(object s, RoutedEventArgs e)
     {
-        if (!ready) return;
+        if (!ready || composing) return;
         var input = new TextBox { PlaceholderText = "Search tools and projects" };
         AutomationProperties.SetName(input, "Search tools and projects");
         var list = new ListView { MaxHeight = 300, IsItemClickEnabled = true };

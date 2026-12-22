@@ -85,6 +85,7 @@ public sealed partial class MainWindow
         {
             Root.RequestedTheme = ElementTheme.Light;
             Visit("Home"); await Capture("FirstVisit");
+            if (health != null && !health.Models.Any(m => m.Installed)) { Mark("No packs installed"); return; }
             Visit("Create speech"); await Capture("Empty");
             var edit = scriptBox!;
             edit.Text = "ভোরের আলোয় নদীটা শান্ত। সেতুর কাছে একটি ছোট নৌকা অপেক্ষা করছে।";
@@ -97,11 +98,18 @@ public sealed partial class MainWindow
             ChildOf<ScrollViewer>(edit)?.ChangeView(null,210,null,true);
             await Task.Delay(300);
             var text = edit.Text;
+            vm.Speed = 1.15; pause = 250;
             Visit("Voice library");
             var pos = options.Position;
             Visit("Create speech");
             await Task.Delay(500);
             Mark($"Draft equal {scriptBox!.Text==text}, cursor {pos.Start}/{scriptBox.SelectionStart}, selection {pos.Length}/{scriptBox.SelectionLength}, scroll {pos.Vertical}/{ChildOf<ScrollViewer>(scriptBox)?.VerticalOffset}");
+            using (var reopened = new Library())
+            {
+                var saved = DraftOptions.Load(reopened.Get("signature-draft"));
+                Mark($"Reopened database draft {reopened.Get("draft") == text}, settings {saved.Speed == 1.15 && saved.Pause == 250 && saved.Position == pos}, voice {reopened.Get("voice") == "en"}");
+            }
+            vm.Speed = 1; pause = 180;
             vm.Voice = "swara"; vm.Draft = "ভোরের আলোয় নদীটা শান্ত।";
             Visit("Create speech"); await Capture("MissingPack");
             if (health?.Models.FirstOrDefault(m => m.Id=="swara" && !m.Installed) is { } pack)
@@ -135,11 +143,18 @@ public sealed partial class MainWindow
                 var copy = Path.Combine(folder,"export-check.wav");
                 await ProcessAudio(session.ExportContext.Source,copy,generated:"yes");
                 Mark($"Selected export duration {Media.Scan(copy).seconds:F4} s");
+                AppWindow.Resize(new(750,660)); await Task.Delay(500);
+                await Capture("CompactPlayer");
+                await Modal("CompactCompare",Compare);
+                AppWindow.Resize(new(1440,900)); await Task.Delay(500);
                 await Preview(a);
                 ClearPlayer();
             }
             Visit("Home"); await Capture("Home");
             Visit("Voice library"); await Capture("Library");
+            voiceGrid = true;
+            Visit("Voice library"); await Capture("VoiceGrid");
+            voiceGrid = false;
             Visit("Regional voices"); await Capture("Regional");
             Visit("Voice Lab"); await Capture("Lab");
             Visit("Create speech");
@@ -150,6 +165,12 @@ public sealed partial class MainWindow
             Root.RequestedTheme = ElementTheme.Dark;
             Visit("Create speech"); await Capture("DarkSpeech");
             Visit("Home"); await Capture("DarkHome");
+            Visit("Regional voices"); await Capture("DarkRegion");
+            if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter size)
+            {
+                size.PreferredMaximumWidth = 4096;
+                size.PreferredMaximumHeight = 2400;
+            }
             Root.RequestedTheme = ElementTheme.Default;
             foreach (var (width,height) in new[] { (1280,720),(1366,768),(1600,900),(1920,1080),(2560,1440),(3840,2160),(750,660),(640,460) })
             {

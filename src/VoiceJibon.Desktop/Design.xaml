@@ -34,6 +34,7 @@
 <SolidColorBrush x:Key="SelectedInk" Color="{ThemeResource SystemColorHighlightTextColor}"/>
 </ResourceDictionary>
 </ResourceDictionary.ThemeDictionaries>
+<FontFamily x:Key="InterfaceFont">Segoe UI Variable, Segoe UI, Nirmala UI</FontFamily>
 <x:Double x:Key="NavBreakpoint">1150</x:Double>
 <x:Double x:Key="RailWidth">218</x:Double>
 <x:Double x:Key="RailCompact">68</x:Double>
@@ -90,15 +91,14 @@
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="CornerRadius" Value="6"/>
 </Style>
-<Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
-<Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
+<Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
+<Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
 <Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource Destination}"><Setter Property="Foreground" Value="{ThemeResource SelectedInk}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="{ThemeResource Active}"/></Style>
 <Style TargetType="Path" x:Key="Wave"><Setter Property="Stroke" Value="{ThemeResource AccentInk}"/></Style>
 <Style TargetType="Border" x:Key="TopLine"><Setter Property="BorderBrush" Value="{ThemeResource Line}"/></Style>
 <Style TargetType="Button" x:Key="Action" BasedOn="{StaticResource DefaultButtonStyle}">
 <Setter Property="Background" Value="{ThemeResource Ink}"/><Setter Property="Foreground" Value="{ThemeResource Paper}"/><Setter Property="Padding" Value="19,11"/><Setter Property="CornerRadius" Value="8"/><Setter Property="FontWeight" Value="SemiBold"/>
 </Style>
-<FontFamily x:Key="InterfaceFont">Segoe UI Variable, Segoe UI, Nirmala UI</FontFamily>
 <x:Double x:Key="SpaceSmall">8</x:Double>
 <x:Double x:Key="SpaceLarge">24</x:Double>
 <Style TargetType="TextBox" x:Key="ScriptBox">
