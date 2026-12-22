@@ -1,17 +1,17 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Only 01, 04, 05, 11 and 12 are full pilot destinations. Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Phase 4A covers 01, 04, 05, 06, 11, 12, 36, 37, 38 and 44. See [V5 validation](WINDOWS_VALIDATION.md). Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
 
-Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
+Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 and V5. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
 
 | ID | Signature view | Native scope | Evidence | Boundary |
 |---|---|---|---|---|
 | 01 | Home | Native UI implemented | Tested | Draft, no packs and bounded Home |
 | 02 | All tools | Designed | Planned | Existing directory |
 | 03 | Quickstarts | Designed | Planned | Existing starter briefs |
-| 04 | Text to speech | Native UI implemented | Connected to backend | Local Piper, three renders and WAV |
+| 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, real cancellation |
 | 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details and local catalog |
-| 06 | My voices | Designed | Planned | Existing local references |
+| 06 | My voices | Native UI implemented | Tested | Empty library and controls. Live references untested |
 | 07 | Instant voice cloning | Designed | Planned | Existing reference workflow only |
 | 08 | Professional voice cloning | Designed | Planned | Limited decoder adaptation only |
 | 09 | Voice design | Designed | Planned | Existing brief |
@@ -41,15 +41,15 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 33 | Projects | Designed | Planned | Existing project list |
 | 34 | Asset library | Designed | Planned | Local files only |
 | 35 | Templates | Designed | Planned | Existing Quickstarts |
-| 36 | Generation history | Native UI implemented | Tested | Recent takes dialog only |
-| 37 | AI model manager | Designed | Planned | Existing tools plus pack review |
-| 38 | Background tasks | Native UI implemented | Planned | Active task access only |
+| 36 | Generation history | Native UI implemented | Tested | Bengali search, selection and Windows Save As |
+| 37 | AI model manager | Native UI implemented | Tested | Pack state, filters and dismissed review dialogs |
+| 38 | Background tasks | Native UI implemented | Tested | Live operation, cancellation and failure |
 | 39 | Developer API | Designed | Planned | Existing loopback interface |
 | 40 | Integrations | Designed | Planned | Existing integration summary |
 | 41 | Workspace management | Native UI implemented | Planned | Local workspace menu only |
 | 42 | Usage analytics | Designed | Planned | No analytics added |
 | 43 | Settings | Designed | Planned | Existing preferences |
-| 44 | First-run setup | Native UI implemented | Tested | First visit and pack guidance only |
+| 44 | First-run setup | Native UI implemented | Tested | Fresh profiles with and without packs |
 | 45 | About voiceJibon | Designed | Planned | Existing credits and Help |
 | 46 | Empty editor | Native UI implemented | Tested | Empty native script editor |
 | 47 | Bengali script | Native UI implemented | Tested | Bengali text and compatibility hint |

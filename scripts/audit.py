@@ -160,7 +160,13 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
-            "08.05": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests.",
+            "08.05": "Tiny Swara F and M rendered locally in V5. No listener rating or regional claim. See WINDOWS_VALIDATION.md.",
+            "08.33": "V5 local take search, date and voice filters, selected export and restore. Destructive deletion remains untested.",
+            "08.37": "V5 Windows picker completed for two Bengali takes. Exact PCM in both cases. Other Windows environments untested.",
+            "08.38": "V5 selected MP3 decoded to 68414 frames. Automated render only. No listening assessment.",
+            "08.39": "V5 selected FLAC decoded to matching PCM. Native picker exercised with WAV only.",
+            "08.40": "V5 selected OGG decoded to 68414 frames. Automated render only. No listening assessment.",
+            "25.22": "Local generation history, search and export exercised in V5. No shared library.",
             "08.09": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",

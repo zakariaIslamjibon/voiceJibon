@@ -21,3 +21,7 @@ Publish original source under AGPL-3.0-only. Use a clean archive tied to a known
 Keep executable packages local until all redistribution terms, native runtime notices and corresponding sources for copyleft components are addressed. Verify clean installation on a separate system, repair, upgrade, rollback, user data retention and uninstall. Configure a trusted Windows certificate and validate timestamped signatures before enabling automated installation. The current release check displays metadata only.
 
 The Windows workflow tests source on push and pull request. Run it manually for package checks. Only evidence files are uploaded by that job. For future reviewed preview tags at main, use the source workflow to create a draft with provenance where supported. Check the tag, CI, evidence and release notes before publishing. No workflow is authorized to upload models or third-party runtime binaries.
+
+## Phase 4A follow-up
+
+The V5 dependency review supersedes the earlier Python advisory snapshot. See [the open Pillow finding](KNOWN_LIMITATIONS.md) and [validation scope](WINDOWS_VALIDATION.md). No dependency, license or distribution change is included.

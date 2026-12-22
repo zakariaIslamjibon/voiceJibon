@@ -12,7 +12,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.02 | Speech | [Expressive speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.03 | Speech | [Emotional speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.04 | Speech | [Multilingual speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests. | C |
+| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Tiny Swara F and M rendered locally in V5. No listener rating or regional claim. See WINDOWS_VALIDATION.md. | C |
 | VJ-08.06 | Speech | [English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real | C |
 | VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.08 | Speech | [Context-aware speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
@@ -40,14 +40,14 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 local take search, date and voice filters, selected export and restore. Destructive deletion remains untested. | C |
 | VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg | C |
 | VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score. | C |
-| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 Windows picker completed for two Bengali takes. Exact PCM in both cases. Other Windows environments untested. | C |
+| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 selected MP3 decoded to 68414 frames. Automated render only. No listening assessment. | C |
+| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 selected FLAC decoded to matching PCM. Native picker exercised with WAV only. | C |
+| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 selected OGG decoded to 68414 frames. Automated render only. No listening assessment. | C |
 | VJ-08.41 | Speech | [Additional appropriate formats](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-09.01 | Voices | [Instant Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | X |
 | VJ-09.02 | Voices | [Professional Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | D |
@@ -441,7 +441,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
+| VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, search and export exercised in V5. No shared library. | T |
 | VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | A |
 | VJ-25.25 | Library | [Project archiving](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |

@@ -16,10 +16,12 @@ Run `dotnet build VoiceJibon.sln -c Release --no-restore` and `dotnet test tests
 
 The owner approved V4 and authorized five additions only. Keep the branch codex/signature-native-pilot. Use git log -1 --oneline for the latest checkpoint.
 
-The five V4 refinements and five Phase 4A additions are implemented. Final native runs .local/v5r4 and v5r3 include missing pack, 30 history resize probes, a real cancelled request and Bengali recovery. An interactive Tiny Swara M take exported via Windows Save As matched all 94257 frames and the draft and voice returned after a restart. Release build 0 warnings or errors, 69 desktop passes (one skipped), 24 isolated engine and seven development passes.
+Application commits 576eeec and 3f9ab62 deliver the five refinements and five additions. Release built clean. Desktop passed 69 and skipped the live feed. Isolated engine passed 24 with six skips and two deselections. Seven development tests passed. Local Tiny Swara rendered after a live cancellation. Windows Save As matched 68414 and 94257 selected frames in separate Bengali runs. Restart restored draft and voice. See docs/WINDOWS_VALIDATION.md and docs/KNOWN_LIMITATIONS.md.
+
+Keep the 26-page output/pdf/voiceJibon-native-ui-review-v5.pdf (SHA-256 aa371a56162671860c3d9e6acde20e402eeee63fafa3b3fd00fea64e5cb269bb), 41 originals under output/screenshots/native-v5 and evidence under output/reports/native-v5. Preserve the V3 and V4 files.
 
 ## Exact next action
 
-Finish owner PDF, roadmap and verification notes using output/screenshots/native-v5 and output/reports/native-v5. Audit and synchronize only the existing feature branch.
+Wait for the V5 owner decision. See docs/NEXT_STEPS.md. Reuse the existing evidence. Verify the branch tip before any requested revisions and rerun only affected checks. The 35 remaining workspaces are proposals.
 
 Keep all generated audio, screenshots, local profiles and PDFs outside version control. Do not train, start a wider migration, release or merge.

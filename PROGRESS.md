@@ -1,6 +1,10 @@
 # Milestone log
 
-## Phase 3.5 · awaiting visual approval
+## Phase 4A · V5 owner review
+
+V4 approved. Commits 576eeec and 3f9ab62 refine five workspaces and add five. [Windows validation](docs/WINDOWS_VALIDATION.md) covers live Bengali synthesis, cancellation and two selected WAV saves. The 26-page local review uses 41 available V5 originals and selected V4 comparisons. See [recovery](SESSION_RESUME.md) and [remaining limits](docs/KNOWN_LIMITATIONS.md).
+
+## Phase 3.5 · V4 review archive
 
 Signature V4 retains the five native destinations. The local 81-page review includes 49 application captures and eight labeled design examples. The workflow ledger still records 489 requirements and seven scoped verifications. See [validation](docs/VALIDATION_REPORT.md) and [recovery](SESSION_RESUME.md). Pause here for the owner.
 

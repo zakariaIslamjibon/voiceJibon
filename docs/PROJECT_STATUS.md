@@ -1,6 +1,8 @@
 # Native pilot status
 
-The owner approved Signature for the Windows shell and five workspaces. Phase 3.5 is at owner review. V3 remains the accepted foundation. The V4 design still needs approval. The legacy baseline remains available at 07fab37. No public release or merge is part of the pilot.
+The owner approved the V4 Signature foundation. [Phase 4A](PHASE_4A_PROGRESS.md) is ready for V5 review with five refined and five additional native destinations. Both Tiny Swara voices rendered Bengali locally and two selected WAV exports matched their sources. See [Windows validation](WINDOWS_VALIDATION.md), [limitations](KNOWN_LIMITATIONS.md) and [owner decision](NEXT_STEPS.md). The 489 workflow requirements retain their original acceptance boundaries.
+
+## Archived V4 review
 
 | Destination | Working scope | Boundary |
 |---|---|---|

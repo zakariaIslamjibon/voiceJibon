@@ -1,5 +1,5 @@
-# Owner decision required
+# Phase 4A owner review
 
-Present the local 81-page V4 native review and [validation](VALIDATION_REPORT.md). Ask for approval of the five Windows destinations or page-specific revisions. Preserve the 55-page V3 review, the previous 96-page reference and all project data. Do not repeat the audit or regenerate evidence for an unchanged revision.
+Review the local 26-page output/pdf/voiceJibon-native-ui-review-v5.pdf alongside [Windows evidence](WINDOWS_VALIDATION.md) and [limitations](KNOWN_LIMITATIONS.md). Give page-specific revisions or approve the ten destinations. Retain V3 and the approved V4 baseline.
 
-If revisions are requested, limit edits to them and repeat affected tests. Keep the open accessibility, display, dependency and manual interaction findings visible. Do not merge, release, expand workspaces, train models or resume deferred functionality without explicit authorization.
+Resolve the input, accessibility and hardware validation gaps when an appropriate setup is available. The [next proposed batch](WORKSPACE_MIGRATION_PLAN.md) is All tools, Quickstarts, Projects, Asset library and Templates. Wait for separate authorization before implementing it. Do not start training, expand the engine, publish or merge.

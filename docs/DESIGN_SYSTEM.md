@@ -28,3 +28,9 @@ Public [speech workflow documentation](https://elevenlabs.io/docs/eleven-creativ
 ## Voice Lab boundaries
 
 The recording workspace exposes a device selector, local consent, peak trace, clipping warnings, elapsed recorded time, pause and stop. Cancel the save prompt to discard an attempt and record again. My recordings provides playback through the shared player. Keep user recordings private. Review-only examples show missing hardware, permission, noise, clipping, insufficient audio, interrupted or active training and held-out evaluation. The examples are read-only and excluded from normal builds. Never report a noise classifier, training session or evaluation result from these views.
+
+## Approved V4 foundation and Phase 4A
+
+Reuse the neutral surfaces, high-contrast primary action, restrained teal selection, native typography and collapsible shell for all ten destinations. Use one shared player and the same elapsed and duration clock. Preserve a selected audio source independently of subsequent edits. Return focus to the invoking control after dismissal. Allow rows to wrap or scroll vertically in narrow windows. Show status in words as well as color.
+
+Public [voice library guidance](https://elevenlabs.io/docs/eleven-creative/voices/voice-library) and the speech workflow above informed filter and retrieval goals. Signature uses local availability, explicit pack terms, a separate history view and one Windows export path. Compare [V5 evidence](WINDOWS_VALIDATION.md) with the V4 measurements.
