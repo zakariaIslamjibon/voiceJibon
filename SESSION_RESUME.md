@@ -1,12 +1,12 @@
 # Windows pilot recovery
 
-Branch `codex/signature-native-pilot` on origin. Latest application commit `d2dbe35`. This documentation checkpoint follows it. Read `git log -1 --oneline` and compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/codex/signature-native-pilot` before further changes. Never force-push. V3 code a4fe7b0 and recovery 6f081e3 remain in history.
+Branch `codex/signature-native-pilot` on origin. Latest application commit `d2dbe35`. V4 validation and recovery documentation is recorded at c2f1dc4. Read `git log -1 --oneline` and compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/codex/signature-native-pilot` before further changes. Never force-push. V3 code a4fe7b0 and recovery 6f081e3 remain in history.
 
 ## Phase 3.5 · owner review
 
 Recovered the partial work without replacing V3. 8439ebb covers the five workspace refinements and the offline map. fde8749 covers compact controls, dialog and player checks, startup and native evidence. d2dbe35 covers eight labeled lab examples and themed progress. Release built clean. Desktop passed 62 and skipped the live feed. The isolated engine passed 24 with six skips and two deselections. Seven development checks passed. Separate local Piper tests verified selected short WAV samples, seek, muted playback, cold draft restoration and picker dismissal.
 
-Reuse output/pdf/voiceJibon-native-ui-review-v4.pdf (81 pages, SHA-256 535d834860484b47f3cf12976c3374bbc23371b063cd2050e4ffecf4c5790dd0), output/screenshots/native-v4 and output/reports/native-v4. Preserve the 55-page V3 report. The local authoring source is .local/concepts/reportV4.py. Do not publish local evidence, profile data or model files.
+Reuse output/pdf/voiceJibon-native-ui-review-v4.pdf (81 pages, SHA-256 5f68c6fc6e27ade023522168b9ee12fc7bfee37abdc5e097057345b6ad427d8c), output/screenshots/native-v4 and output/reports/native-v4. Preserve the 55-page V3 report. The local authoring source is .local/concepts/reportV4.py. Do not publish local evidence, profile data or model files.
 
 ## Checks
 
