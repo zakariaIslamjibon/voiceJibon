@@ -1,4 +1,9 @@
-# Signature review
+# Signature native review
+
+Stop at [owner review](NEXT_STEPS.md). The following handoffs are historical.
+
+## Archived Signature proposal
+
 
 Await explicit owner review of [Direction D](design/SIGNATURE_REVIEW.md). If revisions are requested, edit only the review materials. Keep previous assets. On this machine the ignored .local/concepts directory contains signature.cjs, shape.py, peaks.json, qa.py, packageD.py and verifyD.py. The two output directories are local and excluded from Git. Check [hashes](design/SIGNATURE_CHECKSUMS.md) before reusing them. A fresh clone lacks the private authoring tools.
 

@@ -65,7 +65,7 @@
       "goal": "Design only. Exercise Caption review with keyboard and Narrator, high contrast, larger text and multiple cues. Review focus, labels, resizing and recovery. Keep new functional work behind owner approval.",
       "after": ["checkpoint-history"],
       "state": "blocked",
-      "reason": "Await explicit owner approval of Direction D in docs/design/SIGNATURE_REVIEW.md before any native work."
+      "reason": "The five-workspace pilot is ready for review. Caption validation remains outside its scope. Await owner approval per docs/NEXT_STEPS.md."
     },
     {
       "id": "bn-caption-export",
@@ -73,7 +73,7 @@
       "goal": "Verify corrected Bengali and mixed captions through SRT and WebVTT export. Preserve text and cue timing across multiline edits and handle empty cues and failed writes safely.",
       "after": ["checkpoint-history"],
       "state": "blocked",
-      "reason": "Deferred by the design-only scope. Resume functional export changes after owner approval."
+      "reason": "Deferred by the native pilot scope. Resume functional export changes after owner approval."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Workflow coverage
 
-2026-12-21
+2026-12-22
 
 489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 180 partial and 280 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 

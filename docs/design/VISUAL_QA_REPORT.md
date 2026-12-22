@@ -1,5 +1,7 @@
 # Signature visual QA · round 02
 
+The [native pilot report](../VALIDATION_REPORT.md) supersedes this archived concept review for application evidence.
+
 **Design evidence only.** The local [review](SIGNATURE_REVIEW.md) contains 90 proposal views and 96 pages. There is no new native screenshot, product approval, usability score, release or inference claim. [SHA-256 manifest](SIGNATURE_CHECKSUMS.md) · [view inventory](SCREEN_INVENTORY.md)
 
 | Check | Result | Limit |

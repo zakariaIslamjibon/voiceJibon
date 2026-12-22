@@ -1,4 +1,9 @@
-# Direction D · Signature awaiting visual approval
+# Signature native pilot · owner review
+
+See [current status](PROJECT_STATUS.md) and [the decision](NEXT_STEPS.md). The following sections preserve prior checkpoints.
+
+## Archived direction review
+
 
 The local [review package](design/SIGNATURE_REVIEW.md) includes 45 core workspaces and 45 additional concept states. The [inventory](design/SCREEN_INVENTORY.md) maps the 96-page PDF and individual PNGs. See [verification](design/VISUAL_QA_REPORT.md) and [next decision](NEXT_TASK.md). No production XAML, application code, dependencies, backend, training or project data changed.
 

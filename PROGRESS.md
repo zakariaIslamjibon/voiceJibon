@@ -1,5 +1,9 @@
 # Milestone log
 
+## Native pilot · owner review
+
+Final application checkpoint a4fe7b0. See [validation](docs/VALIDATION_REPORT.md), [the 90-view matrix](docs/FEATURE_MATRIX.md) and [owner decision](docs/NEXT_STEPS.md). The 55-page local native review uses 38 application captures. The workflow ledger still has seven scoped verifications. No release or merge.
+
 ## Signature native pilot · recovery checkpoint
 
 Direction D approved for the five native workspaces and shell only. Work continues on codex/signature-native-pilot from 44d4108. The fourth isolated preview completed 33 captures including readable compare, history and export dialogs. Script, caret, selection and scroll survived a library visit. The short render and its exported WAV both measured 1.84 s. Five dialog dismissals preserved route, focus and take. Desktop tests passed 56 with one skip. Isolated engine tests passed 24 with six skips and two filtered, excluding speaker training. Seven development tests passed. Keep the native review, display limits and owner approval separate from product readiness.

@@ -2,8 +2,9 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
-| Native redesign | The owner declined 07fab37 visually and did not approve A, B or C. Review docs/design/SIGNATURE_REVIEW.md. Limit changes to requested concept revisions. | Explicit owner approval of Direction D or a requested revision. |
-| Final design acceptance | Only the rejected baseline has native captures at scale 1.0. Narrator, contrast, multiple monitors and additional DPI settings need suitable sessions. | Implement the approved design, complete docs/design/VISUAL_QA_REPORT.md and obtain final owner acceptance. |
+| Further UI rollout | Direction D pilot implemented. Review docs/VALIDATION_REPORT.md and the local v3 PDF. | Explicit owner decision. |
+| Windows validation | High contrast, Narrator, live IME, larger text, 125 to 200 percent scaling and QHD or 4K hardware remain open. | Suitable interactive test sessions. |
+| Distribution review | Base audit flagged Pillow 13.0.0 under CVE-2026-137940. | Reassess exposure and supported remedies before distribution. |
 | New functional and engine work | Current owner direction limits work to design and preservation of existing behavior. | Explicit design approval after review. |
 | Nested CLI tool execution on this desktop | A detached turn returned VJ_BLOCKED. The shell reported "registered Core process has no package identity". The same error occurred with a direct Codex sandbox probe. Continue in the authorized desktop session. | Retry CLI work only when the normal sandbox probe succeeds. Do not override its policy or package identity. |
 | Human Bengali accuracy and voice similarity | Synthetic tests only. Keep recording, cloning and dataset use opt-in. Improve normalization, segmentation and validation independently. | A corpus with documented rights and independent listeners is available. |

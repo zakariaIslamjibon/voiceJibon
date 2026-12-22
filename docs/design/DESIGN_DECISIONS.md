@@ -1,5 +1,9 @@
 # Design decisions
 
+## Native pilot
+
+The owner approved D for five destinations only. Preserve one take context, separate regional availability from geography, and restore the originating control on dialog dismissal. See [the decision gate](../NEXT_STEPS.md). Prior rounds are historical.
+
 ## Round 02 · voiceJibon Signature
 
 The owner declined A, B and C as final production directions. The independent fourth design uses neutral surfaces, a monochrome action hierarchy, a single active player, dedicated Bangladesh navigation and separate Voice Lab eligibility. Keep discovery, precision editing and long-form reading within the same shell. The target remains Windows WinUI 3. Only visual design work is authorized.

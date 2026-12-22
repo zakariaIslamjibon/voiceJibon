@@ -1,6 +1,6 @@
 # voiceJibon Signature · Windows review 02
 
-**Awaiting visual approval.** Round 01 proposals A, B and C remain archived at 8be3796. The owner declined all three as production directions. The native baseline remains 07fab37. Nothing in this review implements a desktop control or expands functional acceptance.
+**Approved as the foundation of the [native pilot](../PROJECT_STATUS.md).** Round 01 proposals A, B and C remain archived at 8be3796. The owner declined all three as production directions. The native baseline remains 07fab37. Nothing in this review implements a desktop control or expands functional acceptance.
 
 ## Local deliverables
 

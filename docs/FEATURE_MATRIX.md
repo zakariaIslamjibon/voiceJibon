@@ -1,0 +1,98 @@
+# Signature implementation matrix
+
+See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Only 01, 04, 05, 11 and 12 are full pilot destinations. Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
+
+Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and WAV duration. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
+
+| ID | Signature view | Native scope | Evidence | Boundary |
+|---|---|---|---|---|
+| 01 | Home | Native UI implemented | Tested | Draft, recent files and first visit |
+| 02 | All tools | Designed | Planned | Existing directory |
+| 03 | Quickstarts | Designed | Planned | Existing starter briefs |
+| 04 | Text to speech | Native UI implemented | Connected to backend | Local Piper, three renders and WAV |
+| 05 | Voice library | Native UI implemented | Connected to backend | Catalog, pack status and saved previews |
+| 06 | My voices | Designed | Planned | Existing local references |
+| 07 | Instant voice cloning | Designed | Planned | Existing reference workflow only |
+| 08 | Professional voice cloning | Designed | Planned | Limited decoder adaptation only |
+| 09 | Voice design | Designed | Planned | Existing brief |
+| 10 | Voice remixing | Designed | Planned | No new model |
+| 11 | Regional voices | Native UI implemented | Tested | Geography only. No released voice |
+| 12 | Voice Lab | Native UI implemented | Tested | Guidance, recording and research entry |
+| 13 | Dataset management | Designed | Planned | Preparation guidance only |
+| 14 | Voice training dashboard | Designed | Planned | Existing adaptation, no training run |
+| 15 | Voice changer | Designed | Planned | Existing local conversion |
+| 16 | Voice isolator | Designed | Planned | Existing audio tools only |
+| 17 | Speech to text | Designed | Planned | Existing transcription path |
+| 18 | Subtitle editor | Designed | Planned | Existing caption review |
+| 19 | AI dubbing | Designed | Planned | Existing audio dubbing |
+| 20 | Audiobooks | Designed | Planned | Existing chapter tools |
+| 21 | Podcasts | Designed | Planned | No dedicated pilot |
+| 22 | Audio Studio | Designed | Planned | Existing local Studio and timeline |
+| 23 | Video Studio | Designed | Planned | No dedicated pilot |
+| 24 | Sound effects | Designed | Planned | Existing planning brief |
+| 25 | Music generation | Designed | Planned | Existing planning brief |
+| 26 | Image generation | Designed | Planned | Existing planning brief |
+| 27 | Video generation | Designed | Planned | Existing planning brief |
+| 28 | Avatar creation | Designed | Planned | Existing planning brief |
+| 29 | Lip synchronization | Designed | Planned | No synchronization engine |
+| 30 | Visual flows | Designed | Planned | Existing sequence planner |
+| 31 | AI Producer | Designed | Planned | Existing planning brief |
+| 32 | Conversational AI agents | Designed | Planned | Existing conversation brief |
+| 33 | Projects | Designed | Planned | Existing project list |
+| 34 | Asset library | Designed | Planned | Local files only |
+| 35 | Templates | Designed | Planned | Existing Quickstarts |
+| 36 | Generation history | Native UI implemented | Tested | Recent takes dialog only |
+| 37 | AI model manager | Designed | Planned | Existing tools plus pack review |
+| 38 | Background tasks | Native UI implemented | Planned | Active task access only |
+| 39 | Developer API | Designed | Planned | Existing loopback interface |
+| 40 | Integrations | Designed | Planned | Existing integration summary |
+| 41 | Workspace management | Native UI implemented | Planned | Local workspace menu only |
+| 42 | Usage analytics | Designed | Planned | No analytics added |
+| 43 | Settings | Designed | Planned | Existing preferences |
+| 44 | First-run setup | Native UI implemented | Tested | First visit and pack guidance only |
+| 45 | About voiceJibon | Designed | Planned | Existing credits and Help |
+| 46 | Empty editor | Native UI implemented | Tested | Empty native script editor |
+| 47 | Bengali script | Native UI implemented | Tested | Bengali text and compatibility hint |
+| 48 | Mixed language script | Native UI implemented | Tested | Mixed input and section guidance |
+| 49 | Missing model | Native UI implemented | Tested | Missing pack with preserved draft |
+| 50 | Generating speech | Native UI implemented | Tested | Running job and cancellation prompt |
+| 51 | Generation failed | Native UI implemented | Planned | Failure message path. No forced engine fault |
+| 52 | Generated audio | Native UI implemented | Connected to backend | Measured peaks and shared transport |
+| 53 | First visit | Native UI implemented | Tested | Empty project list |
+| 54 | Home without models | Native UI implemented | Tested | Clean profile without packs |
+| 55 | Compact speech | Native UI implemented | Tested | Collapsed inspector |
+| 56 | Command palette | Native UI implemented | Planned | Ctrl+K and local search |
+| 57 | Notifications | Native UI implemented | Planned | Last message access only |
+| 58 | Export audio | Native UI implemented | Verified | Short WAV and dialog verified |
+| 59 | Help | Native UI implemented | Planned | Keyboard reference |
+| 60 | Regional voices in dark mode | Native UI implemented | Tested | Dark regional browser |
+| 61 | Home | Native UI implemented | Tested | Returning draft in dark mode |
+| 62 | Speech in dark mode | Native UI implemented | Tested | Dark editor |
+| 63 | Pronunciation | Native UI implemented | Planned | Local pronunciation rules |
+| 64 | Advanced voice settings | Native UI implemented | Planned | Selection, pause and profile |
+| 65 | Tool grid | Designed | Planned | Existing directory only |
+| 66 | Documentary script | Designed | Planned | General script editor |
+| 67 | Evaluation and versions | Native UI implemented | Planned | Guidance and existing tool links |
+| 68 | Audio mixer | Designed | Planned | Existing timeline |
+| 69 | Character casting | Designed | Planned | No new casting surface |
+| 70 | Ordered flow steps | Designed | Planned | Existing sequence planner |
+| 71 | Compare takes | Native UI implemented | Tested | Same text at two speeds |
+| 72 | Model terms | Native UI implemented | Tested | Pack review dismissed |
+| 73 | Cancel generation | Native UI implemented | Tested | Dismissed with task retained |
+| 74 | Small speech | Native UI implemented | Tested | Scrollable small window |
+| 75 | Expanded speech | Native UI implemented | Tested | Wide editor |
+| 76 | Translation | Designed | Planned | No new translation service |
+| 77 | Batch processing | Designed | Planned | Existing paragraph command |
+| 78 | Speech detection | Designed | Planned | Existing planning brief |
+| 79 | Embedded audio | Designed | Planned | Existing planning brief |
+| 80 | Audio enhancement | Designed | Planned | Existing audio tools |
+| 81 | Contrast study | Designed | Blocked | Windows contrast session unavailable |
+| 82 | Create menu | Native UI implemented | Planned | Create flyout |
+| 83 | Studio menu | Native UI implemented | Planned | Studio flyout |
+| 84 | Automation menu | Native UI implemented | Planned | Automation flyout |
+| 85 | Library menu | Designed | Planned | Direct Projects link |
+| 86 | Voices menu | Native UI implemented | Planned | Voice destinations |
+| 87 | Training configuration | Designed | Blocked | No training changes |
+| 88 | Export captions | Designed | Blocked | Caption work deferred |
+| 89 | Short take selected | Native UI implemented | Verified | Selected short asset retained |
+| 90 | Project context menu | Designed | Planned | Existing project operations |

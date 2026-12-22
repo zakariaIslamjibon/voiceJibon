@@ -1,6 +1,6 @@
 # Resume here
 
-Direction D was approved for a native pilot only. Finish native evidence and the v3 review on codex/signature-native-pilot. Do not extend scope, merge, start a runner or train models before owner review. See [progress](PROGRESS.md).
+The owner authorized Direction D for the five-workspace pilot only. The pilot is ready for [owner review](docs/NEXT_STEPS.md). Read [the evidence](docs/VALIDATION_REPORT.md) and reuse the local v3 PDF. Await explicit feedback. Do not start a runner, expand functionality, train models or merge. The guidance below applies after authorization.
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

@@ -1,5 +1,7 @@
 # Status · 2026-12-21
 
+See [native pilot status](docs/PROJECT_STATUS.md) for the 22 December 2026 owner checkpoint. Earlier entries are historical.
+
 The [native design review](docs/design/DESIGN_QA_REPORT.md) covers current local checks. [Planning views](docs/design/SCREEN_INVENTORY.md) keep session notes only. They do not add generation, training, collaboration or execution engines. See [the current scope](docs/PROJECT_STATE.md) before following historical next actions below.
 
 After the 0.2.1 preview, My voices restores the report and selected takes for either of the two saved checkpoint files. Legacy backups without a report need manual review. See [recovery](docs/Training.md).
