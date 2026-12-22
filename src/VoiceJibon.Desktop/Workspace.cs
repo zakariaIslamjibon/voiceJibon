@@ -60,16 +60,25 @@ public sealed partial class MainWindow
         catch (OperationCanceledException) { Say("Cancelled."); }
         catch (Exception ex) { Report(ex); }
     }
-    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null, Action<Ticket>? update = null)
+    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null, Action<Ticket>? update = null, Func<Task>? retry = null)
     {
         if (active != null) throw new IOException("Wait for the current job or cancel it first.");
         Note.IsOpen = false;
         using var token = new CancellationTokenSource();
-        active = token; TaskLabel.Text = caption; refreshNarrator?.Invoke(); Job.Visibility = Visibility.Visible;
-        Progress.Value = 0; Stage.Text = caption;
+        active = token; TaskLabel.Text = caption.Split(" · ")[0]; refreshNarrator?.Invoke(); Job.Visibility = Visibility.Visible;
+        Progress.Value = 0; Stage.Text = TaskLabel.Text;
         try
         {
-            return await api.Run(payload, j => { if (health != null && j.Acceleration != null) health = health with { Acceleration = j.Acceleration }; update?.Invoke(j); if (j.State == "done") finished?.Invoke(j); Stage.Text = $"{caption}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : ""); Progress.Value = j.Progress; }, token.Token);
+            return await TrackWork(caption, entry => api.Run(payload, j =>
+            {
+                entry.Update(j.State=="queued",j.Progress);
+                refreshTasks?.Invoke();
+                if (health != null && j.Acceleration != null) health = health with { Acceleration = j.Acceleration };
+                update?.Invoke(j);
+                if (j.State == "done") finished?.Invoke(j);
+                Stage.Text = $"{TaskLabel.Text}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : "");
+                Progress.Value = j.Progress;
+            }, token.Token), retry);
         }
         finally { Job.Visibility = Visibility.Collapsed; active = null; TaskLabel.Text = "Tasks"; refreshNarrator?.Invoke(); }
     }
@@ -79,10 +88,8 @@ public sealed partial class MainWindow
         {
             case "Home": Home(); break;
             case "Create speech": Editor(); break;
-            case "AI models": Models(); break;
             case "Settings": Settings(); break;
             case "Projects": Projects(false); break;
-            case "My voices": Voices(); break;
             case "Studio": Studio(); break;
             case "Audiobooks": Book(); break;
             case "Timeline": Timeline(); break;
@@ -157,28 +164,8 @@ public sealed partial class MainWindow
         var actions = Row(Btn("Open", () => Open(i)));
         if (!recent)
         {
-            actions.Children.Add(Btn("Rename", () => Safe(async () =>
-            {
-                var name = new TextBox { Text = i.Title, Header = "Name" };
-                if (await Confirm("Rename", name, "Save") && !string.IsNullOrWhiteSpace(name.Text))
-                {
-                    var saved = db.Items.Find(i.Id)!; saved.Title = name.Text.Trim(); db.SaveChanges(); Go(page);
-                }
-            })));
-            actions.Children.Add(Btn("Delete", () => Safe(async () =>
-            {
-                if (await Confirm("Delete local copy?", i.Title, "Delete"))
-                {
-                    if (current?.Id == i.Id) ClearPlayer();
-                    if (profile == i.Id) profile = null;
-                    if (active != null) throw new IOException("Wait for the current job before deleting.");
-                    var checkpoint = new CheckpointHistory(i, db);
-                    File.Delete(i.FileName); File.Delete(checkpoint.Active); File.Delete(checkpoint.Previous);
-                    File.Delete(checkpoint.History);
-                    foreach (var prefix in new[] { "take-", "captions-", "trained-", "loss-", "takes-", "legacy-" }) if (db.Preferences.Find(prefix + i.Id) is Preference p) db.Preferences.Remove(p);
-                    db.Items.Remove(db.Items.Find(i.Id)!); db.SaveChanges(); Go(page);
-                }
-            })));
+            actions.Children.Add(Btn("Rename",()=>Safe(()=>RenameLocal(i))));
+            actions.Children.Add(Btn("Delete",()=>Safe(()=>DeleteLocal(i))));
         }
         var label = Label(i.Title, 15, true); label.MaxLines = 1; label.TextTrimming = TextTrimming.CharacterEllipsis;
         var c = Card(Pair(Col(label, Label($"{i.Kind}   ·   {names(i.Voice)}   ·   {i.Created.ToLocalTime():MMM d, HH:mm}", 12, false, true)), actions));
@@ -198,43 +185,6 @@ public sealed partial class MainWindow
     }
     Task<bool> ReviewPack(ModelInfo m) =>
         Confirm("Review voice pack", $"{m.Name}\n{m.License}\n{m.Mb} MB · Download to this device?", "Download");
-    void Models()
-    {
-        Add(Row(Quiet("Return to editor", () => Go("Create speech"), "\uE72B"),
-            Quiet("Open voice library", () => Go("Voice library"), "\uE720")));
-        Add(Pair(Label(health?.Device ?? "Local engine unavailable", 14, false, true), Btn("Refresh", () => Safe(Check), "\uE72C")));
-        if (health == null) return;
-        Add(Label("Speech runs on this PC. Downloads come from Hugging Face and are checked against pinned SHA-256 hashes.", 14, false, true));
-        foreach (var m in health.Models.OrderBy(m => m.Id == "en" ? 0 : 1))
-        {
-            var action = m.Installed ? "remove" : "install";
-            var actions = Row();
-            if (m.Installed) actions.Children.Add(Btn("Unload", () => Safe(async () => { await Run("Unloading", new { action = "unload", voice = m.Id }); Say("Model unloaded."); })));
-            var manage = Btn(m.Installed ? "Remove" : "Download", () => Safe(async () =>
-            {
-                if (m.Id == "bn" && !Noncommercial && !m.Installed) throw new IOException("Confirm noncommercial use first.");
-                if (!m.Installed && !await ReviewPack(m)) return;
-                if (m.Installed && !await Confirm("Remove model?", m.Name, "Remove")) return;
-                await Run(m.Installed ? "Removing" : "Downloading", new { action, voice = m.Id, noncommercial = Noncommercial });
-                await Check();
-                if (action == "install") Say("Pack installed. Choose a voice in the voice library.");
-            }), null, !m.Installed);
-            manage.IsEnabled = m.Id != "bn" || m.Installed || Noncommercial;
-            actions.Children.Add(manage);
-            Add(Card(Pair(Col(Label(m.Name, 17, true), Label(m.License, 13, false, true), Label($"{m.Mb} MB     ·     {(m.Installed ? "Verified" : "Available")}", 13)), actions)));
-            if (m.Id == "bn")
-            {
-                var consent = new CheckBox { Content = "I will use MMS for noncommercial purposes only", IsChecked = Noncommercial };
-                consent.Click += (_, _) =>
-                {
-                    db.Put("nc", consent.IsChecked == true ? "yes" : "no");
-                    manage.IsEnabled = m.Installed || Noncommercial;
-                };
-                Add(consent);
-            }
-        }
-        Add(Btn("Open offline model folder", () => Folder("models"), "\uE8B7"));
-    }
     void Folder(string sub) => Process.Start(new ProcessStartInfo(Path.Combine(App.Root, sub)) { UseShellExecute = true });
     void Settings()
     {
@@ -366,7 +316,7 @@ public sealed partial class MainWindow
         i.Id = await Run(source == null ? "Generating" : "Converting", new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         db.Items.Add(i); db.Put("take-" + i.Id, settings);
         await Preview(i);
-        if (page is "Home" or "Projects" or "Studio") Go(page);
+        if (page is "Home" or "Projects" or "Studio" or "Generation history") Go(page);
         return i;
     }
 }

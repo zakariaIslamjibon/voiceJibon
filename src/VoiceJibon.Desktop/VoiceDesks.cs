@@ -45,20 +45,28 @@ public sealed partial class MainWindow
             Label(status,16,true),Label(voice.Accepts(SignatureSession.Detect(vm.Draft)) ?
             "Matches the current script language." : "The draft needs a different language. You can still select this voice and edit the text."));
         if (voice.Id is "swara" or "swara_m") info.Children.Add(Label(voice.Id=="swara" ? "Female voice" : "Male voice"));
+        info.Children.Add(Label(VoiceTerms(voice),14,false,true));
         info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
         if (!use) { Go("AI models"); return; }
         vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
     }
+    string voiceQuery = "";
+    int voiceSort, voiceFilter;
+    string VoiceTerms(LocalVoice v) => v.Id=="auto" ? "Piper + MMS · Noncommercial only" :
+        health?.Models.FirstOrDefault(m=>m.Id==v.Pack)?.License ?? "Check model terms before use";
     void VoiceBrowser()
     {
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
         Add(Pair(Heading("Voice library"), back),
             Row(Quiet("My voices", () => Go("My voices"), "\uE77B"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
                 Quiet("Create a voice", () => Go("Voice Lab"), "\uE720")));
-        var query = new TextBox { PlaceholderText = "Search voices and models" };
+        if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; }
+        var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
+        var order = Choice("Sort voices",["Recommended","Name A–Z","Installed first","Recently used"],voiceSort);
+        order.Header=null;
         AutomationProperties.SetName(query, "Search voices");
-        var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali"], filterBengali ? 6 : filterForScript ? 1 : 0);
+        var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali","Pack required"], voiceFilter);
         filters.Header = null; AutomationProperties.SetName(filters,"Filter voices");
         filterBengali = filterForScript = false;
         Button layout = null!;
@@ -76,16 +84,26 @@ public sealed partial class MainWindow
             ToolTipService.SetToolTip(layout,label);
             var grid = new Grid { RowSpacing=16, ColumnSpacing=16 };
 
-            foreach (var v in LocalVoice.Catalog.OrderBy(v => filters.SelectedIndex == 4 ? Array.IndexOf(recent,v.Id) : 0))
+            voiceQuery=query.Text;
+            voiceSort=order.SelectedIndex;
+            voiceFilter=filters.SelectedIndex;
+            int Rank(LocalVoice voice) => voiceSort switch
+            {
+                1 => 0,
+                2 => voice.Installed(Has) ? 0 : 1,
+                3 => recent.Contains(voice.Id) ? Array.IndexOf(recent,voice.Id) : int.MaxValue,
+                _ => voiceFilter==4 ? Array.IndexOf(recent,voice.Id) : voice.Accepts(scriptLanguage) ? 0 : 1
+            };
+            foreach (var v in LocalVoice.Catalog.OrderBy(Rank).ThenBy(v=>voiceSort==1?v.Title:""))
             {
                 bool installed = v.Installed(Has);
                 bool favorite = db.Get("star-"+v.Id) == "yes";
                 var compatible = v.Accepts(scriptLanguage);
-                if (!(v.Title+" "+v.Language+" "+v.Model).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
+                if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
                 if (!(filters.SelectedIndex switch
                 {
                     1 => compatible, 2 => installed, 3 => favorite, 4 => recent.Contains(v.Id),
-                    5 => v.Language != "Bengali", 6 => v.Language != "English (US)", _ => true
+                    5 => v.Language != "Bengali", 6 => v.Language != "English (US)", 7 => health!=null && !installed, _ => true
                 })) continue;
                 var use = Btn("Use voice", () =>
                 {
@@ -97,6 +115,7 @@ public sealed partial class MainWindow
                 var name = Label(v.Title,17,true);
                 var identity = Col(name,Label(v.Language+"   /   "+v.Model,14,false,true));
                 identity.Spacing = 3;
+                identity.Children.Add(Label(v.Id switch { "swara" or "swara_m" => "Apache-2.0 · Data CC BY 4.0", "en"=>"MIT repository · Public domain data", _=>"CC BY-NC 4.0 · Noncommercial only" },13,false,true));
                 var details = Columns(VoiceMark(v),identity,new GridLength(1,GridUnitType.Star),14);
                 details.ColumnDefinitions[0].Width=GridLength.Auto;
                 var status = v.Id==vm.Voice ? "Selected   ·   "+state : state;
@@ -106,7 +125,7 @@ public sealed partial class MainWindow
                 audition.IsEnabled = samples.Contains(v.Id);
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
-                var action = installed && state!="Review terms" ? use : Btn("Review packs", () => Go("AI models"));
+                var action = installed && state!="Review terms" ? use : Btn("Review packs", () => BrowseModels(v.Pack));
                 AutomationProperties.SetName(action, action.Content + " for " + v.Title);
                 if (!compatible && installed)
                     ToolTipService.SetToolTip(use,"Choose this voice and edit the current script to match.");
@@ -143,7 +162,8 @@ public sealed partial class MainWindow
             if (rows.Children.Count == 0) rows.Children.Add(Label("No matching voices. Try another filter or review available packs.",16,false,true));
         }
         layout = Quiet("", () => { voiceGrid = !voiceGrid; RenderList(); }, "\uE80A", "Change voice layout");
-        Add(Columns(Pair(query,filters,true),layout,GridLength.Auto), Rule());
+        Add(Split(query,Columns(Columns(filters,order,new(165)),layout,GridLength.Auto),450), Rule());
+        order.SelectionChanged += (_,_) => RenderList();
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
         Add(rows, Label("Preview uses a saved take from this device. Personal references stay in My voices.",14,false,true));
@@ -173,6 +193,7 @@ public sealed partial class MainWindow
                 var prompt = new TextBox { Header = "Practice script", AcceptsReturn=true, TextWrapping=TextWrapping.Wrap,
                     MinHeight=252, FontSize=20, Text=practice, PlaceholderText="Write a line to read aloud." };
                 prompt.TextChanged += (_,_) => practice = prompt.Text;
+                Add(Label("Read a short passage, check the level, then stop to review and save. Keep a separate take for evaluation.",15,false,true));
                 Add(Split(Col(Label("Script reader",19,true),prompt,
                     Label("Your practice text stays in this session.",14,false,true)),RecordingDesk(),390));
                 break;
@@ -187,7 +208,7 @@ public sealed partial class MainWindow
                 break;
             case 2:
                 Add(Label("Dataset preparation",20,true),Label("Review recording rights and inspect noise before selecting references. Keep separate evaluation takes.",16),
-                    Btn("Review personal recordings", () => Go("My voices")),
+                    Row(Btn("Review personal recordings", () => Go("My voices")), Btn("Next: Training",()=>{labStep=3; Go("Voice Lab");})),
                     Label("Regional collection, automatic segmentation and dataset import are unavailable. Use Regional studies to plan annotations.",15,false,true));
                 break;
             case 3:
@@ -195,7 +216,7 @@ public sealed partial class MainWindow
             case 5:
                 Add(Label(labStep==3 ? "Personal voice adaptation" : labStep==4 ? "Evaluation" : "Model versions",20,true),
                     Label("Review eligible reference takes, held-out quality checks, saved checkpoints and export in My voices. Regional training is unavailable.",16),
-                    Btn("Review references", () => Go("My voices")),
+                    Row(Btn("Review references", () => Go("My voices")),Btn(labStep==3?"Next: Evaluation":labStep==4?"Next: Model versions":"Back to recording",()=>{labStep=labStep==5?0:labStep+1; Go("Voice Lab");})),
                     new Expander { Header="Advanced details", Content=Label("Local adaptation is limited to the supported decoder. Listener evaluation and speaker similarity are unverified.") });
                 break;
             default: Regional(); break;

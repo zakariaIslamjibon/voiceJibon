@@ -136,6 +136,129 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if (Environment.GetEnvironmentVariable("VJ_PHASE4_REVIEW")=="1")
+            {
+                Mark("Startup route "+page);
+                await Capture("Welcome");
+                Visit("Home"); await Capture("Start");
+                Visit("Create speech");
+                var box=scriptBox!;
+                box.Text="ভোরের আলোয় নদীটা শান্ত। সেতুর কাছে একটি ছোট নৌকা অপেক্ষা করছে।";
+                await Capture("BanglaChoice");
+                if (!Has("swara"))
+                {
+                    if (health?.Models.FirstOrDefault(m=>m.Id=="swara") is { } absent)
+                        await Modal("ReviewBengali",()=>ManagePack(absent));
+                    Mark($"Missing pack draft preserved {box.Text==vm.Draft && !Has("swara")}");
+                    return;
+                }
+                box.Text+="\rA small boat is waiting by the bridge.";
+                await Capture("Mixed");
+                box.Text=string.Join("\r",Enumerable.Repeat(box.Text,70));
+                await Task.Delay(400);box.Select(13,12);ChildOf<ScrollViewer>(box)?.ChangeView(null,230,null,true);
+                vm.Speed=1.15;pause=250;
+                await Task.Delay(500);
+                var original=box.Text;
+                Visit("Voice library");var position=options.Position;
+                vm.Voice="swara";Visit("Create speech");await Task.Delay(520);
+                Mark($"Long draft {original.Length} restored {original==scriptBox!.Text}, cursor {position.Start}/{scriptBox.SelectionStart}, selection {position.Length}/{scriptBox.SelectionLength}, scroll {position.Vertical}/{ChildOf<ScrollViewer>(scriptBox)?.VerticalOffset}, speed {vm.Speed}, pause {pause}");
+                await Capture("LongDraft");
+                vm.Speed=1;pause=180;
+                scriptBox.Text="সিলেটের নদীর ধারে আজ সুন্দর সকাল। ছোট নৌকাটি ঘাটে এসে থামল।";
+                await Task.Delay(300);
+                if (vm.Draft!=scriptBox.Text || SignatureSession.Detect(vm.Draft)!=ScriptLanguage.Bengali)
+                    throw new IOException("Bengali input was not committed.");
+                scriptBox.Select(0,0);ChildOf<ScrollViewer>(scriptBox)?.ChangeView(null,0,null,true);
+                options=options with {Title="Morning in Sylhet",Position=new(0,0,0)};
+                Visit("Create speech");await Task.Delay(400);
+                await Capture("Writing");
+                var longJob=Speak(string.Join(" ",Enumerable.Repeat(vm.Draft,70)),null,customTitle:"Cancellation check");
+                await Task.Delay(280);
+                Visit("Background tasks"); await Capture("ActiveTasks");
+                try
+                {
+                    var pending=active;
+                    if (pending!=null) SignatureSession.ConfirmCancellation(pending,active,true);
+                    await longJob;Mark("Request completed before cancellation.");
+                }
+                catch(OperationCanceledException) {Mark("Live cancellation acknowledged");}
+                Mark($"After cancellation busy {active!=null}, stored takes {db.Items.Count()}");
+                Visit("Create speech");
+                if (Readiness(vm.Draft)!=SpeechState.Ready) throw new IOException("Voice is not ready.");
+                await Generate(vm.Draft);
+                var first=current ?? throw new IOException("No saved take after generation.");
+                if (first.Script!=vm.Draft || first.Voice!="swara") throw new IOException("Voice or draft changed.");
+                var source=session.ExportContext!;
+                Mark($"Bengali take {source.Seconds:F5} s, voice {first.Voice}");
+                scrub!.Value=Math.Min(1.25,source.Seconds/3);
+                muted=true; reader!.Volume=0;
+                try
+                {
+                    var startTime=reader.CurrentTime;
+                    ToggleAudio();await Task.Delay(420);
+                    Mark($"Muted playback {startTime.TotalSeconds:F3} to {reader.CurrentTime.TotalSeconds:F3}, selected {current?.Id==first.Id}");
+                    if(output?.PlaybackState==NAudio.Wave.PlaybackState.Playing) ToggleAudio();
+                }
+                catch(IOException) {Mark("Audio output unavailable");}
+                finally {muted=false;reader.Volume=(float)volume;}
+                await Capture("Generated");
+                vm.Speed=1.15;await Speak(vm.Draft,null,customTitle:"Faster reading");vm.Speed=1;
+                if(Has("en")) await Speak("A small boat is waiting by the bridge.",null,narrator:"en",customTitle:"English narration");
+                var chosenTake=await Speak("সিলেটের নদীর ধারে আজ সুন্দর সকাল।",null,customTitle:"Riverbank");
+                var chosen=session.ExportContext!;
+                if(chosen.Id!=chosenTake.Id) throw new IOException("Wrong selection");
+                await Modal("Export",ExportSelected);
+                Mark($"Selected {chosen.Project} {chosen.Seconds:F5} s");
+                foreach(var ext in new[]{"wav","mp3","flac","ogg"})
+                {
+                    var outputFile=Path.Combine(folder,"selected."+ext);
+                    await ProcessAudio(chosen.Source,outputFile,generated:"yes");
+                    var decoded=outputFile;
+                    if(ext!="wav")
+                    {
+                        decoded=outputFile+".wav";
+                        await Media.Render(outputFile,decoded,default);
+                    }
+                    Mark($"{ext} {Media.Scan(decoded).seconds:F5} s, same selection {current?.Id==chosenTake.Id}");
+                }
+                try {await ProcessAudio(Path.Combine(folder,"absent.wav"),Path.Combine(folder,"not-created.wav"));}
+                catch(IOException) {Mark("Controlled missing audio failure");}
+                Visit("Background tasks");await Capture("Tasks");
+                Visit("Generation history");await Capture("HistoryDesk");
+                await Modal("DeleteTake",()=>DeleteLocal(chosenTake));
+                Mark($"Delete dismissed, selected file intact {File.Exists(chosen.Source)}");
+                historyQuery="সিলেট";historyPeriod=1;historyVoice="swara";
+                Visit("Generation history");await Capture("HistoryFilter");
+                historyQuery=historyVoice="";historyPeriod=0;
+                Visit("Create speech");
+                AppWindow.Resize(new(750,660));await Task.Delay(520);await Capture("CompactPlayer");
+                AppWindow.Resize(new(640,460));await Task.Delay(520);await Capture("SmallPlayer");
+                ClearPlayer();collapsedAudio=false;
+                Visit("Generation history");await Capture("SmallHistory");
+                Visit("Voice library");await Capture("SmallLibrary");
+                Visit("First-run setup");await Capture("SmallSetup");
+                Visit("AI models");await Capture("SmallModels");
+                AppWindow.Resize(new(1440,900));await Task.Delay(500);
+                foreach(var (route,key) in new[]{("Home","Home"),("AI models","Models"),("Voice library","Library"),
+                    ("Regional voices","Regional"),("Voice Lab","Lab"),("My voices","Personal"),("First-run setup","Setup")})
+                {Visit(route);await Capture(key);}
+                Visit("AI models");
+                await Modal("RemovePack",()=>ManagePack(health!.Models.First(m=>m.Id=="swara")));
+                Mark($"Pack retained {Has("swara")}");
+                languageFilter=1;Visit("AI models");await Capture("BengaliModels");languageFilter=0;
+                voiceGrid=true;Visit("Voice library");await Capture("VoiceGrid");voiceGrid=false;
+                mapMode=false;Visit("Regional voices");await Capture("RegionList");mapMode=true;
+                Root.RequestedTheme=ElementTheme.Dark;
+                foreach(var (route,key) in new[]{("AI models","DarkModels"),("Generation history","DarkHistory"),("Background tasks","DarkTasks"),("Create speech","DarkEditor")})
+                {Visit(route);await Capture(key);}
+                Root.RequestedTheme=ElementTheme.Light;
+                if(AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter4)
+                {
+                    presenter4.Maximize();await Task.Delay(550);Visit("Home");await Capture("MaxHome");presenter4.Restore();
+                }
+                Mark("Finished Phase 4A");
+                return;
+            }
             Visit("Home"); await Capture("FirstVisit");
             if (Environment.GetEnvironmentVariable("VJ_LAB_EXAMPLES")=="1" && health != null && !health.Models.Any(m=>m.Installed))
             {

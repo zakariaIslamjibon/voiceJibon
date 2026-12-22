@@ -26,16 +26,6 @@ public sealed partial class MainWindow
                 await Import(false, f.Path);
         });
     }
-    void Voices()
-    {
-        Add(Label("Clone my voice", 20, true), Label("OpenVoice uses the first 25 seconds of a reference recording to transfer vocal tone. No model is trained. Use clean speech without music.", 15, false, true));
-        if (!Has("tone")) Add(Btn("Get OpenVoice V2", () => Go("AI models")));
-        Add(Row(Btn("Import reference", () => Safe(() => Import(true)), "\uE8E5", true), RecordButton(true)));
-        Add(Label("Voice library", 18, true));
-        var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").OrderByDescending(i => i.Created).ToArray();
-        if (refs.Length == 0) Add(Label("Saved references will appear here.", 14, false, true));
-        foreach (var i in refs) Add(Entry(i)); Training(refs);
-    }
     int inputDevice;
     volatile bool recordingPaused;
     Action<double,double>? recordingUpdate;
@@ -82,7 +72,7 @@ public sealed partial class MainWindow
             Card(Col(Columns(Label("Input level",14,true),elapsed,GridLength.Auto),trace,level,feedback)),
             Row(record,pauseCapture,Quiet("Import",()=>Safe(()=>Import(true)),"\uE8E5","Import voice reference")),
             Label("Recording rights",16,true),
-            Label("Use your voice or get explicit permission. Record in a quiet room. Review the level before saving locally.",14,false,true));
+            Label("Use your voice or get explicit permission. Record in a quiet room for at least two seconds. Lower the input if it clips.",14,false,true));
     }
     Button RecordButton(bool reference)
     {
@@ -144,7 +134,10 @@ public sealed partial class MainWindow
                 if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("Cancel to discard this attempt and record again. Review the saved audio in My recordings.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
                 item.Title = name.Text.Trim();
             }
-            db.Items.Add(item); db.SaveChanges(); keep = true;
+            db.Items.Add(item);
+              if (reference) db.Put("reference-source-"+item.Id,recorded ? "Microphone" : "Imported file");
+              else db.SaveChanges();
+              keep = true;
         }
         finally { if (!keep) File.Delete(item.FileName); }
         await Preview(item); Go(reference ? "My voices" : "Studio");

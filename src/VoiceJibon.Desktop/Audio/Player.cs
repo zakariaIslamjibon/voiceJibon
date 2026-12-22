@@ -43,7 +43,7 @@ public sealed partial class MainWindow
         if (reader == null || scrub == null) return;
         seeking = true;
         scrub.Value = reader.CurrentTime.TotalSeconds;
-        timer!.Text = Time(scrub.Value) + " / " + session.ExportContext?.Duration;
+        timer!.Text = SignatureSession.PlaybackTime(scrub.Value) + " / " + SignatureSession.PlaybackTime(reader.TotalTime.TotalSeconds);
         if (output?.PlaybackState != PlaybackState.Playing) { PlayIcon(false); clock.Stop(); }
         updateWave?.Invoke();
         seeking = false;
@@ -247,7 +247,15 @@ public sealed partial class MainWindow
     {
         if (active != null) throw new IOException("A job is already in progress.");
         using var ct = new CancellationTokenSource(); active = ct; Stage.Text = "Processing audio"; Job.Visibility = Visibility.Visible; Progress.IsIndeterminate = true;
-        try { await Media.Render(from, to, ct.Token, filter, mix, generated); }
+        try
+        {
+            await TrackWork("Processing audio",async entry=>
+            {
+                entry.Update(false,null); refreshTasks?.Invoke();
+                await Media.Render(from,to,ct.Token,filter,mix,generated);
+                return true;
+            });
+        }
         finally { Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; active = null; }
     }
 }

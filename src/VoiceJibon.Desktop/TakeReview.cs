@@ -24,6 +24,8 @@ public sealed partial class MainWindow
     async Task Compare()
     {
         var takes = await Narrations.Take(100).ToListAsync();
+        if (current is { Kind:"speech" or "cloned speech" } pinned && takes.All(t=>t.Id!=pinned.Id))
+            takes.Insert(0,pinned);
         if (takes.Count < 2) { Say("Generate two takes to compare their voices and settings."); return; }
         var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == current?.Id)));
         var other = Choice("Take B",[]);

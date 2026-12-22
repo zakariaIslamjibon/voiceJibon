@@ -36,7 +36,7 @@ public sealed partial class MainWindow
         {
             results.Children.Clear();
             var matches = regionalCatalog.Where(v=>v.Matches(division,district,variety)).ToArray();
-            placeTitle.Text = district == "All districts" ? division+" Division" : district+" District";
+            placeTitle.Text = district == "All districts" ? division+" Division" : district+" District · "+division;
             chosen.Text = division+"   /   "+Workspaces.Districts[division].Length+" districts";
             foreach (var entry in matches)
             {
@@ -62,7 +62,7 @@ public sealed partial class MainWindow
         void Choose(string name,string area="All districts")
         {
             binding=true;
-            division=name; district=area;
+            division=name; district=area; search.Text="";
             div.SelectedIndex=Array.IndexOf(Workspaces.Divisions,name);
             string[] places = ["All districts",..Workspaces.Districts[name]];
             place.ItemsSource=places;
@@ -130,7 +130,9 @@ public sealed partial class MainWindow
         };
         var left=Card(Col(Columns(chosen,Row(mapButton,listButton),GridLength.Auto),mapView,list,
             Label("8 divisions    /    64 districts     ·     geoBoundaries, 2015",13,false,true)));
-        var right=Col(placeTitle,search,Pair(div,place,true),speech,Rule(),results,
+        AutomationProperties.SetLiveSetting(placeTitle,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var reset=Quiet("Reset to Sylhet",()=>{search.Text="";speech.Text="";Choose("Sylhet","Sylhet");},"\uE777");
+        var right=Col(placeTitle,search,Pair(div,place,true),speech,reset,Rule(),results,
             Quiet("Return to editor",()=>Go("Create speech"),"\uE72B"));
         Add(Pair(Heading("Regional voices"),Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE9D9")),
             Label("Explore Bangladesh by location. A speech variety can span several districts.",16,false,true),Split(left,right,440));

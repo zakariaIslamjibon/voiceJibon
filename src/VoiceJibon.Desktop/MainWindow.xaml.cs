@@ -33,7 +33,15 @@ public sealed partial class MainWindow : Window
         var footer = DisplayIf(!shortRail);
         if (ready && previousShort != shortRail && SystemNav.Visibility == footer) Sidebar();
         if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
+        SizeWorkspace();
         updateEditorLayout?.Invoke();
+    }
+    void SizeWorkspace()
+    {
+        // A stretched ScrollViewer can center on desired width before children fill the panel.
+        Body.Width = page is "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
+            ? Math.Max(0,Math.Min(Body.MaxWidth,Scroll.ActualWidth-Body.Margin.Left-Body.Margin.Right))
+            : double.NaN;
     }
     public MainWindow(Library library, Engine engine)
     {
@@ -60,7 +68,7 @@ public sealed partial class MainWindow : Window
             CompositionTarget.Rendering += Frame;
         }
 #endif
-        Scroll.SizeChanged += (_,_) => updateEditorLayout?.Invoke();
+        Scroll.SizeChanged += (_,_) => {SizeWorkspace();updateEditorLayout?.Invoke();};
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "voiceJibon.ico"));
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         AppWindow.Resize(new(Math.Min(1440, area.Width), Math.Min(900, area.Height)));
@@ -85,7 +93,8 @@ public sealed partial class MainWindow : Window
             vm.Speed = options.Speed; pause = options.Pause;
             profile = options.Profile;
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
-            Go("Home");
+            var firstVisit = !db.Preferences.Any() && !db.Items.Any();
+            Go(firstVisit ? "First-run setup" : "Home");
             await api.Configure(db.Get("compute") == "gpu");
             var hardware = Hardware.Detect();
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
@@ -96,7 +105,7 @@ public sealed partial class MainWindow : Window
             healthEnd=Age();
 #endif
             gpuInfo = await hardware;
-            if (page == "Settings") Go(page);
+            if (page is "Settings" or "First-run setup") Go(page);
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             if (Environment.GetEnvironmentVariable("VJ_PILOT_REVIEW") == "1")
                 await ReviewPilot();
@@ -113,9 +122,9 @@ public sealed partial class MainWindow : Window
             health = await api.Check();
             vm.Status = "Engine running";
             ToolTipService.SetToolTip(Dot, vm.Status);
-            if (page is "Voice library" or "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
+            if (page is "First-run setup" or "Voice library" or "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
         }
-        catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "Voice library" or "Home" or "AI models") Go(page); Report(ex); }
+        catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "First-run setup" or "Voice library" or "Home" or "AI models") Go(page); Report(ex); }
         refreshNarrator?.Invoke();
     }
     void Report(Exception ex)
@@ -167,7 +176,7 @@ public sealed partial class MainWindow : Window
         if (page == "Create speech") SaveDraft();
         session.Visit(name);
         page = name;
-        refreshNarrator = null; updateEditorLayout = null;
+        refreshTasks=null; refreshNarrator = null; updateEditorLayout = null;
         composing = false; scriptBox = null; generateButton = null;
         recordingUpdate=null;
         EditorDock.Children.Clear(); draftIndicator = null;
@@ -179,6 +188,7 @@ public sealed partial class MainWindow : Window
             "Home" or "Voice library" or "Regional voices" or "Voice Lab" => Token("WorkspaceWidth"),
             _ => 1060
         };
+        SizeWorkspace();
         if (!Pilot(name))
         {
             var heading = Heading(name);
@@ -201,7 +211,7 @@ public sealed partial class MainWindow : Window
         {
             list.Items.Clear();
             foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)
-                .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech" }
+                .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech", "First-run setup", "Background tasks", "Generation history" }
                     .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase)))) list.Items.Add(n);
             foreach (var item in db.Items.Where(i => i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title, Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

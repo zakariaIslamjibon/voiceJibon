@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         if (session.CanBack) Go(session.Back());
     }
     void WorkspaceMenu(object sender, RoutedEventArgs e) =>
-        Menu(WorkspaceButton, ("Projects", "Projects"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
+        Menu(WorkspaceButton, ("Projects", "Projects"), ("Generation history","Generation history"), ("Set up this PC","First-run setup"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
     void Menu(Button owner, params (string title, string target)[] routes)
     {
         var menu = new MenuFlyout();
@@ -61,8 +61,7 @@ public sealed partial class MainWindow
     }
     void ShowTasks(object sender, RoutedEventArgs e)
     {
-        if (active == null) Say("No running tasks. Saved results are in Projects.");
-        else Say(Stage.Text);
+        Go("Background tasks");
     }
     void Notifications(object sender, RoutedEventArgs e) =>
         Say(lastMessage.Length > 0 ? lastMessage : "No recent notifications.");
@@ -119,6 +118,7 @@ public sealed partial class MainWindow
             Link("Voice Lab", "Voice Lab", "\uE9D9");
             Button extra=null!;
             extra=Quiet(compact ? "" : "More",()=>Menu(extra,
+                ("My voices","My voices"),("Generation history","Generation history"),("Set up this PC","First-run setup"),
                 ("All tools","All tools"),("Quickstarts","Quickstarts"),("Studio","Studio"),
                 ("Automation","Flows"),("Library","Projects"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
             extra.HorizontalAlignment=HorizontalAlignment.Stretch;
@@ -128,7 +128,7 @@ public sealed partial class MainWindow
         Link("All tools", "All tools", "\uE80A");
         Link("Quickstarts", "Quickstarts", "\uE8BC");
         Nav.Children.Add(Rule());
-        Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
+        Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
         Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Speech to text","Tools"),("Subtitle editor","Caption review"));
@@ -173,6 +173,11 @@ public sealed partial class MainWindow
             case "Voice library": VoiceBrowser(); break;
             case "Regional voices": RegionDesk(); break;
             case "Voice Lab": Lab(); break;
+            case "AI models": Models(); break;
+            case "My voices": Voices(); break;
+            case "Generation history": GenerationHistory(); break;
+            case "Background tasks": TaskDesk(); break;
+            case "First-run setup": Welcome(); break;
             case "Help":
                 Add(Heading("Help"), Label("Ctrl + K    Search tools and projects\nCtrl + S    Save your script\nCtrl + Enter    Generate speech\nAlt + Left    Return to the previous workspace",16),
                     Btn("Review voice packs", () => Go("AI models")), Label("voiceJibon   ·   Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon"));
@@ -219,7 +224,7 @@ public sealed partial class MainWindow
         var resumeTitle = draft ? (options.Title.Length > 0 ? options.Title : "Saved script") :
             health == null ? vm.Status : installed ? "Write your first script" : "Add a local voice";
         var description = Label(draft ? vm.Draft[..Math.Min(220,vm.Draft.Length)] :
-            installed ? "Write or import a script and listen to the result." :
+            installed ? "Choose Create speech to write or import a script. Your draft saves on this PC." :
             "You can start writing now. Review a voice pack before generating audio.",16,false,true);
         description.MaxLines = 2; description.TextTrimming = TextTrimming.CharacterEllipsis;
         var resume = Col(Label(resumeTitle,22,true),description);
@@ -227,7 +232,8 @@ public sealed partial class MainWindow
         if (draft) optionsRow.Children.Add(Quiet("Resume script", () => Go("Create speech"), "\uE70F"));
         optionsRow.Children.Add(Quiet(installed ? "Browse voices" : "Review voice packs",
             () => Go(installed ? "Voice library" : "AI models"), "\uE720"));
-        if (!draft) optionsRow.Children.Add(Quiet("Quickstarts", () => Go("Quickstarts"), "\uE8BC"));
+        if (!draft) optionsRow.Children.Add(Quiet("Set up this PC", () => Go("First-run setup"), "\uE713"));
+        else optionsRow.Children.Add(Quiet("New project", () => Safe(()=>ReplaceDraft("","")), "\uE710"));
         resume.Children.Add(optionsRow);
         if (health == null) resume.Children.Add(new ProgressRing { IsActive = vm.Status.Contains("Checking"), Width = 24, Height = 24 });
         var lead = new Grid { ColumnSpacing = 24 };

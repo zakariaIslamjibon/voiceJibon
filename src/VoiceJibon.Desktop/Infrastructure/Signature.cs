@@ -91,6 +91,8 @@ public sealed class SignatureSession : ObservableObject
     {
         Selected = item;
         ExportContext = null;
+        OnPropertyChanged(nameof(Selected));
+        OnPropertyChanged(nameof(ExportContext));
         return ++revision;
     }
     public void RejectSelection(int request)
@@ -135,6 +137,11 @@ public sealed class SignatureSession : ObservableObject
         if (!voice.Accepts(language)) return SpeechState.WrongLanguage;
         if (!voice.Installed(installed) || reference && !installed("tone")) return SpeechState.MissingPack;
         return Workspaces.CanNarrate(id, reference, terms, installed) ? SpeechState.Ready : SpeechState.Terms;
+    }
+    public static string PlaybackTime(double seconds)
+    {
+        var ticks = (long)Math.Round(Math.Max(0,seconds)*100,MidpointRounding.AwayFromZero);
+        return FormattableString.Invariant($"{ticks/6000:00}:{ticks/100%60:00}.{ticks%100:00}");
     }
     public static bool InspectorFits(double width, double height) => width >= 846 && height >= 560;
 }

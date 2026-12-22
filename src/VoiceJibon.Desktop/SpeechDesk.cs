@@ -87,11 +87,16 @@ public sealed partial class MainWindow
         var title = new TextBox { Text = options.Title, PlaceholderText = "Untitled script", MaxLength = 120,
             FontSize = 19, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new(0) };
         AutomationProperties.SetName(title, "Script title");
-        title.TextChanged += (_,_) => { options = options with { Title = title.Text }; QueueDraft(); };
+
         var editor = new TextBox { Style = Design("ScriptBox"), Text = vm.Draft,
             PlaceholderText = "Write or paste a script here…", IsSpellCheckEnabled = false };
         composing = false;
         scriptBox = editor;
+        title.TextChanged += (_,_) =>
+        {
+            if (scriptBox!=editor) return;
+            options=options with {Title=title.Text};QueueDraft();
+        };
         AutomationProperties.SetName(editor, "Script");
         ScrollViewer.SetVerticalScrollBarVisibility(editor, ScrollBarVisibility.Auto);
         editor.TextCompositionStarted += (_,_) => composing = true;
@@ -142,7 +147,14 @@ public sealed partial class MainWindow
             binding = false;
         }
         Bind();
-        var guidanceActions = Row(Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
+        var bengaliPack = Btn("Review Tiny Swara",()=>Safe(async () =>
+        {
+            SaveDraft();
+            if (health?.Models.FirstOrDefault(m=>m.Id=="swara") is { Installed:false } pack)
+                await ManagePack(pack);
+            else BrowseModels("swara");
+        }));
+        var guidanceActions = Row(bengaliPack,Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
             Quiet("Review voice packs", () => Go("AI models"), "\uE950"));
         var setup = Col(guidance,guidanceActions);
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
@@ -154,7 +166,7 @@ public sealed partial class MainWindow
             Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
             new Expander { Header = "Advanced settings", HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(gap,reference,Row(selection,batch)) },
-            Rule(), Row(Quiet("History", () => Safe(History), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
+            Rule(), Row(Quiet("History", () => Go("Generation history"), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
 
         var drawer = new Expander { Header = "Voice settings and history", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var right = Col();
@@ -233,9 +245,10 @@ public sealed partial class MainWindow
             };
             setup.Visibility = DisplayIf(missing || generationFailure.Length != 0);
             guidanceActions.Visibility = DisplayIf(missing);
+            bengaliPack.Visibility=DisplayIf(detected==ScriptLanguage.Bengali && health!=null && !Has("swara") && state!=SpeechState.Ready);
             Adapt();
         }
-        editor.TextChanged += (_,_) => { vm.Draft = editor.Text; generationFailure = ""; QueueDraft(); Update(); };
+        editor.TextChanged += (_,_) => { if (scriptBox!=editor) return; vm.Draft = editor.Text; generationFailure = ""; QueueDraft(); Update(); };
         editor.SelectionChanged += (_,_) => selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
         editor.PreviewKeyDown += (_,e) =>
         {
