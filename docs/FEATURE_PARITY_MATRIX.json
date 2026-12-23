@@ -388,9 +388,9 @@
   "date": "2026-12-23",
   "groups": 28,
   "counts": {
-    "Partially supported": 208,
-    "Not started": 246,
-    "Verified": 14,
+    "Partially supported": 207,
+    "Not started": 245,
+    "Verified": 16,
     "Researching": 22
   },
   "workflows": [
@@ -8310,7 +8310,7 @@
       "output": "rendered project",
       "workflow": "Audio Studio → Fade in",
       "options": "See MEDIA_WORKFLOWS.md",
-      "strategy": "Extend Timeline and Studio with a separately tested fade in workflow",
+      "strategy": "Maintain regression coverage",
       "models": "NAudio, FFmpeg",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
@@ -8318,11 +8318,11 @@
       "weightLicense": [
         "Not applicable or not selected"
       ],
-      "status": "Partially supported",
+      "status": "Verified",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
-      "evidence": "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
-      "limitations": "Independent linear fade-in with audio regression. No custom curves.",
-      "blockers": "Independent linear fade-in with audio regression. No custom curves. • verify fade in",
+      "evidence": "Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md.",
+      "limitations": "Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md.",
+      "blockers": "None for the tested scope",
       "designRef": "P",
       "acceptance": "Fade in • Mute one track and compare the recovered mix against its original. Test the named case with local clips, inspect rendered project independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -8338,7 +8338,7 @@
       "output": "rendered project",
       "workflow": "Audio Studio → Fade out",
       "options": "See MEDIA_WORKFLOWS.md",
-      "strategy": "Extend Timeline and Studio with a separately tested fade out workflow",
+      "strategy": "Maintain regression coverage",
       "models": "NAudio, FFmpeg",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
@@ -8346,11 +8346,11 @@
       "weightLicense": [
         "Not applicable or not selected"
       ],
-      "status": "Partially supported",
+      "status": "Verified",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
-      "evidence": "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
-      "limitations": "Independent linear fade-out preserved on split and join. No custom curves.",
-      "blockers": "Independent linear fade-out preserved on split and join. No custom curves. • verify fade out",
+      "evidence": "Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md.",
+      "limitations": "Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md.",
+      "blockers": "None for the tested scope",
       "designRef": "P",
       "acceptance": "Fade out • Mute one track and compare the recovered mix against its original. Test the named case with local clips, inspect rendered project independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -8420,21 +8420,21 @@
       "description": "Volume automation within studio",
       "input": "local clips",
       "output": "rendered project",
-      "workflow": "Proposed Timeline and Studio → Volume automation",
-      "options": "Not defined",
+      "workflow": "Audio Studio → Volume automation",
+      "options": "See MEDIA_WORKFLOWS.md",
       "strategy": "Extend Timeline and Studio with a separately tested volume automation workflow",
       "models": "NAudio, FFmpeg",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "Not applicable or not selected"
       ],
-      "status": "Not started",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "Independent local mixes, mono audio only",
-      "blockers": "Independent local mixes, mono audio only • verify volume automation",
+      "status": "Partially supported",
+      "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
+      "evidence": "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
+      "limitations": "Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor.",
+      "blockers": "Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor. • verify volume automation",
       "designRef": "P",
       "acceptance": "Volume automation • Mute one track and compare the recovered mix against its original. Test the named case with local clips, inspect rendered project independently and check invalid input, cancellation and recovery where applicable."
     },

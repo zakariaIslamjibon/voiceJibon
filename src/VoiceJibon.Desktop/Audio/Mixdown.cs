@@ -3,9 +3,36 @@ using NAudio.Wave.SampleProviders;
 
 namespace VoiceJibon;
 
-public record Track(string Id,double Offset=0,double Db=0,bool Muted=false,bool Solo=false,bool Locked=false,double Trim=0,double Length=0,double Fade=0,double? FadeOut=null)
+// Anchor the curve to source samples so trim, split and join cannot move it.
+public sealed record GainLine(long First,long Last,double StartDb,double EndDb)
 {
-    internal MixSource Source(string file)=>new(file,Offset,Db,Trim,Length,Fade,FadeOut);
+    internal double Adjustment(long sample)
+    {
+        if(sample<=First)return StartDb;
+        if(sample>=Last)return EndDb;
+        return StartDb+(EndDb-StartDb)*(sample-First)/(Last-First);
+    }
+    internal void Validate(double baseline)
+    {
+        if(First<0 || First>=Last || Last>int.MaxValue || !double.IsFinite(StartDb+EndDb)
+            || StartDb is <-60 or >12 || EndDb is <-60 or >12 ||
+            baseline+StartDb is <-60 or >12 || baseline+EndDb is <-60 or >12)
+            throw new IOException("Keep each adjustment and its combined gain between -60 and +12 dB.");
+    }
+}
+
+public record Track(string Id,double Offset=0,double Db=0,bool Muted=false,bool Solo=false,bool Locked=false,double Trim=0,double Length=0,double Fade=0,double? FadeOut=null,GainLine? Ramp=null)
+{
+    internal MixSource Source(string file)=>new(file,Offset,Db,Trim,Length,Fade,FadeOut,Ramp);
+
+    internal Track Automate(double start,double end,double sourceSeconds)
+    {
+        if(Locked)throw new IOException("Unlock this track before changing volume automation.");
+        var first=Frames(Trim);
+        var line=new GainLine(first,first+Frames(Duration(sourceSeconds))-1,start,end);
+        line.Validate(Db);
+        return this with {Ramp=start==0 && end==0?null:line};
+    }
 
     // Use the same sample grid as the renderer for every edit, including repeated splits.
     internal const int Rate=22050;
@@ -34,7 +61,7 @@ public record Track(string Id,double Offset=0,double Db=0,bool Muted=false,bool 
     {
         if(Locked || next.Locked) throw new IOException("Unlock both tracks before joining.");
         var count=Frames(Duration(sourceSeconds));
-        if(Id!=next.Id || Frames(Trim)+count!=Frames(next.Trim) || Frames(Offset)+count!=Frames(next.Offset) ||
+        if(Id!=next.Id || Ramp!=next.Ramp || Frames(Trim)+count!=Frames(next.Trim) || Frames(Offset)+count!=Frames(next.Offset) ||
             Db!=next.Db || Muted!=next.Muted || Solo!=next.Solo || Frames(FadeOut??Fade)!=0 || Frames(next.Fade)!=0)
             throw new IOException("Join consecutive parts of the same recording with matching settings and no fade at the cut.");
         var joined=this with {Length=(count+Frames(next.Duration(sourceSeconds)))/(double)Rate,FadeOut=next.FadeOut??next.Fade};
@@ -43,10 +70,11 @@ public record Track(string Id,double Offset=0,double Db=0,bool Muted=false,bool 
     }
     internal double Duration(double sourceSeconds)=>Source("").Duration(sourceSeconds);
 }
-public record MixSource(string File,double Offset,double Db,double Trim=0,double Length=0,double Fade=0,double? FadeOut=null)
+public record MixSource(string File,double Offset,double Db,double Trim=0,double Length=0,double Fade=0,double? FadeOut=null,GainLine? Ramp=null)
 {
     internal double Duration(double sourceSeconds)
     {
+        Ramp?.Validate(Db);
         var remaining=sourceSeconds-Trim;
         var duration=Length>0?Math.Min(remaining,Length):remaining;
         if(!double.IsFinite(Trim+Length+Fade+Offset+Db+sourceSeconds) || Offset<0 || Offset>86400 || duration+Offset>97000 ||
@@ -63,6 +91,8 @@ internal sealed class TrackReader : ISampleProvider
     readonly long samples,fadeIn,fadeOut;
     long position;
     readonly float gain;
+    readonly long sourceStart;
+    readonly GainLine? ramp;
     public WaveFormat WaveFormat=>file.WaveFormat;
     internal TrackReader(AudioFileReader file,MixSource track)
     {
@@ -74,7 +104,9 @@ internal sealed class TrackReader : ISampleProvider
         fadeIn=Track.Frames(track.Fade);
         fadeOut=Track.Frames(track.FadeOut??track.Fade);
         gain=(float)Math.Pow(10,track.Db/20);
-        file.Position=(long)Math.Round(track.Trim*22050)*WaveFormat.BlockAlign;
+        sourceStart=Track.Frames(track.Trim);
+        ramp=track.Ramp;
+        file.Position=sourceStart*WaveFormat.BlockAlign;
     }
     public int Read(float[] buffer,int offset,int count)
     {
@@ -85,7 +117,8 @@ internal sealed class TrackReader : ISampleProvider
             long tail=samples-position-1;
             var start=position<fadeIn?(float)position/fadeIn:1;
             var end=tail<fadeOut?(float)tail/fadeOut:1;
-            buffer[offset+i]*=gain*Math.Min(start,end);
+            var multiplier=ramp==null?1f:(float)Math.Pow(10,ramp.Adjustment(sourceStart+position)/20);
+            buffer[offset+i]*=gain*multiplier*Math.Min(start,end);
         }
         return n;
     }

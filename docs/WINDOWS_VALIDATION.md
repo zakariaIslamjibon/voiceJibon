@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Fades and volume automation · 23 December 2026
+
+Release passed with no warnings or errors, 123 desktop checks passed, one live feed check skipped. The four envelope cases checked every one of 88,200 rendered samples against the expected linear amplitude within 0.0001. Cuts inside fades failed. Additional constant-signal tests checked both directions of a linear dB ramp, its midpoint, source-relative trimming, locks, invalid curves and reloaded split and joined outputs.
+
+The final native timeline run selected 0.175 s fade-in, 0.31 s fade-out and a -16 dB end adjustment using the controls. Split at 0.72883 s, undo, redo, navigation, join and clear ran with the synthetic Bengali recording. Whole, redo, parts, saved and joined WAVs matched byte for byte. Clearing and undoing the ramp matched the earlier independent-fades-only mix. Source PCM remained unchanged. Inspected the light and compact automation controls. Use VJ_MEDIA_CHECK set to timeline as below. Private files live under output/media-validation/timeline-02.
+
 ## Sound effects · 23 December 2026
 
 Release build with zero warnings and errors. Desktop 118 passed, one live feed skipped. ProductionTests checks the six preset renders, nearest-sample length including 0.25 and 30 seconds, peak bounds, repeated and different variations, three loop boundaries, invalid controls, cancellation and existing file safety.

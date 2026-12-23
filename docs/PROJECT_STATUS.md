@@ -1,6 +1,6 @@
 # Native product status
 
-The V9 foundation is approved for continued implementation. The [inventory](FEATURE_MATRIX.md) now records 31 of 45 primary workspaces and 39 of 45 supporting views as native. [Local production](MEDIA_WORKFLOWS.md) covers editable tracks through exported captions, trained and conditioned comparisons, books, episodes and mixes. See [observed results](WINDOWS_VALIDATION.md). The [ledger](FEATURE_PARITY_MATRIX.md) retains all 489 original IDs and adds recognition keyterms. Fourteen of 490 workflows meet their stated local acceptance scope. Whole-product parity remains open.
+The V9 foundation is approved for continued implementation. The [inventory](FEATURE_MATRIX.md) now records 31 of 45 primary workspaces and 39 of 45 supporting views as native. [Local production](MEDIA_WORKFLOWS.md) covers editable tracks through exported captions, trained and conditioned comparisons, books, episodes and mixes. See [observed results](WINDOWS_VALIDATION.md). The [ledger](FEATURE_PARITY_MATRIX.md) retains all 489 original IDs and adds recognition keyterms. Sixteen of 490 workflows meet their stated local acceptance scope. Whole-product parity remains open.
 
 ## Archive · Native pilot status
 

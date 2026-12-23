@@ -112,6 +112,14 @@
       "workflow": "VJ-19.27",
       "goal": "Add time-dependent gain to a named mix. Preserve PCM across split, join, reload and undo. Keep previous tracks compatible.",
       "after": ["timeline-split"],
+      "state": "done",
+      "evidence": "ProductionTests.cs and native timeline-02. PCM preserved across split, join, reopen and undo."
+    },
+    {
+      "id": "local-contract",
+      "workflow": "VJ-26.04",
+      "goal": "Show the live worker schema in Developer API and validate an offline Bengali handoff to the Python client.",
+      "after": [],
       "state": "ready"
     }
   ]

@@ -97,13 +97,20 @@ public sealed partial class MainWindow
             var gain = Number("Gain (dB)", t.Db, -60, 12);
             var mute = new CheckBox { Content = "Mute", IsChecked = t.Muted };
             var solo = new CheckBox { Content = "Solo", IsChecked = t.Solo };
+            bool reverting=false;
             void Change()
             {
                 if (!double.IsFinite(move.Value + gain.Value)) return;
-                if(!list.IsLoaded || j>=tracks.Count || tracks[j].Locked)return;
+                if(reverting || !list.IsLoaded || j>=tracks.Count || tracks[j].Locked)return;
                 var update=tracks[j] with { Offset = move.Value, Db = gain.Value, Muted = mute.IsChecked == true, Solo = solo.IsChecked == true };
                 try {update.Duration(Seconds());}
-                catch(IOException e){move.Value=tracks[j].Offset;Report(e);return;}
+                catch(IOException e)
+                {
+                    reverting=true;
+                    try {move.Value=tracks[j].Offset;gain.Value=tracks[j].Db;}
+                    finally {reverting=false;}
+                    Report(e);return;
+                }
                 tracks[j]=update;Commit();
             }
             move.ValueChanged += (_, _) => Change(); gain.ValueChanged += (_, _) => Change();
@@ -146,12 +153,25 @@ public sealed partial class MainWindow
                 Rule(),Label($"Saved clip   ·   {duration:0.#####} s",15,true),
                 Label("Apply range changes before splitting. Join adjacent parts of the same source with matching settings.",14,false,true),
                 Pair(splitAt,Row(split,join))));
-            range.IsEnabled=!t.Locked;
+            var first=Track.Frames(t.Trim);
+            var opening=Number("Start adjustment (dB)",t.Ramp?.Adjustment(first)??0,-60,12);
+            var closing=Number("End adjustment (dB)",t.Ramp?.Adjustment(first+Track.Frames(duration)-1)??0,-60,12);
+            void Automate(double start,double end)
+            {
+                tracks[j]=tracks[j].Automate(start,end,Seconds());
+                Commit();Go("Timeline");
+            }
+            var clear=Btn("Clear ramp",()=>Automate(0,0));
+            clear.IsEnabled=t.Ramp!=null;
+            var automation=FoldSet("Volume automation",Col(
+                Label("Change the gain gradually across the saved range. Adjustments add to the track gain. Trimming keeps the curve at its original source times.",14,false,true),
+                Pair(opening,closing,true),Row(Btn("Apply ramp",()=>Automate(opening.Value,closing.Value)),clear)));
+            range.IsEnabled=automation.IsEnabled=!t.Locked;
             list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => Safe(async () => {
                 if(tracks[j].Locked) throw new IOException("Unlock this track before removing it.");
                 if(!await Confirm("Remove track?","Remove this track from the timeline. Its original audio stays in the library.","Remove",destructive:true)) return;
                 tracks.RemoveAt(j); Commit(); Go("Timeline");
-            }))), Pair(Pair(move, gain, true), Row(mute, solo,pin)),range)));
+            }))), Pair(Pair(move, gain, true), Row(mute, solo,pin)),range,automation)));
         }
         if (tracks.Count > 0) Add(Btn("Render mix", () => Safe(async () =>
         {

@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 14 verified for the stated local scope (2.86%), 208 partial and 246 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 16 verified for the stated local scope (3.27%), 207 partial and 245 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -284,11 +284,11 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.20 | Studio | [Mute](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.21 | Studio | [Solo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.22 | Studio | [Track locking](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Lock protects timeline controls. No multi-user editing. | P |
-| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent linear fade-in with audio regression. No custom curves. | P |
-| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent linear fade-out preserved on split and join. No custom curves. | P |
+| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md. | P |
+| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md. | P |
 | VJ-19.25 | Studio | [Audio effects](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.26 | Studio | [Video transitions](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
-| VJ-19.27 | Studio | [Volume automation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.27 | Studio | [Volume automation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor. | P |
 | VJ-19.28 | Studio | [Script editor](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.29 | Studio | [Voice assignment](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.30 | Studio | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |

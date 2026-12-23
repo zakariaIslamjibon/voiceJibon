@@ -179,6 +179,73 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void SourceAnchoredGainSurvivesTrimSplitReopenAndJoin()
+    {
+        var input=At("constant.wav");
+        using(var w=new WaveFileWriter(input,new WaveFormat(22050,1)))
+            for(int i=0;i<44100;i++) w.WriteSample(.5f);
+        var dry=new Track("clip",.1,-3,Trim:.3,Length:1);
+        var rising=dry.Automate(-12,3,2);
+        var falling=dry.Automate(3,-12,2);
+        Assert.Null(rising.Automate(0,0,2).Ramp);
+        Assert.Throws<IOException>(()=>dry.Automate(double.NaN,3,2));
+        Assert.Throws<IOException>(()=>dry.Automate(-58,0,2));
+        Assert.Throws<IOException>(()=>(dry with{Locked=true}).Automate(-5,0,2));
+        Assert.Throws<IOException>(()=>(rising with{Db=11}).Duration(2));
+        Assert.Throws<IOException>(()=>(rising with{Ramp=new(10,10,0,0)}).Duration(2));
+        float[] Render(string name,params Track[] tracks)
+        {
+            Mixer.Render(tracks.Select(t=>t.Source(input)).ToArray(),At(name),default);
+            using var r=new AudioFileReader(At(name));
+            var frames=new float[r.Length/r.WaveFormat.BlockAlign];
+            Assert.Equal(frames.Length,r.Read(frames,0,frames.Length));
+            return frames;
+        }
+        var up=Render("up.wav",rising);
+        var down=Render("down.wav",falling);
+        Assert.Equal(24255,up.Length);
+        Assert.InRange(up[2205],.0887f,.0891f);
+        Assert.InRange(up[2205+11025],.2106f,.2111f);
+        Assert.InRange(up[^1],.4998f,.5001f);
+        Assert.Equal(down[^1],up[2205]);
+        Assert.Equal(down[2205],up[^1]);
+        var (left,right)=rising.Split(.48291,2);
+        var all=JsonSerializer.Deserialize<Track[]>(JsonSerializer.Serialize(new[]{left,right}))!;
+        Assert.True(up.SequenceEqual(Render("split.wav",all)));
+        Assert.True(up.SequenceEqual(Render("joined.wav",all[0].Join(all[1],2))));
+        Assert.Throws<IOException>(()=>left.Join(right.Automate(-2,0,2),2));
+        var trimmed=Render("trimmed.wav",rising with{Trim=.5,Length=.2});
+        Assert.True(up.Skip(2205+4410).Take(4410).SequenceEqual(trimmed.Skip(2205)));
+    }
+
+    [Theory]
+    [InlineData(0.2,0)]
+    [InlineData(0,0.35)]
+    [InlineData(0.11,0.49)]
+    [InlineData(0.5,0.5)]
+    public void EveryFadeSampleMatchesLinearEnvelopeIncludingTheCut(double opening,double closing)
+    {
+        var input=At("linear.wav");
+        using(var writer=new WaveFileWriter(input,new WaveFormat(22050,1)))
+            for(int i=0;i<22050;i++) writer.WriteSample(.5f);
+        var track=new Track("fade",Fade:opening,FadeOut:closing);
+        var (a,b)=track.Split(.5,1);
+        Mixer.Render([a.Source(input),b.Source(input)],At("cut.wav"),default);
+        using var r=new AudioFileReader(At("cut.wav"));
+        var frames=new float[22051];
+        Assert.Equal(22050,r.Read(frames,0,frames.Length));
+        var rise=Math.Round(opening*22050);
+        var fall=Math.Round(closing*22050);
+        for(int i=0;i<22050;i++)
+        {
+            var expected=.5*Math.Min(rise==0?1:Math.Min(i/rise,1),fall==0?1:Math.Min((22049-i)/fall,1));
+            Assert.InRange(Math.Abs(frames[i]-expected),0,.0001);
+        }
+        if(opening>0)Assert.Throws<IOException>(()=>track.Split(opening*.5,1));
+        if(closing>0)Assert.Throws<IOException>(()=>track.Split(1-closing*.5,1));
+    }
+
+    [Fact]
     public void TrimOffsetGainFadeAndCancelPreserveOriginal()
     {
         var input=At("voice.wav");

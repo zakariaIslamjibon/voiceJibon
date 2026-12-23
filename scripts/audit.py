@@ -120,6 +120,7 @@ partial = {
         23,
         24,
         25,
+        27,
         28,
         29,
         30,
@@ -153,6 +154,8 @@ verified = {
     "15.08": "Repeatable numbered variations in the current runtime. Six presets checked for identical same-seed and different alternate-seed PCM. No prompt interpretation.",
     "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
     "19.16": "Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run.",
+    "19.23": "Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md.",
+    "19.24": "Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md.",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
     "26.12": "test_real • cancelled long speech, no completed file",
 }
@@ -221,8 +224,7 @@ production_paths = {
     "19.01": "Named local mixes survive reopening independently. No video tracks.",
     "19.15": "Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs.",
     "19.17": "Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering.",
-    "19.23": "Independent linear fade-in with audio regression. No custom curves.",
-    "19.24": "Independent linear fade-out preserved on split and join. No custom curves.",
+    "19.27": "Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor.",
     "19.36": "Invoked Undo for split and join in the native Timeline. History stays within the active project.",
     "19.37": "Invoked Redo for split and join. History is session-only.",
     "19.22": "Lock protects timeline controls. No multi-user editing.",
@@ -333,7 +335,7 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
-        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21", "15.06", "15.08", "19.16"):
+        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21", "15.06", "15.08", "19.16", "19.23", "19.24"):
             item = rows[-1]
             if i == 12:
                 item["reference"] = base + "eleven-creative/playground/speech-to-text"

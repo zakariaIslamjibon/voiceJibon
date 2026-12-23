@@ -1,5 +1,9 @@
 # Milestone log
 
+## Timeline verification and volume automation
+
+Desktop 123 passed, one skipped. Independent linear fades passed sample-level checks and native control edits. Source-relative volume automation survived split and join. See [measurements](docs/WINDOWS_VALIDATION.md). The ledger now counts 16 scoped verifications, 207 partial, 245 unstarted and 22 under research.
+
 ## Local effects
 
 After timeline work at 0f27c2b, added deterministic sound creation and a searchable effects library. Release passed, 118 desktop tests passed and one skipped. Two selected exports matched source PCM. See [media tools](docs/MEDIA_WORKFLOWS.md). [Coverage](docs/FEATURE_PARITY_MATRIX.md) includes 490 workflows with 14 verified in scope, 208 partial, 246 unstarted and 22 under research. Native views now include 31 primary and 39 supporting entries.
