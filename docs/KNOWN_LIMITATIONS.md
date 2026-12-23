@@ -1,4 +1,11 @@
-# V7 open checks
+# V8 open checks
+
+- [Dataset manager](DATASET_MANAGER.md) stores local claims and a text reference. No document or identity verification, encryption at rest, forensic erasure, global cross-import revocation or link to existing model jobs is provided.
+- WAV tones cover the measured local paths. Live microphone capture, physical file drop, other codecs, network or redirected paths, disk exhaustion and scale testing are unqualified. Revisions can increase database size. Recovery needs matching original samples. The library checks availability and length. Deeper verification occurs on quality inspection, playback or authorization.
+- IME composition, Narrator, high contrast, text scaling, physical high DPI, speech quality, noise and accent evaluation remain open. The Mixed shortcut eligibility function was tested separately. A model-backed switch was not exercised.
+- V8 rechecked the [Pillow advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) and [PyPI](https://pypi.org/project/pillow/). Pillow 13.0.0 remains flagged. The listed patched version 13.1.0 was unavailable on the checked index. Keep the finding open. The isolated Python suite also reported Starlette test client deprecation. No dependency versions were changed and no warnings were suppressed.
+
+## Archive · V7 open checks
 
 - Regional authenticity, standard pronunciation, naturalness and mixed-language delivery await [independent listening](BANGLA_VOICE_ROADMAP.md). No live Bengali IME was configured for this account. Unicode entry and search do not establish composition support.
 - Narrator, contrast themes, reduced motion, system text enlargement, true high DPI and a second physical display remain unqualified. Keyboard coverage was selective. No authorized live microphone or private voice material was used.

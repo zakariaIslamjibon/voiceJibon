@@ -1,4 +1,10 @@
-# V7 owner review
+# V8 owner review
+
+Open output/pdf/voiceJibon-native-ui-review-v8.pdf. Review creation and permissions on pages 2–5, recording checks and history on 6–10, recovery and responsive behavior on 11–15, then architecture, tests and gaps on 16–18. See [validation](WINDOWS_VALIDATION.md) and the [user guide](DATASET_MANAGER.md).
+
+Pause here. If the owner approves Phase 4C.2, the recommended scope is ID 07, instant reference conditioning with existing local models, revision-scoped permission checks and cancellation. Do not start the other workspaces, collect voices, train, change backends, merge or release without separate authorization.
+
+## Archive · V7 owner review
 
 Open output/pdf/voiceJibon-native-ui-review-v7.pdf. Review starting actions and recovery on pages 2–6, compact layouts and Bengali evidence on 7–13, engineering and coverage on 14–15 and the proposed workspaces and architecture on 16–19. Use the original local WAVs with LISTENING_NOTES.md. Track 05 has one full-scale sample at 2.304 seconds.
 

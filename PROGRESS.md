@@ -1,5 +1,11 @@
 # Milestone log
 
+## Phase 4C.1 · V8 owner review
+
+The owner approved V7. The authorized native expansion was ID 13 only. 1be4928 added private SQLite revisions, audio and permission tests. 32efc46 connected the five-step workspace, search, recording management, rights history, recovery and the two editor changes. The [Windows record](docs/WINDOWS_VALIDATION.md) distinguishes isolated tests from native interactions. Release built clean. Desktop 90 passed and one skipped. Engine 24 passed, six skipped and two deselected. Development seven passed. No model run.
+
+The local 18-page review uses actual WinUI images. Nine [workflow entries](docs/FEATURE_PARITY_MATRIX.md) have new evidence with no unsupported promotion. See [recovery](SESSION_RESUME.md), [open issues](BLOCKERS.md) and [owner checkpoint](docs/NEXT_STEPS.md). No Phase 4C.2 implementation or release.
+
 ## Phase 4B · V7 owner review
 
 3d5bf49 and 7b56a62 refine navigation, projects, verified backup recovery, safe confirmation and the shortest native layout. [Evidence](docs/WINDOWS_VALIDATION.md) includes 51 captures, 360 sizing probes, a restart check and five local listening files. Release built cleanly. The 489-entry ledger retains seven scoped verifications. [Phase 4C](docs/PHASE_4C_DESIGN.md) remains design only.

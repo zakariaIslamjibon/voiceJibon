@@ -2,6 +2,14 @@
   "version": 1,
   "priorities": [
     {
+      "id": "dataset-local-rights",
+      "workflow": "VJ-10.07",
+      "goal": "Deliver the Phase 4C.1 local Dataset manager and Voice rights pilot. Stop before model integration.",
+      "after": [],
+      "state": "done",
+      "evidence": "32efc46, tests/VoiceJibon.Tests/DatasetTests.cs and docs/WINDOWS_VALIDATION.md. Full workflow acceptance remains partial."
+    },
+    {
       "id": "bn-numbers",
       "workflow": "VJ-08.26",
       "goal": "Expand ordinary Bengali integers and decimals before inference. Preserve identifiers. Test chunk limits and real synthesis.",

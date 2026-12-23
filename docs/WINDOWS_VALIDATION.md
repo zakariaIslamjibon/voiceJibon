@@ -1,4 +1,28 @@
-# Windows validation · Signature V7
+# Windows validation · Signature V8
+
+Windows x64, 23 December 2026. Phase 4C.1 at 32efc46 includes private storage from 1be4928. [Scope](DATASET_MANAGER.md) and [open checks](KNOWN_LIMITATIONS.md) apply. The owner review is local at output/pdf/voiceJibon-native-ui-review-v8.pdf.
+
+| Check | Observed result |
+|---|---|
+| Release | dotnet build VoiceJibon.sln -c Release --no-restore succeeded with zero warnings and errors. Separate instrumented WinUI preview used a blank profile. |
+| Isolated desktop | dotnet test tests/VoiceJibon.Tests -c Release --no-restore passed 90, skipped one live release feed, failed zero. Eleven tests in DatasetTests.cs. |
+| Persistence | Migrated an isolated prior database with a Bengali preference and existing item. No pending migration. Read back a Unicode name, notes, transcript, stable IDs and matching playback PCM. Rejected stale writes. Preserved original WAV bytes. |
+| Policy and interruption | Incomplete, future, expired and withdrawn grants and combined unauthorized purposes were blocked. Tests exercised rollback, cancellation, active staging leases, cleanup after interruption and grant changes across copies. No real model job ran. |
+| Private media | Store tests covered archive, restore, replace, remove, deletion with shared history and the final unshared purge. A damaged same-size blob, missing media, corrupt source, wrong recovery and duplicate batch were rejected. |
+| Native walkthrough | Two generated six-second tones imported together. A muted WaveOutEvent advanced and paused. Transcript, removal, deletion, withdrawal and history dialogs were captured and dismissed. Cancel had focus for destructive confirmations. Store withdrawal affected both copies linked to one grant. A deliberately missing test blob was flagged and restored. No private items or takes appeared in the ordinary library. A separate public tone tested the short editor. |
+| Interactive checks | Ctrl+K navigation, Tab focus, Bengali name and description entry, picker cancellation and WAV import, transcript editing and incomplete permission validation. On the final cold restart the draft reopened at step two. Back showed the saved description. A separate collection retained the edited Bengali transcript. Text was inserted via desktop automation. Live IME composition remains open. |
+| Desktop sizes | 44 PNGs, including five dialogs. 38 root-bound samples at scale 1.0 ranged from 624 × 351 to 1920 × 1032. All had zero horizontal scroll and the measured body stayed within the root. Reviewed light and dark, compact and maximized. Explicit workspace sizing corrected a clipped maximized action column. Shorter labeling and flexible field height fixed compact permission input. The shortest player-open editor displayed two complete Bengali lines. |
+| Timing | One instrumented session reached the review entry at 6750 ms from process start. Idle sample 219.8 MiB. Library navigation and synchronous layout took 27.9 ms excluding asynchronous loading. This is a single sample, with no performance guarantee. |
+| Regression | Isolated engine tests passed 24, skipped six, deselected two with one Starlette deprecation. Seven development tests passed. No model inference or training test. Mixed eligibility passed policy tests only. |
+| Coverage | ID 13 brings Signature to 16 of 45. Nine existing partial entries in group 10 have new evidence. Totals remain 7 verified, 185 partial, 275 not started and 22 researching out of 489. No promotion based on capture alone. |
+
+## Reproduce the local review
+
+Publish src/VoiceJibon.Desktop in Release with VoiceJibonUITest=true and VoiceJibonDesignReview=true to a fresh private directory. Set VJ_PILOT_REVIEW=1 and VJ_DATASET_REVIEW=1 for just that process. Use a blank preview-data profile only. The harness creates synthetic WAVs and removes one of its private test rows for recovery. Inspect review/checks.txt through Finished dataset review and review layout-v8.csv, measurements.csv and the PNGs. Relaunch the same preview without flags for interaction checks. Do not use personal profiles or recordings.
+
+The isolated Python command was python -B -m pytest ai-engine -q --ignore=ai-engine/test_speaker.py -k "not train and not real and not swara_worker" without VJ_MODELS or VJ_ROUNDTRIP. Development checks used python -B -m unittest scripts.test_development. The local evidence directories are output/screenshots/native-v8 and output/reports/native-v8. All 18 PDF pages were rendered and inspected. The PDF renderer logged missing display fonts for unrelated families. English text and the native Bengali captures displayed correctly.
+
+## Archive · Windows validation · Signature V7
 
 Windows x64 WinUI 3. Application checkpoint 3d5bf49 and final short-window adjustment 7b56a62. The V6 archive below preserves earlier evidence. Review the [open checks](KNOWN_LIMITATIONS.md) and [proposed source workflows](PHASE_4C_DESIGN.md).
 

@@ -1,5 +1,15 @@
 # Windows pilot recovery
 
+## Current checkpoint · V8 owner review
+
+Use codex/signature-native-pilot. The owner approved V7 at fa610a5. Private storage and tests are in 1be4928, native UI and final tests in 32efc46. Compare the current HEAD with the same branch on origin. Preserve unrelated changes. Never force-push. This entry supersedes the in-progress notes below.
+
+V8 completed 44 native captures, five dialogs and 38 horizontal checks. A cold restart restored the draft step, name, description and separately edited Bengali transcript. See [validation](docs/WINDOWS_VALIDATION.md), [remaining limitations](docs/KNOWN_LIMITATIONS.md) and [next decision](docs/NEXT_STEPS.md). No training, backend expansion, main merge or production release. Stop here pending owner approval.
+
+Retain output/pdf/voiceJibon-native-ui-review-v8.pdf, 18 pages, SHA-256 962eef7391dc1b14963dad79c8795728164d7f4ddbdf00182d5cded6ad1c270f. Local-only evidence is in output/screenshots/native-v8 and output/reports/native-v8. The authoring script is .local/concepts/reportV8.py. The completed disposable profile is .local/v8r3. Do not rerun the harness there or publish private evidence. Use a fresh profile if reproduction is necessary.
+
+## Earlier Windows checkpoints
+
 Branch `codex/signature-native-pilot` on origin. V4 application commit `d2dbe35`. V4 validation and recovery documentation is recorded at c2f1dc4. Read `git log -1 --oneline` and compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/codex/signature-native-pilot` before further changes. Never force-push. V3 code a4fe7b0 and recovery 6f081e3 remain in history.
 
 ## Phase 3.5 · owner review

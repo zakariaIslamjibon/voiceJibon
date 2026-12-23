@@ -1,6 +1,6 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Phase 4B covers 01 through 06, 11, 12, 33 through 38 and 44. See [V7 validation](WINDOWS_VALIDATION.md). Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. V8 adds ID 13 to 01–06, 11–12, 33–38 and 44, for 16 native destinations and 29 pending. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
 Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V7. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
 
@@ -18,7 +18,7 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 10 | Voice remixing | Designed | Planned | No new model |
 | 11 | Regional voices | Native UI implemented | Tested | Offline map and list. No regional pack |
 | 12 | Voice Lab | Native UI implemented | Tested | Capture UI only. No audio recorded |
-| 13 | Dataset management | Designed | Planned | Preparation guidance only |
+| 13 | Dataset management | Native UI implemented | Connected to backend | [V8 private SQLite revisions, rights and WAV import](DATASET_MANAGER.md). Hardware capture and model integration remain open |
 | 14 | Voice training dashboard | Designed | Planned | Existing adaptation, no training run |
 | 15 | Voice changer | Designed | Planned | Existing local conversion |
 | 16 | Voice isolator | Designed | Planned | Existing audio tools only |

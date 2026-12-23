@@ -1,6 +1,6 @@
-# Status · 2026-12-21
+# Status · 2026-12-23
 
-See [native pilot status](docs/PROJECT_STATUS.md) for the 22 December 2026 owner checkpoint. Earlier entries are historical.
+See [native pilot status](docs/PROJECT_STATUS.md) for the Phase 4C.1 owner checkpoint and [Windows validation](docs/WINDOWS_VALIDATION.md) for scope. Earlier entries are historical.
 
 The [native design review](docs/design/DESIGN_QA_REPORT.md) covers current local checks. [Planning views](docs/design/SCREEN_INVENTORY.md) keep session notes only. They do not add generation, training, collaboration or execution engines. See [the current scope](docs/PROJECT_STATE.md) before following historical next actions below.
 

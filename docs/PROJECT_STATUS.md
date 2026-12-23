@@ -1,5 +1,9 @@
 # Native pilot status
 
+V7 approved. [V8 Dataset manager and Voice rights](DATASET_MANAGER.md) is at owner review on the feature branch. The [matrix](FEATURE_MATRIX.md) now records 16 native destinations and 29 remaining. [Validation](WINDOWS_VALIDATION.md) adds evidence for nine partial workflows. No additional whole workflow is classified as verified. Wait for a decision before Phase 4C.2.
+
+## V7 archive
+
 [V7](PHASE_4B_PROGRESS.md) is ready for owner review. The 15 native destinations retain the Signature architecture. The five [Phase 4C proposals](PHASE_4C_DESIGN.md) remain among the 30 outstanding designs. See [current evidence](WINDOWS_VALIDATION.md) and [known limitations](KNOWN_LIMITATIONS.md). No new capability was promoted to verified.
 
 ## V6 archive

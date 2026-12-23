@@ -154,6 +154,17 @@ licenses = {
     "Whisper": "MIT",
     "Zipformer": "CC BY-SA 4.0, review base and dataset terms",
 }
+dataset_paths = {
+    "10.01": "Private staging uses the existing capture device. Live microphone and interruption during capture remain untested.",
+    "10.02": "Two private WAV copies imported together. Windows picker added another fixture on restart. Other formats and physical drop remain unqualified.",
+    "10.07": "V8 five-step local save, Bengali draft restart and independent purposes. Permission is local attestation only. No training integration.",
+    "10.08": "Search, filters, sorting, shared copies, revisions and archive on isolated SQLite. Large collections and multi-device restore remain open.",
+    "10.11": "Quiet proportion from 50 ms PCM windows. No speech detector or noise estimate.",
+    "10.13": "Input and rendered-window checks plus near-full sample counts on private PCM. No intersample peak detection.",
+    "10.15": "Batch rollback on matching normalized PCM in a dataset. No perceptual or cross-dataset speaker matching.",
+    "10.16": "Private remove, replace and exact sample recovery with revision retention. No automatic noise removal.",
+    "10.17": "Integrity, permission, RMS, quiet windows, near-full samples and optional duration and count checks. No identity or speech certification.",
+}
 rows = []
 for i, f in enumerate(families, 8):
     family, slug, source, result, place, models, limit = f.split("|")
@@ -188,7 +199,7 @@ for i, f in enumerate(families, 8):
             "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
-            "10.13": "Near-full-scale checks on inputs and rendered validation windows. No intersample peak detection.",
+            **dataset_paths,
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "10.33": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding.",
             "10.36": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
@@ -247,6 +258,18 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in dataset_paths:
+            rows[-1].update(
+                workflow="Dataset manager → " + name,
+                input="Authorized local source and permission record",
+                output="Private revision or recording check",
+                models="No model required for local dataset work",
+                weightLicense=["No weights used by Dataset manager"],
+                options="See DATASET_MANAGER.md for private recordings and checks",
+                strategy="Maintain the isolated local path and close the listed gaps",
+                evidence="V8 Windows review and DatasetTests.cs. See WINDOWS_VALIDATION.md for scope.",
+                testCoverage="Staging only, hardware pending" if ident == "10.01" else "Scoped local checks, full acceptance pending",
+            )
 for n, line in enumerate(
     (docs / "discovery.tsv").read_text(encoding="utf8").splitlines(), 1
 ):

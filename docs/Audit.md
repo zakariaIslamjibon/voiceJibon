@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Phase 4C.1 branch check
+
+The V8 source changes add no dependency, license, model or installer. Existing EF Core, SQLite, NAudio and local FFmpeg notices still apply. No model rights are inferred from a local permission. Review [storage limits](DATASET_MANAGER.md) before using personal media.
+
+Restored NuGet graphs for desktop and tests reported no vulnerable packages. The base audit still flags Pillow 13.0.0. See [advisory and device checks](KNOWN_LIMITATIONS.md). GitHub previously reported a separate default-branch alert whose relationship is unconfirmed. The private disposable profile, synthetic WAVs, local screenshots, review PDF, SQLite data and generated builds are excluded from the branch. Reviewed the changed source, native captures, candidate paths, reachable history and staged changes with redacted secret scans. No distribution qualification is implied.
+
 Review date 2026-12-20. See [threat boundaries](../SECURITY.md), [third-party notices](../THIRD_PARTY_NOTICES.md) and [compatibility evidence](HARDWARE_COMPATIBILITY.md). This is a maintainer review, without external certification.
 
 ## Controls and test evidence
