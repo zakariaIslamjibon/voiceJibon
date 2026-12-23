@@ -134,6 +134,50 @@ public sealed class ProductionTests : IDisposable
             Assert.Throws<IOException>(()=>a.Join(invalid,1));
     }
 
+    [Theory]
+    [InlineData(0,true,.25)]
+    [InlineData(1,true,3.574)]
+    [InlineData(2,true,30)]
+    [InlineData(3,false,.75)]
+    [InlineData(4,false,2.35)]
+    [InlineData(5,false,1)]
+    public void SoundVariationsAreRepeatableAndBounded(int preset,bool loop,double seconds)
+    {
+        var patch=new SoundPatch(preset,seconds,97,loop);
+        patch.Render(At("a.wav"),default);
+        var loaded=JsonSerializer.Deserialize<SoundPatch>(JsonSerializer.Serialize(patch))!;
+        loaded.Render(At("b.wav"),default);
+        (loaded with{Seed=93}).Render(At("c.wav"),default);
+        var a=Media.Scan(At("a.wav"));
+        Assert.Equal(a.PcmHash,Media.Scan(At("b.wav")).PcmHash);
+        Assert.NotEqual(a.PcmHash,Media.Scan(At("c.wav")).PcmHash);
+        Assert.InRange(a.Rms,.002,.45);
+        using var reader=new AudioFileReader(At("a.wav"));
+        var data=new float[(int)Math.Round(seconds*22050)+1];
+        int n=reader.Read(data,0,data.Length);
+        Assert.Equal(data.Length-1,n);
+        Assert.InRange(data.Max(x=>Math.Abs(x)),.449f,.451f);
+        if(!loop){Assert.Equal(0,data[0]);Assert.Equal(0,data[n-1]);}
+        else
+        {
+            var maxStep=Enumerable.Range(1,n-1).Max(i=>Math.Abs(data[i]-data[i-1]));
+            Assert.True(Math.Abs(data[n-1]-data[0])<=maxStep);
+        }
+    }
+    [Fact]
+    public void EffectSettingsAndCancelKeepExistingAudio()
+    {
+        var path=At("saved.wav");
+        File.WriteAllText(path,"saved");
+        foreach(var bad in new[]{new SoundPatch(6),new SoundPatch(Duration:double.NaN),new SoundPatch(Duration:31),
+            new SoundPatch(Seed:0),new SoundPatch(4,Loop:true),new SoundPatch(Version:5)})
+            Assert.Throws<IOException>(()=>bad.Render(path,default));
+        Assert.Throws<IOException>(()=>new SoundPatch().Render(path,default));
+        Assert.Throws<OperationCanceledException>(()=>new SoundPatch().Render(path,new(true)));
+        Assert.Equal("saved",File.ReadAllText(path));
+        Assert.Empty(Directory.GetFiles(dir,"*.partial"));
+    }
+
     [Fact]
     public void TrimOffsetGainFadeAndCancelPreserveOriginal()
     {

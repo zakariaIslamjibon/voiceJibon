@@ -131,7 +131,7 @@ public sealed partial class MainWindow
         Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
         Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),(TrainingPage,TrainingPage),(DashboardPage,DashboardPage),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
-        Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Podcasts","Podcasts"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
+        Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),(SoundPage,SoundPage),("Audiobooks","Audiobooks"),("Podcasts","Podcasts"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
         Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
         Nav.Children.Add(Rule());
         Link("Library", "Projects", "\uE8B7",false,("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"));
@@ -175,6 +175,7 @@ public sealed partial class MainWindow
             case AboutPage: AboutDesk();break;
             case "Audiobooks": case "Podcasts": NarrationDesk(name=="Podcasts");break;
             case "Studio": Add(Pair(Heading("Audio Studio"),Row(Btn("Timeline",()=>Go("Timeline")),Btn("Voice changer",()=>Go(ChangePage))))); Studio();break;
+            case SoundPage: SoundDesk();break;
             case "Timeline": Add(Pair(Heading("Timeline"),Btn("Audio Studio",()=>Go("Studio"))));Timeline();break;
             case SpeechText: case SubtitlePage: case DubPage: CaptionDesk();break;
             case ChangePage: VoiceChangeDesk();break;

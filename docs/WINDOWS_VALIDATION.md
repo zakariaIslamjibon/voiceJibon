@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Sound effects · 23 December 2026
+
+Release build with zero warnings and errors. Desktop 118 passed, one live feed skipped. ProductionTests checks the six preset renders, nearest-sample length including 0.25 and 30 seconds, peak bounds, repeated and different variations, three loop boundaries, invalid controls, cancellation and existing file safety.
+
+Use the isolated build instructions below with VJ_MEDIA_CHECK set to effects. No fixtures or model packs required for this path. The final Windows run entered the harness in 5.873 seconds and sampled 209.0 MiB idle. Invoked Create sound, verified a four-second rain loop, advanced muted playback and exported it. The same WAV was imported and classified. Generated and exported a 1.75 second chime. Each exported file matched the PCM of its selected source. Filtering and reusing the earlier settings reselected the original track, then Timeline and Studio opened with that selection. Inspected four captures in the two sizes. The harness provided the import and export paths. No OS dialog coverage or perceptual loop rating is implied. See local output/media-validation/effects-01.
+
+The renderer needs no added package or weights. Six procedural sounds are available. No free-form text inference or broad effects catalog was tested.
+
 ## Timeline sample checks · 23 December 2026
 
 The follow-up Release build passed with 111 desktop checks and one live test skipped. Four synthetic audio cases compared the bytes of trimmed, split and rejoined WAV renders at varying offsets, gains and independent fade lengths. Rejected illegal cuts, locks, mismatched settings and gaps. Older symmetric fades still load.

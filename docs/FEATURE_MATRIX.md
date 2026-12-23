@@ -1,6 +1,6 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 33–38 and 41–45. The 30 native workspaces have varying functional coverage. 15 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 24, 33–38 and 41–45. The 31 native workspaces have varying functional coverage. 14 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
 Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to the explicitly exercised local operations. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [Windows validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
 
@@ -29,7 +29,7 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 21 | Podcasts | Native UI implemented | Connected to backend | Bilingual scripted dialogue, per-turn narrator and assembled episode. |
 | 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with trim, split, join, locks and independent fades. |
 | 23 | Video Studio | Designed | Planned | No dedicated pilot |
-| 24 | Sound effects | Designed | Planned | Existing planning brief |
+| 24 | Sound effects | Native UI implemented | Connected to backend | Six procedural sounds, local search, reuse, import and WAV export. Prompt inference pending. |
 | 25 | Music generation | Designed | Planned | Existing planning brief |
 | 26 | Image generation | Designed | Planned | Existing planning brief |
 | 27 | Video generation | Designed | Planned | Existing planning brief |

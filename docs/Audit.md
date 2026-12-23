@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Timeline and sound effects
+
+Both workflows use the existing NAudio and local FFmpeg paths. The original procedural renderer adds no recording, dataset, model, distribution artifact, remote connection or new dependency. The local fixtures and screen evidence remain outside Git. The outstanding dependency and default branch cautions below still apply.
+
 ## Native media tools
 
 The changes after bd0fef3 add no packages, model files or external services. Existing pack terms and notices apply. Reviewed the local captures using synthetic material. Keep the fixtures, models, training data, exports, usage reports, logs and screenshots out of Git. Manual caption import cannot select a local speaker ID. The training permission covers the selected recordings only. Reference and checkpoint files in this workflow have no new encryption.

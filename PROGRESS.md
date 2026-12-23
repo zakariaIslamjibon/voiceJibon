@@ -1,5 +1,9 @@
 # Milestone log
 
+## Local effects
+
+After timeline work at 0f27c2b, added deterministic sound creation and a searchable effects library. Release passed, 118 desktop tests passed and one skipped. Two selected exports matched source PCM. See [media tools](docs/MEDIA_WORKFLOWS.md). [Coverage](docs/FEATURE_PARITY_MATRIX.md) includes 490 workflows with 14 verified in scope, 208 partial, 246 unstarted and 22 under research. Native views now include 31 primary and 39 supporting entries.
+
 ## Sample-aligned timeline
 
 Native split, join, separate fade durations, undo and redo passed the synthetic Windows checks. The four renders matched byte for byte. Release passed, 111 desktop tests passed and one skipped. See [Windows evidence](docs/WINDOWS_VALIDATION.md).

@@ -271,7 +271,7 @@ public sealed partial class MainWindow
     {
         if(current!=item || session.ExportContext!=take) throw new IOException("Select this take before exporting.");
         CheckPrivateExport(item);
-        await ProcessAudio(take.Source,target,generated:item.PrivatePath!=null || item.Kind is "speech" or "cloned speech" or "conversion"?"yes":null,
+        await ProcessAudio(take.Source,target,generated:item.PrivatePath!=null || item.Kind is "speech" or "cloned speech" or "conversion" or "effect"?"yes":null,
             beforeCommit:()=>{if(session.ExportContext!=take) throw new IOException("Selection changed. Export cancelled.");CheckPrivateExport(item);});
     }
     async Task ProcessAudio(string from, string to, string filter = "", string? mix = null, string? generated = null,Action? beforeCommit=null)

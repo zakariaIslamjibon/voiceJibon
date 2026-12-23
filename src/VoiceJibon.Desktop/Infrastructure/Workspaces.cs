@@ -9,7 +9,7 @@ public static class Workspaces
 {
     public static readonly Brief[] Plans =
     [
-        new("Sound effects", "Describe the sound", "Source, environment and movement", "Playback", ["One shot", "Loop", "Background bed"], "Duration and variations", "Sound generation needs a compatible local model."),
+        new("Sound effects brief", "Describe the sound", "Source, environment and movement", "Playback", ["One shot", "Loop", "Background bed"], "Duration and variations", "Free-form prompts need a compatible model. Open Sound effects for local synthesis."),
         new("Music", "Composition brief", "Genre, instruments, mood and arrangement", "Arrangement", ["Instrumental", "Vocals", "Score to picture"], "Lyrics, tempo and section notes", "Composition, adaptation and stem export are unavailable."),
         new("Images", "Image brief", "Subject, composition and lighting", "Frame", ["Landscape", "Portrait", "Square"], "Reference and edit notes", "Image generation and retouching are unavailable."),
         new("Video", "Scene description", "Describe a shot and its timing", "Source", ["Text", "Still frame", "Existing scene"], "Camera, duration and frame rate", "Video generation and extension are unavailable."),
@@ -36,6 +36,7 @@ public static class Workspaces
         new("My voices", "Speech", "\uE77B", "Manage references and training checkpoints.", "clone recording adaptation"),
         new("Regional voices", "Speech", "\uE774", "Plan a Bangladesh language study.", "district variety dialect consent dataset"),
         new("Studio", "Production", "\uE8D6", "Trim, clean up or convert a recording.", "voice changer denoise pitch effects"),
+        new("Sound effects", "Production", "\uE9D9", "Create procedural sounds and organize local effects.", "sfx noise ambience rain chime sound design", false),
         new("Timeline", "Production", "\uE9D9", "Arrange clips and render a mix.", "tracks mix"),
         new("Podcasts", "Production", "\uE720", "Arrange speakers and render a local episode.", "dialogue podcast conversation",false),
         new("Audiobooks", "Production", "\uE736", "Import a manuscript and narrate chapters.", "books epub docx"),

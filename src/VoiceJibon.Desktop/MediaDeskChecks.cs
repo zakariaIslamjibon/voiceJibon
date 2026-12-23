@@ -34,6 +34,51 @@ public sealed partial class MainWindow
             Check(Scroll.ScrollableWidth<=1 && left>=-1 && left+Body.ActualWidth<=Root.ActualWidth+1,name+" bounds");
         }
         muted=true;AppWindow.Resize(new(1330,930));await Task.Delay(520);
+        if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="effects")
+        {
+            async Task Click(string name)
+            {
+                var b=FindControls<Button>(Body).First(x=>x.IsEnabled && AutomationProperties.GetName(x)==name);
+                ((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke();
+                await Task.Delay(580);
+                for(int j=0;j<60 && active!=null;j++) await Task.Delay(100);
+                await Task.Delay(320);
+            }
+            visit(SoundPage);await Shot("EffectsEmpty");
+            FindControls<CheckBox>(Body).First(x=>x.Content as string=="Blend loop boundary").IsChecked=true;
+            await Click("Create sound");
+            Check(current?.Kind=="effect" && patch.Loop && db.Get("sound-patch/"+current.Id)!="","Created procedural loop and stored settings");
+            var original=current!;
+            var firstScan=Media.Scan(original.FileName);
+            Check(Math.Abs(firstScan.seconds-4)<.00005 && firstScan.Rms>.005,"Exact four second loop");
+            await Shot("EffectsLibrary");
+            await Click("Play or pause");
+            Check(reader!.CurrentTime.TotalSeconds>.1,"Playback advanced");
+            ToggleAudio();
+            var output=Path.Combine(folder,"rain.wav");
+            await ExportTake(original,session.ExportContext!,output);
+            Check(Media.Scan(output).PcmHash==firstScan.PcmHash,"Exported PCM identical");
+            await Import(false,output,effect:true);
+            Check(current?.Kind=="import" && MediaType(current)==SoundPage && effectId==current.Id,"Imported as an effect");
+            await RenderSound(new(3,1.75,85));
+            Check(current?.Kind=="effect" && current.Id!=original.Id,"Second saved effect");
+            await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"chime.wav"));
+            Check(Media.Scan(Path.Combine(folder,"chime.wav")).PcmHash==Media.Scan(current!.FileName).PcmHash,"Chime export PCM identical");
+            visit("Home");visit(SoundPage);await Task.Delay(450);
+            var filter=FindControls<TextBox>(Body).First(x=>x.Header as string=="Search effects");
+            filter.Text="Soft rain";await Task.Delay(460);
+            Check(effectId==original.Id,"Filtered library");
+            await Click("Reuse settings");Check(patch.Loop && patch.Seed==42 && current?.Id==original.Id,"Reused loop controls");
+            Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(540);
+            await Shot("SmallEffects");
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);await Shot("SmallEffectsLibrary");
+            await Click("Open in Timeline");
+            Check(page=="Timeline" && current?.Id==original.Id,"Selected original for Timeline");
+            visit(SoundPage);await Task.Delay(430);await Click("Edit");
+            Check(page=="Studio" && current?.Id==original.Id,"Selected original for editing");
+            mark("Finished effects checks");
+            return;
+        }
         if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="timeline")
         {
             await Import(false,Path.Combine(AppContext.BaseDirectory,"fixtures","নদী.wav"));

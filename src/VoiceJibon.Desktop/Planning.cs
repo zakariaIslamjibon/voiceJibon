@@ -95,7 +95,7 @@ public sealed partial class MainWindow
                 Add(Pair(direction, Field("Duration", "Minutes and seconds"), true), subject,
                     Pair(Field("Instruments", "Lead and supporting parts"), Field("Mood", "Tone and energy"), true), details);
                 break;
-            case "Sound effects":
+            case "Sound effects brief":
                 Add(subject, Pair(direction, Field("Environment", "Interior, exterior or abstract"), true),
                     Pair(Field("Attack", "Opening sound"), Field("Decay", "Tail or transition to loop"), true), details);
                 break;

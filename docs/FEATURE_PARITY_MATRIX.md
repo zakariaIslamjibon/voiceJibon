@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 12 verified for the stated local scope (2.45%), 200 partial and 256 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 14 verified for the stated local scope (2.86%), 208 partial and 246 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -202,18 +202,18 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-14.14 | Music | [Music asset library](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
 | VJ-14.15 | Music | [Music export](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
 | VJ-14.16 | Music | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
-| VJ-15.01 | Effects | [Text-to-sound generation](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.02 | Effects | [Environmental sounds](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.03 | Effects | [Cinematic sound effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.04 | Effects | [Background ambience](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
+| VJ-15.01 | Effects | [Text-to-sound generation](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only. | I |
+| VJ-15.02 | Effects | [Environmental sounds](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Procedural rain, wind and surf. No acoustic realism evaluation. | I |
+| VJ-15.03 | Effects | [Cinematic sound effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Generated a rising sweep and impact from oscillators and filtered noise. No prompt conditioning. | I |
+| VJ-15.04 | Effects | [Background ambience](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Three local ambience presets with adjustable duration. No scene interpretation. | I |
 | VJ-15.05 | Effects | [Foley-style sound generation](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.06 | Effects | [Custom duration](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.07 | Effects | [Seamless loops](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.08 | Effects | [Sound variations](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.09 | Effects | [Sound effects library](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.10 | Effects | [Sound effects editing](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.11 | Effects | [Sound effects preview](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
-| VJ-15.12 | Effects | [Sound effects export](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Need licensed prompt-to-audio inference | I |
+| VJ-15.06 | Effects | [Custom duration](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Verified | Local effects duration from 0.25 to 30 seconds rounded to the nearest 22,050 Hz sample. Six patches in ProductionTests.cs and native four-second WAV export. | I |
+| VJ-15.07 | Effects | [Seamless loops](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Optional overlap blend on three ambience presets. Sample boundary checks only. Listening and gapless player playback pending. | I |
+| VJ-15.08 | Effects | [Sound variations](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Verified | Repeatable numbered variations in the current runtime. Six presets checked for identical same-seed and different alternate-seed PCM. No prompt interpretation. | I |
+| VJ-15.09 | Effects | [Sound effects library](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Local effects, import tags, name search and recall of synthesis settings. No remote catalog. | I |
+| VJ-15.10 | Effects | [Sound effects editing](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Opened selected effect for non-destructive Studio editing. No dedicated multichannel effects editor. | I |
+| VJ-15.11 | Effects | [Sound effects preview](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Native playback position advanced on a saved sound with output muted. No preview before saving. | I |
+| VJ-15.12 | Effects | [Sound effects export](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Selected local WAV export matched procedural PCM. Other formats and full picker sequence remain open. | I |
 | VJ-16.01 | Images | [Text-to-image](https://elevenlabs.io/docs/overview/capabilities/image-video) | Not started | Need safe compatible image pipeline | K |
 | VJ-16.02 | Images | [Image-to-image](https://elevenlabs.io/docs/overview/capabilities/image-video) | Not started | Need safe compatible image pipeline | K |
 | VJ-16.03 | Images | [Reference image conditioning](https://elevenlabs.io/docs/overview/capabilities/image-video) | Not started | Need safe compatible image pipeline | K |

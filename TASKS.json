@@ -104,6 +104,14 @@
       "workflow": "VJ-15.09",
       "goal": "Create a searchable local effects library with procedural sounds, reusable settings, playback and mix export. Keep AI prompt generation separate.",
       "after": [],
+      "state": "done",
+      "evidence": "SoundDesk.cs, SoundPatch.cs, ProductionTests.cs and native effects run. Prompt-based generation remains open."
+    },
+    {
+      "id": "gain-automation",
+      "workflow": "VJ-19.27",
+      "goal": "Add time-dependent gain to a named mix. Preserve PCM across split, join, reload and undo. Keep previous tracks compatible.",
+      "after": ["timeline-split"],
       "state": "ready"
     }
   ]

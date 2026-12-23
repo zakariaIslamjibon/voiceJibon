@@ -40,6 +40,14 @@ Use named productions. **New** starts empty. **Duplicate** shares existing take 
 - **Audio Studio** keeps original media when producing a new edit. Open **Timeline** for separate named mixes. Set gain, offset, solo, mute and lock per track. Under **Range and fades**, set trim, length and independent fade durations. Zero length selects through the source end. Apply the range first. Enter a time from the start of this clip and choose **Split clip**. A cut snaps to the nearest sample, must leave at least 1 ms per side and must fall outside both fades. **Join next** combines consecutive parts of the same recording when their settings match and no fade crosses the cut. Timeline undo is scoped to the open mix.
 - Select a finished item in the player to export it. Ordinary copies remain accessible outside the application.
 
+## Sound effects
+
+Open **Studio** and choose **Sound effects**. Choose a preset and set duration between 0.25 and 30 seconds. **New variation** chooses a number. Keep this number, the preset, duration and loop setting to reproduce the sound in the same runtime. **Create sound** saves a mono WAV and selects it for playback. Rain, wind and shore wash can blend the end into the beginning. This option does not repeat playback. Glass chime, rising sweep and low impact are one-shots.
+
+Import authorized audio or use the Sound effects tag in Asset library. Search by name. **Reuse settings** selects the corresponding procedural recording and its controls. **Edit** opens Audio Studio. **Open in Timeline** selects the recording for **Add track**. Export uses the selected library file. **Sound brief** keeps temporary planning notes separate from the generator.
+
+The public [sound effects overview](https://elevenlabs.io/docs/overview/capabilities/sound-effects) informed duration and variation checks. The local engine uses original oscillators, filtered noise and envelopes. It has no text-to-sound model.
+
 ## Local administration
 
 **Workspace management** renames the local display and opens saved productions. It keeps the same data directory and Windows account. **Usage analytics** reads WAV headers and groups ordinary audio by type and creation date. Optional JSON export includes aggregate sizes, counts, seconds and unreadable files. Names, IDs, scripts and personal references are excluded. Memory and recent tasks are session snapshots. **Settings** includes hardware selection, privacy, dictionary and release channel preferences. **About voiceJibon** shows the assembly version and links to license information. Release checks are manual and never install packages.

@@ -14,7 +14,7 @@ internal record LocalUsage(UsageRow[] Categories,int Missing)
     {
         "speech" or "cloned speech"=>"Speech","dub"=>"Dubbing","import"=>"Imports",
         "mix"=>"Mixes","audiobook"=>"Audiobooks","podcast"=>"Episodes","conversion"=>"Conversions",
-        "edit"=>"Edited clips",_=>"Other"
+        "effect"=>"Sound effects","edit"=>"Edited clips",_=>"Other"
     };
     internal static LocalUsage Measure(IEnumerable<Item> items,CancellationToken ct)
     {

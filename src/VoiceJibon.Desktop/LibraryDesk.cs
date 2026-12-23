@@ -21,7 +21,7 @@ public sealed partial class MainWindow
     static string ClipType(Item item)=>item.Kind switch
     {
         "speech" or "cloned speech"=>"Generated speech","import"=>"Imported audio","mix"=>"Mix",
-        "edit"=>"Studio edit","conversion"=>"Voice conversion","audiobook"=>"Audiobook",_=>item.Kind
+        "effect"=>SoundPage,"edit"=>"Studio edit","conversion"=>"Voice conversion","audiobook"=>"Audiobook",_=>item.Kind
     };
     string MediaType(Item item)=>db.Get("media-type/"+item.Id,ClipType(item));
     async Task UseProject(ScriptProject p)
@@ -206,7 +206,7 @@ public sealed partial class MainWindow
     }
     async Task Classify(Item item)
     {
-        string[] values=[ClipType(item),"Music","Sound effects","Recorded audio","Project media"];
+        var values=new[]{ClipType(item),"Music",SoundPage,"Recorded audio","Project media"}.Distinct().ToArray();
         var choice=Choice("Media type",values,Math.Max(0,Array.IndexOf(values,MediaType(item))));
         if(await Confirm("Organize audio",choice,"Save")) {db.Put("media-type/"+item.Id,(string)choice.SelectedItem);Go(page);}
     }

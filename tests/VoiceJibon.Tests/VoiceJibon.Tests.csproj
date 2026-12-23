@@ -13,6 +13,7 @@
 <Compile Include="../../src/VoiceJibon.Desktop/Infrastructure/*.cs" LinkBase="Infrastructure"/>
 <Compile Include="../../src/VoiceJibon.Desktop/Audio/Sequence.cs" Link="Audio/Sequence.cs"/>
 <Compile Include="../../src/VoiceJibon.Desktop/Audio/Mixdown.cs" Link="Audio/Mixdown.cs"/>
+<Compile Include="../../src/VoiceJibon.Desktop/Audio/SoundPatch.cs" Link="Audio/SoundPatch.cs"/>
 <Compile Include="../../src/VoiceJibon.Desktop/Audio/Effects.cs" Link="Audio/Effects.cs"/>
 <Compile Include="../../src/VoiceJibon.Desktop/Audio/Media.cs" Link="Audio/Media.cs"/>
 </ItemGroup>

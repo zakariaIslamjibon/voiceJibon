@@ -21,7 +21,7 @@ public sealed partial class MainWindow
         new("First-run setup","AI models","\uE713","Check recommended packs and offline use."),
         ..Workspaces.Pages.Where(t=>t.Name is not ("All tools" or "Home" or "Create speech" or "My voices" or "Regional voices" or SpeechText or DubPage or ChangePage))
             .Select(t=>t with {Group=t.Name switch {
-                "Studio" or "Timeline"=>"Audio editing",SubtitlePage=>"Transcription",
+                "Studio" or "Timeline" or SoundPage=>"Audio editing",SubtitlePage=>"Transcription",
                 "Integrations" or "Settings" or AboutPage or WorkspacePage or UsagePage=>"Developer tools","AI models"=>"AI models",
                 "Flows" or "Producer" or "Conversation"=>"Automation","Dataset manager" or ClonePage or TrainingPage or DashboardPage=>"Voice creation","Voice design"=>"Voice creation",
                 "Speech detection"=>"Research and experiments",_=>"Content creation"}})

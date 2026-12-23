@@ -19,7 +19,7 @@ Audio processing|overview/capabilities/voice-changer|local recording|edited audi
 Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny, Zipformer|Segment accuracy varies, no speaker model
 Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS, Tiny Swara|English translation, audio export, drift possible
 Music|overview/capabilities/music|brief and duration|music track|Create|Undecided|Need cleared music weights and memory benchmark
-Effects|overview/capabilities/sound-effects|description and duration|sound clip|Create|Undecided|Need licensed prompt-to-audio inference
+Effects|overview/capabilities/sound-effects|preset, variation, duration or authorized audio|sound clip|Sound effects|Local procedural synthesis and FFmpeg|Need licensed prompt-to-audio inference
 Images|overview/capabilities/image-video|prompt or image|image asset|Create|Undecided|Need safe compatible image pipeline
 Video|overview/capabilities/image-video|prompt or frames|video asset|Create|Undecided|Need video generation backend and memory profile
 Avatars|overview/capabilities/image-video/avatars|authorized identity and speech|animated video|Create|Undecided|Need consent controls and verified animation model
@@ -101,6 +101,7 @@ partial = {
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
     12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
     13: [1, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+    15: [2, 3, 4, 7, 9, 10, 11, 12],
     19: [
         1,
         2,
@@ -148,6 +149,8 @@ verified = {
     "12.19": "Plain WebVTT export with escaped text, millisecond timing and native round trip. CaptionTests.cs. Styling excluded.",
     "12.20": "UTF-8 plain text in cue order, multiline Bengali and English, exact output assertion in CaptionTests.cs. No timing in text.",
     "12.21": "Timed JSON with speaker labels, local IDs excluded. CaptionTests.cs and native round trip. No external schema compatibility.",
+    "15.06": "Local effects duration from 0.25 to 30 seconds rounded to the nearest 22,050 Hz sample. Six patches in ProductionTests.cs and native four-second WAV export.",
+    "15.08": "Repeatable numbered variations in the current runtime. Six presets checked for identical same-seed and different alternate-seed PCM. No prompt interpretation.",
     "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
     "19.16": "Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run.",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
@@ -206,6 +209,15 @@ production_paths = {
     "13.14": "Original audio can be replayed separately. No synchronized comparison.",
     "13.17": "A single cue can be regenerated as a separate take. Full mixes render all cues again.",
     "13.21": "Separate original and English tracks survive edits. No additional language versions.",
+    "15.01": "Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only.",
+    "15.02": "Procedural rain, wind and surf. No acoustic realism evaluation.",
+    "15.03": "Generated a rising sweep and impact from oscillators and filtered noise. No prompt conditioning.",
+    "15.04": "Three local ambience presets with adjustable duration. No scene interpretation.",
+    "15.07": "Optional overlap blend on three ambience presets. Sample boundary checks only. Listening and gapless player playback pending.",
+    "15.09": "Local effects, import tags, name search and recall of synthesis settings. No remote catalog.",
+    "15.10": "Opened selected effect for non-destructive Studio editing. No dedicated multichannel effects editor.",
+    "15.11": "Native playback position advanced on a saved sound with output muted. No preview before saving.",
+    "15.12": "Selected local WAV export matched procedural PCM. Other formats and full picker sequence remain open.",
     "19.01": "Named local mixes survive reopening independently. No video tracks.",
     "19.15": "Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs.",
     "19.17": "Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering.",
@@ -321,7 +333,7 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
-        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21"):
+        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21", "15.06", "15.08", "19.16"):
             item = rows[-1]
             if i == 12:
                 item["reference"] = base + "eleven-creative/playground/speech-to-text"
@@ -341,6 +353,7 @@ for i, f in enumerate(families, 8):
                     11: "Voice changer",
                     12: "Speech to text and Subtitle editor",
                     13: "AI dubbing",
+                    15: "Sound effects",
                     19: "Audio Studio",
                     20: "Audiobooks and Podcasts",
                     27: "Local workspace",
@@ -355,6 +368,19 @@ for i, f in enumerate(families, 8):
                     testCoverage="Local subset. See WINDOWS_VALIDATION.md",
                     limitations=verified.get(ident, row_limit),
                 )
+                if i == 15:
+                    item.update(
+                        evidence=verified.get(ident, row_limit),
+                        weightLicense=["Not applicable to the procedural renderer"],
+                    )
+                    if not present:
+                        item.update(
+                            input="Description and duration",
+                            models="Unselected",
+                            weightLicense=["Pending"],
+                            options="No local prompt model",
+                            testCoverage="Not started",
+                        )
                 if i == 27:
                     item.update(
                         input="Local session and ordinary asset headers",
