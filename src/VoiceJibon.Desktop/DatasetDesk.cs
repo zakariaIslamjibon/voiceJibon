@@ -117,15 +117,19 @@ public sealed partial class MainWindow
             var records=sets.Results().ToArray();
             if(sets.Library.Length==0)
             {
-                var welcome=Col(new FontIcon{Glyph="\uE8B7",FontSize=34,HorizontalAlignment=HorizontalAlignment.Left},
-                    Label("Build your first voice dataset",23,true),
-                    Label("Start with a name and permission. Add recordings, check their quality and keep the transcript with each take.",16,false,true),
-                    Label("Audio stays private on this PC. You can save a draft at any step.",14,false,true));
-                welcome.MaxWidth=540;welcome.Margin=new(0,64,0,24);
-                rows.Children.Add(welcome);return;
+                var welcome=Col(SectionTitle("Build your first voice dataset"),
+                    Label("Start with a name and permission. Add recordings, check their quality and keep the transcript with each take.",16),
+                    Label("Audio stays private on this PC. You can save a draft at any step.",14,false,true),
+                    Quiet("Open Voice Lab",()=>Go("Voice Lab"),"\uE9D9"));
+                var guide=Col(SectionTitle("Before you record"),
+                    Label("Use one speaker per collection. Check the permitted uses, retention period and any restrictions on sharing.",14,false,true),
+                    Label("Geographic origin and speech variety are separate fields.",14,false,true));
+                rows.Children.Add(Rule()); rows.Children.Add(Split(welcome,guide,336));return;
             }
             rows.Children.Add(Pair(Accent($"{records.Length} dataset{(records.Length==1?"":"s")}   ·   {records.Sum(x=>x.Clips.Length)} recordings   ·   {SignatureSession.PlaybackTime(records.Sum(x=>x.Seconds))}"),Label("Private on this PC",14,false,true)));
-            if(records.Length==0) rows.Children.Add(Label("No matching datasets. Try a different filter or search."));
+            if(records.Length==0) rows.Children.Add(Pair(Label("No matching datasets."),Btn("Clear filters",()=>{
+                input.Text=""; filter.SelectedIndex=4;
+            })));
             foreach(var item in records)
             {
                 var d=item;

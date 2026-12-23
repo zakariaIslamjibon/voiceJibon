@@ -97,7 +97,10 @@ public sealed partial class MainWindow
         render.IsEnabled=chapters.Length>0;
         Add(Pair(Heading(route),render));
         ProductionPicker(store,kind);
-        var ready=chapters.Count(HasTake);
+        var completed=chapters.Select(HasTake).ToArray();
+        var ready=completed.Count(value=>value);
+        var progress=new ProgressBar{Maximum=Math.Max(1,chapters.Length),Value=ready};
+        AutomationProperties.SetName(progress,podcast?"Rendered turns":"Rendered chapters");
         var status=Label($"{ready} of {chapters.Length} rendered   ·   Saved on this PC",14,false,true);
         var add=Btn("Add "+unit.ToLowerInvariant(),()=>Safe(()=>{
             Change([..chapters,new Chapter($"{unit} {chapters.Length+1}","")],chapters.Length);
@@ -111,7 +114,7 @@ public sealed partial class MainWindow
             if(podcast && !await Confirm("Append dialogue?", $"Add {list.Length} turns from the document? Check speaker names and assign each voice before rendering.","Append"))return;
             Change([..chapters,..list],chapters.Length);
         }),"\uE8E5");
-        Add(Pair(Row(add,import),status),Rule());
+        Add(Pair(Row(add,import),Col(status,progress)));
         if(chapters.Length==0)
         {
             Add(SectionHint(podcast?"Start a conversation":"Start your first chapter",
@@ -121,7 +124,43 @@ public sealed partial class MainWindow
         var refs=db.Items.Where(i=>i.Kind=="reference").ToArray();
         var entry=chapters[at];
         var title=new TextBox{Header=podcast?"Speaker name":"Chapter name",Text=entry.Title};
-        var text=new TextBox{Header="Script",Text=entry.Text,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,FontSize=18,MinHeight=210,MaxHeight=450};
+        var text=new TextBox{Header=podcast?"Dialogue":"Manuscript",Text=entry.Text,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,
+            FontFamily=(Microsoft.UI.Xaml.Media.FontFamily)Application.Current.Resources["InterfaceFont"],FontSize=19,
+            MinHeight=podcast?156:254,MaxHeight=520,PlaceholderText=podcast?"Write this speaker’s line…":"Start this chapter…"};
+        var count=Label("",13,false,true);
+        var sequence=Col();
+        void Outline()
+        {
+            sequence.Children.Clear();
+            var first=Math.Clamp(at-2,0,Math.Max(0,chapters.Length-5));
+            for(int j=first;j<Math.Min(first+5,chapters.Length);j++)
+            {
+                var idx=j;
+                var c=chapters[idx];
+                var state=c.Locked?"Locked":completed[idx]?"Rendered":"Draft";
+                var jump=Btn($"{unit} {idx+1}   ·   {c.Title}   ·   {state}",()=>Open(idx));
+                jump.Style=Design(idx==at?"Current":"Destination");
+                jump.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+                var heading=Label($"{idx+1:00}   {c.Title}",15,true);
+                heading.MaxLines=1;heading.TextTrimming=TextTrimming.CharacterEllipsis;
+                var body=Col(heading);
+                body.Spacing=4;
+                if(podcast)
+                {
+                    var line=Label(c.Text.ReplaceLineEndings(" "),14,false,true);
+                    line.MaxLines=2;line.TextTrimming=TextTrimming.CharacterEllipsis;
+                    body.Children.Add(line);
+                }
+                jump.Content=Columns(body,Label(state,13,false,true),GridLength.Auto);
+                sequence.Children.Add(jump);
+            }
+        }
+        Outline();
+        void Count()
+        {
+            count.Text=$"{System.Globalization.StringInfo.ParseCombiningCharacters(text.Text).Length:N0} characters   ·   {unit} {at+1} of {chapters.Length}";
+        }
+        Count();
         var select=Choice(unit,chapters.Select((c,i)=>$"{i+1}   {c.Title}"+(c.Locked?"   ·   Locked":"")).ToArray(),at);
         var lang=Choice("Narrator",["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali","MMS · Bengali, noncommercial","Auto · Noncommercial"],Array.IndexOf(dubModels,entry.Voice));
         var voice=Choice("Voice reference",["Source model",..refs.Select(x=>x.Title)],entry.Profile==null?0:Array.FindIndex(refs,i=>i.Id==entry.Profile)+1);
@@ -144,11 +183,19 @@ public sealed partial class MainWindow
             if(c==changed)return;
             var next=chapters.ToArray();next[at]=changed;
             store.Save(key,chapters,next);chapters=next;
-            playTake.IsEnabled=HasTake(changed);
-            status.Text=$"{chapters.Count(HasTake)} of {chapters.Length} rendered   ·   Saved on this PC";
+            bool titleChanged=c.Title!=changed.Title;
+            var hasTake=HasTake(changed);
+            bool changedStatus=completed[at]!=hasTake;
+            completed[at]=playTake.IsEnabled=hasTake;
+            var finished=completed.Count(value=>value);
+            progress.Value=finished;
+            status.Text=$"{finished} of {chapters.Length} rendered   ·   Saved on this PC";
+            if(titleChanged||changedStatus)Outline();
+            Count();
         }
         void Update()=>Safe(()=>{Save();return Task.CompletedTask;});
         title.TextChanged+=(_,_)=>Update();text.TextChanged+=(_,_)=>Update();
+        text.LostFocus+=(_,_)=>{if(podcast&&text.IsLoaded)Outline();};
         lang.SelectionChanged+=(_,_)=>Update();voice.SelectionChanged+=(_,_)=>Update();
         select.SelectionChanged+=(_,_)=>{if(select.IsLoaded && select.SelectedIndex>=0)Open(select.SelectedIndex);};
         locked.Click+=(_,_)=>Safe(()=>{
@@ -173,7 +220,7 @@ public sealed partial class MainWindow
                 Change([..chapters[..at],..chapters[(at+1)..]],Math.Max(0,at-1));
         }));
         remove.IsEnabled=!entry.Locked;
-        var right=Col(lang,voice,locked,Row(renderOne,playTake));
+        var right=Col(SectionTitle(podcast?"Speaker":"Narrator"),lang,voice,locked,Row(renderOne,playTake));
         if(podcast)
         {
             right.Children.Add(Btn("Apply to this speaker",()=>Safe(async ()=>{
@@ -192,8 +239,31 @@ public sealed partial class MainWindow
         {
             var child=Body.Children[0];Body.Children.RemoveAt(0);group.Children.Add(child);
         }
-        group.Children.Add(Pair(select,Row(Move(-1,"Move up"),Move(1,"Move down"),remove)));
-        group.Children.Add(Split(Col(title,text),right,326));
+        var jump=Col(SectionTitle(podcast?"Turn order":"Contents"),select,sequence);
+        jump.Children.Add(Row(Move(-1,"Move up"),Move(1,"Move down"),remove));
+        var manuscript=Col(title,text,count);
+        right.Children.Add(Row(Quiet("Pronunciation",()=>Go("Settings"),"\uE8D2"),Quiet("View tasks",()=>Go("Background tasks"),"\uE9F5")));
+        var reference=Row(Quiet("Asset library",()=>Go("Asset library"),"\uE8B7"));
+        if(podcast)
+        {
+            reference.Children.Add(Quiet("Add sound effects",()=>Go(SoundPage),"\uE8D6"));
+            reference.Children.Add(Quiet("Mix music",()=>Go("Timeline"),"\uE9D9"));
+        }
+        manuscript.Children.Add(Inspector(podcast?"Speaker assignment":"Chapter narration",right,true));
+        manuscript.Children.Add(reference);
+        group.Children.Add(ProductionPanels(manuscript,jump));
+        if(!podcast)
+        {
+            string keyName="manuscript-credits/"+key;
+            var credit=new TextBox{Header="Author and production credits",Text=db.Get(keyName),AcceptsReturn=true,
+                MaxLength=2000,TextWrapping=TextWrapping.Wrap,MinHeight=76};
+            var saveCredits=Btn("Save credits",()=>{
+                if(store.Active.Key!=key)throw new IOException("Reopen the book first.");
+                db.Put(keyName,credit.Text);
+                Say("Credits saved in this book on this PC.");
+            });
+            group.Children.Add(Inspector("Book details",Col(credit,Label("These notes stay on this PC and are excluded from rendered audio.",13,false,true),saveCredits)));
+        }
         inputs.Content=group;Add(inputs);
     }
 }

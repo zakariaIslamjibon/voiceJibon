@@ -57,6 +57,9 @@ public sealed partial class MainWindow
             item.Click += (_, _) => Go(route);
             menu.Items.Add(item);
         }
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+        if(reviewing) reviewMenu=menu;
+#endif
         menu.ShowAt(owner);
     }
     void ShowTasks(object sender, RoutedEventArgs e)
@@ -64,7 +67,7 @@ public sealed partial class MainWindow
         Go("Background tasks");
     }
     void Notifications(object sender, RoutedEventArgs e) =>
-        Say(lastMessage.Length > 0 ? lastMessage : "No recent notifications.");
+        Go("Notifications");
     async Task<ContentDialogResult> ShowDialog(ContentDialog dialog)
     {
         var from = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
@@ -76,9 +79,11 @@ public sealed partial class MainWindow
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
         if (reviewing) reviewDialog = dialog;
 #endif
+        inModal = true;
         try { return await dialog.ShowAsync(); }
         finally
         {
+            inModal = false;
             if (origin == page && from?.IsLoaded == true)
                 from.Focus(FocusState.Keyboard);
         }
@@ -99,6 +104,18 @@ public sealed partial class MainWindow
             AutomationProperties.SetItemStatus(b, selected ? "Current page" : "");
             ToolTipService.SetToolTip(b, name);
             var panel = footer && SystemNav.Visibility == Visibility.Visible ? SystemNav : Nav;
+            if (compact && more.Length > 0)
+            {
+                var flyout = new MenuFlyout();
+                foreach (var (title,target) in more)
+                {
+                    var command = new MenuFlyoutItem { Text = title };
+                    command.Click += (_,_) => Go(target);
+                    flyout.Items.Add(command);
+                }
+                b.ContextFlyout = flyout;
+                ToolTipService.SetToolTip(b, name + " · Right-click for tools");
+            }
             if (more.Length == 0 || compact) panel.Children.Add(b);
             else
             {
@@ -128,11 +145,11 @@ public sealed partial class MainWindow
         Link("All tools", "All tools", "\uE80A");
         Link("Quickstarts", "Quickstarts", "\uE8BC");
         Nav.Children.Add(Rule());
-        Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
-        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),(TrainingPage,TrainingPage),(DashboardPage,DashboardPage),("Voice design","Voice design"));
+        Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music generation","Music generation"),("Image generation","Image generation"),("Video generation","Video generation"),("Avatar creation","Avatar creation"),("Lip synchronization","Lip synchronization"));
+        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),(TrainingPage,TrainingPage),(DashboardPage,DashboardPage),("Voice design","Voice design"),("Voice remixing","Voice remixing"),("Voice isolator","Voice isolator"));
         Link("Regional voices", "Regional voices", "\uE774");
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),(SoundPage,SoundPage),(VideoPage,VideoPage),("Audiobooks","Audiobooks"),("Podcasts","Podcasts"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
-        Link("Automation", "Flows", "\uE8F1", false, ("Visual flows","Flows"),("Producer","Producer"),("Conversation","Conversation"),(DeveloperPage,DeveloperPage),("Integrations","Integrations"));
+        Link("Automation", "Flows", "\uE8F1", false, ("Visual flows","Flows"),("AI Producer","AI Producer"),("Conversational AI agents","Conversational AI agents"),(DeveloperPage,DeveloperPage),("Integrations","Integrations"));
         Nav.Children.Add(Rule());
         Link("Library", "Projects", "\uE8B7",false,("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"));
         Link("Voice Lab", "Voice Lab", "\uE9D9");
@@ -200,10 +217,22 @@ public sealed partial class MainWindow
             case "Generation history": GenerationHistory(); break;
             case "Background tasks": TaskDesk(); break;
             case "First-run setup": Welcome(); break;
-            case "Help":
-                Add(Heading("Help"), Label("Ctrl + K    Search tools and projects\nCtrl + S    Save your script\nCtrl + Enter    Generate speech\nAlt + Left    Return to the previous workspace",16),
-                    Btn("Review voice packs", () => Go("AI models")), Label("voiceJibon   ·   Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon"));
-                break;
+            case "Help": HelpDesk(); break;
+            case "Notifications": NoticeHistory(); break;
+            case "Display and contrast": ContrastDesk(); break;
+            case "Documentary script": DocumentaryDesk(); break;
+            case "Speech detection": EvidenceDesk(false); break;
+            case "Embedded audio": EvidenceDesk(true); break;
+            case "Voice design": VoiceDesignDesk(); break;
+            case "Voice remixing": VoiceRemixDesk(); break;
+            case "Voice isolator": VoiceIsolationDesk(); break;
+            case "Music generation": MusicCreationDesk(); break;
+            case "Image generation": ImageCreationDesk(); break;
+            case "Video generation": VideoCreationDesk(); break;
+            case "Avatar creation": AvatarCreationDesk(); break;
+            case "Lip synchronization": LipSyncDesk(); break;
+            case "AI Producer": ProducerCreationDesk(); break;
+            case "Conversational AI agents": AgentCreationDesk(); break;
             default: return false;
         }
         return true;

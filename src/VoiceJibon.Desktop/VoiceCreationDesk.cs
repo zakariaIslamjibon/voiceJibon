@@ -1,0 +1,246 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    // Delivery notes are kept separately from the narrator and rendering settings.
+    Button UnavailableVoiceAction(string text, string reason)
+    {
+        var button = new Button { Content = text, IsEnabled = false, Style = Design("Command") };
+        AutomationProperties.SetName(button, text);
+        AutomationProperties.SetHelpText(button, reason);
+        return button;
+    }
+
+    async Task StartVoiceReading(string title, string script, LocalVoice voice, double speed, int pauseMs)
+    {
+        if (string.IsNullOrWhiteSpace(script)) throw new IOException("Enter a reading first.");
+        if (!voice.Accepts(SignatureSession.Detect(script)))
+            throw new IOException("Choose a voice that matches the script language.");
+        var name = new TextBox { Header = "Project name", Text = title, MaxLength = 120 };
+        var summary = Col(name, Label(voice.Title + "   /   " + voice.Model, 15, true),
+            Label($"Speed {speed:0.00}×   ·   Sentence pause {pauseMs} ms"),
+            Label("This saves a new script on this PC with an existing voice. Creative notes stay in this window. Your current draft stays in Projects.", 14, false, true));
+        if (!await Confirm("Open in Text to speech", summary, "Create project")) return;
+        if (string.IsNullOrWhiteSpace(name.Text)) throw new IOException("Enter a project name.");
+        var project = ScriptProject.New(name.Text.Trim(), "Narration", script, voice.Id);
+        await UseProject(project with { Options = project.Options with { Speed = speed, Pause = pauseMs } });
+    }
+
+    void VoiceDesignDesk()
+    {
+        const string key = "Voice design";
+        var description = Notes(key, "Voice description", "Describe an original character, texture and delivery.", true);
+        var delivery = PreferenceChoice(key, "Delivery", ["Narration", "Dialogue", "Announcement"]);
+        var pacing = Notes(key, "Pacing", "Pauses and emphasis");
+        var reading = Notes(key, "Preview script", "Write a passage to try with a local narrator.", true);
+        reading.FontSize = 19;
+        reading.MinHeight = 152;
+        var style = PreferenceChoice(key, "Tone", ["Neutral", "Warm", "Measured", "Bright", "Direct"]);
+        var language = PreferenceChoice(key, "Intended language", ["Bengali", "English (US)", "Mixed"]);
+        var title = Notes(key, "Character name", "Untitled character");
+        var voice = Choice("Existing narrator", [], -1);
+        var summary = Accent("");
+        var designIdentity = new ContentControl { IsTabStop = false };
+        var narrator = Label("", 16, true);
+        var hint = Label("", 14, false, true);
+        var candidates = Array.Empty<LocalVoice>();
+        var open = Btn("Use script in editor", () => Safe(() => StartVoiceReading(
+            string.IsNullOrWhiteSpace(title.Text) ? "Character reading" : title.Text,
+            reading.Text, candidates[voice.SelectedIndex], 1, 180)), "\uE70F", true);
+        void Update()
+        {
+            var selected = voice.SelectedIndex >= 0 && voice.SelectedIndex < candidates.Length ? candidates[voice.SelectedIndex] : null;
+            var valid = selected?.Accepts(SignatureSession.Detect(reading.Text)) == true;
+            summary.Text = $"{style.SelectedItem}   /   {delivery.SelectedItem}   /   {language.SelectedItem}";
+            open.IsEnabled = valid && !string.IsNullOrWhiteSpace(reading.Text);
+            hint.Text = !valid ? "Match the intended language to your preview script." :
+                selected?.Installed(Has) == true ? VoiceTerms(selected) : "Write now. Review the pack in the editor before generating.";
+        }
+        void BindNarrators()
+        {
+            candidates = LocalVoice.Catalog.Where(v => v.Language == language.SelectedItem as string).ToArray();
+            voice.ItemsSource = candidates.Select(v => v.Title + " · " + v.Model).ToArray();
+            voice.SelectedIndex = Math.Max(0, Array.FindIndex(candidates, v => v.Id == plans.Get(key, "Narrator")));
+            UpdateNarrator();
+            Update();
+        }
+        void UpdateNarrator()
+        {
+            if (voice.SelectedIndex < 0 || voice.SelectedIndex >= candidates.Length) return;
+            var v=candidates[voice.SelectedIndex];
+            designIdentity.Content=VoiceMark(v);
+            narrator.Text=v.Title;
+        }
+        BindNarrators();
+        voice.SelectionChanged += (_, _) =>
+        {
+            if (voice.SelectedIndex >= 0 && voice.SelectedIndex < candidates.Length)
+                plans.Set(key, "Narrator", candidates[voice.SelectedIndex].Id);
+            UpdateNarrator();
+            Update();
+        };
+        reading.TextChanged += (_, _) => Update();
+        language.SelectionChanged += (_, _) => BindNarrators();
+        style.SelectionChanged += (_, _) => Update();
+        delivery.SelectionChanged += (_, _) => Update();
+        const string missing = "Creating a new voice needs a voice design model. Tone and delivery describe the character only.";
+        var worksheet = Col(SectionTitle("Character direction"), title, description,
+            Pair(delivery, style, true), Pair(language, pacing, true), Rule(), reading);
+        var panel = Col(SectionTitle("Reading copy"), Row(designIdentity,narrator),summary,
+            Label("Try your script using an existing voice in Text to speech.", 14, false, true), voice, hint, open,
+            Rule(), Label(missing, 14, false, true), UnavailableVoiceAction("Create synthetic voice", missing));
+        Add(Pair(Heading(key), Quiet("Voice library", () => Go("Voice library"), "\uE720")),
+            Split(worksheet, panel, 332), Label(SessionNote, 13, false, true));
+    }
+
+    int remixIndex, remixPause = 180;
+    double remixSpeed = 1;
+
+    void VoiceRemixDesk()
+    {
+        const string key = "Voice remixing";
+        var narrators = LocalVoice.Catalog.Where(v => v.Id is "en" or "swara" or "swara_m").ToArray();
+        var samples = db.Items.AsNoTracking().Where(x => x.Kind == "speech").Select(x => x.Voice).Distinct().ToHashSet();
+        var source = Choice("Original narrator", narrators.Select(v => v.Title + " · " + v.Language).ToArray(), remixIndex);
+        var identity = Col();
+        var text = Notes(key, "Reading script", "Write one line for both readings.", true);
+        text.FontSize = 19;
+        var rate = new Slider { Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = remixSpeed };
+        var gaps = new Slider { Minimum = 0, Maximum = 2000, StepFrequency = 10, Value = remixPause };
+        AutomationProperties.SetName(rate, "Remix reading speed");
+        AutomationProperties.SetName(gaps, "Remix sentence pause in milliseconds");
+        var speedValue = Accent("");
+        var pauseValue = Accent("");
+        var hint = Label("", 14, false, true);
+        var next = Btn("Open adjusted script", () => Safe(() => StartVoiceReading(
+            narrators[remixIndex].Title + " reading", text.Text, narrators[remixIndex], remixSpeed, remixPause)), "\uE70F", true);
+        void Change()
+        {
+            remixSpeed = rate.Value;
+            remixPause = (int)gaps.Value;
+            speedValue.Text = $"{remixSpeed:0.00}×";
+            pauseValue.Text = remixPause + " ms";
+            var v = narrators[remixIndex];
+            var valid = v.Accepts(SignatureSession.Detect(text.Text));
+            hint.Text = !valid ? "Use " + v.Language + " for this narrator." :
+                "Only the selected narrator, reading speed and pause will transfer to a new project.";
+            next.IsEnabled = valid && !string.IsNullOrWhiteSpace(text.Text);
+        }
+        void SelectSource()
+        {
+            if (source.SelectedIndex < 0) return;
+            remixIndex = source.SelectedIndex;
+            var v = narrators[remixIndex];
+            identity.Children.Clear();
+            var preview = Quiet("Play saved sample", () => Safe(() => Audition(v.Id)), "\uE768");
+            preview.IsEnabled = samples.Contains(v.Id);
+            identity.Children.Add(Row(VoiceMark(v), Col(Label(v.Title, 18, true), Label(v.Model + "   ·   " + v.Language, 14, false, true))));
+            identity.Children.Add(preview.IsEnabled ? preview : Label("No saved sample for this voice.", 14, false, true));
+            if (!v.Installed(Has)) identity.Children.Add(Btn("Review pack", () => BrowseModels(v.Pack)));
+            Change();
+        }
+        source.SelectionChanged += (_, _) => SelectSource();
+        rate.ValueChanged += (_, _) => Change();
+        gaps.ValueChanged += (_, _) => Change();
+        text.TextChanged += (_, _) => Change();
+        SelectSource();
+        var left = Col(SectionTitle("Source voice"), source, identity, Rule(), text,
+            Quiet("Compare saved takes", () => Safe(Compare), "\uE8FD"));
+        var right = Col(Pair(SectionTitle("Delivery"), Quiet("", () => { rate.Value = 1; gaps.Value = 180; }, "\uE777", "Reset speed and pause")),
+            Columns(Label("Speaking speed", 14, true), speedValue, GridLength.Auto), rate,
+            Columns(Label("Sentence pause", 14, true), pauseValue, GridLength.Auto), gaps, hint, next);
+        const string unavailable = "Changing vocal identity requires a remix model. Use Voice changer for conversion with an authorized reference.";
+        Add(Pair(Heading(key), Quiet("Voice changer", () => Go(ChangePage), "\uE8D6")),
+            Label("Adjust how a local narrator reads the script. Identity remixing is unavailable.",15,false,true),
+            Split(left, right, 340), Rule(),
+            Inspector("Timbre and character", Col(Notes(key, "Desired changes", "Texture and resonance notes", true),
+                Label(unavailable, 14, false, true), UnavailableVoiceAction("Remix identity", unavailable))),
+            Label(SessionNote, 13, false, true));
+    }
+
+    void VoiceIsolationDesk()
+    {
+        const string key = "Voice isolator";
+        var recordings = db.Items.AsNoTracking().Where(i => i.Kind != "reference").OrderByDescending(i => i.Created).ToArray();
+        var choice = Choice("Library recording", recordings.Select(item => item.Title + "   ·   " + Modified(item.Created)).ToArray(),
+            Array.FindIndex(recordings, x => current?.Id == x.Id));
+        choice.PlaceholderText = recordings.Length == 0 ? "Import an audio file to begin" : "Choose a recording";
+        choice.IsEnabled = recordings.Length > 0;
+        var result = Col();
+        var label = Label("", 14, false, true);
+        void Refresh()
+        {
+            result.Children.Clear();
+            var item = recordings.FirstOrDefault(x => x.Id == current?.Id);
+            if (item == null || analysis is not { } scan)
+            {
+                result.Children.Add(SectionTitle("Listen to the original"));
+                result.Children.Add(Label("Choose a recording to see its measured peaks and quiet passages. Private references are excluded.", 15, false, true));
+                return;
+            }
+            result.Children.Add(Pair(SectionTitle(item.Title), Accent(SignatureSession.PlaybackTime(scan.seconds))));
+            var start = Number("Start (s)", 0, 0, scan.seconds);
+            var end = Number("End (s)", scan.seconds, 0, scan.seconds);
+            result.Children.Add(SignalEditor(item,scan,start,end));
+            result.Children.Add(Inspector("Selection and signal details",Col(Pair(start,end,true),
+                Label(scan.details, 14, false, true))));
+            if (scan.LongestPause > 0)
+                result.Children.Add(Quiet("Review longest pause", () =>
+                {
+                    if (current?.Id == item.Id && scrub != null) scrub.Value = scan.PauseStart;
+                }, "\uE768"));
+        }
+        choice.SelectionChanged += (_, _) =>
+        {
+            if (choice.SelectedIndex < 0) return;
+            var item = recordings[choice.SelectedIndex];
+            if (current?.Id == item.Id) return;
+            Safe(async () =>
+            {
+                try
+                {
+                    label.Text = "Reading the original…";
+                    label.Visibility=Visibility.Visible;
+                    if (!File.Exists(item.FileName)) throw new IOException("Audio is missing. Restore it from the asset library.");
+                    await Preview(item);
+                }
+                finally
+                {
+                    if (page == key)
+                    {
+                        label.Text = "";
+                        label.Visibility=Visibility.Collapsed;
+                        choice.SelectedIndex = Array.FindIndex(recordings, x => x.Id == current?.Id);
+                        Refresh();
+                    }
+                }
+            });
+        };
+        void SelectionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SignatureSession.ExportContext)) return;
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!result.IsLoaded || page != key) return;
+                choice.SelectedIndex = Array.FindIndex(recordings, x => x.Id == current?.Id);
+                Refresh();
+            });
+        }
+        result.Loaded += (_, _) => { session.PropertyChanged += SelectionChanged; Refresh(); };
+        result.Unloaded += (_, _) => session.PropertyChanged -= SelectionChanged;
+        const string missing = "Isolating a voice from music or other speakers requires a separation model.";
+        var settings = Col(SectionTitle("Separation"), PreferenceChoice(key, "Keep", ["Speech", "Background", "Both as separate files"]),
+            Label(missing, 14, false, true), UnavailableVoiceAction("Isolate voice", missing), Rule(),
+            Label("For steady noise, select a recording and try Reduce noise in Audio Studio.", 14, false, true),
+            Btn("Open Audio Studio", () => Go("Studio"), "\uE9D9"));
+        label.Visibility=Visibility.Collapsed;
+        var source = Col(choice, label, result);
+        Add(Pair(Heading(key), Row(Quiet("Asset library", () => Go("Asset library"), "\uE8B9"),
+            Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true))), Split(source, settings, 320));
+    }
+}

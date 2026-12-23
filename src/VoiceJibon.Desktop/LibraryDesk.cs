@@ -12,7 +12,7 @@ public sealed partial class MainWindow
     ProjectStore Documents => new(db);
     sealed class BrowseState
     {
-        public string Query="", Type="";
+        public string Query="", Type="", Collection="";
         public bool Grid;
         public int Order;
     }
@@ -241,12 +241,21 @@ public sealed partial class MainWindow
             Go("Projects");
         }
     }
+    static string CollectionKey(LibraryRow row)=>row.Document!=null?"collection/project/"+row.Document.Id:"collection/audio/"+row.Media!.Id;
+    async Task SetCollection(LibraryRow row)
+    {
+        var name=new TextBox{Header="Collection name",Text=db.Get(CollectionKey(row)),MaxLength=64,PlaceholderText="For example, River stories"};
+        if (!await Confirm("Organize in a collection",Col(Label(row.Title,16,true),name,
+            Label("Use the same name to group scripts and audio. Leave it empty to remove the label. The files stay where they are.",muted:true)), "Save"))return;
+        db.Put(CollectionKey(row),name.Text.Trim());
+        Go(page);
+    }
     sealed record LibraryRow(string Title,string Type,DateTime Date,ScriptProject? Document,Item? Media);
     void LibraryDesk(bool assets)
     {
         var state=assets?assetsView:projectsView;
         var docs=Documents.All();
-        var clips=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created).ToArray();
+        var clips=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created).AsEnumerable().Where(i=>i.PrivatePath==null).ToArray();
         var all=new List<LibraryRow>();
         var labels=db.Preferences.AsNoTracking().Where(k=>k.Key.StartsWith("media-type/")).ToDictionary(k=>k.Key,k=>k.Value);
         if(!assets) all.AddRange(docs.Select(p=>new LibraryRow(p.Name,p.Type,p.Modified,p,null)));
@@ -256,12 +265,21 @@ public sealed partial class MainWindow
         var search=SearchField(assets?"Search local audio":"Search projects and scripts",state.Query);
         string[] types=[assets?"All media":"All types",..all.Select(r=>r.Type).Distinct().Order()];
         var kind=CompactChoice("Type",types,Math.Max(0,Array.IndexOf(types,state.Type)));
-        var order=CompactChoice("Sort",assets?["Most recent","Name A–Z","Oldest first","Missing files"]:["Last modified","Name A–Z","Oldest first","Favorites"],state.Order);
+        var order=CompactChoice("Sort",assets?["Most recent","Name A–Z","Oldest first","Missing files","Favorites"]:["Last modified","Name A–Z","Oldest first","Favorites"],state.Order);
         var rows=Col();rows.Spacing=Token("SpaceSmall");
+        var tags=db.Preferences.AsNoTracking().Where(k=>k.Key.StartsWith("collection/")).ToDictionary(k=>k.Key,k=>k.Value);
+        string Tag(LibraryRow row)=>tags.GetValueOrDefault(CollectionKey(row),"");
+        var collections=all.Select(Tag).Where(s=>s.Length>0).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
+        int chosen=Array.FindIndex(collections,v=>v.Equals(state.Collection,StringComparison.OrdinalIgnoreCase));
+        var collection=CompactChoice("Collection",["All collections",..collections],chosen+1);
+        collection.MaxWidth=268;
+        collection.HorizontalAlignment=HorizontalAlignment.Left;
+        collection.Visibility=DisplayIf(collections.Length>0);
         int limit=18;
         var view=Quiet(state.Grid?"List":"Grid",()=>{state.Grid=!state.Grid;Go(key);},state.Grid?"\uEA37":"\uE80A");
         Add(Pair(Heading(key),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
             SearchBar(search,Columns(kind,order,new GridLength(1,GridUnitType.Star),10)),
+            collection,
             Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
                 assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
@@ -270,8 +288,9 @@ public sealed partial class MainWindow
             var title=Label(row.Title,17,true); title.MaxLines=1;title.TextTrimming=TextTrimming.CharacterEllipsis;
             ToolTipService.SetToolTip(title,row.Title);
             var info=Col(title); info.Spacing=4;
+            if(Tag(row).Length>0)info.Children.Add(Accent(Tag(row),13));
             var commands=Row();
-            var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,266,listRow:true),Padding=new(0,8,0,8)};
+            var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,assets?330:266,listRow:true),Padding=new(0,8,0,8)};
             if(row.Document is { } p)
             {
                 var status=p.Id==Documents.Active?"Current   ·   ":"";
@@ -280,7 +299,7 @@ public sealed partial class MainWindow
                 if(p.Takes.Any(id=>!File.Exists(new Item{Id=id}.FileName))) info.Children.Add(Label("Missing audio · See project info",13));
                 commands.Children.Add(Btn("Open script",()=>Safe(()=>UseProject(p)),"\uE8B7"));
                 commands.Children.Add(Star(Favorite(row),p.Name,Draw));
-                commands.Children.Add(MoreActions(host,p.Name,("Project info and takes",()=>Safe(()=>ProjectDetails(p))),
+                commands.Children.Add(MoreActions(host,p.Name,("Project info and takes",()=>Safe(()=>ProjectDetails(p))),("Set collection",()=>Safe(()=>SetCollection(row))),
                     ("Rename",()=>Safe(()=>RenameProject(p))),("Duplicate",()=>{Documents.Store(p.Duplicate());Go(key);}),
                     ("Open audio folder",()=>Folder("audio")),("Delete project",()=>Safe(()=>RemoveProject(p)))));
             }
@@ -320,7 +339,8 @@ public sealed partial class MainWindow
                         Label("Mono PCM WAV   ·   22,050 Hz   ·   16 bit",13,false,true),
                         Quiet("Open audio folder",()=>Folder("audio"),"\uE8B7"))});
                 }
-                var actions=new List<(string,Action)>{("Rename",()=>Safe(()=>RenameLocal(item))),("Change type",()=>Safe(()=>Classify(item)))};
+                if(assets) commands.Children.Add(Star(Favorite(row),item.Title,Draw));
+                var actions=new List<(string,Action)>{("Set collection",()=>Safe(()=>SetCollection(row))),("Rename",()=>Safe(()=>RenameLocal(item))),("Change type",()=>Safe(()=>Classify(item)))};
                 if(exists && !assets && item.Script.Length>0) actions.Add(("Open script",()=>Open(item)));
                 if(exists) actions.Add(("Reveal in Explorer",()=>Reveal(item)));
                 if(exists) actions.Add(("Link to open project",()=>LinkProject(item)));
@@ -336,6 +356,9 @@ public sealed partial class MainWindow
             state.Type=kind.SelectedIndex>0?(string)kind.SelectedItem:"";
             IEnumerable<LibraryRow> found=all.Where(x=>(state.Type==""||x.Type==state.Type) &&
                 (x.Title+" "+(x.Document?.Script??x.Media?.Script)).Contains(state.Query.Trim(),StringComparison.OrdinalIgnoreCase));
+            state.Collection=collection.SelectedIndex>0 ? collections[collection.SelectedIndex-1] : "";
+            if(state.Collection.Length>0)found=found.Where(x=>Tag(x).Equals(state.Collection,StringComparison.OrdinalIgnoreCase));
+            if(assets && state.Order==4)found=found.Where(x=>db.Get(Favorite(x))=="yes");
             if(state.Order==3) found=found.Where(x=>assets?!File.Exists(x.Media!.FileName):db.Get(Favorite(x))=="yes");
             var visible=(state.Order switch {1=>found.OrderBy(x=>x.Title),2=>found.OrderBy(x=>x.Date),_=>found.OrderByDescending(x=>x.Date)}).Take(limit+1).ToArray();
             if(visible.Length==0) rows.Children.Add(Label(all.Count==0?(assets?"Import a recording or generate speech to see it here.":"Create your first project or choose a template."):"No matches. Try another name or filter.",16));
@@ -348,6 +371,7 @@ public sealed partial class MainWindow
             }
             if(visible.Length>limit) rows.Children.Add(Btn("Show more",()=>{limit+=18;Draw();}));
         }
+        collection.SelectionChanged+=(_,_)=>Draw();
         search.TextChanged+=(_,_)=>Draw();kind.SelectionChanged+=(_,_)=>Draw();order.SelectionChanged+=(_,_)=>Draw();Draw();
     }
 }

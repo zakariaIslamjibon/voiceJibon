@@ -22,7 +22,8 @@ public sealed partial class MainWindow
         var div = Choice("Division",Workspaces.Divisions,Array.IndexOf(Workspaces.Divisions,division));
         var search = new AutoSuggestBox { PlaceholderText="Search a division or district" };
         AutomationProperties.SetName(search,"Search Bangladesh");
-        var speech = new TextBox { Header="Speech variety", Text=variety, PlaceholderText="Filter by variety" };
+        var speech = new AutoSuggestBox { Header="Speech variety", Text=variety, PlaceholderText="Filter reviewed varieties" };
+        AutomationProperties.SetName(speech, "Search regional speech varieties");
         var results = Col();
         var map = new Canvas { Width=308,Height=432 };
         var areas = new Dictionary<string,MapShape>();
@@ -31,11 +32,17 @@ public sealed partial class MainWindow
         var labels = new Dictionary<string,Button>();
         var chosen = Accent("",17);
         var placeTitle = Label("",21,true);
+        var status = Label("",14,false,true);
+        AutomationProperties.SetLiveSetting(status,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var saved = db.Items.Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
         bool binding=false;
         void Results()
         {
             results.Children.Clear();
             var matches = regionalCatalog.Where(v=>v.Matches(division,district,variety)).ToArray();
+            speech.ItemsSource=matches.Where(v=>v.Validated).Select(v=>v.Variety).Distinct().Order().ToArray();
+            var available=matches.Count(v=>v.Available(Has));
+            status.Text=$"{available} available   ·   {matches.Count(v=>v.Validated)} validated for this search";
             placeTitle.Text = district == "All districts" ? division+" Division" : district+" District · "+division;
             chosen.Text = division+"   /   "+Workspaces.Districts[division].Length+" districts";
             foreach (var entry in matches)
@@ -48,15 +55,19 @@ public sealed partial class MainWindow
                 }
                 var id = entry.Narrator!;
                 bool favorite = db.Get("star-"+id)=="yes";
-                results.Children.Add(Row(Btn("Preview",()=>Safe(()=>Audition(id))),
+                var listen=Btn("Preview",()=>Safe(()=>Audition(id)));
+                listen.IsEnabled=saved.Contains(id);
+                results.Children.Add(Row(listen,
                     Btn(favorite ? "Remove favorite" : "Favorite",()=>{db.Put("star-"+id,favorite?"":"yes"); Results();}),
-                    Btn("Use in editor",()=>{ vm.Voice=id; db.Put("voice",id); Go("Create speech"); })));
+                    Btn("Use in editor",()=>{ profile=null; vm.Voice=id; db.Put("voice",id); Go("Create speech"); })));
             }
             if (matches.Length == 0)
             {
-                results.Children.Add(Label("No validated regional voices",17,true));
-                results.Children.Add(Label("You can use a general Bengali voice for your script. It has no verified regional accent.",15,false,true));
+                results.Children.Add(Advisory("No validated regional voices",
+                    "The Bengali narrators in the voice library have no verified district accent."));
                 results.Children.Add(Btn("Browse Bengali voices",()=>{filterBengali=true; Go("Voice library");},"\uE720"));
+                foreach (var narrator in LocalVoice.Catalog.Where(v=>v.Id is "swara" or "swara_m" && v.Installed(Has) && saved.Contains(v.Id)))
+                    results.Children.Add(Quiet("Preview "+narrator.Title+" · General Bengali",()=>Safe(()=>Audition(narrator.Id)),"\uE768"));
             }
         }
         void Choose(string name,string area="All districts")
@@ -108,6 +119,8 @@ public sealed partial class MainWindow
         {
             mapMode=show; mapView.Visibility=DisplayIf(show); list.Visibility=DisplayIf(!show);
             mapButton.Style=Design(show?"Current":"Command"); listButton.Style=Design(show?"Command":"Current");
+            AutomationProperties.SetItemStatus(mapButton,show?"Selected":"");
+            AutomationProperties.SetItemStatus(listButton,show?"":"Selected");
         }
         ChangeView(mapMode);
         Choose(division,district);
@@ -135,9 +148,9 @@ public sealed partial class MainWindow
             Label("8 divisions    /    64 districts     ·     geoBoundaries, 2015",13,false,true)));
         AutomationProperties.SetLiveSetting(placeTitle,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var reset=Quiet("Reset to Sylhet",()=>{search.Text="";speech.Text="";Choose("Sylhet","Sylhet");},"\uE777");
-        var right=Col(placeTitle,search,Pair(div,place,true),speech,reset,Rule(),results,
+        var right=Col(Columns(placeTitle,reset,GridLength.Auto),search,Pair(div,place,true),speech,status,results,
             Quiet("Return to editor",()=>Go("Create speech"),"\uE72B"));
         Add(Pair(Heading("Regional voices"),Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE9D9")),
-            Label("Explore Bangladesh by location. A speech variety can span several districts.",16,false,true),Split(left,right,440));
+            Label("Explore Bangladesh by location. A speech variety can span several districts.",16,false,true),Split(left,right,468));
     }
 }

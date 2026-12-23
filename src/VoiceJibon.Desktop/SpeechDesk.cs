@@ -59,6 +59,29 @@ public sealed partial class MainWindow
         if (await Confirm("Pronunciation", Col(Label("Local rules apply to future speech. The original script stays unchanged."), dict), "Save rules"))
             { db.Put("dict",dict.Text); refreshNarrator?.Invoke(); }
     }
+    async Task CreateDialogue(string script)
+    {
+        if (composing || active != null) return;
+        var turns = Chapter.Import("", script, true);
+        var name = new TextBox { Header = "Episode name", MaxLength = 120,
+            Text = string.IsNullOrWhiteSpace(options.Title) ? "Script dialogue" : options.Title };
+        var preview = Col();
+        foreach (var turn in turns.Take(4))
+        {
+            var words = Label(turn.Text, 15);
+            words.MaxLines = 2;
+            words.TextTrimming = TextTrimming.CharacterEllipsis;
+            preview.Children.Add(Col(Accent(turn.Title), words));
+        }
+        var details = Col(name, Label($"{turns.Length} turns in script order", 15, true),
+            new ScrollViewer { MaxHeight = 178, Content = preview, HorizontalContentAlignment = HorizontalAlignment.Stretch },
+            Label("Start each line with a speaker name, a colon and a space. Select voices in Podcasts. Your current script stays in Projects. No audio or voice profile will be copied.", 14, false, true));
+        if (!await Confirm("Create a dialogue copy", details, "Create episode")) return;
+        if (page != "Create speech" || active != null || composing) return;
+        SaveDraft();
+        new ProductionStore(db, "podcast").CreateWithData(name.Text, JsonSerializer.Serialize(turns));
+        Go("Podcasts");
+    }
     SpeechState Readiness(string text) =>
         Personal(profile) && vm.Voice=="swara_mix" ?
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
@@ -95,7 +118,7 @@ public sealed partial class MainWindow
             PlaceholderText = "Write or paste a script here…", IsSpellCheckEnabled = false };
         composing = false;
         scriptBox = editor;
-        title.TextChanged += (_,_) =>
+        title.TextChanging += (_,_) =>
         {
             if (scriptBox!=editor) return;
             options=options with {Title=title.Text};QueueDraft();
@@ -124,6 +147,23 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(generate,"Generate speech (Ctrl + Enter)");
         var selection = Btn("Render selection", () => Safe(() => Generate(editor.SelectedText)));
         var batch = Btn("Render paragraphs", () => Safe(Batch));
+        var dialogue = Btn("Assign speakers", () => Safe(() => CreateDialogue(editor.Text)), "\uE716");
+        ToolTipService.SetToolTip(dialogue,"Copy the script to Podcasts and assign a narrator to each turn");
+        var passage = Quiet("", () => Safe(() => Generate(editor.SelectedText)), "\uE768", "Generate selected text");
+        var menu = new MenuFlyout();
+        void ScriptAction(string title, Action run, Func<bool> canRun)
+        {
+            var entry = new MenuFlyoutItem { Text = title };
+            entry.Click += (_,_) => { if (!composing && canRun()) run(); };
+            menu.Opening += (_,_) => entry.IsEnabled = !composing && canRun();
+            menu.Items.Add(entry);
+        }
+        ScriptAction("Generate selected text", () => Safe(() => Generate(editor.SelectedText)), () => selection.IsEnabled);
+        ScriptAction("Render paragraphs", () => Safe(Batch), () => batch.IsEnabled);
+        ScriptAction("Assign speakers in Podcasts", () => Safe(() => CreateDialogue(editor.Text)), () => dialogue.IsEnabled);
+        ScriptAction("Pronunciation", () => Safe(Pronunciation), () => true);
+        var more = Quiet("", () => { }, "\uE712", "Script actions");
+        more.Flyout = menu;
         var speed = new Slider { Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
         var gap = new Slider { Header = "Sentence pause (ms)", Minimum = 0, Maximum = 2000, StepFrequency = 50, Value = pause };
         AutomationProperties.SetName(speed, "Speaking speed");
@@ -183,19 +223,21 @@ public sealed partial class MainWindow
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
         ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
         var privateNotice=Label("Private takes are temporary. Export before leaving. An external copy requires redistribution permission.",13,false,true);
-        var inspector = Col(Label("Voice settings",19,true),
+        var inspector = Col(SectionTitle("Voice settings"),
             Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"), preview),
             language, model, details, privateNotice, rate,
-            Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
-            new Expander { Header = "Advanced settings", HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(gap,reference,Row(selection,batch)) },
+            Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
+                Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
+            Inspector("Advanced settings", Col(gap,reference,Row(selection,batch),dialogue,
+                Label("The local models do not support emotion controls.",13,false,true))),
             Rule(), Row(Quiet("History", () => Go("Generation history"), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
 
         var drawer = new Expander { Header = "Voice settings and history", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var right = Col();
-        var tools = Row(Quiet("", () => { if (editor.CanUndo) editor.Undo(); }, "\uE7A7", "Undo (Ctrl + Z)"),
-            Quiet("", () => { if (editor.CanRedo) editor.Redo(); }, "\uE7A6", "Redo (Ctrl + Y)"),
-            Quiet("", () => { SaveDraft(); Say("Draft saved locally."); }, "\uE74E", "Save draft (Ctrl + S)"));
+        var undoText = Quiet("", () => { if (!composing && editor.CanUndo) editor.Undo(); }, "\uE7A7", "Undo (Ctrl + Z)");
+        var redoText = Quiet("", () => { if (!composing && editor.CanRedo) editor.Redo(); }, "\uE7A6", "Redo (Ctrl + Y)");
+        var tools = Row(undoText, redoText, passage, more);
+        ScriptAction("Save draft (Ctrl + S)", () => Safe(() => { SaveDraft(); Say("Draft saved locally."); return Task.CompletedTask; }), () => true);
         var divider=Rule();
         var scriptHeader=Columns(title,tools,GridLength.Auto);
         var contents=Col(scriptHeader,divider,editor,setup);
@@ -237,7 +279,7 @@ public sealed partial class MainWindow
                 low ? "Script, voice settings and history" : "Voice settings and history";
             divider.Visibility=DisplayIf(!low);
             contents.Spacing=low ? 0 : Token("FieldGap");
-            panel.Padding = low ? new(10,4,10,6) : new(18);
+            panel.Padding = low ? new(12,4,12,8) : new(16);
             var inline = SignatureSession.InspectorFits(Scroll.ViewportWidth - Body.Margin.Left - Body.Margin.Right, Root.ActualHeight);
             if (inline && right.Children.Count == 0) { drawer.Content = null; right.Children.Add(inspector); }
             if (!inline && drawer.Content == null) { right.Children.Clear(); drawer.Content = inspector; }
@@ -250,6 +292,11 @@ public sealed partial class MainWindow
         }
         updateEditorLayout = Adapt;
         area.SizeChanged += (_,_) => { if (scriptBox == editor) Adapt(); };
+        void UpdateSelection()
+        {
+            selection.IsEnabled = passage.IsEnabled = !composing && Readiness(editor.SelectedText) == SpeechState.Ready;
+            passage.Visibility = DisplayIf(editor.SelectionLength > 0);
+        }
         void Update()
         {
             var state = Readiness(editor.Text);
@@ -263,8 +310,9 @@ public sealed partial class MainWindow
             }
             var voice = LocalVoice.Get(vm.Voice);
             bool missing = state is not (SpeechState.Empty or SpeechState.Ready or SpeechState.Working);
-            generate.IsEnabled = state == SpeechState.Ready;
-            selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
+            generate.IsEnabled = !composing && state == SpeechState.Ready;
+            UpdateSelection();
+            dialogue.IsEnabled = !composing && active == null && !string.IsNullOrWhiteSpace(editor.Text);
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
@@ -295,8 +343,19 @@ public sealed partial class MainWindow
             bengaliPack.Visibility=DisplayIf(detected==ScriptLanguage.Bengali && health!=null && !Has("swara") && state!=SpeechState.Ready);
             Adapt();
         }
-        editor.TextChanged += (_,_) => { if (scriptBox!=editor) return; vm.Draft = editor.Text; generationFailure = ""; QueueDraft(); Update(); };
-        editor.SelectionChanged += (_,_) => selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
+        // TextChanged follows layout. Capture edits synchronously so immediate Save or
+        // navigation persists the last committed text, including Bengali composition.
+        editor.TextChanging += (_,_) =>
+        {
+            if (scriptBox!=editor) return;
+            vm.Draft = editor.Text;
+            generationFailure = "";
+            QueueDraft();
+        };
+        editor.TextChanged += (_,_) => { if (scriptBox==editor) Update(); };
+        editor.SelectionChanged += (_,_) => UpdateSelection();
+        editor.TextCompositionStarted += (_,_) => Update();
+        editor.TextCompositionEnded += (_,_) => Update();
         editor.PreviewKeyDown += (_,e) =>
         {
             if (composing || e.Key is not (VirtualKey.Enter or VirtualKey.S)) return;

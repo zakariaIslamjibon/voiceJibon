@@ -40,9 +40,7 @@ public sealed partial class MainWindow : Window
     void SizeWorkspace()
     {
         // A stretched ScrollViewer can center on desired width before children fill the panel.
-        Body.Width = page is ClonePage or DatasetPage or "Projects" or "Asset library" or "Templates" or "All tools" or "Quickstarts" or "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
-            ? Math.Max(0,Math.Min(Body.MaxWidth,Scroll.ActualWidth-Body.Margin.Left-Body.Margin.Right))
-            : double.NaN;
+        Body.Width = Math.Clamp(Scroll.ActualWidth - Body.Margin.Left - Body.Margin.Right, 0, Body.MaxWidth);
     }
     public MainWindow(Library library, Engine engine)
     {
@@ -50,6 +48,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        Root.KeyDown += WorkspaceKey;
         Root.ActualThemeChanged += (_, _) => RefreshChrome();
         RefreshChrome();
         Root.DataContext = vm; InitAudio();
@@ -137,7 +136,7 @@ public sealed partial class MainWindow : Window
     void Say(string text, bool error = false)
     {
         Note.Severity = error ? InfoBarSeverity.Error : InfoBarSeverity.Informational;
-        lastMessage = text; Note.Message = text; Note.IsOpen = true;
+        RememberNotice(text, error); lastMessage = text; Note.Message = text; Note.IsOpen = true;
     }
     void Toggle(object s, RoutedEventArgs e) { compact = !compact; Sidebar(); }
     void Cancel(object s, RoutedEventArgs e) => Safe(ReviewCancellation);
@@ -185,6 +184,9 @@ public sealed partial class MainWindow : Window
         if(page==ClonePage) {clone.ResetPreview();readCloneRights=null;newSource=null;cloneConsent=null;captureClone=null;clone=new();}
         if (page is DatasetPage or ClonePage) LeaveDatasets();
         if (page == "Create speech") SaveDraft();
+        int revision = ++viewRevision;
+        if (page != name) viewOffsets[page] = Scroll.VerticalOffset;
+        bool restore = page != name && name is "Projects" or "Asset library" or "All tools" or "Quickstarts" or "Help" or "Settings" or "Templates" or "AI models";
         RememberTool(name);
         session.Visit(name);
         page = name;
@@ -198,7 +200,11 @@ public sealed partial class MainWindow : Window
         {
             "Create speech" => Token("WritingWidth"),
             "Home" or "Voice library" or "Regional voices" or "Voice Lab" or DatasetPage or ClonePage => Token("WorkspaceWidth"),
-            _ => 1060
+            "Studio" or "Timeline" or VideoPage or SpeechText or SubtitlePage or DubPage or "Audiobooks" or
+                "Podcasts" or "Flows" or "Video generation" or "Image generation" or "Lip synchronization" => double.PositiveInfinity,
+            "All tools" or "Projects" or "Asset library" or "Music generation" or "Avatar creation" or
+                "AI Producer" or "Conversational AI agents" => Token("WorkspaceWidth"),
+            _ => Token("ReadingWidth")
         };
         SizeWorkspace();
         if (!Pilot(name))
@@ -207,11 +213,17 @@ public sealed partial class MainWindow : Window
             Add(heading);
             Render(name);
         }
+        if (restore && viewOffsets.TryGetValue(name, out double offset) && offset > 0)
+            DispatcherQueue.TryEnqueue(() => {
+                if (viewRevision != revision) return;
+                Root.UpdateLayout();
+                Scroll.ChangeView(null, Math.Min(offset, Scroll.ScrollableHeight), null, true);
+            });
     }
     partial void Render(string name);
     async void Find(object s, RoutedEventArgs e)
     {
-        if (!ready || composing) return;
+        if (!ready || composing || inModal) return;
         var input = new TextBox { PlaceholderText = "Search tools and projects" };
         AutomationProperties.SetName(input, "Search tools and projects");
         var list = new ListView { MaxHeight = 300, IsItemClickEnabled = true };
@@ -232,6 +244,7 @@ public sealed partial class MainWindow : Window
             foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title+"   ·   "+MediaType(item), Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
+        d.Opened += (_,_) => input.Focus(FocusState.Keyboard);
         input.TextChanged += (_, _) => Filter(); Filter();
         object? chosen = null;
         list.ItemClick += (_, e) => { chosen = e.ClickedItem; d.Hide(); };

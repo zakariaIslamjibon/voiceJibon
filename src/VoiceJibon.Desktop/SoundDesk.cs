@@ -64,7 +64,10 @@ public sealed partial class MainWindow
             await RenderSound(new(preset.SelectedIndex,length.Value,(int)seed.Value,loop.IsChecked==true));
         }),"\uE710",true);
         Add(SectionHint("Sound generator","Create a new local WAV with filters, noise and tones. Choose rain, wind or shore wash to blend the loop boundary."),
-            Pair(preset,length,true),Pair(Pair(seed,random),loop),Row(render,Btn("Sound brief",()=>Go("Sound effects brief"))),Rule());
+            Pair(preset,length,true),Pair(Pair(seed,random),loop),Row(render,Btn("Sound brief",()=>Go("Sound effects brief"))),
+            Inspector("Prompt and sound direction",Col(
+                Notes("Sound effects brief","Describe the sound","Environment, motion and texture",true),
+                Label("Local synthesis uses the preset and variation above. Text-to-sound generation requires a separate model. "+SessionNote,muted:true))),Rule());
         var tags=db.Preferences.AsNoTracking().Where(x=>x.Key.StartsWith("media-type/")).ToDictionary(x=>x.Key,x=>x.Value);
         var library=db.Items.Where(x=>x.Kind!="reference").OrderByDescending(x=>x.Created).ToArray()
             .Where(i=>i.PrivatePath==null && tags.GetValueOrDefault("media-type/"+i.Id,ClipType(i))==SoundPage).ToArray();
@@ -97,7 +100,7 @@ public sealed partial class MainWindow
                     controls.Children.Add(Pair(Label($"{SoundPatch.Names[saved.Preset]}   ·   {saved.Duration:0.###} s   ·   Variation {saved.Seed}"+(saved.Loop?"   ·   Loop":""),14),
                         Btn("Reuse settings",()=>Safe(async ()=>{await UseAsset(item);if(page==SoundPage && current?.Id==item.Id){patch=saved;Go(SoundPage);}}))));
                 }
-                controls.Children.Add(Row(Btn("Play or pause",()=>Safe(()=>PlayItem(item))),
+                controls.Children.Add(Row(Star("star-audio/"+item.Id,item.Title,Update),Btn("Play or pause",()=>Safe(()=>PlayItem(item))),
                     Btn("Edit",()=>Safe(async ()=>{await UseAsset(item);if(current?.Id==item.Id)Go("Studio");})),
                     Btn("Open in Timeline",()=>Safe(async ()=>{await UseAsset(item);if(current?.Id==item.Id)Go("Timeline");})),
                     Btn("Export",()=>Safe(()=>ExportAsset(item))),Btn("Rename",()=>Safe(()=>RenameLocal(item)))));

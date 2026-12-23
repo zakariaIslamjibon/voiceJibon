@@ -83,6 +83,13 @@ public sealed partial class MainWindow
                 Media.Scan(input.FileName).PcmHash == originalHash && db.Items.Count() == 3, "Replay matches without replacing source");
             await ExportTake(current, session.ExportContext!, Path.Combine(folder, "flow.wav"));
             Check(Media.Scan(Path.Combine(folder, "flow.wav")).PcmHash == hash, "Selected export identical");
+            await ClickFlow("Render to here effect 1, Compressor");
+            Check(current!.Id==flowResult && current.Id!=firstFlow.Id && flowSource==input.Id &&
+                Media.Scan(current.FileName).PcmHash!=hash && flowEffects.Count==3 &&
+                Media.Scan(input.FileName).PcmHash==originalHash && db.Items.Count()==4,"Intermediate copy preserves chain and source");
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);
+            await Shot("IntermediateCopy");
+            Scroll.ChangeView(null,0,null,true);
             Root.RequestedTheme = ElementTheme.Dark;
             AppWindow.Resize(new(640,490));
             await Task.Delay(580);
@@ -121,6 +128,19 @@ public sealed partial class MainWindow
                 if(box.IsEnabled)box.IsChecked=true;
             Check(FindControls<CheckBox>(Body).Count(b=>b.IsChecked==true)==2,"Both subtitle choices available");
             await Shot("VideoSubtitles");
+            await Task.Delay(600);
+            var seekPicture=FindControls<Slider>(Body).FirstOrDefault(x=>AutomationProperties.GetName(x)=="Seek original video in seconds");
+            mark($"Picture seeking available {seekPicture?.IsEnabled==true}");
+            if(seekPicture?.IsEnabled==true)
+            {
+                double seekTarget=seekPicture.Maximum*.4;
+                seekPicture.Value=seekTarget;
+                await Task.Delay(500);
+                Check(Math.Abs(seekPicture.Value-seekTarget)<.15,"Picture cursor seek");
+            }
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);
+            await Shot("PictureTiming");
+            Scroll.ChangeView(null,0,null,true);
             VideoSubtitles[] both=[new(false,originalText.Rows),new(true,translation.Rows)];
             foreach(var ext in new[]{".mkv",".mp4"})
                 await ExportVideo(picture,dubbedTake,take,Path.Combine(folder,"bilingual"+ext),true,both);

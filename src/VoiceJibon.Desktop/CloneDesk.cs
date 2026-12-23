@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         var track=new ProgressBar{Minimum=0,Maximum=5,Value=step,Height=4};
         AutomationProperties.SetName(track,$"Step {step} of 5");
         Add(Pair(Heading(ClonePage),Accent($"Step {step} of 5")),track,
-            Pair(Label(cloneSteps[step-1],21,true),Quiet("My voices",()=>Go("My voices"),"\uE77B")));
+            Pair(SectionTitle(cloneSteps[step-1]),Quiet("My voices",()=>Go("My voices"),"\uE77B")));
         switch(step)
         {
             case 1: CloneInfo();break;
@@ -83,6 +83,7 @@ public sealed partial class MainWindow
             if(voice!=clone.Voice) {clone.Voice=voice;clone.Text=CloneSession.Scripts[voice=="en"?5:voice=="swara_mix"?3:0];}
         }
         captureClone=Capture;
+        Add(Advisory("Reference-based preview","OpenVoice uses approved recordings to guide speech. This workflow saves a profile without training new model weights."));
         Add(Pair(name,language,true),FoldSet("Description, variety and tags",Col(description,Pair(variety,tags,true))),
             source);
         source.SelectionChanged+=(_,_)=>{

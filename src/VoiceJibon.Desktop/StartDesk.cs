@@ -23,7 +23,10 @@ public sealed partial class MainWindow
             .Select(t=>t with {Group=t.Name switch {
                 "Studio" or "Timeline" or SoundPage=>"Audio editing",SubtitlePage=>"Transcription",
                 "Integrations" or DeveloperPage or "Settings" or AboutPage or WorkspacePage or UsagePage=>"Developer tools","AI models"=>"AI models",
-                "Flows" or "Producer" or "Conversation"=>"Automation","Dataset manager" or ClonePage or TrainingPage or DashboardPage=>"Voice creation","Voice design"=>"Voice creation",
+                "Flows" or "AI Producer" or "Conversational AI agents"=>"Automation",
+                "Voice remixing" or "Voice isolator"=>"Voice transformation",
+                "Music" or "Video" or "Images" or "Producer" or "Conversation" or "Avatar and sync" or "Sound effects brief"=>"Creative briefs",
+                "Display and contrast" or "Notifications"=>"Workspace","Dataset manager" or ClonePage or TrainingPage or DashboardPage=>"Voice creation","Voice design"=>"Voice creation",
                 "Speech detection"=>"Research and experiments",_=>"Content creation"}})
     ];
     static string ToolRoute(string title)=>title switch
@@ -32,6 +35,9 @@ public sealed partial class MainWindow
     };
     string ToolStatus(string title)=>title switch
     {
+        "Voice design" or "Voice remixing" or "Voice isolator" or "Music generation" or "Image generation" or
+            "Video generation" or "Avatar creation" or "Lip synchronization" or "AI Producer" or "Conversational AI agents"=>"Plan only",
+        "Speech detection"=>"Manual review","Embedded audio"=>"Preview only",
         "Flows"=>"Local audio","Regional voices"=>"Map only",
         "Voice changer" when !Has("tone")=>"Needs OpenVoice",
         "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Needs a speech pack",
@@ -54,7 +60,8 @@ public sealed partial class MainWindow
         var group=CompactChoice("Category",groups,Math.Max(0,Array.IndexOf(groups,toolsView.Type)));
         var filter=CompactChoice("Show",["All tools","Favorites","Recently used","Planning only"],toolsView.Order);
         var rows=Col();rows.Spacing=4;
-        Add(Pair(Heading("All tools"),Quiet("Quickstarts",()=>Go("Quickstarts"),"\uE8BC")),
+        var view=Quiet(toolsView.Grid?"List":"Grid",()=>{toolsView.Grid=!toolsView.Grid; Go("All tools");},toolsView.Grid?"\uEA37":"\uE80A");
+        Add(Pair(Heading("All tools"),Row(view, Quiet("Quickstarts",()=>Go("Quickstarts"),"\uE8BC"))),
             SearchBar(search,Columns(group,filter,new GridLength(160),8),430),rows);
         ToolPage? first=null;
         void Draw()
@@ -70,20 +77,31 @@ public sealed partial class MainWindow
                 3=>entries.Where(t=>ToolStatus(t.Name) is "Brief only" or "Plan only"),_=>entries};
             foreach(var area in entries.GroupBy(t=>toolsView.Order==2?"Recently used":t.Group))
             {
-                rows.Children.Add(Accent(area.Key,16));
+                rows.Children.Add(SectionTitle(area.Key));
+                var cells = new List<FrameworkElement>();
                 foreach(var tool in area)
                 {
                     first??=tool;
                     var link=Quiet(tool.Name,()=>Go(ToolRoute(tool.Name)),tool.Glyph);
-                    var line=Col(link,Label(tool.Purpose,14,false,true));line.Spacing=1;
-                    var star=Star("tool/"+tool.Name,tool.Name,Draw);
-                    var status=ToolStatus(tool.Name);
-                    var availability=status=="Available"?Accent(status,13):Label(status,13,true,true);
-                    availability.MaxWidth=138;
+                    string status=ToolStatus(tool.Name);
+                    var copy=Col(Label(tool.Name,16,true),Label(tool.Purpose,14,false,true));
+                    copy.Spacing=Token("SpaceTiny");
+                    if(status!="Available") copy.Children.Add(Accent(status,13));
+                    var content=Columns(new FontIcon{Glyph=tool.Glyph,FontSize=Token("IconSize")},copy,new GridLength(1,GridUnitType.Star),Token("ColumnGap"));
+                    content.ColumnDefinitions[0].Width=GridLength.Auto;
+                    link.Style=Design("ToolLink");
+                    link.Content=content;
                     AutomationProperties.SetHelpText(link,tool.Purpose+" "+status);
-                    rows.Children.Add(Columns(line,Row(availability,star),GridLength.Auto));
-                    rows.Children.Add(Rule());
+                    var cell=Columns(link,Star("tool/"+tool.Name,tool.Name,Draw),GridLength.Auto,Token("SpaceTiny"));
+                    cells.Add(cell);
                 }
+                for(int i=0;i<cells.Count;i++)
+                {
+                    var cell=cells[i];
+                    if(toolsView.Grid) rows.Children.Add(Pair(cell,i+1<cells.Count?cells[++i]:new Grid(),true));
+                    else rows.Children.Add(cell);
+                }
+                rows.Children.Add(Rule());
             }
             if(first==null) rows.Children.Add(Label("No tools found. Try all categories or clear the search.",15));
         }
@@ -113,6 +131,7 @@ public sealed partial class MainWindow
         Pathway(writing,"Generate English speech",Guidance("en","LJ Speech"),()=>Safe(()=>NewProject(voice:"en")),"\uE8BD");
         Pathway(writing,"Create a narration","Write or import a document and choose a voice.",()=>Safe(()=>NewProject(type:"Narration")),"\uE70F");
         Pathway(writing,"Create a voiceover","Write a short script for the timeline.",()=>Safe(()=>NewProject(type:"Voiceover")),"\uE768");
+        Pathway(writing,"Outline a documentary","Arrange scenes before sending narration to the editor.",()=>Go("Documentary script"),"\uE70F");
         Pathway(writing,"Start an audiobook","Prepare chapters and assign a voice to each.",()=>Go("Audiobooks"),"\uE736");
         Pathway(voices,"Record a personal voice","Check your microphone and recording rights.",()=>{labStep=0;Go("Voice Lab");},"\uE720");
         Pathway(voices,"Import a voice reference","Choose a recording you have permission to use.",()=>Safe(()=>Import(true)),"\uE8E5");

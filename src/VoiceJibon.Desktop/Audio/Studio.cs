@@ -182,7 +182,7 @@ public sealed partial class MainWindow
         }
         finally { if (!keep) File.Delete(item.FileName); }
         if (!reference && page == "Flows") flowSource = item.Id;
-        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" ? page : "Studio");
+        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" or "Voice isolator" or "Timeline" ? page : "Studio");
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();
@@ -198,7 +198,16 @@ public sealed partial class MainWindow
     void Studio()
     {
         var item = current;
-        Add(Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7"), Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6")));
+        var library=LocalAudio().Where(x=>x.PrivatePath==null&&File.Exists(x.FileName)).ToArray();
+        var source=SourceChoice(library,item);
+        source.Header="Media pool";
+        source.IsEnabled=library.Length>0;
+        var back=Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7");
+        var forward=Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6");
+        back.IsEnabled=undo.Count>0;forward.IsEnabled=redo.Count>0;
+        var toolbar=Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5",item==null),back,forward);
+        toolbar.VerticalAlignment=VerticalAlignment.Bottom;
+        Add(Pair(source,toolbar));
         if (item == null || reader == null || item.Kind == "reference")
         {
             Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); if (db.Items.Any(x => x.Kind != "reference")) RecentAudio(); return;
@@ -210,7 +219,7 @@ public sealed partial class MainWindow
         var pitch = Number("Pitch (semitones)", 0, -12, 12);
         var tempo = Number("Speed", 1, .5, 2);
         var preset = Choice("Effect", Effects.Names);
-        var summary = Col(Label(item.Title, 18, true), Label(analysis?.details ?? "", 13, false, true));
+        var summary = Col(Label(analysis?.details ?? "", 14, false, true));
         void SeekTo(double seconds)
         {
             if (current != item || reader == null) return;
@@ -226,7 +235,11 @@ public sealed partial class MainWindow
                 links.Children.Add(Btn("Go to first peak", () => SeekTo(first)));
             if (links.Children.Count > 0) summary.Children.Add(links);
         }
-        Add(summary, Pair(start, end, true), Pair(volume, fade, true), Pair(mode, preset, true), new Expander { Header = "Pitch and speed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Pair(pitch, tempo, true) });
+        var main=Col(SectionTitle(item.Title));
+        if(analysis is { } waveform) main.Children.Add(SignalEditor(item,waveform,start,end));
+        main.Children.Add(Pair(start,end,true));
+        main.Children.Add(Inspector("Signal details",summary));
+        var effects=Col(SectionTitle("Effects"),Pair(volume,fade,true),mode,preset,Inspector("Pitch and speed",Pair(pitch,tempo,true)));
         async Task Edit(string filter, string? second = null)
         {
             var result = new Item { Title = "Edit · " + item.Title, Kind = "edit", Voice = "Mono" };
@@ -234,8 +247,9 @@ public sealed partial class MainWindow
             db.Items.Add(result); db.SaveChanges();
             undo.Push(item); redo.Clear(); await Preview(result); Go("Studio");
         }
-        Add(Btn("Render edit", () => Safe(async () =>
+        effects.Children.Add(Btn("Render edit", () => Safe(async () =>
         {
+            if (current!=item) throw new IOException("Select this recording in the media pool before rendering.");
             var length = end.Value - start.Value;
             if (!(length > 0 && fade.Value <= length / 2 && double.IsFinite(volume.Value))) throw new IOException("Check the trim range, gain and fade duration.");
             var filter = $"atrim=start={Media.Sec(start.Value)}:end={Media.Sec(end.Value)},asetpts=PTS-STARTPTS,volume={Media.Sec(volume.Value)}dB";
@@ -244,19 +258,21 @@ public sealed partial class MainWindow
             filter += mode.SelectedIndex switch { 1 => ",loudnorm=I=-16:TP=-1.5:LRA=11", 2 => ",afftdn", 3 => ",silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB", 4 => ",highpass=f=80,afftdn,dynaudnorm", _ => "" };
             await Edit(filter);
         }), null, true));
-        var clips = db.Items.AsNoTracking().Where(i => i.Id != item.Id && i.Kind != "reference").OrderByDescending(i => i.Created).ToArray();
+        effects.Children.Add(Label("Rendering saves a new recording. Export the selected take from the player.",13,false,true));
+        Add(ProductionPanels(main,Card(effects)));
+        var clips = library.Where(i=>i.Id!=item.Id).ToArray();
         if (clips.Length > 0)
         {
             var track = Choice("Second track", clips.Select(i => i.Title).ToArray());
             var delay = Number("Offset (s)", 0, 0, 86400);
-            Add(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
-            Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))));
+            Add(Inspector("Mix or append another recording",Col(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
+                Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))))));
         }
         var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").ToArray();
         if (refs.Length > 0)
         {
             var target = Choice("Target voice", refs.Select(i => i.Title).ToArray());
-            Add(Pair(target, Btn("Convert voice", () => Safe(() => Speak("", refs[target.SelectedIndex].Id, item)))));
+            Add(Inspector("Convert with a voice reference",Pair(target, Btn("Convert voice", () => Safe(() => Speak("", refs[target.SelectedIndex].Id, item))))));
         }
     }
 }

@@ -55,7 +55,7 @@ public sealed partial class MainWindow
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap
         };
         AutomationProperties.SetName(field, title);
-        field.TextChanged += (_, _) => plans.Set(key, title, field.Text);
+        field.TextChanging += (_, _) => plans.Set(key, title, field.Text);
         return field;
     }
 

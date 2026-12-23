@@ -31,8 +31,7 @@ public sealed partial class MainWindow
         };
         sample.SelectionChanged += (_, _) => ReadPrompt();
         ReadPrompt();
-        var readings = new Expander { Header = "Recording guide", HorizontalAlignment = HorizontalAlignment.Stretch,
-            Content = Col(Label("Read in a quiet room, 15–20 cm from the microphone. Record each take separately in Voice Lab. Change the words for each recording. Use one speaker only.", 14, false, true), sample, prompt) };
+        var readings = Inspector("Recording guide", Col(Label("Read in a quiet room, 15–20 cm from the microphone. Record each take separately in Voice Lab. Change the words for each recording. Use one speaker only.", 14, false, true), sample, prompt));
         var checks = new List<CheckBox>();
         var list = Col();
         foreach (var take in profiles)
@@ -187,7 +186,19 @@ public sealed partial class MainWindow
             try{File.Copy(weights,temp,false);File.Move(temp,path,true);}
             finally{File.Delete(temp);}
         }));
-        Add(Pair(selection,mode,true),advice,readings,dataset,Pair(epochs,rate,true),resume,Row(train,analyze),report,
-            FoldSet("Checkpoint and evaluation",Col(graph,info,enabled,Row(export,rollback))));
+        var advanced = Inspector("Training settings", Col(Pair(epochs,rate,true),resume,
+            Label("Use a low learning rate for the first pass. Resume requires the original recordings and order.",13,false,true)),labAdvanced);
+        var configuration = Col(SectionTitle("Reference recordings"),Pair(selection,mode,true),advice,dataset,readings);
+        var run = Col(SectionTitle("Training run"),advanced,Row(train,analyze),report,
+            Inspector("Checkpoint and evaluation",Col(graph,info,enabled,Row(export,rollback)),labAdvanced));
+        var guided = CompactChoice("Training mode",["Guided mode","Advanced mode"],labAdvanced ? 1 : 0);
+        var device = Inspector("Hardware snapshot", LabHardware(),labAdvanced);
+        guided.SelectionChanged += (_,_) =>
+        {
+            labAdvanced=guided.SelectedIndex==1;
+            advanced.IsExpanded=device.IsExpanded=labAdvanced;
+        };
+        run.Children.Insert(1,guided);
+        Add(Split(configuration,run,374),device);
     }
 }

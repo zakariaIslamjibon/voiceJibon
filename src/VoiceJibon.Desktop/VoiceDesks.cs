@@ -53,23 +53,66 @@ public sealed partial class MainWindow
         vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
     }
     string voiceQuery = "";
-    int voiceSort, voiceFilter;
+    int voiceSort, voiceFilter, voiceStyle;
+    async Task CompareLibraryVoices()
+    {
+        var catalog = LocalVoice.Catalog;
+        var titles = catalog.Select(x=>x.Title).ToArray();
+        int start = Math.Max(0, Array.FindIndex(catalog, x=>x.Id==vm.Voice));
+        int other = Array.FindIndex(catalog, x=>x.Id!=catalog[start].Id && x.Language==catalog[start].Language);
+        var match = SignatureSession.Detect(vm.Draft);
+        var samples = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
+        StackPanel SideBySide(string side, int index)
+        {
+            var narrator = Choice(side, titles, index);
+            var about = Col();
+            void BindVoice()
+            {
+                if (narrator.SelectedIndex < 0) return;
+                var voice = catalog[narrator.SelectedIndex];
+                var play = Quiet("Play saved sample", () => Safe(() => Audition(voice.Id)), "\uE768");
+                AutomationProperties.SetName(play,"Play saved sample for " + voice.Title);
+                about.Children.Clear();
+                about.Children.Add(VoiceMark(voice));
+                about.Children.Add(Accent(voice.Language));
+                about.Children.Add(Label(voice.Model, 15, true));
+                about.Children.Add(Label(VoiceTerms(voice), 14, false, true));
+                about.Children.Add(Label(voice.Installed(Has) ? "Installed" : health==null ? vm.Status : "Pack required"));
+                if (match != ScriptLanguage.Empty)
+                    about.Children.Add(Label(voice.Accepts(match) ? "Matches script" : "Different script language"));
+                if (samples.Contains(voice.Id)) about.Children.Add(play);
+                else about.Children.Add(Label("No saved sample", 14, false, true));
+            }
+            narrator.SelectionChanged += (_, _) => BindVoice();
+            BindVoice();
+            return Col(narrator, about);
+        }
+        var a = SideBySide("Voice A", start);
+        var b = SideBySide("Voice B", other >= 0 ? other : (start+1)%catalog.Length);
+        var comparison = Columns(a,b,new GridLength(1,GridUnitType.Star));
+        var content = Col(comparison, Rule(),
+            Label("Preview selects the latest saved reading for each voice. The two scripts may differ.",14,false,true));
+        await ShowDialog(new ContentDialog { XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme,
+            Title="Compare voices", Content=content, CloseButtonText="Close" });
+    }
     string VoiceTerms(LocalVoice v) => v.Id=="auto" ? "Piper + MMS · Noncommercial only" :
         health?.Models.FirstOrDefault(m=>m.Id==v.Pack)?.License ?? "Check model terms before use";
     void VoiceBrowser()
     {
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
-        Add(Pair(Heading("Voice library"), back),
+        Add(Pair(Heading("Voice library"), Row(Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD"), back)),
             Row(Quiet("My voices", () => Go("My voices"), "\uE77B"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
+                Quiet("Voice design", () => Go("Voice design"), "\uE70F"), Quiet("Voice remixing", () => Go("Voice remixing"), "\uE9D9"),
                 Quiet(ClonePage, () => Go(ClonePage), "\uE720")));
         ProfileRows(true);
-        if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; }
+        if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; voiceStyle=0; }
         var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
         var order = Choice("Sort voices",["Recommended","Name A–Z","Installed first","Recently used"],voiceSort);
         order.Header=null;
         AutomationProperties.SetName(query, "Search voices");
         var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali","Pack required"], voiceFilter);
         filters.Header = null; AutomationProperties.SetName(filters,"Filter voices");
+        var styles = CompactChoice("Voice type", ["All types","Female · Swara","Male · Swara","Mixed speech"], voiceStyle);
         filterBengali = filterForScript = false;
         Button layout = null!;
         var rows = Col();
@@ -89,6 +132,7 @@ public sealed partial class MainWindow
             voiceQuery=query.Text;
             voiceSort=order.SelectedIndex;
             voiceFilter=filters.SelectedIndex;
+            voiceStyle=styles.SelectedIndex;
             int Rank(LocalVoice voice) => voiceSort switch
             {
                 1 => 0,
@@ -101,6 +145,7 @@ public sealed partial class MainWindow
                 bool installed = v.Installed(Has);
                 bool favorite = db.Get("star-"+v.Id) == "yes";
                 var compatible = v.Accepts(scriptLanguage);
+                if (voiceStyle switch { 1 => v.Id!="swara", 2 => v.Id!="swara_m", 3 => v.Id!="auto", _ => false }) continue;
                 if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
                 if (!(filters.SelectedIndex switch
                 {
@@ -162,11 +207,15 @@ public sealed partial class MainWindow
                 grid.SizeChanged += (_,e) => Arrange(e.NewSize.Width);
                 rows.Children.Add(grid);
             }
-            if (rows.Children.Count == 0) rows.Children.Add(Label("No matching voices. Try another filter or review available packs.",16,false,true));
+            if (rows.Children.Count == 0)
+                rows.Children.Add(Pair(Label("No voices match these filters.",16,false,true), Btn("Clear filters",()=>{
+                    filters.SelectedIndex=0; styles.SelectedIndex=0; query.Text="";
+                })));
         }
         layout = Quiet("", () => { voiceGrid = !voiceGrid; RenderList(); }, "\uE80A", "Change voice layout");
-        Add(Split(query,Columns(Columns(filters,order,new(165)),layout,GridLength.Auto),450), Rule());
+        Add(Split(query,Columns(Columns(filters,styles,new(152),8),Columns(order,layout,GridLength.Auto,8),new(212),8),564), Rule());
         order.SelectionChanged += (_,_) => RenderList();
+        styles.SelectionChanged += (_,_) => RenderList();
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
         Add(rows, Label("Preview uses a saved take from this device. Personal references stay in My voices.",14,false,true));
@@ -174,9 +223,31 @@ public sealed partial class MainWindow
     }
     // Only reviewed regional releases belong here. A general language pack is not a regional release.
     static readonly RegionalVoice[] regionalCatalog = [];
+    bool labAdvanced;
+    StackPanel LabHardware()
+    {
+        var device = Label(gpuInfo,14,false,true);
+        var refresh = Btn("Refresh hardware", () => Safe(async () =>
+        {
+            gpuInfo = await Hardware.Detect();
+            device.Text = gpuInfo;
+        }));
+        var accelerator = Label(health?.Device ?? vm.Status,15,true);
+        return Col(SectionTitle("Processing device"), accelerator, device,
+            Label("This snapshot shows detected hardware. Live GPU utilization is unavailable.", 13, false, true),
+            Row(refresh, Quiet("Settings",()=>Go("Settings"),"\uE713")));
+    }
     void Lab()
     {
-        Add(Pair(Heading("Voice Lab"), Row(Quiet(ClonePage,()=>Go(ClonePage),"\uE720"),Quiet("Regional voices", () => Go("Regional voices"), "\uE774"))));
+        var mode = CompactChoice("Voice Lab mode",["Guided mode","Advanced mode"],labAdvanced ? 1 : 0);
+        mode.MinWidth=156;
+        mode.SelectionChanged += (_,_) =>
+        {
+            if (mode.SelectedIndex < 0 || !mode.IsLoaded) return;
+            labAdvanced=mode.SelectedIndex==1;
+            Go("Voice Lab");
+        };
+        Add(Pair(Heading("Voice Lab"), Row(Quiet(ClonePage,()=>Go(ClonePage),"\uE720"),mode)));
         var steps = new[] { "Recording", "My recordings", "Datasets", "Training", "Evaluation", "Model versions", "Regional studies" };
         var links = Row();
         for (int i=0;i<steps.Length;i++)
@@ -184,6 +255,7 @@ public sealed partial class MainWindow
             int k=i;
             var b = Btn(steps[i], () => { labStep = k; Go("Voice Lab"); });
             if (i==labStep) b.Style = Design("Current");
+            AutomationProperties.SetItemStatus(b,i==labStep?"Selected":"");
             links.Children.Add(b);
         }
         Add(links,Rule());
@@ -196,34 +268,68 @@ public sealed partial class MainWindow
                 var prompt = new TextBox { Header = "Practice script", AcceptsReturn=true, TextWrapping=TextWrapping.Wrap,
                     MinHeight=252, FontSize=20, Text=practice, PlaceholderText="Write a line to read aloud." };
                 prompt.TextChanged += (_,_) => practice = prompt.Text;
-                Add(Label("Read a short passage, check the level, then stop to review and save. Keep a separate take for evaluation.",15,false,true));
-                Add(Split(Col(Label("Script reader",19,true),prompt,
-                    Label("Your practice text stays in this session.",14,false,true)),RecordingDesk(),390));
+                var passages=CompactChoice("Practice language",["Bengali","English","Mixed"],0);
+                var insert=Btn("Add passage",()=>
+                {
+                    var line=CloneSession.Scripts[passages.SelectedIndex switch {1=>5,2=>3,_=>0}];
+                    prompt.Text=string.IsNullOrWhiteSpace(prompt.Text)?line:prompt.Text+Environment.NewLine+line;
+                    prompt.Focus(FocusState.Keyboard);
+                    prompt.Select(prompt.Text.Length,0);
+                });
+                var script=Col(SectionTitle("Script reader"), Pair(passages,insert),prompt,
+                    Label("Your practice text stays in this session.",14,false,true));
+                if(labAdvanced)
+                    script.Children.Add(Inspector("Recording and validation",Col(
+                        Label("Record separate sentences for training. Reserve a different sentence to check the resulting voice."),
+                        Quiet("Review model requirements",()=>Go(TrainingPage),"\uE9D9"))));
+                else
+                    script.Children.Add(Label("Read aloud and check the level. Stop to review your recording before saving.",15));
+                Add(Split(script,RecordingDesk(),390));
                 break;
             case 1:
                 Add(Label("Saved references",20,true));
                 var items=db.Items.AsNoTracking().Where(x=>x.Kind=="reference").OrderByDescending(x=>x.Created).Take(30).ToList();
                 if (items.Count==0) Add(Label("No saved references yet. Record or import a voice you have permission to use.",16,false,true));
-                foreach (var item in items) Add(Pair(Label(item.Title,16,true),Btn("Listen",()=>Safe(async ()=>{
-                    await Preview(item); if(current==item) ToggleAudio();
-                }))));
+                foreach (var item in items)
+                {
+                    var listen=Btn("Listen",()=>Safe(()=>PlayItem(item)),"\uE768");
+                    listen.IsEnabled=File.Exists(item.FileName);
+                    AutomationProperties.SetName(listen,"Listen to "+item.Title);
+                    Add(Pair(Col(Label(item.Title,16,true),Label(AudioDetails(item),14,false,true)),listen));
+                }
                 Add(Btn("Manage all references",()=>Go("My voices")));
                 break;
             case 2:
-                Add(Label("Dataset preparation",20,true),Label("Review recording rights and inspect noise before selecting references. Keep separate evaluation takes.",16),
-                    Row(Btn("Dataset manager",()=>Go(DatasetPage)),Btn("Review personal recordings", () => Go("My voices")), Btn("Next: Training",()=>{labStep=3; Go("Voice Lab");})),
-                    Label("Regional collection, automatic segmentation and dataset import are unavailable. Use Regional studies to plan annotations.",15,false,true));
+                Add(Split(Col(SectionTitle("Private collections"),
+                    Label("Record permission, check quality and correct the transcript for each take. A dataset grant stays with that dataset.",16),
+                    Btn("Open Dataset manager",()=>Go(DatasetPage),"\uE8B7",true)),
+                    Col(SectionTitle("Training references"),
+                    Label("Use separately authorized personal recordings for local decoder training. Reserve one take for validation.",15,false,true),
+                    Row(Btn("My voices", () => Go("My voices")), Btn("Next: Training",()=>{labStep=3; Go("Voice Lab");}))),360));
                 break;
             case 3:
             case 4:
             case 5:
-                Add(Label(labStep==3 ? "Personal voice adaptation" : labStep==4 ? "Evaluation" : "Model versions",20,true),
-                    Label("Review eligible reference takes, held-out quality checks, saved checkpoints and export in My voices. Regional training is unavailable.",16),
-                    Row(Btn("Review references", () => Go("My voices")),Btn(labStep==3?"Next: Evaluation":labStep==4?"Next: Model versions":"Back to recording",()=>{labStep=labStep==5?0:labStep+1; Go("Voice Lab");})),
-                    new Expander { Header="Advanced details", Content=Label("Local adaptation is limited to the supported decoder. Listener evaluation and speaker similarity are unverified.") });
+                var (title,detail,target,action)=labStep switch
+                {
+                    3=>("Personal voice adaptation","Choose authorized recordings, inspect audio quality and review permission before changing a local decoder.",TrainingPage,"Configure training"),
+                    4=>("Evaluate a voice","Compare a reference reading and a fine-tuned reading of the same passage. Review the held-out recording and listen for pronunciation changes.",DashboardPage,"Compare checkpoints"),
+                    _=>("Version history","Open a profile to restore its previous checkpoint or export a permitted copy of the current weights.",TrainingPage,"Manage checkpoints")
+                };
+                var refs=ConfirmedReferences();
+                var count=refs.Count(r=>File.Exists(new CheckpointHistory(r,db).Active));
+                Add(Split(Col(SectionTitle(title),Label(detail,16),
+                    Row(Btn(action,()=>Go(target),"\uE72A",true),Btn(labStep==3?"Next: Evaluation":labStep==4?"Next: Model versions":"Back to recording",()=>{labStep=labStep==5?0:labStep+1; Go("Voice Lab");}))),
+                    Col(SectionTitle("On this PC"),Label($"{refs.Length} training references   ·   {count} checkpoints"),
+                        Label(Has("tone")?"OpenVoice V2 installed":"OpenVoice V2 is required for adaptation",14,false,true),
+                        Row(Btn("My voices",()=>Go("My voices")),Btn("AI models",()=>Go("AI models")))),344));
                 break;
             default: Regional(); break;
         }
+        if(labAdvanced) Add(Rule(),Split(LabHardware(),Col(SectionTitle("Review and recovery"),
+            Label("Inspect recent work or open a saved checkpoint. Regional training is unavailable.",14,false,true),
+            Row(Btn("Tasks",()=>Go("Background tasks")),Btn("Dashboard",()=>Go(DashboardPage)))),360));
+        Add(Quiet("Regional voices",()=>Go("Regional voices"),"\uE774"));
     }
     string practice = "";
 }

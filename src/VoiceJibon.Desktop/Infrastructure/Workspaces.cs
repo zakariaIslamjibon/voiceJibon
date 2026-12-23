@@ -54,6 +54,18 @@ public static class Workspaces
         new("Subtitle editor", "Production", "\uE8D2", "Inspect, search and correct timed speech.", "subtitles cue editor transcript", false),
         new("Developer API", "System", "\uE943", "Inspect and save the running local API contract.", "OpenAPI schema endpoints status",false),
         new("Integrations", "System", "\uE943", "Prepare an offline speech request for the Python client.", "API SDK MCP automation", false),
+        new("Voice remixing","Voices","\uE8D6","Compare voice settings for the same text.","remix delivery",false),
+        new("Voice isolator","Voices","\uE720","Inspect a recording and plan voice separation.","noise isolation",false),
+        new("Music generation","Production","\uE8D6","Arrange lyrics, mood and instruments.","composition song",false),
+        new("Image generation","Production","\uEB9F","Frame a prompt and a reference image.","image art",false),
+        new("Video generation","Production","\uE714","Describe a shot and plan its motion.","motion sequence",false),
+        new("Avatar creation","Production","\uE77B","Prepare an authorized presenter and script.","performance",false),
+        new("Lip synchronization","Production","\uE768","Align a performance brief with an audio reference.","lip sync dialogue",false),
+        new("AI Producer","Automation","\uE8A5","Outline a production and track its assets.","brief script plan",false),
+        new("Conversational AI agents","Automation","\uE8BD","Prepare instructions and test scenarios.","assistant agent",false),
+        new("Documentary script","Production","\uE70F","Prepare scene cues and narration.","script voiceover",false),
+        new("Display and contrast","System","\uE7F4","Check text, focus and contrast settings.","accessibility",false),
+        new("Notifications","System","\uEA8F","Read recent messages in this window.","updates errors",false),
         .. Plans.Select(x => new ToolPage(x.Name, "Planning", "\uE70F", x.Hint, x.Field + " " + x.Detail, false))
     ];
 

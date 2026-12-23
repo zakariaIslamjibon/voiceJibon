@@ -22,7 +22,7 @@ public sealed partial class MainWindow
         foreach (var n in nodes) p.Children.Add(n);
         return p;
     }
-    Grid Pair(FrameworkElement a, FrameworkElement b, bool equal = false)
+    Grid Pair(FrameworkElement a, FrameworkElement b, bool equal = false, double? stackBelow = null)
     {
         var g = new Grid { ColumnSpacing = Token("ColumnGap") };
         g.ColumnDefinitions.Add(new());
@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         Grid.SetColumn(b, 1); g.Children.Add(a); g.Children.Add(b);
         g.SizeChanged += (_, e) =>
         {
-            bool stack = e.NewSize.Width < (equal ? 490 : 460);
+            bool stack = e.NewSize.Width < (stackBelow ?? (equal ? 490 : 460));
             if (stack == (Grid.GetRow(b) == 1)) return;
             Grid.SetColumnSpan(a, stack ? 2 : 1);
             Grid.SetColumnSpan(b, stack ? 2 : 1);
@@ -213,7 +213,7 @@ public sealed partial class MainWindow
         previews.Click+=(_,_)=>db.Put("preview-feed",previews.IsChecked==true?"yes":"no");
         var check=Btn("Check GitHub releases",()=>Safe(ReviewReleases));
         Add(dict,FoldSet("Updates",Col(Label("Only connects to GitHub when you check. Review release notes before updating.",14,false,true),Row(previews,check))),
-            Row(Btn(UsagePage,()=>Go(UsagePage)),Btn("AI models",()=>Go("AI models"))));
+            Row(Btn("Display and contrast",()=>Go("Display and contrast")),Btn(UsagePage,()=>Go(UsagePage)),Btn("AI models",()=>Go("AI models"))));
 
     }
     void Editor()
