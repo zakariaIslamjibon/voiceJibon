@@ -99,6 +99,39 @@ public sealed partial class MainWindow
         var conversion=Media.Scan(changed.FileName);
         Check(conversion.Rms>.002 && conversion.PcmHash!=Media.Scan(source.FileName).PcmHash,"OpenVoice source conversion");
         await Shot("Converted");
+        visit("Studio");await Shot("Studio");
+        var books=new ProductionStore(db,"book");
+        books.Create("নদীর গল্প");
+        var book=books.Active;
+        Chapter[] chapters=[new("ভোর","আজকের সকালটা অনেক সুন্দর।","swara"),new("নদী","নদীর পাশে বসে পাখির ডাক শুনছি।","swara_m")];
+        books.Save(book.Key,[],chapters);
+        visit("Audiobooks");await Shot("Book");
+        var start=await RenderSections(books,book,chapters,false,0);
+        var firstId=start[0].Clip;
+        var complete=await RenderSections(books,book,start,false);
+        Check(firstId==complete[0].Clip && complete[1].Clip!=null && current?.Kind=="audiobook","Rendered missing chapter and reused first");
+        visit("Audiobooks");await Shot("CompleteBook");
+        var shows=new ProductionStore(db,"podcast");
+        shows.Create("River stories");
+        var episode=shows.Active;
+        var turns=Chapter.Import("Script","Host: Welcome to our studio.\nঅতিথি: আমি বাংলাদেশে বসবাস করি।",true);
+        shows.Save(episode.Key,[],turns);
+        visit("Podcasts");await Shot("Episode");
+        var dialog=await RenderSections(shows,episode,turns,true);
+        Check(current?.Kind=="podcast" && dialog.All(HasTake) && Media.Scan(current.FileName).Rms>.001,"Bilingual episode assembled");
+        var mixes=new ProductionStore(db,"mix");
+        mixes.Create("Dialogue mix");
+        Track[] arrangement=[new(firstId!,0,-5,false,false,true,0,1,.1),new(other.Id,.8,-7)];
+        db.Put(mixes.Active.Key,System.Text.Json.JsonSerializer.Serialize(arrangement));
+        visit("Timeline");await Shot("Timeline");
+        var mixed=Path.Combine(folder,"mix.wav");
+        await Task.Run(()=>Mixer.Render(arrangement.Select(t=>t.Source(new Item{Id=t.Id}.FileName)).ToArray(),mixed,default));
+        Check(Media.Scan(mixed).Rms>.002 && tracks[0].Locked && tracks[1].Offset==.8,"Rendered locked and trimmed timeline");
+        Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(480);
+        foreach(string route in new[]{"Podcasts","Audiobooks","Studio","Timeline",SpeechText,DubPage,ChangePage})
+        {
+            visit(route);await Shot("Compact"+route.Replace(" ",""));
+        }
         mark("Finished media checks");
     }
 }

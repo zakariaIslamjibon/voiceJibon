@@ -35,6 +35,7 @@ public static class Workspaces
         new("Regional voices", "Speech", "\uE774", "Plan a Bangladesh language study.", "district variety dialect consent dataset"),
         new("Studio", "Production", "\uE8D6", "Trim, clean up or convert a recording.", "voice changer denoise pitch effects"),
         new("Timeline", "Production", "\uE9D9", "Arrange clips and render a mix.", "tracks mix"),
+        new("Podcasts", "Production", "\uE720", "Arrange speakers and render a local episode.", "dialogue podcast conversation",false),
         new("Audiobooks", "Production", "\uE736", "Import a manuscript and narrate chapters.", "books epub docx"),
         new("Speech to text", "Production", "\uE90F", "Transcribe, edit subtitles or dub audio.", "speech to text captions srt vtt dubbing microphone"),
         new("AI models", "System", "\uE950", "Check packs, terms and offline setup.", "install hardware"),

@@ -6,18 +6,28 @@ using System.Text.Json;
 
 namespace VoiceJibon;
 
-public record Track(string Id, double Offset = 0, double Db = 0, bool Muted = false, bool Solo = false);
+
 
 public sealed partial class MainWindow
 {
-    const string TimelineKey = "timeline-1";
+    string? timelineId;
     List<Track> tracks = [];
     double zoom = 1;
     readonly Stack<string> timelineUndo = new(), timelineRedo = new();
     void Timeline()
     {
+        var store=new ProductionStore(db,"mix");
+        var project=store.Active;
+        var timelineKey=project.Key;
+        if(timelineId!=timelineKey){timelineUndo.Clear();timelineRedo.Clear();timelineId=timelineKey;}
+        ProductionPicker(store,"Mix");
         var library = db.Items.Where(i => i.Kind != "reference").ToDictionary(i => i.Id);
-        tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(TimelineKey, "[]")) ?? []).Where(t => library.ContainsKey(t.Id)).ToList();
+        tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(timelineKey, "[]")) ?? []).Where(t => library.ContainsKey(t.Id)).ToList();
+        if(tracks.Any(t=>!File.Exists(library[t.Id].FileName)))
+        {
+            Add(Label("A track needs recovery. Restore the recording before editing this mix."),Btn("Asset library",()=>Go("Asset library")));
+            return;
+        }
         var list = Col();
         var choices = library.Values.ToList();
         if (choices.Count == 0)
@@ -39,7 +49,7 @@ public sealed partial class MainWindow
             var times = tracks.Select(t =>
             {
                 using var file = new WaveFileReader(library[t.Id].FileName);
-                var duration = file.TotalTime.TotalSeconds;
+                var duration = t.Duration(file.TotalTime.TotalSeconds);
                 length = Math.Max(length, t.Offset + duration);
                 return duration;
             }).ToArray();
@@ -58,13 +68,13 @@ public sealed partial class MainWindow
         }
         void Commit()
         {
-            timelineUndo.Push(db.Get(TimelineKey, "[]")); timelineRedo.Clear();
-            db.Put(TimelineKey, JsonSerializer.Serialize(tracks)); Draw();
+            timelineUndo.Push(db.Get(timelineKey, "[]")); timelineRedo.Clear();
+            db.Put(timelineKey, JsonSerializer.Serialize(tracks)); Draw();
         }
         void RestoreTimeline(Stack<string> from, Stack<string> to)
         {
             if (!from.TryPop(out var snapshot)) return;
-            to.Push(db.Get(TimelineKey, "[]")); db.Put(TimelineKey, snapshot); Go("Timeline");
+            to.Push(db.Get(timelineKey, "[]")); db.Put(timelineKey, snapshot); Go("Timeline");
         }
         scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };
         Add(Pair(choice, Btn("Add track", () =>
@@ -84,26 +94,42 @@ public sealed partial class MainWindow
             void Change()
             {
                 if (!double.IsFinite(move.Value + gain.Value)) return;
-                tracks[j] = t with { Offset = move.Value, Db = gain.Value, Muted = mute.IsChecked == true, Solo = solo.IsChecked == true }; Commit();
+                if(!list.IsLoaded || tracks[j].Locked)return;
+                tracks[j] = tracks[j] with { Offset = move.Value, Db = gain.Value, Muted = mute.IsChecked == true, Solo = solo.IsChecked == true }; Commit();
             }
             move.ValueChanged += (_, _) => Change(); gain.ValueChanged += (_, _) => Change();
             mute.Click += (_, _) => Change(); solo.Click += (_, _) => Change();
+            var pin=new CheckBox{Content="Lock",IsChecked=t.Locked};
+            pin.Click+=(_,_)=>{tracks[j]=tracks[j] with{Locked=pin.IsChecked==true};Commit();Go("Timeline");};
+            move.IsEnabled=gain.IsEnabled=mute.IsEnabled=solo.IsEnabled=!t.Locked;
+            var trim=Number("Trim start (s)",t.Trim,0,86400);
+            var length=Number("Length (s, 0 to end)",t.Length,0,86400);
+            var fade=Number("Fade both ends (s)",t.Fade,0,3600);
+            var apply=Btn("Apply range",()=>Safe(()=>{
+                using var reader=new WaveFileReader(library[t.Id].FileName);
+                var next=tracks[j] with{Trim=trim.Value,Length=length.Value,Fade=fade.Value};
+                next.Duration(reader.TotalTime.TotalSeconds);
+                tracks[j]=next;Commit();Go("Timeline");return Task.CompletedTask;
+            }));
+            var range=FoldSet("Range and fades",Col(Pair(trim,length,true),Pair(fade,apply)));
+            range.IsEnabled=!t.Locked;
             list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => Safe(async () => {
+                if(tracks[j].Locked) throw new IOException("Unlock this track before removing it.");
                 if(!await Confirm("Remove track?","Remove this track from the timeline. Its original audio stays in the library.","Remove",destructive:true)) return;
                 tracks.RemoveAt(j); Commit(); Go("Timeline");
-            }))), Pair(Pair(move, gain, true), Row(mute, solo)))));
+            }))), Pair(Pair(move, gain, true), Row(mute, solo,pin)),range)));
         }
         if (tracks.Count > 0) Add(Btn("Render mix", () => Safe(async () =>
         {
             if (active != null) throw new IOException("Wait for the current operation.");
             var use = tracks.Where(t => !t.Muted && (!tracks.Any(x => x.Solo) || t.Solo)).ToArray();
             if (use.Length == 0) throw new IOException("Unmute a track first.");
-            var item = new Item { Title = "Mix " + DateTime.Now.ToString("MMM d, HH:mm"), Kind = "mix", Voice = "Mono" };
+            var item = new Item { Title = project.Name+" · Mix", Kind = "mix", Voice = "Mono" };
             using var ct = new CancellationTokenSource(); active = ct;
             Job.Visibility = Visibility.Visible; Stage.Text = "Mixing"; Progress.IsIndeterminate = true;
             try
             {
-                await Task.Run(() => Mixer.Render(use.Select(t => new MixSource(library[t.Id].FileName, t.Offset, t.Db)).ToArray(), item.FileName, ct.Token));
+                await Task.Run(() => Mixer.Render(use.Select(t => t.Source(library[t.Id].FileName)).ToArray(), item.FileName, ct.Token));
                 db.Items.Add(item); db.SaveChanges(); await Preview(item);
             }
             finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }

@@ -115,9 +115,6 @@ public sealed partial class MainWindow
             case "Home": Home(); break;
             case "Create speech": Editor(); break;
             case "Settings": Settings(); break;
-            case "Studio": Studio(); break;
-            case "Audiobooks": Book(); break;
-            case "Timeline": Timeline(); break;
             case "Regional voices": Regional(); break;
             case "Flows": FlowEditor(); break;
             case "Integrations": Integrations(); break;
