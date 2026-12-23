@@ -29,3 +29,7 @@ The V5 dependency review supersedes the earlier Python advisory snapshot. See [t
 ## Phase 4B follow-up
 
 The [V6 inventory](KNOWN_LIMITATIONS.md) retains the unresolved Pillow finding. No additional dependency, license or release change. The temporary pack download was hash checked in isolation. No recordings, weights, preview binaries or local evidence belong in the source branch.
+
+## Phase 4B refinement
+
+V7 rechecked the restored NuGet graph and base Python audit. The [Pillow finding](KNOWN_LIMITATIONS.md) remains open. Model notices are unchanged. Only locally installed catalog-matched packs supplied the private listening set. The source branch excludes models, WAVs, private profiles, local evidence and generated packages. See [the test record](WINDOWS_VALIDATION.md).

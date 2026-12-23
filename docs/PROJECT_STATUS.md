@@ -1,5 +1,9 @@
 # Native pilot status
 
+[V7](PHASE_4B_PROGRESS.md) is ready for owner review. The 15 native destinations retain the Signature architecture. The five [Phase 4C proposals](PHASE_4C_DESIGN.md) remain among the 30 outstanding designs. See [current evidence](WINDOWS_VALIDATION.md) and [known limitations](KNOWN_LIMITATIONS.md). No new capability was promoted to verified.
+
+## V6 archive
+
 V5 approved. [Phase 4B](PHASE_4B_PROGRESS.md) is ready for V6 owner review. Fifteen Signature destinations have native implementations. Thirty remain [proposals](WORKSPACE_MIGRATION_PLAN.md). A real Bengali story, restored selection and matching Windows export were observed. Review [tests](WINDOWS_VALIDATION.md), [limitations](KNOWN_LIMITATIONS.md) and [the decision](NEXT_STEPS.md). Seven scoped verifications remain in the 489-entry ledger.
 
 ## V5 archive

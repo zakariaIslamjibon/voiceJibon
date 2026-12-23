@@ -1,6 +1,6 @@
 # Remaining Signature workspaces
 
-V6 covers IDs 01 through 06, 11, 12, 33 through 38 and 44. All 30 workspaces below remain proposals. A legacy tool or menu entry alone does not establish Signature coverage. IDs follow the [view inventory](FEATURE_MATRIX.md).
+V7 retains V6 coverage of IDs 01 through 06, 11, 12, 33 through 38 and 44. All 30 workspaces below remain proposals. See the [five Phase 4C journeys](PHASE_4C_DESIGN.md) for the first batch. A legacy tool or menu entry alone does not establish Signature coverage. IDs follow the [view inventory](FEATURE_MATRIX.md).
 
 | Proposed order | Five workspaces | Acceptance evidence to require |
 |---|---|---|

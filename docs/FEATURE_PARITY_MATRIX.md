@@ -1,6 +1,6 @@
 # Workflow coverage
 
-2026-12-22
+2026-12-23
 
 489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 185 partial and 275 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
@@ -12,7 +12,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.02 | Speech | [Expressive speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.03 | Speech | [Emotional speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.04 | Speech | [Multilingual speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Tiny Swara F and M rendered locally in V5. No listener rating or regional claim. See WINDOWS_VALIDATION.md. | C |
+| VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims. | C |
 | VJ-08.06 | Speech | [English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real | C |
 | VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.08 | Speech | [Context-aware speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
@@ -421,7 +421,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-24.24 | Agents | [Local WebSocket API](https://elevenlabs.io/docs/eleven-agents/overview) | Not started | No local conversational runtime or telephony | Z |
 | VJ-24.25 | Agents | [Optional self-hosted communication integrations](https://elevenlabs.io/docs/eleven-agents/overview) | Not started | No local conversational runtime or telephony | Z |
 | VJ-25.01 | Library | [Central asset library](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 local audio list and grid. Private references are separate. No image or video library. | T |
-| VJ-25.02 | Library | [Project management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 script projects. Bengali creation, duplication, restart, selected audio and shared file protection exercised. See WINDOWS_VALIDATION.md. | T |
+| VJ-25.02 | Library | [Project management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V7 mixed Bengali script and selected audio reopened after restart. Duplicate links protected shared media. See WINDOWS_VALIDATION.md. | T |
 | VJ-25.03 | Library | [Project folders](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.04 | Library | [Media search](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local title and script search. Bengali name lookup verified in V6. | T |
 | VJ-25.05 | Library | [Filtering](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local type filters and sort. Imported audio filter exercised in V6. | T |
@@ -435,14 +435,14 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.13 | Library | [Version history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.14 | Library | [Metadata management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Title and local classification. Duration and size read from WAV. | T |
 | VJ-25.15 | Library | [Templates](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Eleven original editable script starters. Bengali announcement applied through native UI. No project template marketplace. | S |
-| VJ-25.16 | Library | [Import](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Unicode WAV imported. Other media formats not requalified. | T |
+| VJ-25.16 | Library | [Import](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V7 imported a long Bengali and English WAV name. Other media formats not requalified. | T |
 | VJ-25.17 | Library | [Export](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 selected audio export matched 210342 PCM frames through Windows Save As. | T |
 | VJ-25.18 | Library | [Backup](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, Bengali search, clock, speed and selection. No shared library. | T |
-| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 restart restored the draft. Missing asset guidance requires the original file. No automatic reconstruction. | T |
+| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V7 restored a matching WAV via the Windows picker. Shared and generated audio need a saved sample match. No reconstruction or private reference relink. | T |
 | VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Home reopens scripts and standalone audio from the local library. | A |
 | VJ-25.25 | Library | [Project archiving](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-26.01 | Developer | [Local REST API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Phase 4B · V7 owner review
+
+3d5bf49 and 7b56a62 refine navigation, projects, verified backup recovery, safe confirmation and the shortest native layout. [Evidence](docs/WINDOWS_VALIDATION.md) includes 51 captures, 360 sizing probes, a restart check and five local listening files. Release built cleanly. The 489-entry ledger retains seven scoped verifications. [Phase 4C](docs/PHASE_4C_DESIGN.md) remains design only.
+
 ## Phase 4B · V6 owner review
 
 V5 approved. 7155f86 and 3793b24 deliver All tools, Quickstarts, Projects, Asset library and Templates. The [V6 review](docs/PHASE_4B_PROGRESS.md) records 15 native destinations, a real selected WAV and the [next decision](docs/NEXT_STEPS.md). The ledger preserves 489 entries with 7 scoped verifications, 185 partial, 275 not started and 22 under research.

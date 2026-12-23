@@ -35,3 +35,11 @@ Wait for the V6 owner decision. Compare the local and remote feature branch tips
 ## Phase 4B refinement checkpoint
 
 Continue from the V6 baseline a4a68e7 on codex/signature-native-pilot. The review-only pass uses VJ_PILOT_REVIEW=1 and VJ_PHASE4B_REFINEMENT=1 with both compile-time review flags. Use a fresh disposable preview with authorized local Tiny Swara and LJ Speech files. Never reuse a personal profile. The first pass exposed cropped first-row actions in short windows. The second pass uses tighter list gaps and adaptive player folding. Delete project, delete audio and restore opened on Cancel and preserved the prior selection on dismissal. Five local sample exports matched the source PCM. No Phase 4C implementation or training is authorized.
+
+## V7 · stop for owner review
+
+Application commits 3d5bf49 and 7b56a62. Keep the earlier V6 evidence. The final desktop build passed with no warnings, 79 tests passed and one skipped. Seven development tests passed. Isolated engine results were 24 passed, six skipped and two deselected. See docs/WINDOWS_VALIDATION.md for the separate installed-model pass, the earlier interactive restart and recovery checks and unqualified device configurations.
+
+The 19-page output/pdf/voiceJibon-native-ui-review-v7.pdf has SHA-256 a7892c0855a9b5d12daacc33aca89ba4b5339c7e38fd324e7a151b32d04185f7. Preserve output/screenshots/native-v7, output/reports/native-v7 and output/audio/native-v7. The private final review profile is .local/v7r3. The audio recovery and keyboard restart interaction used .local/v7r2. Reuse .local/concepts/reportV7.py and evidenceV7.py locally. Do not publish them or rerun a review on a populated profile.
+
+Read docs/NEXT_STEPS.md and docs/PHASE_4C_DESIGN.md. Wait for owner review. Do not train, implement the next batch, merge or release.

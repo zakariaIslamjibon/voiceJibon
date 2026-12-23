@@ -2,7 +2,7 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
-| Further UI rollout | V5 approved. V6 covers 15 destinations. See docs/NEXT_STEPS.md for remaining checks and 30 proposed migrations. | Owner authorization for Phase 4C. |
+| Further UI rollout | V7 retains 15 destinations. Phase 4C design only. See docs/NEXT_STEPS.md for remaining checks and 30 proposed migrations. | Owner authorization for Phase 4C. |
 | Windows validation | High contrast, Narrator, live IME, larger text, 125 to 200 percent scaling and QHD or 4K hardware remain open. | Suitable interactive test sessions. |
 | Distribution review | Base audit flagged Pillow 13.0.0 under CVE-2026-137940. | Reassess exposure and supported remedies before distribution. |
 | New functional and engine work | Current owner direction limits work to design and preservation of existing behavior. | Explicit design approval after review. |

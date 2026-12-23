@@ -1,14 +1,14 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Phase 4B covers 01 through 06, 11, 12, 33 through 38 and 44. See [V6 validation](WINDOWS_VALIDATION.md). Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and the [canonical workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01 to 45 cover workspaces. IDs 46 to 90 cover states and related tools. Phase 4B covers 01 through 06, 11, 12, 33 through 38 and 44. See [V7 validation](WINDOWS_VALIDATION.md). Elsewhere, Native UI implemented refers only to the named control or state. Designed preserves a reference even when an older tool exists.
 
-Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V6. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
+Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V7. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
 
 | ID | Signature view | Native scope | Evidence | Boundary |
 |---|---|---|---|---|
 | 01 | Home | Native UI implemented | Tested | Draft, no packs and bounded Home |
-| 02 | All tools | Native UI implemented | Tested | Category filter and tool search |
-| 03 | Quickstarts | Native UI implemented | Tested | Ten guided paths plus planning briefs. Individual tools retain limits |
+| 02 | All tools | Native UI implemented | Tested | Voice discovery filter and map-only regional entry |
+| 03 | Quickstarts | Native UI implemented | Tested | Ten single-action rows and separate briefs. Keyboard focus observed |
 | 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, real cancellation |
 | 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details and local catalog |
 | 06 | My voices | Native UI implemented | Tested | Empty library and controls. Live references untested |
@@ -38,8 +38,8 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 30 | Visual flows | Designed | Planned | Existing sequence planner |
 | 31 | AI Producer | Designed | Planned | Existing planning brief |
 | 32 | Conversational AI agents | Designed | Planned | Existing conversation brief |
-| 33 | Projects | Native UI implemented | Connected to backend | Bengali restart, duplicate and linked audio |
-| 34 | Asset library | Native UI implemented | Connected to backend | Local WAV import, missing file, preview and Windows export |
+| 33 | Projects | Native UI implemented | Connected to backend | Mixed draft restart, contextual actions and linked take |
+| 34 | Asset library | Native UI implemented | Connected to backend | Long Unicode name, Windows backup picker and WAV sample match |
 | 35 | Templates | Native UI implemented | Tested | Eleven scripts, independent project creation |
 | 36 | Generation history | Native UI implemented | Tested | Bengali search, selection and Windows Save As |
 | 37 | AI model manager | Native UI implemented | Tested | Pack state, filters and dismissed review dialogs |
