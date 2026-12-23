@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 207 partial and 244 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 209 partial and 242 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -266,8 +266,8 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.02 | Studio | [Audio tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset | P |
 | VJ-19.03 | Studio | [Video tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.04 | Studio | [Image tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
-| VJ-19.05 | Studio | [Music tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
-| VJ-19.06 | Studio | [Sound effect tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.05 | Studio | [Music tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Select music-tagged assets and mix at an offset with independent gain. Checked with a pitched chime. No tempo grid or stems. | P |
+| VJ-19.06 | Studio | [Sound effect tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Sound effects filter and named tracks. Verified a procedural effect mix and selected WAV export. No surround or bus effects. | P |
 | VJ-19.07 | Studio | [Caption tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Optional original and English tracks follow sample-aligned trim, split and offset. Speaker labels retained and local reference grants excluded. No visual subtitle lane. | P |
 | VJ-19.08 | Studio | [Text overlays](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.09 | Studio | [Waveform visualization](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |

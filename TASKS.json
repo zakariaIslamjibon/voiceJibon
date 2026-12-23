@@ -136,6 +136,14 @@
       "workflow": "VJ-19.06",
       "goal": "Use local sound effects and music tags to select, mix and export named tracks with independent gain and offset.",
       "after": ["mix-captions"],
+      "state": "done",
+      "evidence": "Native effects-02, track filtering and independent 88,200-frame comparison."
+    },
+    {
+      "id": "recover-last-mix",
+      "workflow": "VJ-19.39",
+      "goal": "Keep the previous named mix on disk, restore after an invalid edit and protect linked sources.",
+      "after": ["typed-audio-tracks"],
       "state": "ready"
     }
   ]

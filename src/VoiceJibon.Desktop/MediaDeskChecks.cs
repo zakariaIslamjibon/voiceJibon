@@ -92,6 +92,7 @@ public sealed partial class MainWindow
             Check(current?.Kind=="import" && MediaType(current)==SoundPage && effectId==current.Id,"Imported as an effect");
             await RenderSound(new(3,1.75,85));
             Check(current?.Kind=="effect" && current.Id!=original.Id,"Second saved effect");
+            var music=current!;
             await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"chime.wav"));
             Check(Media.Scan(Path.Combine(folder,"chime.wav")).PcmHash==Media.Scan(current!.FileName).PcmHash,"Chime export PCM identical");
             visit("Home");visit(SoundPage);await Task.Delay(450);
@@ -106,6 +107,39 @@ public sealed partial class MainWindow
             Check(page=="Timeline" && current?.Id==original.Id,"Selected original for Timeline");
             visit(SoundPage);await Task.Delay(430);await Click("Edit");
             Check(page=="Studio" && current?.Id==original.Id,"Selected original for editing");
+            // Use a generated pitched chime as the test asset for a music tag.
+            db.Put("media-type/"+music.Id,"Music");
+            Root.RequestedTheme=ElementTheme.Light;AppWindow.Resize(new(1330,930));await Task.Delay(480);
+            visit("Timeline");await Task.Delay(360);
+            async Task SelectType(string type,string name)
+            {
+                var categories=FindControls<ComboBox>(Body).Single(c=>c.Header as string=="Media type");
+                categories.SelectedItem=type;
+                await Task.Delay(260);
+                var clips=FindControls<ComboBox>(Body).Single(c=>c.Header as string=="Add a clip");
+                var options=((string[])clips.ItemsSource);
+                Check(options.All(text=>type=="Music"?text.StartsWith("Glass chime"):!text.StartsWith("Glass chime")),"Filtered "+type);
+                clips.SelectedIndex=Array.FindIndex(options,x=>x.StartsWith(name));
+                Check(clips.SelectedIndex>=0,"Chose "+name);
+                await Click("Add track");
+            }
+            await SelectType(SoundPage,"Soft rain");
+            await SelectType("Music","Glass chime");
+            Check(tracks.Count==2 && tracks[0].Id==original.Id && tracks[1].Id==music.Id,"Typed tracks selected");
+            FindControls<NumberBox>(Body).First(n=>n.Header as string=="Gain (dB)").Value=-12;
+            FindControls<NumberBox>(Body).Last(n=>n.Header as string=="Start (s)").Value=.46;
+            await Shot("TypedTracks");
+            visit("Studio");visit("Timeline");await Task.Delay(440);
+            Check(tracks[0].Db==-12 && tracks[1].Offset==.46,"Saved track adjustments");
+            await Click("Render mix");
+            for(int n=0;n<60 && active!=null;n++)await Task.Delay(100);
+            var result=current!;
+            Check(result.Kind=="mix" && Media.Scan(result.FileName).PcmHash!=firstScan.PcmHash,"Combined two typed tracks");
+            var mixPath=Path.Combine(folder,"arrangement.wav");
+            await ExportTake(result,session.ExportContext!,mixPath);
+            Check(Media.Scan(result.FileName).PcmHash==Media.Scan(mixPath).PcmHash,"Selected arrangement export");
+            Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(510);
+            visit("Timeline");await Shot("CompactTrackPicker");
             mark("Finished effects checks");
             return;
         }

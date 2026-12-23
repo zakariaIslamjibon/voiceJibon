@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Music and effects tracks · 23 December 2026
+
+The native effects scenario added the saved rain from Sound effects and a generated pitched chime tagged as Music. The sample exercises music classification only. The saved adjustment of -12 dB on the first track and 0.46 s delay on the second survived navigation. The selected arrangement and WAV export had identical PCM. Compared all 88,200 frames against independently summed and delayed inputs. Maximum absolute difference was below two signed 16-bit quantization steps. Reviewed the track list and compact picker. Local outputs are under output/media-validation/effects-02. Release build passed, desktop 128 passed and one skipped.
+
 ## Captioned mix · 23 December 2026
 
 The same native timeline run now creates independent synthetic original and English cues. After undo restores the two parts, Include captions and Render mix open the result in Subtitle editor. The Bengali cue crossing the split stayed intact with its label. The second cue stopped at the end of the audible range. Exported SRT intervals were 0.173–1.346 and 1.846–2.436 seconds. The original transcript stayed unchanged. The rendered PCM matched the ramped audio-only mix. Inspected the compact choice, render control and editor. Local evidence is in output/media-validation/timeline-03. Release passed with 128 desktop tests and one skipped. Added coverage of solo, mute, overlaps, invalid or missing cues, English-only results and removed voice IDs.

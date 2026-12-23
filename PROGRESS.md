@@ -1,5 +1,9 @@
 # Milestone log
 
+## Media type selection
+
+50f03f1 added mix caption transfer. Added track filtering for tagged music, effects and ordinary audio. Verified the two-track render against both source signals. Desktop 128 passed, one skipped. [Windows evidence](docs/WINDOWS_VALIDATION.md).
+
 ## Transferred mix captions
 
 d332203 synchronized Developer API and Integrations. Optional original and English captions now follow audible mix ranges into Subtitle editor. Release passed with 128 desktop tests and one skipped. See [evidence](docs/WINDOWS_VALIDATION.md). The ledger includes 17 scoped verifications, 207 partial, 244 unstarted and 22 under research.

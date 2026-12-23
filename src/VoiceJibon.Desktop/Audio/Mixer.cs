@@ -29,7 +29,7 @@ public sealed partial class MainWindow
             return;
         }
         var list = Col();
-        var choices = library.Values.ToList();
+        var choices = library.Values.Where(i=>File.Exists(i.FileName)).OrderByDescending(i=>i.Created).ToList();
         if (choices.Count == 0)
         {
             Add(Card(Col(Label("Start an arrangement", 18, true),
@@ -37,8 +37,10 @@ public sealed partial class MainWindow
                 Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Create speech", () => Go("Create speech"))))));
             return;
         }
-        var choice = Choice("Add a clip", choices.Select(i => i.Title).ToArray(), choices.FindIndex(i => i.Id == current?.Id));
-        if (choice.SelectedIndex < 0 && choices.Count > 0) choice.SelectedIndex = 0;
+        var labels=db.Preferences.Where(p=>p.Key.StartsWith("media-type/")).ToDictionary(p=>p.Key,p=>p.Value);
+        string TypeOf(Item item)=>labels.GetValueOrDefault("media-type/"+item.Id,ClipType(item));
+        var category=Choice("Media type",["All audio",..choices.Select(TypeOf).Distinct().Order()]);
+        var choice=Choice("Add a clip",[]);
         var scale = new Slider { Minimum = 1, Maximum = 8, Value = zoom, Header = "Zoom", StepFrequency = .5 };
         var visual = Col();
         var lanes = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Enabled, Content = visual, MaxHeight = 300 };
@@ -82,12 +84,26 @@ public sealed partial class MainWindow
             var previous=db.Get(timelineKey,"[]");
             db.Put(timelineKey,snapshot);from.Pop();to.Push(previous);Go("Timeline");
         }
-        scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };
-        Add(Pair(choice, Btn("Add track", () =>
+        var add=Btn("Add track",()=>
         {
-            if (choice.SelectedIndex < 0) throw new IOException("Import audio in Studio first.");
-            tracks.Add(new(choices[choice.SelectedIndex].Id)); Commit(); Go("Timeline");
-        })), Pair(scale, Row(Btn("Undo", () => RestoreTimeline(timelineUndo, timelineRedo)), Btn("Redo", () => RestoreTimeline(timelineRedo, timelineUndo)))), lanes, list);
+            if(choice.SelectedIndex<0 || choice.SelectedIndex>=choices.Count)throw new IOException("Choose an available recording first.");
+            var id=choices[choice.SelectedIndex].Id;
+            if(!File.Exists(library[id].FileName))throw new IOException("Restore the recording in Asset library.");
+            tracks.Add(new(id));Commit();Go("Timeline");
+        });
+        var assets=choices.ToArray();
+        void SelectType()
+        {
+            var keep=choice.SelectedIndex>=0 && choice.SelectedIndex<choices.Count?choices[choice.SelectedIndex].Id:current?.Id;
+            choices=assets.Where(i=>category.SelectedIndex<=0 || TypeOf(i)==category.SelectedItem as string).ToList();
+            choice.ItemsSource=choices.Select(i=>$"{i.Title}   ·   {Modified(i.Created)}").ToArray();
+            choice.SelectedIndex=choices.Count>0?Math.Max(0,choices.FindIndex(i=>i.Id==keep)):-1;
+            add.IsEnabled=choices.Count>0;
+        }
+        category.SelectionChanged+=(_,_)=>SelectType();
+        SelectType();
+        scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };
+        Add(Pair(category,Pair(choice,add),true), Pair(scale, Row(Btn("Undo", () => RestoreTimeline(timelineUndo, timelineRedo)), Btn("Redo", () => RestoreTimeline(timelineRedo, timelineUndo)))), lanes, list);
         Draw();
         for (int i = 0; i < tracks.Count; i++)
         {
@@ -167,7 +183,7 @@ public sealed partial class MainWindow
                 Label("Change the gain gradually across the saved range. Adjustments add to the track gain. Trimming keeps the curve at its original source times.",14,false,true),
                 Pair(opening,closing,true),Row(Btn("Apply ramp",()=>Automate(opening.Value,closing.Value)),clear)));
             range.IsEnabled=automation.IsEnabled=!t.Locked;
-            list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => Safe(async () => {
+            list.Children.Add(Card(Col(Pair(Col(Label($"{j + 1}   {library[t.Id].Title}", 15, true),Label(TypeOf(library[t.Id]),13,false,true)), Btn("Remove", () => Safe(async () => {
                 if(tracks[j].Locked) throw new IOException("Unlock this track before removing it.");
                 if(!await Confirm("Remove track?","Remove this track from the timeline. Its original audio stays in the library.","Remove",destructive:true)) return;
                 tracks.RemoveAt(j); Commit(); Go("Timeline");
