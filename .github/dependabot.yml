@@ -1,11 +1,11 @@
 version: 2
-# Keep routine updates small in number. Security updates use their own queue.
+# Skip routine version PRs. Dependabot security updates use a separate queue.
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
     groups:
       dotnet-routine:
         applies-to: version-updates
@@ -15,7 +15,7 @@ updates:
     directory: /ai-engine
     schedule:
       interval: monthly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
     groups:
       engine-routine:
         applies-to: version-updates
@@ -29,7 +29,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 1
+    open-pull-requests-limit: 0
     groups:
       workflow-actions:
         applies-to: version-updates
