@@ -21,9 +21,9 @@ public sealed partial class MainWindow
         var timelineKey=project.Key;
         if(timelineId!=timelineKey){timelineUndo.Clear();timelineRedo.Clear();timelineId=timelineKey;}
         ProductionPicker(store,"Mix");
-        var library = db.Items.Where(i => i.Kind != "reference").ToDictionary(i => i.Id);
-        tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(timelineKey, "[]")) ?? []).Where(t => library.ContainsKey(t.Id)).ToList();
-        if(tracks.Any(t=>!File.Exists(library[t.Id].FileName)))
+        var library = db.Items.Where(i => i.Kind != "reference").AsEnumerable().Where(i=>i.PrivatePath == null).ToDictionary(i => i.Id);
+        tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(timelineKey, "[]")) ?? []).ToList();
+        if(tracks.Any(t=>!library.TryGetValue(t.Id,out var item) || !File.Exists(item.FileName)))
         {
             Add(Label("A track needs recovery. Restore the recording before editing this mix."),Btn("Asset library",()=>Go("Asset library")));
             return;
@@ -68,13 +68,19 @@ public sealed partial class MainWindow
         }
         void Commit()
         {
-            timelineUndo.Push(db.Get(timelineKey, "[]")); timelineRedo.Clear();
-            db.Put(timelineKey, JsonSerializer.Serialize(tracks)); Draw();
+            var previous=db.Get(timelineKey,"[]");
+            var updated=JsonSerializer.Serialize(tracks);
+            if(updated==previous)return;
+            db.Put(timelineKey,updated);
+            timelineUndo.Push(previous);timelineRedo.Clear();Draw();
         }
         void RestoreTimeline(Stack<string> from, Stack<string> to)
         {
-            if (!from.TryPop(out var snapshot)) return;
-            to.Push(db.Get(timelineKey, "[]")); db.Put(timelineKey, snapshot); Go("Timeline");
+            if (!from.TryPeek(out var snapshot)) return;
+            if ((JsonSerializer.Deserialize<Track[]>(snapshot)??[]).Any(t=>!library.TryGetValue(t.Id,out var item) || !File.Exists(item.FileName)))
+                throw new IOException("This edit needs audio that is no longer in the library.");
+            var previous=db.Get(timelineKey,"[]");
+            db.Put(timelineKey,snapshot);from.Pop();to.Push(previous);Go("Timeline");
         }
         scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };
         Add(Pair(choice, Btn("Add track", () =>
@@ -94,8 +100,11 @@ public sealed partial class MainWindow
             void Change()
             {
                 if (!double.IsFinite(move.Value + gain.Value)) return;
-                if(!list.IsLoaded || tracks[j].Locked)return;
-                tracks[j] = tracks[j] with { Offset = move.Value, Db = gain.Value, Muted = mute.IsChecked == true, Solo = solo.IsChecked == true }; Commit();
+                if(!list.IsLoaded || j>=tracks.Count || tracks[j].Locked)return;
+                var update=tracks[j] with { Offset = move.Value, Db = gain.Value, Muted = mute.IsChecked == true, Solo = solo.IsChecked == true };
+                try {update.Duration(Seconds());}
+                catch(IOException e){move.Value=tracks[j].Offset;Report(e);return;}
+                tracks[j]=update;Commit();
             }
             move.ValueChanged += (_, _) => Change(); gain.ValueChanged += (_, _) => Change();
             mute.Click += (_, _) => Change(); solo.Click += (_, _) => Change();
@@ -104,14 +113,39 @@ public sealed partial class MainWindow
             move.IsEnabled=gain.IsEnabled=mute.IsEnabled=solo.IsEnabled=!t.Locked;
             var trim=Number("Trim start (s)",t.Trim,0,86400);
             var length=Number("Length (s, 0 to end)",t.Length,0,86400);
-            var fade=Number("Fade both ends (s)",t.Fade,0,3600);
+            var fade=Number("Fade in (s)",t.Fade,0,3600);
+            var fadeOut=Number("Fade out (s)",t.FadeOut??t.Fade,0,3600);
             var apply=Btn("Apply range",()=>Safe(()=>{
                 using var reader=new WaveFileReader(library[t.Id].FileName);
-                var next=tracks[j] with{Trim=trim.Value,Length=length.Value,Fade=fade.Value};
+                var next=tracks[j] with{Trim=trim.Value,Length=length.Value,Fade=fade.Value,FadeOut=fadeOut.Value};
                 next.Duration(reader.TotalTime.TotalSeconds);
                 tracks[j]=next;Commit();Go("Timeline");return Task.CompletedTask;
             }));
-            var range=FoldSet("Range and fades",Col(Pair(trim,length,true),Pair(fade,apply)));
+            double Seconds()
+            {
+                using var file=new WaveFileReader(library[t.Id].FileName);
+                return file.TotalTime.TotalSeconds;
+            }
+            var duration=t.Duration(Seconds());
+            var splitAt=Number("Time from clip start (s)",Math.Round(duration/2,5),0,duration);
+            var split=Btn("Split clip",()=>
+            {
+                var (left,right)=tracks[j].Split(splitAt.Value,Seconds());
+                tracks[j]=left;tracks.Insert(j+1,right);
+                Commit();Go("Timeline");
+            });
+            var join=Btn("Join next",()=>
+            {
+                if(j+1>=tracks.Count) return;
+                tracks[j]=tracks[j].Join(tracks[j+1],Seconds());
+                tracks.RemoveAt(j+1);
+                Commit();Go("Timeline");
+            });
+            join.IsEnabled=j+1<tracks.Count && tracks[j+1].Id==t.Id && !tracks[j+1].Locked;
+            var range=FoldSet("Range and fades",Col(Pair(trim,length,true),Pair(fade,fadeOut,true),Row(apply),
+                Rule(),Label($"Saved clip   ·   {duration:0.#####} s",15,true),
+                Label("Apply range changes before splitting. Join adjacent parts of the same source with matching settings.",14,false,true),
+                Pair(splitAt,Row(split,join))));
             range.IsEnabled=!t.Locked;
             list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => Safe(async () => {
                 if(tracks[j].Locked) throw new IOException("Unlock this track before removing it.");

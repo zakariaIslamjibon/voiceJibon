@@ -140,7 +140,7 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
-            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="1")
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "1" or "timeline")
             {
                 await VerifyMediaDesk(folder,Mark,Visit,Capture);
                 return;

@@ -37,7 +37,7 @@ Use named productions. **New** starts empty. **Duplicate** shares existing take 
 
 - **Audiobooks** accepts a TXT, DOCX or EPUB as a chapter. Edit, reorder, assign voices and render sections independently. Full rendering reuses available takes and resumes with missing ones. Render before locking a section. Changing only its title preserves audio.
 - **Podcasts** accepts a prepared script. Each nonempty line is a turn. A name followed by a colon and a space identifies a speaker. Select a narrator, then apply it to other unlocked turns with the same name. The app assembles the episode from rendered turns in order. Automated writing remains open.
-- **Audio Studio** keeps original media when producing a new edit. Open **Timeline** for separate named mixes. Set gain, offset, solo, mute and lock per track. Under **Range and fades**, set trim, length and fade duration. Zero length selects through the source end. Apply the range and render. Timeline undo is scoped to the open mix.
+- **Audio Studio** keeps original media when producing a new edit. Open **Timeline** for separate named mixes. Set gain, offset, solo, mute and lock per track. Under **Range and fades**, set trim, length and independent fade durations. Zero length selects through the source end. Apply the range first. Enter a time from the start of this clip and choose **Split clip**. A cut snaps to the nearest sample, must leave at least 1 ms per side and must fall outside both fades. **Join next** combines consecutive parts of the same recording when their settings match and no fade crosses the cut. Timeline undo is scoped to the open mix.
 - Select a finished item in the player to export it. Ordinary copies remain accessible outside the application.
 
 ## Local administration

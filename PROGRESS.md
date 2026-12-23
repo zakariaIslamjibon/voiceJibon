@@ -1,5 +1,9 @@
 # Milestone log
 
+## Sample-aligned timeline
+
+Native split, join, separate fade durations, undo and redo passed the synthetic Windows checks. The four renders matched byte for byte. Release passed, 111 desktop tests passed and one skipped. See [Windows evidence](docs/WINDOWS_VALIDATION.md).
+
 ## Native media tools after V9 approval
 
 ac44c09 added independent tracks, batch speech recognition, timed captions and voice production. eed27d8 added named mixes, audiobooks and scripted episodes. 26f8136 connected local management, usage, settings and version details. 3379732 added training consent, checkpoint comparisons and source retention. Release passed. Desktop 106 passed and one skipped, isolated engine 26 passed, separate speaker suite five passed, development seven passed. [Execution and limits](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md) · [next action](NEXT_TASK.md). Prior reviews below are historical.

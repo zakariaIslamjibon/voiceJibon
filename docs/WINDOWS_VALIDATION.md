@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Timeline sample checks · 23 December 2026
+
+The follow-up Release build passed with 111 desktop checks and one live test skipped. Four synthetic audio cases compared the bytes of trimmed, split and rejoined WAV renders at varying offsets, gains and independent fade lengths. Rejected illegal cuts, locks, mismatched settings and gaps. Older symmetric fades still load.
+
+Use the isolated build instructions below with VJ_MEDIA_CHECK set to timeline. Only the synthetic নদী.wav fixture is needed. The app invoked Split clip, Undo, Redo and Join next through WinUI automation peers, reopened the mix after navigation and checked the protected source link. The original mix, split mix, reopened mix and joined mix produced identical PCM and identical WAV files. The source PCM was unchanged. Inspected three captures including the dark compact join control. The local run is under output/media-validation/timeline-01. No cut inside a fade or arbitrary media merge is supported.
+
 Windows x64 · 23 December 2026 · codex/signature-native-pilot · ac44c09 through 3379732. See [local workflows](MEDIA_WORKFLOWS.md), [inventory](FEATURE_MATRIX.md) and [remaining checks](KNOWN_LIMITATIONS.md).
 
 ## Regression

@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 11 verified for the stated local scope (2.24%), 200 partial and 257 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 12 verified for the stated local scope (2.45%), 200 partial and 256 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -277,15 +277,15 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.13 | Studio | [Clip selection](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.14 | Studio | [Clip editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.15 | Studio | [Trim](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs. | P |
-| VJ-19.16 | Studio | [Split](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
-| VJ-19.17 | Studio | [Merge](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.16 | Studio | [Split](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run. | P |
+| VJ-19.17 | Studio | [Merge](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering. | P |
 | VJ-19.18 | Studio | [Crop](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.19 | Studio | [Track volume](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.20 | Studio | [Mute](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.21 | Studio | [Solo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.22 | Studio | [Track locking](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Lock protects timeline controls. No multi-user editing. | P |
-| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
-| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent linear fade-in with audio regression. No custom curves. | P |
+| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent linear fade-out preserved on split and join. No custom curves. | P |
 | VJ-19.25 | Studio | [Audio effects](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.26 | Studio | [Video transitions](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.27 | Studio | [Volume automation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
@@ -297,8 +297,8 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.33 | Studio | [Media library](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.34 | Studio | [Project templates](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | S |
 | VJ-19.35 | Studio | [Non-destructive editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
-| VJ-19.36 | Studio | [Undo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
-| VJ-19.37 | Studio | [Redo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.36 | Studio | [Undo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Invoked Undo for split and join in the native Timeline. History stays within the active project. | P |
+| VJ-19.37 | Studio | [Redo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Invoked Redo for split and join. History is session-only. | P |
 | VJ-19.38 | Studio | [Autosave](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.39 | Studio | [Crash recovery](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.40 | Studio | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |

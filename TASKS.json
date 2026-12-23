@@ -96,6 +96,14 @@
       "workflow": "VJ-19.16",
       "goal": "Split an unlocked clip at a source sample, preserve offset, gain and source ID and test undo and joined PCM.",
       "after": [],
+      "state": "done",
+      "evidence": "ProductionTests.cs and native timeline verification in docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "effect-library",
+      "workflow": "VJ-15.09",
+      "goal": "Create a searchable local effects library with procedural sounds, reusable settings, playback and mix export. Keep AI prompt generation separate.",
+      "after": [],
       "state": "ready"
     }
   ]

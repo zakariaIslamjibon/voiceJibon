@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using NAudio.Wave;
 using System.Diagnostics;
 namespace VoiceJibon;
@@ -32,6 +34,65 @@ public sealed partial class MainWindow
             Check(Scroll.ScrollableWidth<=1 && left>=-1 && left+Body.ActualWidth<=Root.ActualWidth+1,name+" bounds");
         }
         muted=true;AppWindow.Resize(new(1330,930));await Task.Delay(520);
+        if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="timeline")
+        {
+            await Import(false,Path.Combine(AppContext.BaseDirectory,"fixtures","নদী.wav"));
+            var audio=current!;
+            var before=Media.Scan(audio.FileName);
+            var store=new ProductionStore(db,"mix");
+            store.Create("River dialogue");
+            var project=store.Active.Key;
+            var original=new Track(audio.Id,.173,-4,Trim:.127,Length:2.263,Fade:.08,FadeOut:.18);
+            db.Put(project,System.Text.Json.JsonSerializer.Serialize(new[]{original}));
+            visit("Timeline");await Task.Delay(420);
+            async Task Expand()
+            {
+                var section=FindControls<Expander>(Body).First(x=>x.Header as string=="Range and fades");
+                section.IsExpanded=true;
+                await Task.Delay(430);
+                section.StartBringIntoView();
+                await Task.Delay(380);
+            }
+            async Task Press(string name)
+            {
+                var button=FindControls<Button>(Body).First(b=>AutomationProperties.GetName(b)==name && b.IsEnabled);
+                var peer=new ButtonAutomationPeer(button);
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+                await Task.Delay(420);
+            }
+            async Task<string> Render(string name)
+            {
+                var path=Path.Combine(folder,name+".wav");
+                var sources=tracks.Select(t=>t.Source(audio.FileName)).ToArray();
+                await Task.Run(()=>Mixer.Render(sources,path,default));
+                return Media.Scan(path).PcmHash;
+            }
+            var expected=await Render("whole");
+            await Expand();
+            FindControls<NumberBox>(Body).First(b=>b.Header as string=="Time from clip start (s)").Value=.72883;
+            await Shot("Split");
+            await Press("Split clip");
+            Check(tracks.Count==2 && tracks[0].Length==Track.Frames(.72883)/22050d &&
+                ProductionStore.Uses(db,audio.Id).Contains("River dialogue"),"Native split retains the source");
+            Check(expected==await Render("parts"),"Split PCM identical");
+            await Shot("Parts");
+            await Press("Undo");Check(tracks.Count==1 && tracks[0]==original,"Undo split");
+            await Press("Redo");Check(tracks.Count==2,"Redo split");
+            visit("Studio");visit("Timeline");await Task.Delay(440);
+            Check(tracks.Count==2 && expected==await Render("saved"),"Saved mix reopened");
+            Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(520);
+            await Expand();
+            var join=FindControls<Button>(Body).First(b=>AutomationProperties.GetName(b)=="Join next" && b.IsEnabled);
+            join.StartBringIntoView();await Task.Delay(340);
+            await Shot("SmallJoin");
+            await Press("Join next");
+            Check(tracks.Count==1 && expected==await Render("joined"),"Joined PCM identical");
+            await Press("Undo");Check(tracks.Count==2,"Undo join");
+            await Press("Redo");Check(tracks.Count==1,"Redo join");
+            Check(before.PcmHash==Media.Scan(audio.FileName).PcmHash,"Source PCM unchanged");
+            mark("Finished timeline checks");
+            return;
+        }
         visit(SpeechText);await Shot("Empty");
         if(!Has("swara") || !Has("tone") || !Has("asr_bn") || !Has("asr"))
         {

@@ -86,6 +86,54 @@ public sealed class ProductionTests : IDisposable
         finally {File.Delete(media.FileName);}
     }
 
+    [Theory]
+    [InlineData(.37,.12345,.72883,.21473,.052,.103)]
+    [InlineData(.1379,.125,0,.638,.045,.045)]
+    [InlineData(.001,0,1,.2,0,.01)]
+    [InlineData(.12,.03,.96,.82,.45,.1)]
+    public void SplitAndJoinRetainEveryRenderedSample(double offset,double trim,double length,double cut,double start,double end)
+    {
+        var input=At("source.wav");
+        using(var w=new WaveFileWriter(input,new WaveFormat(22050,1)))
+            for(int i=0;i<22050;i++) w.WriteSample((float)(.75*Math.Sin(i*.216)));
+        var original=File.ReadAllBytes(input);
+        var track=new Track("clip",offset,-3,false,true,false,trim,length,start,end);
+        var (left,right)=track.Split(cut,1);
+        Assert.Equal(track.Id,right.Id);
+        Assert.True(left.Solo && right.Solo);
+        Assert.Equal(0,right.Fade);
+        Assert.Equal(start,left.Fade);
+        Assert.Equal(end,right.FadeOut);
+        var pair=JsonSerializer.Deserialize<Track[]>(JsonSerializer.Serialize(new[]{left,right}))!;
+        var joined=pair[0].Join(pair[1],1);
+        byte[] Render(string name,params Track[] clips)
+        {
+            Mixer.Render(clips.Select(t=>t.Source(input)).ToArray(),At(name),default);
+            return File.ReadAllBytes(At(name));
+        }
+        var before=Render("whole.wav",track);
+        Assert.True(before.SequenceEqual(Render("parts.wav",pair)));
+        Assert.True(before.SequenceEqual(Render("joined.wav",joined)));
+        Assert.Equal(original,File.ReadAllBytes(input));
+    }
+
+    [Fact]
+    public void LockedInvalidAndDiscontinuousEditsFailWithoutTouchingTheSource()
+    {
+        var old=JsonSerializer.Deserialize<Track>("""{"Id":"old","Fade":0.1,"Muted":true}""")!;
+        Assert.Null(old.FadeOut);
+        foreach(var value in new[]{-.1,.0001,.05,.95,1,double.NaN,double.PositiveInfinity})
+            Assert.Throws<IOException>(()=>old.Split(value,1));
+        Assert.Throws<IOException>(()=>(old with{Locked=true}).Split(.5,1));
+        var (a,b)=old.Split(.5,1);
+        Assert.True(a.Muted && b.Muted);
+        Assert.Equal(.1,b.FadeOut);
+        Assert.Throws<IOException>(()=>(a with{FadeOut=double.NaN}).Duration(1));
+        foreach(var invalid in new[]{b with{Locked=true},b with{Db=1},b with{Trim=.4},b with{Offset=.6},
+            b with{Id="other"},b with{Solo=true},b with{Muted=false},b with{Fade=.1}})
+            Assert.Throws<IOException>(()=>a.Join(invalid,1));
+    }
+
     [Fact]
     public void TrimOffsetGainFadeAndCancelPreserveOriginal()
     {
