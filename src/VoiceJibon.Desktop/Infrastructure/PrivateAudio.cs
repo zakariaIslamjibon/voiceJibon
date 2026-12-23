@@ -10,6 +10,8 @@ internal sealed class AudioStage : IDisposable
     internal static string Root=>Path.Combine(App.Root,"voice-staging");
     readonly FileStream lease;
     readonly string folder;
+    internal string Key=>Path.GetFileName(folder);
+    internal string Sample(string id)=>Path.Combine(folder,Guid.ParseExact(id,"N").ToString("N")+".wav");
     internal string Output=>Path.Combine(folder,"normalized.wav");
     internal string Capture=>Path.Combine(folder,"microphone.wav");
     internal AudioStage()

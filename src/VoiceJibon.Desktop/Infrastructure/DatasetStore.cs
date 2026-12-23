@@ -25,10 +25,10 @@ public class VoiceDatasets : Migration
         migration.Sql("DROP TABLE DatasetLinks; DROP TABLE DatasetMedia; DROP TABLE DatasetRevisions;");
 }
 
-internal sealed record DatasetDependency(string[] OtherSets,int Revisions,int Shared,long Retained,long Removable);
+internal sealed record DatasetDependency(string[] OtherSets,int Revisions,int Shared,long Retained,long Removable,int Profiles);
 internal sealed record DatasetHistory(string Reason,VoiceSet Value);
 
-internal sealed class DatasetStore : IVoiceSource
+internal sealed partial class DatasetStore : IVoiceSource
 {
     readonly string database;
     readonly Func<DateOnly> today;
@@ -162,11 +162,13 @@ internal sealed class DatasetStore : IVoiceSource
         var shared=rows.Where(x=>x.id!=set.Id).DistinctBy(x=>x.key).ToArray();
         var others=Heads(c,tx).Where(x=>x.Id!=set.Id && (x.GrantId==set.GrantId || rows.Any(y=>y.id==x.Id))).Select(x=>x.Name).ToArray();
         long kept=shared.Sum(x=>x.size);
-        return new(others,history,shared.Length,kept,rows.DistinctBy(x=>x.key).Sum(x=>x.size)-kept);
+        using var linked=Command(c,tx,"SELECT count(*) FROM VoiceProfiles WHERE Dataset=$p0",set.Id.ToString());
+        return new(others,history,shared.Length,kept,rows.DistinctBy(x=>x.key).Sum(x=>x.size)-kept,Convert.ToInt32(linked.ExecuteScalar()));
     }
     internal DatasetDependency Dependencies(VoiceSet set)=>Run((c,t)=>Usage(c,t,Current(c,t,set.Id,set.Revision)));
     internal void Delete(VoiceSet set,DatasetDependency shown)=>Run((c,t)=>{
         var info=Usage(c,t,Current(c,t,set.Id,set.Revision));
+        if(info.Profiles>0) throw new IOException("Remove linked profiles in My voices before deleting this dataset.");
         if(info.Removable!=shown.Removable || info.Shared!=shown.Shared || !info.OtherSets.SequenceEqual(shown.OtherSets))
             throw new IOException("Dependencies changed. Review them before deleting.");
         // Only reclaim media owned by this history, never unrelated orphan rows.

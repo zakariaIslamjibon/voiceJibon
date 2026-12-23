@@ -251,4 +251,77 @@ public sealed class DatasetTests : IDisposable
         Assert.False(own.Allows(VoiceUse.Adaptation,today));
         Assert.False(own.Allows(VoiceUse.None,today));
     }
+    async Task<(VoiceSet Set,VoiceCard Card,byte[] Audio)> Conditioned()
+    {
+        var path=Path.Combine(folder,"voice.wav");
+        using(var writer=new WaveFileWriter(path,new WaveFormat(22050,1)))
+        {
+            var data=Enumerable.Range(0,66150).Select(i=>(short)(6200*Math.Sin(2*Math.PI*i*251/22050))).ToArray();
+            writer.WriteSamples(data,0,data.Length);
+        }
+        using var source=await PrivateAudio.Prepare(path,default);
+        var set=store.UpdateRights(Complete(source),grant with {Purposes=Conditioning.Use});
+        return (set,new VoiceCard(Guid.NewGuid().ToString("N"),set.Id,set.Revision,[set.Clips.Single().Id],
+            "সকালের গান","Private test","Sylheti","review","swara",DateTime.UtcNow),File.ReadAllBytes(path));
+    }
+    [Fact]
+    public async Task ProtectedProfilePersistsAndSharesWithdrawal()
+    {
+        var (set,card,audio)=await Conditioned();
+        store.SaveVoice(card,audio);
+        var cold=new DatasetStore(Db,()=>today);
+        var entry=Assert.Single(cold.Profiles());
+        Assert.Equal(card.Name,entry.Card.Name);
+        Assert.Equal(audio,cold.LoadPreview(entry.Card));
+        using var db=new Library(Db);
+        Assert.Equal(0,db.Database.SqlQueryRaw<int>("SELECT count(*) AS Value FROM VoiceProfiles WHERE substr(Preview,1,4)=x'52494646'").Single());
+        cold.EditVoice(entry,"New name","Edited",true);
+        Assert.Throws<IOException>(()=>cold.DeleteVoice(entry));
+        entry=Assert.Single(cold.Profiles());
+        Assert.True(entry.Card.Favorite);
+        Assert.Equal("Edited",entry.Card.Description);
+        var dependency=cold.Dependencies(set);
+        Assert.Equal(1,dependency.Profiles);
+        Assert.Throws<IOException>(()=>cold.Delete(set,dependency));
+        var copy=cold.Duplicate(set);
+        cold.UpdateRights(copy,copy.Rights,true);
+        Assert.Throws<IOException>(()=>cold.LoadPreview(card));
+        Assert.Throws<IOException>(()=>cold.CheckPermit(card.Permit,card.Id));
+        Assert.Throws<IOException>(()=>cold.AcceptVoice(card));
+        cold.DeleteVoice(entry);
+        Assert.Empty(cold.Profiles());
+    }
+    [Fact]
+    public async Task PrivateStagingPinsRevisionAndDoesNotPublishAudio()
+    {
+        var (set,card,audio)=await Conditioned();
+        string path;
+        using(var stage=new AudioStage())
+        {
+            await Conditioning.Prepare(store,card,stage,"বাংলা","swara",1,100,default);
+            path=stage.Sample(set.Clips[0].Id);
+            Assert.True(File.Exists(path));
+            Assert.Throws<IOException>(()=>Conditioning.Validate(set,card with {Samples=[card.Samples[0],card.Samples[0]]}));
+            store.Save(set with {Description="Updated"},"Edit");
+            Assert.Throws<IOException>(()=>store.AcceptVoice(card));
+            Assert.Throws<IOException>(()=>store.SaveVoice(card,audio));
+        }
+        Assert.False(File.Exists(path));
+        Assert.Empty(store.Profiles());
+    }
+    [Fact]
+    public async Task ExpirationAndDeletionStopLoadedProfiles()
+    {
+        var (set,card,audio)=await Conditioned();
+        store.SaveVoice(card,audio);
+        var entry=Assert.Single(store.Profiles());
+        today=today.AddDays(1);
+        Assert.Throws<IOException>(()=>store.LoadPreview(card));
+        Assert.Throws<IOException>(()=>store.AcceptVoice(card,card.Id));
+        today=today.AddDays(-1);
+        store.DeleteVoice(entry);
+        Assert.Throws<IOException>(()=>store.AcceptVoice(card,card.Id));
+        store.UpdateRights(set,grant);
+        Assert.Throws<IOException>(()=>store.Authorize(card.Dataset,Conditioning.Use));
+    }
 }

@@ -13,7 +13,8 @@ public class Item
     public string Script { get; set; } = "";
     public string Voice { get; set; } = "";
     public DateTime Created { get; set; } = DateTime.UtcNow;
-    public string FileName => Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
+    internal string? PrivatePath {get;init;}
+    public string FileName => PrivatePath??Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
 }
 public record Preference(string Key, string Value);
 [DbContext(typeof(Library)), Migration("20261220000100_Library")]

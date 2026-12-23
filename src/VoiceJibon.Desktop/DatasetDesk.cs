@@ -153,6 +153,7 @@ public sealed partial class MainWindow
     }
     static string DependenciesText(DatasetDependency info)=>
         $"{info.Revisions} revision{(info.Revisions==1?"":"s")}   ·   {info.Shared} shared recording{(info.Shared==1?"":"s")}\n\n"+
+        $"Linked voice profiles   ·   {info.Profiles}\n"+
         $"Private audio to remove   ·   {SizeLabel(info.Removable)}\nShared audio retained   ·   {SizeLabel(info.Retained)}\n\n"+
         (info.OtherSets.Length==0?"No other datasets depend on this source.":"Related datasets   ·   "+string.Join(", ",info.OtherSets))+
         "\nOriginal files and existing projects stay unchanged.";
@@ -160,6 +161,11 @@ public sealed partial class MainWindow
     async Task DeleteSet(VoiceSet d)
     {
         var dependencies=sets.Store.Dependencies(d);
+        if(dependencies.Profiles>0)
+        {
+            await Confirm("Linked voice profiles",DependenciesText(dependencies)+"\nRemove linked profiles in My voices first.","Done","Close");
+            return;
+        }
         if(!await Confirm("Delete dataset?",SetTitle(d)+"\n\nThis permanently removes all its revisions and unshared recordings.\n\n"+
             DependenciesText(dependencies),"Delete",destructive:true)) return;
         StopSetControls();sets.Store.Delete(d,dependencies);DatasetList();
