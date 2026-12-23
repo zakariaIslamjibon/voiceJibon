@@ -27,7 +27,7 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 19 | AI dubbing | Native UI implemented | Connected to backend | Two corrected cues fit to the original audio length. No video remux. |
 | 20 | Audiobooks | Native UI implemented | Connected to backend | Two Bengali chapters assembled with first take reuse. |
 | 21 | Podcasts | Native UI implemented | Connected to backend | Bilingual scripted dialogue, per-turn narrator and assembled episode. |
-| 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with trim, split, join, locks, independent fades and volume automation. |
+| 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with trim, split, join, locks, independent fades, volume automation and optional caption transfer. |
 | 23 | Video Studio | Designed | Planned | No dedicated pilot |
 | 24 | Sound effects | Native UI implemented | Connected to backend | Six procedural sounds, local search, reuse, import and WAV export. Prompt inference pending. |
 | 25 | Music generation | Designed | Planned | Existing planning brief |

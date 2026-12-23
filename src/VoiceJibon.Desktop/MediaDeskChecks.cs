@@ -191,6 +191,29 @@ public sealed partial class MainWindow
             await Press("Clear ramp");
             Check(tracks[0].Ramp==null && baseline==await Render("cleared"),"Restored original gain");
             Check(before.PcmHash==Media.Scan(audio.FileName).PcmHash,"Source PCM unchanged");
+            var bn=new CaptionTrack(db,audio.Id);
+            bn.Save([new(.1,1.3,"নদীর পাশে বসে","তানভীর"),new(1.8,3,"শেষ")]);
+            new CaptionTrack(db,audio.Id,true).Save([new(.1,1.3,"Along the river")]);
+            var version=bn.Version;
+            await Press("Undo");
+            await Press("Undo");
+            Check(tracks.Count==2,"Recovered split for caption transfer");
+            var include=FindControls<CheckBox>(Body).First(c=>c.Content as string=="Include captions");
+            include.IsChecked=true;
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);await Task.Delay(360);
+            await Shot("CaptionMix");
+            await Press("Render mix");
+            for(int n=0;n<60 && page=="Timeline";n++)await Task.Delay(100);
+            Check(current?.Kind=="mix" && page==SubtitlePage,"Rendered mix opened in editor");
+            var cues=new CaptionTrack(db,current!.Id).Rows;
+            Check(cues.Length==2 && cues[0].Text==bn.Rows[0].Text && cues[0].Speaker==bn.Rows[0].Speaker &&
+                Math.Abs(cues[0].Start-.173)<.00005 && Math.Abs(cues[1].End-2.436)<.0001,"Clipped and shifted original captions");
+            Check(new CaptionTrack(db,current.Id,true).Rows.Single().Text=="Along the river" &&
+                new CaptionTrack(db,audio.Id).Version==version,"English copy and source retained");
+            Check(Media.Scan(current.FileName).PcmHash==expected,"Captioned mix audio unchanged");
+            await CaptionFiles.Export(Path.Combine(folder,"mix.srt"),cues);
+            Root.RequestedTheme=ElementTheme.Light;AppWindow.Resize(new(1330,930));await Task.Delay(540);
+            await Shot("MixEditor");
             mark("Finished timeline checks");
             return;
         }

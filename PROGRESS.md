@@ -1,5 +1,9 @@
 # Milestone log
 
+## Transferred mix captions
+
+d332203 synchronized Developer API and Integrations. Optional original and English captions now follow audible mix ranges into Subtitle editor. Release passed with 128 desktop tests and one skipped. See [evidence](docs/WINDOWS_VALIDATION.md). The ledger includes 17 scoped verifications, 207 partial, 244 unstarted and 22 under research.
+
 ## Developer tools and Bengali integration
 
 a87dcbb completed independent fade and volume checks. The native API and Integrations views now connect to the live worker contract and an isolated Python speech file. Desktop 126 passed, one skipped. Engine 28 isolated and two separate client model cases passed. Updated the checked-in schema and added a drift test. See [evidence](docs/WINDOWS_VALIDATION.md). The 490 workflows include 17 scoped verifications, 206 partial, 245 unstarted and 22 under research. 33 primary and 39 supporting views are native.

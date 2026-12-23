@@ -1,6 +1,6 @@
 # Resume here
 
-Continue with the first ready [priority](TASKS.json). Preserve all existing media links. Trace Infrastructure/CaptionTrack.cs through Audio/Mixer.cs for opt-in subtitle transfer to a rendered mix. Verify trim, split, overlaps and multilanguage text on synthetic media. See [current status](docs/PROJECT_STATUS.md).
+Continue with the first ready [priority](TASKS.json). Preserve all existing media links. Exercise Sound effects and tagged music in the Timeline. Keep the default selection and inspect the resulting local mix. See [current status](docs/PROJECT_STATUS.md).
 
 V9 approved at bd0fef3. The owner authorized continued full product implementation on codex/signature-native-pilot. This supersedes earlier routine stops and design review gates. Continue tested work, update the ledger and synchronize verified source after review. Preserve consent, model terms and local data. No main merge, license or visibility change, public release or repeated design PDF. Read [recovery](SESSION_RESUME.md) and [current evidence](docs/WINDOWS_VALIDATION.md).
 

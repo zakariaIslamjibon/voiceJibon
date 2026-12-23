@@ -105,6 +105,7 @@ partial = {
     19: [
         1,
         2,
+        7,
         9,
         10,
         11,
@@ -223,6 +224,7 @@ production_paths = {
     "15.11": "Native playback position advanced on a saved sound with output muted. No preview before saving.",
     "15.12": "Selected local WAV export matched procedural PCM. Other formats and full picker sequence remain open.",
     "19.01": "Named local mixes survive reopening independently. No video tracks.",
+    "19.07": "Optional original and English tracks follow sample-aligned trim, split and offset. Speaker labels retained and local reference grants excluded. No visual subtitle lane.",
     "19.15": "Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs.",
     "19.17": "Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering.",
     "19.27": "Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor.",

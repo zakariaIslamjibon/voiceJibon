@@ -128,6 +128,14 @@
       "workflow": "VJ-19.07",
       "goal": "Carry original subtitle tracks into rendered mixes. Clip to source ranges, shift to timeline time, skip muted items and preserve multilingual source cues.",
       "after": ["gain-automation"],
+      "state": "done",
+      "evidence": "CaptionTests.cs and the native timeline-03 rendered mix with saved SRT."
+    },
+    {
+      "id": "typed-audio-tracks",
+      "workflow": "VJ-19.06",
+      "goal": "Use local sound effects and music tags to select, mix and export named tracks with independent gain and offset.",
+      "after": ["mix-captions"],
       "state": "ready"
     }
   ]

@@ -173,20 +173,36 @@ public sealed partial class MainWindow
                 tracks.RemoveAt(j); Commit(); Go("Timeline");
             }))), Pair(Pair(move, gain, true), Row(mute, solo,pin)),range,automation)));
         }
-        if (tracks.Count > 0) Add(Btn("Render mix", () => Safe(async () =>
+        if(tracks.Count==0)return;
+        var include=new CheckBox{Content="Include captions"};
+        Add(Rule(),Pair(Col(include,Label("Copy saved original and English cues from audible ranges. Voice assignments stay with the source.",14,false,true)),
+            Btn("Render mix", () => Safe(async () =>
         {
             if (active != null) throw new IOException("Wait for the current operation.");
-            var use = tracks.Where(t => !t.Muted && (!tracks.Any(x => x.Solo) || t.Solo)).ToArray();
+            var use=MixCaptions.Audible(tracks);
             if (use.Length == 0) throw new IOException("Unmute a track first.");
             var item = new Item { Title = project.Name+" · Mix", Kind = "mix", Voice = "Mono" };
+            var captions=include.IsChecked==true?MixCaptions.Prepare(db,item,use,library):[];
             using var ct = new CancellationTokenSource(); active = ct;
             Job.Visibility = Visibility.Visible; Stage.Text = "Mixing"; Progress.IsIndeterminate = true;
             try
             {
                 await Task.Run(() => Mixer.Render(use.Select(t => t.Source(library[t.Id].FileName)).ToArray(), item.FileName, ct.Token));
-                db.Items.Add(item); db.SaveChanges(); await Preview(item);
+                try
+                {
+                    ct.Token.ThrowIfCancellationRequested();
+                    db.Items.Add(item);db.Preferences.AddRange(captions);db.SaveChanges();
+                }
+                catch
+                {
+                    db.Entry(item).State=Microsoft.EntityFrameworkCore.EntityState.Detached;
+                    foreach(var pref in captions)db.Entry(pref).State=Microsoft.EntityFrameworkCore.EntityState.Detached;
+                    File.Delete(item.FileName);throw;
+                }
+                await Preview(item);
+                if(captions.Length>0 && page=="Timeline" && current?.Id==item.Id)OpenCaptions(SubtitlePage,item);
             }
             finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }
-        }), null, true));
+        }), null, true)));
     }
 }

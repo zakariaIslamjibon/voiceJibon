@@ -16,6 +16,50 @@ public sealed class CaptionTests : IDisposable
     static readonly Caption[] lines=[new(.123,2.9999,"আজকে নদী।\r\nRiver & <sky> -->", "বক্তা","private-local-id"),
         new(3601.001,3603.456,"আগামীকাল ৩০°")];
 
+    [Fact]
+    public void EnglishOnlyMixReopensOnTheTransferredTrack()
+    {
+        using var db=new Library(FileAt("mix.db"));db.Database.Migrate();
+        var asset=new Item{PrivatePath=FileAt("input.wav")};
+        using(var w=new NAudio.Wave.WaveFileWriter(asset.FileName,new NAudio.Wave.WaveFormat(22050,1)))
+            w.Write(new byte[44100],0,44100);
+        var sources=new Dictionary<string,Item>{{asset.Id,asset}};
+        var output=new Item{Kind="mix"};
+        Track[] clips=[new(asset.Id)];
+        Assert.Throws<IOException>(()=>MixCaptions.Prepare(db,output,clips,sources));
+        new CaptionTrack(db,asset.Id,true).Save([new(.2,.5,"River","Host","local")]);
+        db.Preferences.AddRange(MixCaptions.Prepare(db,output,clips,sources));
+        db.SaveChanges();
+        Assert.Equal("en",db.Get("caption-language-"+output.Id));
+        Assert.Empty(new CaptionTrack(db,output.Id).Rows);
+        var copied=Assert.Single(new CaptionTrack(db,output.Id,true).Rows);
+        Assert.Equal("River",copied.Text);
+        Assert.Null(copied.Reference);
+    }
+
+    [Fact]
+    public void RebaseTrimmedCuesAcrossSplitExcludeSilencedClipsAndRemoveAssignments()
+    {
+        var source=new Track("a",2,Trim:.5,Length:2);
+        var (left,right)=source.Split(.63,4);
+        Caption[] original=[new(.2,1.5,"বাংলা\nEnglish","Narrator","private"),new(2,3,"End"),new(3,4,"Omit")];
+        var second=new Track("b",2.25);
+        var mapped=MixCaptions.Place([(left,4,original),(right,4,original),(second,2,[new Caption(0,1,"Other")])]);
+        Assert.Equal(3,mapped.Length);
+        Assert.Equal(new Caption(2,3,"বাংলা\nEnglish","Narrator"),mapped[0]);
+        Assert.Equal(49612,Track.Frames(mapped[1].Start));
+        Assert.Equal(71662,Track.Frames(mapped[1].End));
+        Assert.Equal("Other",mapped[1].Text);
+        Assert.Equal(2250,CaptionFiles.Millis(mapped[1].Start));
+        Assert.Equal(new Caption(3.5,4,"End"),mapped[2]);
+        Assert.Equal("private",original[0].Reference);
+        Assert.Equal([second],MixCaptions.Audible([source with{Muted=true},second]));
+        Assert.Equal([source with{Solo=true}],MixCaptions.Audible([source with{Solo=true},second]));
+        Assert.Empty(MixCaptions.Audible([source with{Solo=true,Muted=true},second]));
+        Assert.Throws<IOException>(()=>MixCaptions.Place([(source,4,[new Caption(1,2,"")])]));
+        Assert.Empty(MixCaptions.Place([(source,4,[new Caption(3,4,"Outside")])]));
+    }
+
     [Theory]
     [InlineData(".srt")]
     [InlineData(".vtt")]
