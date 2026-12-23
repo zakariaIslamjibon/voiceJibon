@@ -1,4 +1,8 @@
-# Tokens
+# Token history
+
+See [Signature resources](DESIGN_SYSTEM.md) for the active proposal. The table below records earlier implementation colors only.
+
+## Historical tokens
 
 | Role | Light | Dark | Contrast palette |
 |---|---|---|---|

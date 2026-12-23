@@ -19,12 +19,12 @@ Audio processing|overview/capabilities/voice-changer|local recording|edited audi
 Recognition|overview/capabilities/speech-to-text|recording|timed transcript|Tools|Whisper Tiny, Zipformer|Segment accuracy varies, no speaker model
 Dubbing|overview/capabilities/dubbing|media and corrected captions|timed speech|Tools|Whisper Tiny, Piper, MMS, Tiny Swara|English translation, audio export, drift possible
 Music|overview/capabilities/music|brief and duration|music track|Create|Undecided|Need cleared music weights and memory benchmark
-Effects|overview/capabilities/sound-effects|description and duration|sound clip|Create|Undecided|Need licensed prompt-to-audio inference
+Effects|overview/capabilities/sound-effects|preset, variation, duration or authorized audio|sound clip|Sound effects|Local procedural synthesis and FFmpeg|Need licensed prompt-to-audio inference
 Images|overview/capabilities/image-video|prompt or image|image asset|Create|Undecided|Need safe compatible image pipeline
 Video|overview/capabilities/image-video|prompt or frames|video asset|Create|Undecided|Need video generation backend and memory profile
 Avatars|overview/capabilities/image-video/avatars|authorized identity and speech|animated video|Create|Undecided|Need consent controls and verified animation model
-Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|One arrangement, mono audio only
-Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS, Tiny Swara|One book, plain text and chapter voices
+Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|Independent local mixes, mono audio only
+Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS, Tiny Swara|Named books and scripted episodes. No automated scriptwriting.
 Performance|overview/capabilities/voice-changer|performance recording|converted speech|Studio|OpenVoice V2|No explicit performance controller
 Flows|eleven-creative/products/flows|typed graph|workflow results|Automation|Undecided|Need graph editor, execution isolation and caching
 Producer|eleven-creative/overview|creative brief|project plan|Automation|Undecided|Local planning model and safe tools absent
@@ -61,7 +61,7 @@ partial = {
         39,
         40,
     ],
-    9: [1, 3, 4, 6, 9, 10, 12, 14, 17, 18, 21],
+    9: [1, 3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 17, 18, 21, 22],
     10: [
         1,
         2,
@@ -99,11 +99,16 @@ partial = {
         38,
     ],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
-    12: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 18, 19, 20, 21],
-    13: [1, 6, 7, 9, 10, 11, 15, 16, 18, 19, 20, 22],
+    12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    13: [1, 2, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    15: [2, 3, 4, 7, 9, 10, 11, 12],
     19: [
         1,
         2,
+        3,
+        5,
+        6,
+        7,
         9,
         10,
         11,
@@ -115,9 +120,11 @@ partial = {
         19,
         20,
         21,
+        22,
         23,
         24,
         25,
+        27,
         28,
         29,
         30,
@@ -127,14 +134,18 @@ partial = {
         36,
         37,
         38,
+        39,
         40,
         41,
         42,
         43,
+        44,
     ],
-    20: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 15, 20, 21],
+    20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22],
     21: [1, 2, 4],
-    25: [1, 2, 4, 9, 12, 13, 14, 16, 17, 20, 22, 24],
+    22: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 18, 19, 20, 21, 32],
+    25: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 22, 23, 24],
+    27: [1, 7, 8, 9],
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
@@ -142,7 +153,17 @@ verified = {
     "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
     "10.22": "Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md",
     "12.03": "Tools on English test clip • docs/screenshots/transcript.jpg and test_real",
+    "12.18": "Local UTF-8 SubRip export from edited cues. Multiline Bengali, timing, cancellation, locked destination and Windows round trip. CaptionTests.cs.",
+    "12.19": "Plain WebVTT export with escaped text, millisecond timing and native round trip. CaptionTests.cs. Styling excluded.",
+    "12.20": "UTF-8 plain text in cue order, multiline Bengali and English, exact output assertion in CaptionTests.cs. No timing in text.",
+    "12.21": "Timed JSON with speaker labels, local IDs excluded. CaptionTests.cs and native round trip. No external schema compatibility.",
+    "15.06": "Local effects duration from 0.25 to 30 seconds rounded to the nearest 22,050 Hz sample. Six patches in ProductionTests.cs and native four-second WAV export.",
+    "15.08": "Repeatable numbered variations in the current runtime. Six presets checked for identical same-seed and different alternate-seed PCM. No prompt interpretation.",
     "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
+    "19.16": "Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run.",
+    "19.23": "Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md.",
+    "19.24": "Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md.",
+    "26.04": "Authenticated local HTTP schema 0.2.1 matched docs/openapi.json. Native filter, schema refresh and saved JSON checked. Event streams documented separately.",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
     "26.12": "test_real • cancelled long speech, no completed file",
 }
@@ -154,13 +175,114 @@ licenses = {
     "Whisper": "MIT",
     "Zipformer": "CC BY-SA 4.0, review base and dataset terms",
 }
+conditioning_paths = {
+    "09.01": "OpenVoice V2 converted Tiny Swara, Piper and mixed speech with two synthetic references. Human speaker match and pronunciation review remain open.",
+    "09.06": "Protected reference profile and preview reloaded after a cold restart. No training or identity validation.",
+    "09.08": "Original and generated audio both advanced on the muted native device. No blind comparison or speaker-similarity rating.",
+    "09.09": "A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment.",
+    "09.10": "Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary.",
+    "09.12": "Native library and My voices expose linked profiles. No cloud service or shared library.",
+    "09.15": "Local favorite persistence and ordering on conditioned profiles only. No synchronization.",
+    "09.16": "Free-text tags included in protected profiles. No managed taxonomy or tag filters.",
+    "09.21": "Version-checked name, description and favorite changes. A changed source requires a fresh preview.",
+    "09.22": "DPAPI profile metadata includes tags, variety, model and source revision. No external profile interchange.",
+}
+dataset_paths = {
+    "10.01": "Private staging uses the existing capture device. Live microphone and interruption during capture remain untested.",
+    "10.02": "Two private WAV copies imported together. Windows picker added another fixture on restart. Other formats and physical drop remain unqualified.",
+    "10.07": "V8 five-step local save, Bengali draft restart and independent purposes. Permission is local attestation only. No training integration.",
+    "10.08": "Search, filters, sorting, shared copies, revisions and archive on isolated SQLite. Large collections and multi-device restore remain open.",
+    "10.11": "Quiet proportion from 50 ms PCM windows. No speech detector or noise estimate.",
+    "10.13": "Input and rendered-window checks plus near-full sample counts on private PCM. No intersample peak detection.",
+    "10.15": "Batch rollback on matching normalized PCM in a dataset. No perceptual or cross-dataset speaker matching.",
+    "10.16": "Private remove, replace and exact sample recovery with revision retention. No automatic noise removal.",
+    "10.17": "Integrity, permission, RMS, quiet windows, near-full samples and optional duration and count checks. No identity or speech certification.",
+}
+production_paths = {
+    "10.18": "Native training configuration selects personal references and requires a separate purpose confirmation. No transfer of dataset grants.",
+    "10.25": "Local worker reports epoch progress. Final state observed in an isolated desktop run.",
+    "10.26": "Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating.",
+    "10.29": "Single-epoch synthetic Bengali checkpoint read back by the desktop. Separate CPU tests exercised resume and previous weights.",
+    "10.34": "Bengali reference and trained outputs on one script from the same conditioning profile. No listening scores.",
+    "10.35": "Generated both comparison clips without changing the trained playback preference. No real speaker evaluation.",
+    "11.01": "Converted a synthetic Bengali recording with an authorized synthetic reference. No identity score.",
+    "11.02": "Separate Voice changer with explicit confirmation. Actual ONNX conversion through the desktop service. No live streaming.",
+    "12.10": "Manual per-cue speaker labels and local assignment. Automatic diarization remains open.",
+    "12.12": "Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending.",
+    "12.13": "Case-insensitive cue and label search. Single local track only.",
+    "12.15": "Editable cue boundaries and global offset. No forced word alignment.",
+    "12.16": "Local replacement and multiline corrections. No language model correction.",
+    "12.17": "Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume.",
+    "12.23": "Public recognition guide documents vocabulary biasing. No verified local decoder integration.",
+    "13.02": "Extract audio, render a timed dub and select it in Video Studio. Manual handoff. No automatic translation acceptance.",
+    "13.23": "Selected Bengali dub and optional original and English text exported as MP4 and MKV. 130 synthetic frames unchanged. One tested source codec. No lip sync.",
+    "19.03": "One source video stream with external audio replacement. No multi-clip video timeline.",
+    "19.44": "Video Studio exported MP4 with AAC and mov_text and MKV with PCM and SubRip. Checked decoded words and times. Other inputs and hardware players unqualified.",
+    "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
+    "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
+    "13.11": "Two-cue Bengali dub matched source length to one sample. No perceptual sync score or video.",
+    "13.14": "Original audio can be replayed separately. No synchronized comparison.",
+    "13.17": "A single cue can be regenerated as a separate take. Full mixes render all cues again.",
+    "13.21": "Original and English subtitle streams survived extraction from both local video containers. No additional translated audio versions.",
+    "15.01": "Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only.",
+    "15.02": "Procedural rain, wind and surf. No acoustic realism evaluation.",
+    "15.03": "Generated a rising sweep and impact from oscillators and filtered noise. No prompt conditioning.",
+    "15.04": "Three local ambience presets with adjustable duration. No scene interpretation.",
+    "15.07": "Optional overlap blend on three ambience presets. Sample boundary checks only. Listening and gapless player playback pending.",
+    "15.09": "Local effects, import tags, name search and recall of synthesis settings. No remote catalog.",
+    "15.10": "Opened selected effect for non-destructive Studio editing. No dedicated multichannel effects editor.",
+    "15.11": "Native playback position advanced on a saved sound with output muted. No preview before saving.",
+    "15.12": "Selected local WAV export matched procedural PCM. Other formats and full picker sequence remain open.",
+    "19.01": "Named local mixes survive reopening independently. No video tracks.",
+    "19.05": "Select music-tagged assets and mix at an offset with independent gain. Checked with a pitched chime. No tempo grid or stems.",
+    "19.06": "Sound effects filter and named tracks. Verified a procedural effect mix and selected WAV export. No surround or bus effects.",
+    "19.07": "Optional original and English tracks follow sample-aligned trim, split and offset. Voice IDs excluded. Two selectable text streams checked in both video formats. No visual subtitle lane.",
+    "19.15": "Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs.",
+    "19.17": "Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering.",
+    "19.27": "Source-anchored linear adjustment across the saved clip. Exact PCM through split, undo, join and reopen. No multi-point editor.",
+    "19.36": "Invoked Undo for split and join in the native Timeline. History stays within the active project.",
+    "19.39": "One previous named mix stored with the current edit. Reopen and recover as a separate copy. No physical crash or full library recovery test.",
+    "19.37": "Invoked Redo for split and join. History is session-only.",
+    "19.22": "Lock protects timeline controls. No multi-user editing.",
+    "20.06": "Independent named books and episodes. Chapter order and existing take links are preserved.",
+    "20.10": "One narrator per script turn or chapter. No inline direction tags.",
+    "20.11": "Lock a rendered chapter or turn. No lock on arbitrary text spans.",
+    "20.13": "Rendered the missing chapter while retaining the first take ID. No sentence cache.",
+    "20.18": "Piper English and Tiny Swara Bengali turns assembled as an episode. No automatic scriptwriting.",
+    "20.19": "Import lines with speaker names from a script. No AI summary or dialogue generation.",
+    "20.22": "Episode saved in the ordinary player. Dedicated podcast distribution and chapter metadata pending.",
+    "27.01": "One local library with a custom name and switchable productions. No multi-user roles.",
+    "27.07": "Aggregate time and storage from WAV headers. Excludes private references. No telemetry.",
+    "27.08": "Current desktop working set and up to 50 recent session jobs. No historic sampling.",
+    "27.09": "Local audio size by category and aggregate JSON. No billing data or GPU history.",
+}
 rows = []
 for i, f in enumerate(families, 8):
     family, slug, source, result, place, models, limit = f.split("|")
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
-            "08.05": "Two Tiny Swara voices and one MMS voice. See SPEECH_EVALUATION.md for synthetic tests.",
+            "08.05": "V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims.",
+            "08.33": "V5 local take search, date and voice filters, selected export and restore. Destructive deletion remains untested.",
+            "08.37": "V5 Windows picker completed for two Bengali takes. Exact PCM in both cases. Other Windows environments untested.",
+            "08.38": "V5 selected MP3 decoded to 68414 frames. Automated render only. No listening assessment.",
+            "08.39": "V5 selected FLAC decoded to matching PCM. Native picker exercised with WAV only.",
+            "08.40": "V5 selected OGG decoded to 68414 frames. Automated render only. No listening assessment.",
+            "25.01": "V6 local audio list and grid. Private references are separate. No image or video library.",
+            "25.02": "V7 mixed Bengali script and selected audio reopened after restart. Duplicate links protected shared media. See WINDOWS_VALIDATION.md.",
+            "25.04": "Local title and script search. Bengali name lookup verified in V6.",
+            "25.05": "Local type filters and sort. Imported audio filter exercised in V6.",
+            "25.07": "Local audio categories. Music and effects are user classifications only.",
+            "25.08": "Local project, tool and template stars. No synchronization.",
+            "25.09": "V6 shared player, measured waveform and muted seek position. No listening score.",
+            "25.12": "V6 duplicate project shares audio IDs. Removing a copy preserves the original file.",
+            "25.14": "Title and local classification. Duration and size read from WAV.",
+            "25.15": "Eleven original editable script starters. Bengali announcement applied through native UI. No project template marketplace.",
+            "25.16": "V7 imported a long Bengali and English WAV name. Other media formats not requalified.",
+            "25.17": "V6 selected audio export matched 210342 PCM frames through Windows Save As.",
+            "25.22": "Local generation history, Bengali search, clock, speed and selection. No shared library.",
+            "25.23": "V7 restored a matching WAV via the Windows picker. Shared and generated audio need a saved sample match. No reconstruction or private reference relink.",
+            "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
             "08.09": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
@@ -168,14 +290,16 @@ for i, f in enumerate(families, 8):
             "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
-            "10.13": "Near-full-scale checks on inputs and rendered validation windows. No intersample peak detection.",
+            **dataset_paths,
+            **conditioning_paths,
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "10.33": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding.",
             "10.36": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
             "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
-            "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",
-            "26.07": "UTF-8 script to WAV only. See Python.md",
+            "26.05": "Isolated English and Bengali Tiny Swara M jobs with WAV export. Speech only. See test_client.py and Python.md.",
+            "26.07": "UTF-8 script or desktop JSON request to WAV. Verified swara_m output from Integrations. See Python.md.",
+            **production_paths,
         }.get(ident, limit)
         status = (
             "Verified"
@@ -227,6 +351,126 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if i == 22 and present:
+            flow_limit = "One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache."
+            rows[-1].update(
+                workflow="Visual flows → " + name,
+                input="Ordinary library audio and an ordered recipe",
+                output="New WAV or validation feedback",
+                options="Audio ports, compatible effects, movement, zoom, presets, order, render through a step, cancel and replay",
+                models="Local FFmpeg audio filters",
+                dependencies="WinUI, local library, FFmpeg",
+                evidence="AudioFlow.cs, FlowDesk.cs, CreativeFlowBoard.cs, FlowTests.cs, MediaDeskChecks.cs and CreativeReview.cs",
+                testCoverage="Validation, ordering, cancellation, source preservation and replay. Pointer and accessibility checks remain.",
+                limitations=flow_limit,
+                blockers=flow_limit + " Verify " + name.lower() + " independently.",
+            )
+        if ident == "25.06":
+            rows[-1].update(
+                workflow="Projects or Asset library → Set collection → Collection filter",
+                options="One editable label per library entry",
+                evidence="LibraryDesk.cs and SupportReview.cs",
+                testCoverage="Bilingual project label saved and filtered after navigation",
+                limitations="Flat collections only. No file moves or multiple labels.",
+                blockers="Nested folders and multi-tag organization remain open.",
+            )
+        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21", "15.06", "15.08", "19.16", "19.23", "19.24"):
+            item = rows[-1]
+            if i == 12:
+                item["reference"] = base + "eleven-creative/playground/speech-to-text"
+            elif i == 13:
+                item["reference"] = (
+                    base + "eleven-creative/products/dubbing/dubbing-studio"
+                )
+            if ident == "12.23":
+                item.update(
+                    input="Recognition terms and audio",
+                    output="Vocabulary-biased transcript",
+                    models="Unselected",
+                )
+            else:
+                desk = {
+                    10: "Voice training and Training dashboard",
+                    11: "Voice changer",
+                    12: "Speech to text and Subtitle editor",
+                    13: "AI dubbing",
+                    15: "Sound effects",
+                    19: "Audio Studio",
+                    20: "Audiobooks and Podcasts",
+                    27: "Local workspace",
+                }[i]
+                item.update(
+                    workflow=desk + " → " + name,
+                    options="See MEDIA_WORKFLOWS.md",
+                    evidence=verified.get(
+                        ident,
+                        "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
+                    ),
+                    testCoverage="Local subset. See WINDOWS_VALIDATION.md",
+                    limitations=verified.get(ident, row_limit),
+                )
+                if ident in ("13.02", "13.23", "19.03", "19.44"):
+                    item.update(
+                        input="Authorized video and local soundtrack",
+                        output="Video with selected audio",
+                        workflow="Video Studio → " + name,
+                        evidence="MediaDeskChecks.cs, ProductionTests.cs and decoded frame and audio comparison in WINDOWS_VALIDATION.md",
+                    )
+                if i == 15:
+                    item.update(
+                        evidence=verified.get(ident, row_limit),
+                        weightLicense=["Not applicable to the procedural renderer"],
+                    )
+                    if not present:
+                        item.update(
+                            input="Description and duration",
+                            models="Unselected",
+                            weightLicense=["Pending"],
+                            options="No local prompt model",
+                            testCoverage="Not started",
+                        )
+                if i == 27:
+                    item.update(
+                        input="Local session and ordinary asset headers",
+                        output="Workspace settings or aggregate summary",
+                        models="No model",
+                        weightLicense=["Not applicable"],
+                    )
+                if ident in ("12.18", "12.19", "12.20", "12.21"):
+                    item.update(
+                        input="Corrected local timed cues",
+                        output=name,
+                        models="No model",
+                        weightLicense=["Not applicable"],
+                    )
+        if ident in conditioning_paths:
+            rows[-1].update(
+                workflow="Instant Voice Cloning and My voices → " + name,
+                input="Authorized samples, selected script and scoped voice permission",
+                output="Local reference profile, preview or private take",
+                models="OpenVoice V2 ONNX, Tiny Swara, Piper",
+                weightLicense=[
+                    "See VOICE_MODEL_COMPARISON.md for distinct model, export and data terms"
+                ],
+                options="See INSTANT_VOICE_CLONING.md for the supported controls",
+                strategy="Preserve revision-bound authorization and evaluate with consenting speakers",
+                evidence="V9 Windows review, DatasetTests.cs and scripts/check_conditioning.py. See WINDOWS_VALIDATION.md.",
+                testCoverage="Functional subset only. Human evaluation pending.",
+            )
+        if ident in dataset_paths:
+            rows[-1].update(
+                workflow="Dataset manager → " + name,
+                input="Authorized local source and permission record",
+                output="Private revision or recording check",
+                models="No model required for local dataset work",
+                weightLicense=["No weights used by Dataset manager"],
+                options="See DATASET_MANAGER.md for private recordings and checks",
+                strategy="Maintain the isolated local path and close the listed gaps",
+                evidence="V8 Windows review and DatasetTests.cs. See WINDOWS_VALIDATION.md for scope.",
+                testCoverage="Staging only, hardware pending"
+                if ident == "10.01"
+                else "Scoped local checks, full acceptance pending",
+            )
 for n, line in enumerate(
     (docs / "discovery.tsv").read_text(encoding="utf8").splitlines(), 1
 ):
@@ -355,7 +599,8 @@ snapshot = docs / "FEATURE_PARITY_MATRIX.json"
 def functional(entry):
     """Compare functional evidence independently of the design review."""
     return {
-        k: v for k, v in entry.items()
+        k: v
+        for k, v in entry.items()
         if k not in ("verificationDate", "acceptance", "designRef")
     }
 

@@ -2,6 +2,22 @@
   "version": 1,
   "priorities": [
     {
+      "id": "instant-conditioned-voice",
+      "workflow": "VJ-09.01",
+      "goal": "Deliver the Phase 4C.2 reference workflow and stop for V9 owner review. No model training.",
+      "after": ["dataset-local-rights"],
+      "state": "done",
+      "evidence": "44c7c01, c13d34c and docs/WINDOWS_VALIDATION.md. Synthetic speech only. Human evaluation is pending."
+    },
+    {
+      "id": "dataset-local-rights",
+      "workflow": "VJ-10.07",
+      "goal": "Deliver the Phase 4C.1 local Dataset manager and Voice rights pilot. Stop before model integration.",
+      "after": [],
+      "state": "done",
+      "evidence": "32efc46, tests/VoiceJibon.Tests/DatasetTests.cs and docs/WINDOWS_VALIDATION.md. Full workflow acceptance remains partial."
+    },
+    {
       "id": "bn-numbers",
       "workflow": "VJ-08.26",
       "goal": "Expand ordinary Bengali integers and decimals before inference. Preserve identifiers. Test chunk limits and real synthesis.",
@@ -62,17 +78,106 @@
     {
       "id": "design-accessibility",
       "workflow": "VJ-12.12",
-      "goal": "Design only. Exercise Caption review with keyboard and Narrator, high contrast, larger text and multiple cues. Review focus, labels, resizing and recovery. Keep new functional work behind owner approval.",
+      "goal": "Check Narrator, contrast themes, larger text and interactive Bengali IME input in Subtitle editor.",
       "after": ["checkpoint-history"],
-      "state": "ready"
+      "state": "blocked",
+      "reason": "Keyboard focus passed. Physical display and interactive accessibility checks remain open."
     },
     {
       "id": "bn-caption-export",
       "workflow": "VJ-12.18",
       "goal": "Verify corrected Bengali and mixed captions through SRT and WebVTT export. Preserve text and cue timing across multiline edits and handle empty cues and failed writes safely.",
       "after": ["checkpoint-history"],
+      "state": "done",
+      "evidence": "ac44c09, tests/VoiceJibon.Tests/CaptionTests.cs and docs/WINDOWS_VALIDATION.md"
+    },
+    {
+      "id": "timeline-split",
+      "workflow": "VJ-19.16",
+      "goal": "Split an unlocked clip at a source sample, preserve offset, gain and source ID and test undo and joined PCM.",
+      "after": [],
+      "state": "done",
+      "evidence": "ProductionTests.cs and native timeline verification in docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "effect-library",
+      "workflow": "VJ-15.09",
+      "goal": "Create a searchable local effects library with procedural sounds, reusable settings, playback and mix export. Keep AI prompt generation separate.",
+      "after": [],
+      "state": "done",
+      "evidence": "SoundDesk.cs, SoundPatch.cs, ProductionTests.cs and native effects run. Prompt-based generation remains open."
+    },
+    {
+      "id": "gain-automation",
+      "workflow": "VJ-19.27",
+      "goal": "Add time-dependent gain to a named mix. Preserve PCM across split, join, reload and undo. Keep previous tracks compatible.",
+      "after": ["timeline-split"],
+      "state": "done",
+      "evidence": "ProductionTests.cs and native timeline-02. PCM preserved across split, join, reopen and undo."
+    },
+    {
+      "id": "local-contract",
+      "workflow": "VJ-26.04",
+      "goal": "Show the live worker schema in Developer API and validate an offline Bengali handoff to the Python client.",
+      "after": [],
+      "state": "done",
+      "evidence": "DeveloperDesk.cs, test_client.py, test_engine.py and developer-01 native run."
+    },
+    {
+      "id": "mix-captions",
+      "workflow": "VJ-19.07",
+      "goal": "Carry original subtitle tracks into rendered mixes. Clip to source ranges, shift to timeline time, skip muted items and preserve multilingual source cues.",
+      "after": ["gain-automation"],
+      "state": "done",
+      "evidence": "CaptionTests.cs and the native timeline-03 rendered mix with saved SRT."
+    },
+    {
+      "id": "typed-audio-tracks",
+      "workflow": "VJ-19.06",
+      "goal": "Use local sound effects and music tags to select, mix and export named tracks with independent gain and offset.",
+      "after": ["mix-captions"],
+      "state": "done",
+      "evidence": "Native effects-02, track filtering and independent 88,200-frame comparison."
+    },
+    {
+      "id": "recover-last-mix",
+      "workflow": "VJ-19.39",
+      "goal": "Keep the previous named mix on disk, restore after an invalid edit and protect linked sources.",
+      "after": ["typed-audio-tracks"],
+      "state": "done",
+      "evidence": "ProductionTests.cs and private timeline-04 recovery dialog run. No physical power failure test."
+    },
+    {
+      "id": "video-local-soundtrack",
+      "workflow": "VJ-13.02",
+      "goal": "Connect local video soundtrack replacement to a selected dubbed take, preserve the source and check duration, streams, cancellation and rights with synthetic material.",
+      "after": ["mix-captions"],
+      "state": "done",
+      "evidence": "VideoExport.cs, ProductionTests.cs and private video-01 decoded comparisons. Partial workflow. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "video-caption-streams",
+      "workflow": "VJ-19.07",
+      "goal": "Add explicit opt-in subtitle streams to video export using edited local cues, preserve original and English tracks separately and compare decoded multilingual text and timing.",
+      "after": ["video-local-soundtrack"],
+      "state": "done",
+      "evidence": "VideoSubtitles, CaptionTests.cs and video-02. Both languages re-extracted with exact timings."
+    },
+    {
+      "id": "executable-audio-flow",
+      "workflow": "VJ-22.10",
+      "goal": "Preserve existing flow notes and add validation and real ordered execution for local audio inputs, effects and a new saved output. Check errors, cancellation and replay.",
+      "after": ["typed-audio-tracks"],
+      "state": "done",
+      "evidence": "b3e6621 and 96ed22f. Ordered audio path, parameter validation, cancellation, replay and intermediate output. Branching remains out of scope."
+    },
+    {
+      "id": "signature-visual-review",
+      "workflow": "VJ-27.01",
+      "goal": "Obtain the owner's visual decision on the Windows build before starting the next functional phase.",
+      "after": ["executable-audio-flow"],
       "state": "blocked",
-      "reason": "Deferred by the design-only scope. Resume functional export changes after owner approval."
+      "reason": "The latest owner directive requires final design approval. Hold functional expansion and new model work. See docs/design/SIGNATURE_WINDOWS.md."
     }
   ]
 }

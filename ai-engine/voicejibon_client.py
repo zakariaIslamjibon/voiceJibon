@@ -102,7 +102,9 @@ def local_session(packs=("en",), models=None):
     with tempfile.TemporaryDirectory(prefix="voiceJibon-") as folder:
         dest = Path(folder) / "voiceJibon/models"
         dest.mkdir(parents=True)
-        for pack in set(packs):
+        for pack in {"swara" if p == "swara_m" else p for p in packs}:
+            if pack not in MODELS:
+                raise ValueError("Unknown local model pack.")
             for name in MODELS[pack].files:
                 source = Path(models) / name
                 if source.is_file() and not source.is_symlink():
@@ -136,6 +138,34 @@ def local_session(packs=("en",), models=None):
                     process.wait()
 
 
+def read_request(path):
+    """Read a desktop speech handoff. No paths, personal profiles or model operations."""
+    if path.stat().st_size > 650000:
+        raise ValueError("Use a smaller request.")
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict) or set(data) != {
+        "action",
+        "voice",
+        "text",
+        "speed",
+        "pause",
+    }:
+        raise ValueError("Expected a desktop speech request.")
+    if data["action"] != "speech" or data["voice"] not in ("en", "swara", "swara_m"):
+        raise ValueError("Choose Piper English or Tiny Swara.")
+    if (
+        not isinstance(data["text"], str)
+        or not data["text"].strip()
+        or len(data["text"]) > 50000
+    ):
+        raise ValueError("Check the speech text.")
+    if type(data["speed"]) not in (int, float) or not 0.6 <= data["speed"] <= 1.6:
+        raise ValueError("Check speech speed.")
+    if type(data["pause"]) is not int or not 0 <= data["pause"] <= 3000:
+        raise ValueError("Check pause duration.")
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Render a UTF-8 text file using local voiceJibon models."
@@ -152,13 +182,34 @@ def main():
         action="store_true",
         help="Confirm permitted noncommercial MMS use",
     )
+    parser.add_argument(
+        "--request",
+        action="store_true",
+        help="Read a desktop speech JSON file instead of a plain script",
+    )
     args = parser.parse_args()
     try:
         if args.output.exists():
             raise FileExistsError("Select a new output file.")
-        if args.input.stat().st_size > 200004:
-            raise ValueError("Use a smaller UTF-8 script.")
-        text = args.input.read_text(encoding="utf-8-sig")
+        if args.request:
+            if (
+                args.noncommercial
+                or args.voice != "en"
+                or args.speed != 1
+                or args.pause != 180
+            ):
+                raise ValueError("Use the settings from the request file.")
+            request = read_request(args.input)
+            text = request["text"]
+            args.voice, args.speed, args.pause = (
+                request["voice"],
+                request["speed"],
+                request["pause"],
+            )
+        else:
+            if args.input.stat().st_size > 200004:
+                raise ValueError("Use a smaller UTF-8 script.")
+            text = args.input.read_text(encoding="utf-8-sig")
         packs = ("en", "bn") if args.voice == "auto" else (args.voice,)
         with local_session(packs) as session:
             key = session.submit(

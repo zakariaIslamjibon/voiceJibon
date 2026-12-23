@@ -1,0 +1,77 @@
+using NAudio.Wave;
+using Xunit;
+
+namespace VoiceJibon;
+
+public sealed class AudioRecoveryTests : IDisposable
+{
+    readonly string folder=Directory.CreateTempSubdirectory("vj-backup-").FullName;
+    readonly Item item=new(){Kind="import"};
+    string Wave(int sample=64,int rate=22050)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(item.FileName)!);
+        var path=Path.Combine(folder,Guid.NewGuid()+".wav");
+        using var writer=new WaveFileWriter(path,new WaveFormat(rate,16,1));
+        writer.WriteSamples(Enumerable.Repeat((short)sample,22050).ToArray(),0,22050);
+        return path;
+    }
+    public void Dispose()
+    {
+        File.Delete(item.FileName);
+        Directory.Delete(folder,true);
+    }
+    [Fact]
+    public async Task MatchingSamplesRestoreTheSameIdWithoutChangingBackup()
+    {
+        item.Kind="speech";
+        var file=Wave();
+        var before=File.ReadAllBytes(file);
+        var hash=Media.Scan(file).PcmHash;
+        using var copy=await AudioRecovery.Prepare(item,file,hash,true,default);
+        File.WriteAllBytes(file,[1,2,3]);
+        copy.Restore(hash,true);
+        Assert.Equal(before,File.ReadAllBytes(item.FileName));
+        Assert.Equal(3,new FileInfo(file).Length);
+    }
+    [Fact]
+    public async Task DiscardOrConcurrentChangeDoesNotOverwrite()
+    {
+        var file=Wave();
+        using(var copy=await AudioRecovery.Prepare(item,file,"",false,default))
+            Assert.Throws<IOException>(()=>copy.Restore("",true));
+        Assert.False(File.Exists(item.FileName));
+        using var candidate=await AudioRecovery.Prepare(item,file,"",false,default);
+        File.WriteAllText(item.FileName,"other");
+        Assert.Throws<IOException>(()=>candidate.Restore("",false));
+        Assert.Equal("other",File.ReadAllText(item.FileName));
+    }
+    [Fact]
+    public async Task WrongFormatShortReadMismatchAndCancellationFailClosed()
+    {
+        var file=Wave();
+        var hash=Media.Scan(file).PcmHash;
+        await Assert.ThrowsAsync<IOException>(()=>AudioRecovery.Prepare(item,Wave(33),hash,true,default));
+        await Assert.ThrowsAsync<IOException>(()=>AudioRecovery.Prepare(item,Wave(rate:16000),"",false,default));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>AudioRecovery.Prepare(item,file,hash,true,new(true)));
+        using(var stream=File.OpenWrite(file)) stream.SetLength(3000);
+        await Assert.ThrowsAsync<IOException>(()=>AudioRecovery.Prepare(item,file,"",false,default));
+        Assert.False(File.Exists(item.FileName));
+    }
+    [Theory]
+    [InlineData("reference",false,"known")]
+    [InlineData("speech",false,"")]
+    [InlineData("import",true,"")]
+    public async Task ProtectsPrivateAndUnverifiableLinkedOrGeneratedAudio(string kind,bool linked,string expected)
+    {
+        item.Kind=kind;
+        await Assert.ThrowsAsync<IOException>(()=>AudioRecovery.Prepare(item,Wave(),expected,linked,default));
+    }
+    [Fact]
+    public async Task InternalSourceCannotBeUsedAsBackup()
+    {
+        var other=new Item{Kind="reference"};
+        File.Copy(Wave(),other.FileName);
+        try { await Assert.ThrowsAsync<IOException>(()=>AudioRecovery.Prepare(item,other.FileName,"",false,default)); }
+        finally {File.Delete(other.FileName);}
+    }
+}

@@ -14,6 +14,9 @@ public partial class App : Application
 #else
     internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "voiceJibon");
 #endif
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+    internal static readonly double StartupMs = (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
+#endif
     public App() { InitializeComponent(); }
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

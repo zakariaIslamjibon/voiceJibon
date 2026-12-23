@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using System.Text.Json;
+using Microsoft.UI.Xaml.Automation;
+using NAudio.Wave;
 namespace VoiceJibon;
 
 public sealed partial class MainWindow
@@ -11,195 +12,430 @@ public sealed partial class MainWindow
         if (lines.Length == 0) throw new IOException("Enter one paragraph per line.");
         var reference = profile;
         var voice = vm.Voice;
+        var project=Documents.Active;
         for (int n = 0; n < lines.Length; n++)
         {
             if (vm.Voice != voice) throw new IOException("Batch stopped after changing the narrator. Finished paragraphs are saved.");
-            await Speak(lines[n], reference);
+            await Speak(lines[n], reference, projectId:project);
         }
         Say($"Saved {lines.Length} paragraphs in Projects.");
     }
-    static string Stamp(double time, bool vtt)
+    const string SpeechText="Speech to text", SubtitlePage="Subtitle editor", DubPage="AI dubbing", ChangePage="Voice changer";
+    Action? flushCaption;
+    CaptionTrack? transcript;
+    string? captionSource;
+    string? preserveCaptionSource;
+    void OpenCaptions(string route,Item source)
     {
-        var t = TimeSpan.FromSeconds(time);
-        return $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}{(vtt ? '.' : ',')}{t.Milliseconds:000}";
+        preserveCaptionSource=source.Id;
+        Go(route);
     }
-    void Transcription()
+    bool englishTrack;
+    int cueIndex;
+    string captionQuery="";
+    Item[] LocalAudio()=>db.Items.Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created).ToArray();
+    ComboBox SourceChoice(Item[] clips,Item? item)
     {
-        var item = current;
-        var dedicated = page == "Caption review";
-        var destination = page;
-        var content = Col(Label(dedicated ? "Source audio" : "Speech to text", 19, true), Label("Create editable subtitles or translate speech into English. Review timing and wording before export.", 14, false, true));
-        var source = Card(content);
-        Add(source);
-        content.Children.Add(Label("Select Bengali for Bangla Zipformer. Auto, English and translation use Whisper. Auto can miss Bengali words.", 14, false, true));
-        if (!Has("asr_bn")) content.Children.Add(Btn("Get Bangla Zipformer", () => Go("AI models")));
-        if (!Has("asr")) content.Children.Add(Btn("Install Whisper", () => Go("AI models")));
-        if (dedicated)
+        var route=page;
+        var input=Choice("Source audio",clips.Select(i=>$"{i.Title}   ·   {i.Created.ToLocalTime():g}").ToArray(),Array.FindIndex(clips,i=>i.Id==item?.Id));
+        input.PlaceholderText="Choose a local recording";
+        input.SelectionChanged+=(_,_)=>{
+            if(input.SelectedIndex<0 || !input.IsLoaded) return;
+            var next=clips[input.SelectedIndex];
+            Safe(async ()=>{
+                flushCaption?.Invoke();
+                await Preview(next);
+                if(page==route && current==next) Go(route);
+            });
+        };
+        return input;
+    }
+    async Task RecognizeTrack(Item source,CaptionTrack track,string language,bool translate)
+    {
+        if(source.PrivatePath!=null || source.Kind=="reference" || !File.Exists(source.FileName)) throw new IOException("Select an available library recording.");
+        if(!Has(language=="bn" && !translate?"asr_bn":"asr")) throw new IOException("Install the required speech recognition pack in AI models.");
+        var expected=track.Version;
+        Cue[] result=[];
+        await Run(translate?"Translating":"Transcribing",new{action="transcribe",source=source.Id,language,translate},j=>result=j.Cues??[]);
+        if(db.Items.Find(source.Id)==null) throw new IOException("The source is no longer available.");
+        var next=result.Select(c=>new Caption(Math.Round(c.Start,3),Math.Round(c.End,3),c.Text)).ToArray();
+        CaptionFiles.Check(next);
+        flushCaption?.Invoke();
+        track.Save(next,expected);
+        db.Put("spoken-language-"+source.Id,language);
+    }
+    async Task RecognizeBatch(Item[] clips,string language,bool translate)
+    {
+        var eligible=clips.Where(i=>db.Get(CaptionTrack.Key(i.Id,translate)) is "" or "[]").ToArray();
+        if(eligible.Length==0) throw new IOException("All selected sources already have this track. Existing edits were preserved.");
+        int count=0;
+        foreach(var clip in eligible)
         {
-            var clips = db.Items.Where(i => i.Kind != "reference").OrderByDescending(i => i.Created).ToArray();
-            if (clips.Length > 0)
-            {
-                var picker = Choice("Project", clips.Select(i => i.Title).ToArray(), Array.FindIndex(clips, i => i.Id == item?.Id));
-                picker.PlaceholderText = "Choose local audio";
-                picker.SelectionChanged += (_, _) =>
-                {
-                    if (picker.SelectedIndex < 0) return;
-                    var clip = clips[picker.SelectedIndex];
-                    Safe(async () =>
-                    {
-                        await Preview(clip);
-                        if (page == destination && current == clip) Go(destination);
-                    });
-                };
-                content.Children.Add(picker);
-            }
-            else content.Children.Add(Label("No local audio yet. Import a clip in Studio or create speech to get started."));
+            var track=new CaptionTrack(db,clip.Id,translate);
+            if(track.Rows.Length!=0) continue;
+            await RecognizeTrack(clip,track,language,translate);
+            count++;
         }
-        else content.Children.Add(Btn("Open caption review", () => Go("Caption review")));
-        if (item == null)
+        if(page==SpeechText) Go(SpeechText);
+        Say($"Saved {count} tracks. Skipped {clips.Length-count} existing tracks.");
+    }
+    void CaptionDesk()
+    {
+        var route=page;
+        var clips=LocalAudio();
+        var source=clips.FirstOrDefault(x=>x.Id==(preserveCaptionSource??current?.Id));
+        preserveCaptionSource=null;
+        var detail=route==DubPage?"Assign voices and fit each line to its time range.":route==SubtitlePage?"Correct timing and wording before export.":"Transcribe local recordings or translate speech into English.";
+        Add(Pair(Heading(route),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false))));
+        if(clips.Length==0)
         {
-            content.Children.Add(Row(Btn("Choose a project", () => Go("Projects")), Btn("Open Studio", () => Go("Studio"))));
+            Add(Advisory(detail,"Import an audio or video file, record a clip or create speech to get started."));
+            if(route==SubtitlePage)
+                Add(ProductionPanels(PictureMonitor(localVideo,true),Col(SectionTitle("Timed cues"),
+                    Label("After import, add the first cue or load existing SubRip, WebVTT or timed JSON subtitles."),
+                    Btn("Video Studio",()=>Go(VideoPage)))));
+            else if(route==DubPage)
+                Add(Pair(Card(SectionHint("Original","Start with the source audio and review the timing of its transcript.")),
+                    Card(SectionHint("Dub","Select the language track and assign a narrator for each speaker.")),true),
+                    Row(Btn("Voice library",()=>Go("Voice library")),Btn("Subtitle editor",()=>Go(SubtitlePage))));
+            else Add(SectionHint("Transcription options","Use Bengali for Bangla Zipformer or Auto for Whisper. Review English translations against the original."),
+                Row(Btn("AI models",()=>Go("AI models")),Btn("Create speech",()=>Go("Create speech"))));
+            return;
+        }
+        if(source?.Id!=captionSource)
+        {
+            captionSource=source?.Id;cueIndex=0;captionQuery="";
+            englishTrack=source!=null && db.Get("caption-language-"+source.Id)=="en";
+        }
+        var picker=SourceChoice(clips,source);
+        var variant=Choice("Transcript",["Original","English translation"],englishTrack?1:0);
+        variant.IsEnabled=source!=null;
+        variant.SelectionChanged+=(_,_)=>{
+            if(!variant.IsLoaded || source==null || variant.SelectedIndex<0) return;
+            Safe(()=>{
+                flushCaption?.Invoke();englishTrack=variant.SelectedIndex==1;cueIndex=0;
+                db.Put("caption-language-"+source.Id,englishTrack?"en":"original");OpenCaptions(route,source);return Task.CompletedTask;
+            });
+        };
+        Add(Pair(picker,variant,true));
+        var lang=Choice("Spoken language",["Auto","English","Bengali"],Has("asr_bn") && (!Has("asr") || source?.Voice is "bn" or "swara" or "swara_m")?2:0);
+        if(source!=null && Array.IndexOf(new[]{"auto","en","bn"},db.Get("spoken-language-"+source.Id)) is int saved && saved>=0) lang.SelectedIndex=saved;
+        string Language()=>new[]{"auto","en","bn"}[Math.Max(0,lang.SelectedIndex)];
+        var note=Label("",14,false,true);
+        var track=transcript=source==null?null:new CaptionTrack(db,source.Id,englishTrack);
+        var run=Btn(englishTrack?"Translate to English":"Transcribe",()=>Safe(async ()=>{
+            if(source==null || track==null) return;
+            flushCaption?.Invoke();
+            if(track.Rows.Length>0 && !await Confirm("Replace this track?","This replaces the selected transcript and speaker assignments. The other language track stays unchanged.","Replace",destructive:true)) return;
+            await RecognizeTrack(source,track,Language(),englishTrack);
+            if(page==route && track==transcript){cueIndex=0;OpenCaptions(route,source);}
+        }),"\uE768",true);
+        var batch=Btn("Batch",()=>Safe(async ()=>{
+            var list=new ListView{SelectionMode=ListViewSelectionMode.Multiple,MaxHeight=300};
+            AutomationProperties.SetName(list,"Choose recordings");
+            foreach(var clip in clips) list.Items.Add(new ListViewItem{Content=clip.Title,Tag=clip});
+            if(!await Confirm("Choose recordings",Col(Label("Use the selected language and track. Existing transcripts are skipped. A failure or cancellation stops the queue and keeps finished tracks."),list),"Start batch")) return;
+            var chosen=list.SelectedItems.Cast<ListViewItem>().Select(x=>(Item)x.Tag).ToArray();
+            if(chosen.Length==0) throw new IOException("Select at least one recording.");
+            await RecognizeBatch(chosen,Language(),englishTrack);
+        }));
+        var packs=Btn("AI models",()=>Go("AI models"));
+        void State()
+        {
+            bool bengali=Language()=="bn" && !englishTrack;
+            bool ready=Has(bengali?"asr_bn":"asr");
+            note.Text=(ready?"":"Install ")+(bengali?"Bangla Zipformer":"Whisper Tiny")+
+                (englishTrack?"   ·   Review the translation before use. Bengali speech can produce unrelated English text.":bengali?"   ·   Bengali captions":"   ·   Select Bengali for better Bengali recognition.");
+            run.IsEnabled=ready && source!=null;batch.IsEnabled=ready;
+            packs.Visibility=DisplayIf(!ready);
+        }
+        lang.SelectionChanged+=(_,_)=>State();State();
+        var settings=Col(Pair(lang,Row(run,batch,packs)),note);
+        bool empty=track==null || track.Rows.Length==0;
+        if(route==SpeechText || empty) Add(settings);
+        else Add(FoldSet("Transcription settings",settings));
+        if(track==null || source==null)
+        {
+            Add(Label("Choose a recording above, or select several in Batch.",15,false,true));return;
+        }
+        var import=Btn("Import subtitles",()=>Safe(async ()=>{
+            var path=await Pick(".srt",".vtt",".json");
+            if(path==null) return;
+            var next=await Task.Run(()=>CaptionFiles.Read(path));
+            if(page!=route || transcript!=track) return;
+            flushCaption?.Invoke();
+            if(track.Rows.Length>0 && !await Confirm("Replace this track?", $"Replace its cues with {next.Length} imported cues? The source audio stays unchanged.","Replace",destructive:true)) return;
+            track.Save(next);cueIndex=0;OpenCaptions(route,source);
+        }));
+        if(empty)
+        {
+            Add(Rule(),Label("No captions on this track",18,true),Label("Transcribe the recording, import plain UTF-8 subtitles or start with a blank cue.",14,false,true),
+                Row(import,Btn("Add first cue",()=>Safe(()=>{
+                    using var wav=new WaveFileReader(source.FileName);
+                    var duration=wav.TotalTime.TotalSeconds;
+                    track.Save([new(0,Math.Round(Math.Min(3,duration),3),"")]);OpenCaptions(SubtitlePage,source);return Task.CompletedTask;
+                }))));
+            return;
+        }
+        var actions=Row();
+        if(route!=SubtitlePage) actions.Children.Add(Btn("Subtitle editor",()=>OpenCaptions(SubtitlePage,source),"\uE70F"));
+        if(route!=DubPage) actions.Children.Add(Btn("AI dubbing",()=>OpenCaptions(DubPage,source)));
+        if(route!=SpeechText) actions.Children.Add(Btn("Speech to text",()=>OpenCaptions(SpeechText,source)));
+        actions.Children.Add(import);
+        var export=Btn("Export captions",()=>Safe(async ()=>{
+            flushCaption?.Invoke();
+            var snapshot=track.Rows;
+            CaptionFiles.Check(snapshot);
+            var fmt=Choice("Format",["SubRip (.srt)","WebVTT (.vtt)","Plain text (.txt)","Timed JSON (.json)"]);
+            var labels=new CheckBox{Content="Include speaker names in text"};
+            fmt.SelectionChanged+=(_,_)=>labels.IsEnabled=fmt.SelectedIndex!=3;
+            if(!await Confirm("Export captions",Col(Label($"{snapshot.Length} cues   ·   UTF-8   ·   All cues, including hidden matches"),fmt,labels,
+                Label("JSON includes speaker labels. Local voice references stay on this PC.",14,false,true)),"Choose file"))return;
+            var path=await SaveAs("captions",new[]{"srt","vtt","txt","json"}[fmt.SelectedIndex]);
+            if(path==null) return;
+            await CaptionFiles.Export(path,snapshot,labels.IsChecked==true);
+            Say("Captions exported.");
+        }),"\uE74E",route==SubtitlePage);
+        if(route==SpeechText)Add(Pair(SectionTitle("Transcript"),export));
+        else if(route==DubPage)Add(Pair(SectionTitle("Dialogue"),export));
+        else Add(Pair(SectionTitle("Caption track"),export));
+        var editor=Col();
+        Add(editor);
+        void Draw()
+        {
+            if(page!=route || transcript!=track) return;
+            flushCaption=null;
+            editor.Children.Clear();
+            DrawCue(editor,source,track,Draw);
+        }
+        Draw();
+        Add(Rule(),actions);
+    }
+    StackPanel SectionHint(string title,string detail)=>Col(Label(title,18,true),Label(detail,14,false,true));
+    double? stopCue;
+    async Task AuditionCue(Item source,Caption cue)
+    {
+        if(current?.Id!=source.Id || reader==null) await Preview(source);
+        if(current?.Id!=source.Id || reader==null) return;
+        if(cue.Start>=reader.TotalTime.TotalSeconds || cue.End<=cue.Start) throw new IOException("Choose a time range inside the recording.");
+        if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
+        reader.CurrentTime=TimeSpan.FromSeconds(cue.Start);
+        Sync();ToggleAudio();
+        stopCue=cue.End;
+    }
+    void DrawCue(StackPanel host,Item source,CaptionTrack track,Action draw)
+    {
+        if(track.Rows.Length==0) {OpenCaptions(page,source);return;}
+        int at=cueIndex=Math.Clamp(cueIndex,0,track.Rows.Length-1);
+        var original=track.Rows[at];
+        var search=new TextBox{VerticalAlignment=VerticalAlignment.Top,PlaceholderText="Find words or a speaker",Header="Search transcript",Text=captionQuery};
+        var pick=Choice("Timed cues",[]);
+        var summary=Label("",13,false,true);
+        var text=new TextBox{Header=$"Cue {at+1} of {track.Rows.Length}",AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,MinHeight=106,MaxHeight=235,Text=original.Text,FontSize=18};
+        var start=Number("Start (seconds)",original.Start,0,359999.999);
+        var end=Number("End (seconds)",original.End,0,359999.999);
+        var speaker=new TextBox{Header="Speaker label",Text=original.Speaker??"",MaxLength=100,PlaceholderText="Optional"};
+        var speakers=ConfirmedReferences().OrderBy(i=>i.Title).ToArray();
+        int voiceIndex=original.Reference==null?0:Array.FindIndex(speakers,i=>i.Id==original.Reference)+1;
+        var choose=Choice("Voice reference",["Source model",..speakers.Select(x=>x.Title)],voiceIndex);
+        bool missing=original.Reference!=null && voiceIndex==0;
+        if(missing){choose.SelectedIndex=-1;choose.PlaceholderText="Choose a replacement";}
+        var info=Label("",13,false,true);
+        var state=Accent("Saved locally");
+        var undoCue=Btn("Undo",()=>Safe(()=>{flushCaption?.Invoke();track.Undo();draw();return Task.CompletedTask;}),"\uE7A7");
+        var redoCue=Btn("Redo",()=>Safe(()=>{flushCaption?.Invoke();track.Undo(true);draw();return Task.CompletedTask;}),"\uE7A6");
+        var saveEdit=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(550)};
+        Caption Read()=>new(start.Value,end.Value,text.Text.ReplaceLineEndings("\n"),speaker.Text.Trim(),
+            choose.SelectedIndex<0 ? original.Reference : choose.SelectedIndex==0 ? null : speakers[choose.SelectedIndex-1].Id);
+        bool dirty=false;
+        void Save()
+        {
+            saveEdit.Stop();
+            if(!dirty)return;
+            var changed=Read();
+            if(!double.IsFinite(changed.Start)||!double.IsFinite(changed.End)) throw new IOException("Enter start and end times in seconds.");
+            var next=track.Rows.ToArray();next[at]=changed;track.Save(next);
+            dirty=false;state.Text="Saved locally";Filter();
+            undoCue.IsEnabled=track.CanUndo;redoCue.IsEnabled=track.CanRedo;
+        }
+        bool changing=false;
+        int[] ids=[];
+        AutomationProperties.SetName(search,"Search transcript");
+        var segments=new ListView{MaxHeight=245,IsItemClickEnabled=true,SelectionMode=ListViewSelectionMode.Single};
+        AutomationProperties.SetName(segments,"Timed transcript passages");
+        var visible=new List<int>();
+        var counter=Label("",13,false,true);
+        var activeTime=Accent("Playback stopped",13);
+        void NavigateList()
+        {
+            int currentAt=Math.Max(0,Array.IndexOf(ids,at));
+            int from=Math.Max(0,Math.Min(currentAt-5,ids.Length-16));
+            visible=ids.Skip(from).Take(16).ToList();
+            segments.Items.Clear();
+            foreach(int n in visible)
+            {
+                var cue=track.Rows[n];
+                var words=Label(cue.Text.ReplaceLineEndings(" "),15,n==at);
+                words.MaxLines=2;words.TextTrimming=TextTrimming.CharacterEllipsis;
+                var timeLabel=Label(SignatureSession.PlaybackTime(cue.Start)+"    "+cue.Speaker,13,true,true);
+                var row=Col(timeLabel,words);row.Spacing=Token("SpaceSmall")/2;
+                segments.Items.Add(new ListViewItem{Content=row,Tag=n,HorizontalContentAlignment=HorizontalAlignment.Stretch});
+            }
+            segments.SelectedIndex=visible.IndexOf(at);
+            if(segments.SelectedIndex>=0)segments.ScrollIntoView(segments.SelectedItem);
+            counter.Text=visible.Count==0?"No matches":$"Showing matches {from+1}–{from+visible.Count} of {ids.Length}";
+        }
+        flushCaption=Save;
+        saveEdit.Tick+=(_,_)=>{saveEdit.Stop();if(flushCaption==Save) Safe(()=>{Save();return Task.CompletedTask;});};
+        void Measure()
+        {
+            var c=Read();
+            var lines=c.Text.Split('\n');
+            var length=lines.Max(l=>new System.Globalization.StringInfo(l).LengthInTextElements);
+            info.Text=string.IsNullOrWhiteSpace(c.Text)?"Enter text before export.":!(c.End>c.Start)?"End must follow start.":
+                (at>0 && c.Start<track.Rows[at-1].End || at+1<track.Rows.Length && c.End>track.Rows[at+1].Start)?"Timing overlaps another cue.":
+                $"{c.End-c.Start:0.000} s   ·   {lines.Length} {(lines.Length==1?"line":"lines")}   ·   Longest line {length} characters";
+        }
+        void Changed()
+        {
+            if(flushCaption!=Save)return;
+            dirty=true;state.Text="Saving…";Measure();saveEdit.Stop();saveEdit.Start();
+        }
+        text.TextChanged+=(_,_)=>Changed();speaker.TextChanged+=(_,_)=>Changed();
+        start.ValueChanged+=(_,_)=>Changed();end.ValueChanged+=(_,_)=>Changed();choose.SelectionChanged+=(_,_)=>Changed();
+        undoCue.IsEnabled=track.CanUndo;redoCue.IsEnabled=track.CanRedo;Measure();
+        void Filter()
+        {
+            changing=true;
+            captionQuery=search.Text;
+            var q=search.Text.Trim();
+            ids=Enumerable.Range(0,track.Rows.Length).Where(i=>track.Rows[i].Text.Contains(q,StringComparison.OrdinalIgnoreCase) ||
+                (track.Rows[i].Speaker??"").Contains(q,StringComparison.OrdinalIgnoreCase)).ToArray();
+            pick.ItemsSource=ids.Select(i=>{
+                var c=track.Rows[i];
+                return $"{i+1}   ·   {CaptionFiles.Stamp(c.Start,true)}   ·   "+c.Text.ReplaceLineEndings(" ");
+            }).ToArray();
+            pick.SelectedIndex=Array.IndexOf(ids,at);
+            pick.PlaceholderText=ids.Length==0?"No matches":"Choose a match";
+            summary.Text=$"{ids.Length} of {track.Rows.Length} cues";
+            if(page==SpeechText)NavigateList();
+            changing=false;
+        }
+        void Change(int index)
+        {
+            Save();cueIndex=index;draw();
+        }
+        search.TextChanged+=(_,_)=>Safe(()=>{Save();Filter();return Task.CompletedTask;});
+        pick.SelectionChanged+=(_,_)=>{
+            int n=pick.SelectedIndex;
+            if(!changing && n>=0 && n<ids.Length && ids[n]!=at) Safe(()=>{Change(ids[n]);return Task.CompletedTask;});
+        };
+        segments.ItemClick+=(_,e)=>{
+            if(e.ClickedItem is ListViewItem{Tag:int n})Safe(()=>{
+                Save();
+                if(current?.Id==source.Id && reader!=null)
+                {
+                    stopCue=null;
+                    reader.CurrentTime=TimeSpan.FromSeconds(Math.Clamp(track.Rows[n].Start,0,reader.TotalTime.TotalSeconds));Sync();
+                }
+                Change(n);return Task.CompletedTask;
+            });
+        };
+        Filter();
+        if(page!=SpeechText)host.Children.Add(Pair(Col(pick,summary),search,true));
+        Button Act(string title,Action action)=>Btn(title,()=>Safe(()=>{Save();action();return Task.CompletedTask;}));
+        var prev=Act("Previous",()=>Change(at-1));prev.IsEnabled=at>0;
+        var next=Act("Next",()=>Change(at+1));next.IsEnabled=at+1<track.Rows.Length;
+        var listen=Btn("Play cue",()=>Safe(async ()=>{Save();await AuditionCue(source,track.Rows[at]);}),"\uE768");
+        var append=Act("Add cue",()=>{
+            var t=track.Rows[at].End;
+            var limit=at+1<track.Rows.Length?track.Rows[at+1].Start:t+3;
+            if(limit<=t) throw new IOException("Make room between cues or split the current line.");
+            track.Save([..track.Rows[..(at+1)],new(t,Math.Min(t+3,limit),""),..track.Rows[(at+1)..]]);
+            Change(at+1);
+        });
+        var split=Act("Split at cursor",()=>{
+            int offset=text.Text[..Math.Min(text.SelectionStart,text.Text.Length)].ReplaceLineEndings("\n").Length;
+            track.Split(at,offset);draw();
+        });
+        var join=Act("Merge next",()=>{track.Merge(at);draw();});
+        join.IsEnabled=at+1<track.Rows.Length;
+        var remove=Btn("Remove",()=>Safe(async ()=>{
+            Save();
+            if(await Confirm($"Remove cue {at+1}?","The source recording will stay in your library.","Remove",destructive:true))
+            {
+                track.Save([..track.Rows[..at],..track.Rows[(at+1)..]]);draw();
+            }
+        }));
+        var shift=Number("Offset all cues (seconds)",0,-3600,3600);
+        var replace=new TextBox{Header="Replace search text with"};
+        var bulk=FoldSet("Adjust all cues",Col(Pair(shift,Act("Shift timing",()=>{track.Shift(shift.Value);draw();})),
+            Pair(replace,Btn("Replace all",()=>Safe(async ()=>{
+                Save();var query=search.Text.Trim();
+                if(query.Length==0) throw new IOException("Enter words in Search transcript first.");
+                var matches=track.Rows.Count(c=>c.Text.Contains(query,StringComparison.OrdinalIgnoreCase));
+                if(matches==0) throw new IOException("No matching text.");
+                if(await Confirm($"Update {matches} cues?","This changes matching words in this track. Speaker names are preserved.","Replace",destructive:true))
+                {
+                    track.Save(track.Rows.Select(c=>c with{Text=c.Text.Replace(query,replace.Text,StringComparison.OrdinalIgnoreCase)}).ToArray());draw();
+                }
+            })))));
+        var script=Btn("Use as script",()=>Safe(async ()=>{
+            Save();
+            if(vm.Draft.Length>0 && !await Confirm("Replace draft?","Saved audio projects are kept.","Use transcript",destructive:true))return;
+            vm.Draft=string.Join("\n",track.Rows.Select(c=>c.Text));QueueDraft();Go("Create speech");
+        }));
+        var left=Col(text,Pair(info,state),Row(prev,listen,next,undoCue,redoCue));
+        if(page==SubtitlePage)left.Children.Add(Row(append,split,join,remove));
+        else left.Children.Add(Inspector("Cue structure",Row(append,split,join,remove)));
+        left.Children.Add(bulk);
+        var right=page==SpeechText?Col():Col(Pair(start,end,true),speaker);
+        if(page==DubPage)
+        {
+            var other=new CaptionTrack(db,source.Id,!englishTrack).Rows;
+            var match=other.Where(c=>c.Start<original.End && c.End>original.Start)
+                .OrderByDescending(c=>Math.Min(c.End,original.End)-Math.Max(c.Start,original.Start)).FirstOrDefault();
+            var otherText=Label(match?.Text??"No matching timing. Choose the other transcript above to add or import this passage.",16,false,match==null);
+            otherText.IsTextSelectionEnabled=true;
+            left.Children.Insert(0,Advisory("Editing "+(englishTrack?"English translation":"original text"),
+                "Only the selected transcript will be rendered. Check each line against the source."));
+            left.Children.Insert(1,Col(Accent(englishTrack?"Original":"English translation"),otherText));
+            right.Children.Insert(0,SectionTitle("Voice and timing"));
+            right.Children.Add(choose);
+            DubControls(right,track,source,at);
+        }
+        else if(page==SubtitlePage)
+        {
+            if(current?.Id==source.Id && analysis is { } waveform)
+                left.Children.Insert(0,SignalEditor(source,waveform,start,end,true));
+            right.Children.Insert(0,SectionTitle("Cue properties"));
+            right.Children.Add(script);
+            right.Children.Add(localVideo==null?Btn("Choose video in Video Studio",()=>Go(VideoPage)):
+                Inspector("Reference video",PictureMonitor(localVideo,true)));
         }
         else
         {
-            var language = Choice("Source language", ["Auto", "English", "Bengali"], Has("asr_bn") && (!Has("asr") || item.Voice is "bn" or "swara" or "swara_m") ? 2 : 0);
-            var translate = new CheckBox { Content = "Translate to English" };
-            var key = "captions-" + item.Id;
-            if (!dedicated || item.Kind == "reference") content.Children.Add(Label(item.Title, 15, true));
-            content.Children.Add(Pair(language, translate, true));
-            var transcribe = Btn("Transcribe", () => Safe(async () =>
+            text.MinHeight=148;
+            left.Children.Insert(1,Pair(speaker,script));
+            left.Children.Add(Inspector("Timing",Pair(start,end,true)));
+            void UpdateClock()
             {
-                var lang = new[] { "auto", "en", "bn" }[language.SelectedIndex];
-                if (lang == "bn" && translate.IsChecked != true)
-                {
-                    if (!Has("asr_bn")) throw new IOException("Install Bangla Zipformer in AI models for Bengali captions.");
-                }
-                else if (!Has("asr")) throw new IOException("Install Whisper in AI models for this task.");
-                if (db.Get(key) != "" && !await Confirm("Replace saved transcript?", "This will replace edits to these captions.", "Transcribe")) return;
-                Cue[] cues = [];
-                await Run("Transcribing", new { action = "transcribe", source = item.Id, language = lang, translate = translate.IsChecked == true }, j => cues = j.Cues ?? []);
-                db.Put(key, JsonSerializer.Serialize(cues));
-                if (page == destination && current == item) Go(destination);
-            }), null, true);
-            void Availability()
-            {
-                translate.IsEnabled = Has("asr");
-                transcribe.IsEnabled = language.SelectedIndex == 2 && translate.IsChecked != true ? Has("asr_bn") : Has("asr");
+                if(current?.Id!=source.Id||reader==null){activeTime.Text="Select the source to follow playback.";return;}
+                var seconds=reader.CurrentTime.TotalSeconds;
+                int currentCue=Array.FindIndex(track.Rows,c=>c.Start<=seconds && c.End>seconds);
+                activeTime.Text=SignatureSession.PlaybackTime(seconds)+(currentCue<0?"":$"   ·   Cue {currentCue+1}");
             }
-            language.SelectionChanged += (_, _) => Availability();
-            translate.Click += (_, _) => Availability();
-            Availability();
-            content.Children.Add(transcribe);
-            var segments = JsonSerializer.Deserialize<Cue[]>(db.Get(key, "[]")) ?? [];
-            if (segments.Length == 0)
-            {
-                if (dedicated) Add(Label("No cues to review. Transcribe this clip with a compatible local model.", 14, false, true));
-                return;
-            }
-            if (dedicated)
-            {
-                // Keep existing cues above the fold when revisiting a transcript.
-                Body.Children.Remove(source);
-                source.Child = null;
-                Add(new Expander
-                {
-                    Header = "Source and transcription settings",
-                    Content = content,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch
-                });
-                content = Col(Label("Timed cues", 19, true));
-                Add(content);
-            }
-            var search = new TextBox { Header = "Find in transcript", PlaceholderText = "Filter cues…" };
-            var count = Label("", 13, false, true);
-            content.Children.Add(Pair(search, count));
-            var edits = Col();
-            var speakers = db.Items.Where(i => i.Kind == "reference").ToArray();
-            var assigned = new string?[segments.Length];
-            var target = Choice("Dubbing language", ["English", "Bengali • Noncommercial", "Auto", "Swara · Bengali female", "Swara · Bengali male"]);
-            string[] narrators = ["en", "bn", "auto", "swara", "swara_m"];
-            var dub = Btn("Render dubbed audio", () => Safe(() => Dub(segments.ToArray(), assigned.ToArray(), narrators[target.SelectedIndex])));
-            var requirement = Label("", 13, false, true);
-            void UpdateDub()
-            {
-                dub.IsEnabled = Workspaces.CanNarrate(narrators[target.SelectedIndex], assigned.Any(a => a != null), Noncommercial, Has);
-                requirement.Text = dub.IsEnabled ? "" : "Review narrator packs and terms in AI models before dubbing.";
-                requirement.Visibility = dub.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
-            }
-            target.SelectionChanged += (_, _) => UpdateDub();
-            UpdateDub();
-            for (int j = 0; j < segments.Length; j++)
-            {
-                int k = j;
-                var c = segments[j];
-                var text = new TextBox { Header = $"{Stamp(c.Start, true)}    →    {Stamp(c.End, true)}", Text = c.Text, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true };
-                var lines = Label("", 13, false, true);
-                void Measure()
-                {
-                    var parts = text.Text.ReplaceLineEndings("\n").Split('\n');
-                    var longest = parts.Max(part => new System.Globalization.StringInfo(part).LengthInTextElements);
-                    lines.Text = string.IsNullOrWhiteSpace(text.Text) ? "Empty cue" :
-                        $"Lines  {parts.Length}   ·   Longest line  {longest} characters";
-                }
-                text.TextChanged += (_, _) => { segments[k] = c with { Text = text.Text }; Measure(); };
-                text.LostFocus += (_, _) => Safe(() => { db.Put(key, JsonSerializer.Serialize(segments)); return Task.CompletedTask; });
-                Measure();
-                var cue = Col(text);
-                if (dedicated)
-                {
-                    var seek = Btn($"Go to cue {k + 1}", () => Safe(async () =>
-                    {
-                        if (current != item || reader == null) await Preview(item);
-                        if (current != item || reader == null) return;
-                        reader.CurrentTime = TimeSpan.FromSeconds(Math.Clamp(c.Start, 0, reader.TotalTime.TotalSeconds));
-                        Sync();
-                    }));
-                    cue.Children.Add(Pair(lines, seek));
-                }
-                if (speakers.Length > 0)
-                {
-                    var choose = Choice("Speaker", new[] { "Original voice" }.Concat(speakers.Select(i => i.Title)).ToArray());
-                    choose.SelectionChanged += (_, _) =>
-                    {
-                        assigned[k] = choose.SelectedIndex == 0 ? null : speakers[choose.SelectedIndex - 1].Id;
-                        UpdateDub();
-                    };
-                    cue.Children.Add(choose);
-                }
-                edits.Children.Add(cue);
-            }
-            void Filter()
-            {
-                int visible = 0;
-                for (int j = 0; j < segments.Length; j++)
-                {
-                    var matches = segments[j].Text.Contains(search.Text, StringComparison.OrdinalIgnoreCase);
-                    edits.Children[j].Visibility = matches ? Visibility.Visible : Visibility.Collapsed;
-                    if (matches) visible++;
-                }
-                count.Text = visible == 0 ? "No matching cues" : $"{visible} of {segments.Length} shown";
-            }
-            search.TextChanged += (_, _) => Filter();
-            Filter();
-            content.Children.Add(new ScrollViewer { MaxHeight = dedicated ? 460 : 310, Content = edits });
-            content.Children.Add(Row(Btn("Export subtitles", () => Safe(async () =>
-            {
-                var path = await SaveAs("captions", "srt", "vtt", "txt", "json");
-                if (path == null) return;
-                var ext = Path.GetExtension(path).ToLowerInvariant();
-                var vtt = ext == ".vtt";
-                var result = ext == ".json" ? JsonSerializer.Serialize(segments, new JsonSerializerOptions { WriteIndented = true }) : ext == ".txt" ? string.Join("\n", segments.Select(s => s.Text)) :
-                    (vtt ? "WEBVTT\n\n" : "") + string.Join("\n\n", segments.Select((s, n) => $"{n + 1}\n{Stamp(s.Start, vtt)} --> {Stamp(s.End, vtt)}\n{s.Text.Trim()}"));
-                await File.WriteAllTextAsync(path, result); Say("Captions exported.");
-            })), Btn("Use as script", () => Safe(async () =>
-            {
-                if (vm.Draft.Length > 0 && !await Confirm("Replace draft?", "Saved audio projects are kept.", "Use transcript")) return;
-                vm.Draft = string.Join("\n", segments.Select(s => s.Text));
-                Go("Create speech");
-            }))));
-            content.Children.Add(Pair(target, dub));
-            content.Children.Add(requirement);
+            BindCursor(activeTime,UpdateClock);
+            var follow=Btn("Go to playback",()=>{
+                if(current?.Id!=source.Id||reader==null)throw new IOException("Play this recording first.");
+                var seconds=reader.CurrentTime.TotalSeconds;
+                int n=Array.FindIndex(track.Rows,c=>c.Start<=seconds && c.End>seconds);
+                if(n<0)Say("No cue at this position.");else Change(n);
+            });
+            var browser=Col(search,Pair(activeTime,follow),segments,counter,pick);
+            host.Children.Add(ProductionPanels(left,browser));
+            return;
         }
+        host.Children.Add(ProductionPanels(left,Card(right)));
     }
 }

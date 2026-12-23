@@ -1,6 +1,6 @@
 # Voice training on Windows
 
-Use My voices with OpenVoice V2 installed. Work only with a speaker who has explicitly authorized both training and synthetic use. Use the recording guide for practice. Record at least three different passages in a quiet room or import authorized recordings. Give each take a distinct name.
+Open Voice training from My voices with OpenVoice V2 installed. Use Training dashboard to review the held-out report or choose Compare speech. Generating the two comparison items leaves the playback setting unchanged. Work only with a speaker who has explicitly authorized both training and synthetic use. Use the recording guide for practice. Record at least three different passages in a quiet room or import authorized recordings. Give each take a distinct name.
 
 ## Build a dataset
 

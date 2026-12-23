@@ -28,9 +28,9 @@ class Order(BaseModel):
     action: Literal[
         "speech", "train", "inspect", "transcribe", "install", "remove", "unload"
     ] = "speech"
-    voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m"] = (
-        "en"
-    )
+    voice: Literal[
+        "en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m", "swara_mix"
+    ] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
@@ -43,11 +43,27 @@ class Order(BaseModel):
     pause: int = Field(default=180, ge=0, le=3000)
     profile: Id | None = None
     source: Id | None = None
+    # Only the desktop can prepare a short-lived private staging directory.
+    conditioning: Id | None = None
+    samples: list[Id] = Field(default_factory=list, max_length=6)
     consent: bool = False
     noncommercial: bool = False
 
     @model_validator(mode="after")
     def check(self):
+        if self.voice == "swara_mix" and not self.conditioning:
+            raise ValueError()
+        if (self.conditioning or self.samples) and (
+            self.action != "speech"
+            or not self.conditioning
+            or not self.consent
+            or not self.samples
+            or self.trained
+            or self.source
+            or self.profile
+            or len(set(self.samples)) != len(self.samples)
+        ):
+            raise ValueError()
         if self.action == "inspect" and not self.dataset:
             raise ValueError()
         if self.dataset and (
@@ -63,9 +79,14 @@ class Order(BaseModel):
         ):
             raise ValueError()
         if self.action == "speech":
-            if self.voice not in ("en", "bn", "auto", "swara", "swara_m") or not (
-                self.text or self.source
-            ):
+            if self.voice not in (
+                "en",
+                "bn",
+                "auto",
+                "swara",
+                "swara_m",
+                "swara_mix",
+            ) or not (self.text or self.source):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:
                 raise ValueError()
@@ -180,6 +201,10 @@ class Worker:
                 tick,
                 lambda: job.id in self.cancel,
             )
+        elif order.conditioning:
+            from conditioning import render_private
+
+            render_private(self.studio, self.audio.parent, order, tick)
         elif order.action == "speech":
             tmp = self.audio / (job.id + ".partial")
             try:

@@ -1,5 +1,95 @@
 # Milestone log
 
+## Native Signature owner review · 23 December 2026
+
+Preserved the interrupted audio recipe in b3e6621. Integrated shell, voice, editorial, creative, discovery, collection and supporting surfaces in 96ed22f. Built both the standard app and the isolated interactive preview. The native tests caught and corrected immediate-navigation text loss, a one-frame split error and narrow heading layout. The [review](docs/design/SIGNATURE_WINDOWS.md) covers 45 primary and 45 supporting entries, 262 local images and [checks](docs/WINDOWS_VALIDATION.md). Owner visual approval is the next action. No new inference backend or training.
+
+## Selectable bilingual video captions
+
+a3a9984 added the native video workspace. Selected original and English subtitle streams round-tripped through MP4 and MKV while preserving picture frames and duration. Release passed, 132 desktop tests passed and one skipped. Current scope is 34 of 45 primary and 39 of 45 supporting views, with 17 scoped verifications in 490 workflows. See [Windows evidence](docs/WINDOWS_VALIDATION.md) and [current work](NEXT_TASK.md).
+
+## Video Studio
+
+Following recovery at f8917db, native local video export now copies one picture stream and replaces its soundtrack. Fixed early audio termination. Both tested containers retained 130 frames and matched the 5.2 s duration. [Windows evidence](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md). Desktop 131 passed, one skipped. 34 primary destinations and 39 supporting views are native. Of 490 workflows, 17 are verified in scope, 214 partial, 237 unstarted and 22 under research.
+
+## Previous mix recovery
+
+After e2ec5b9, added one prior track list per mix with a recover-as-copy dialog. Desktop 129 passed, one skipped. [Windows checks](docs/WINDOWS_VALIDATION.md) include identical rendered audio. 17 workflows verified within scope, 210 partial, 241 unstarted and 22 under research. The earlier sections are historical.
+
+## Media type selection
+
+50f03f1 added mix caption transfer. Added track filtering for tagged music, effects and ordinary audio. Verified the two-track render against both source signals. Desktop 128 passed, one skipped. [Windows evidence](docs/WINDOWS_VALIDATION.md).
+
+## Transferred mix captions
+
+d332203 synchronized Developer API and Integrations. Optional original and English captions now follow audible mix ranges into Subtitle editor. Release passed with 128 desktop tests and one skipped. See [evidence](docs/WINDOWS_VALIDATION.md). The ledger includes 17 scoped verifications, 207 partial, 244 unstarted and 22 under research.
+
+## Developer tools and Bengali integration
+
+a87dcbb completed independent fade and volume checks. The native API and Integrations views now connect to the live worker contract and an isolated Python speech file. Desktop 126 passed, one skipped. Engine 28 isolated and two separate client model cases passed. Updated the checked-in schema and added a drift test. See [evidence](docs/WINDOWS_VALIDATION.md). The 490 workflows include 17 scoped verifications, 206 partial, 245 unstarted and 22 under research. 33 primary and 39 supporting views are native.
+
+## Timeline verification and volume automation
+
+Desktop 123 passed, one skipped. Independent linear fades passed sample-level checks and native control edits. Source-relative volume automation survived split and join. See [measurements](docs/WINDOWS_VALIDATION.md). The ledger now counts 16 scoped verifications, 207 partial, 245 unstarted and 22 under research.
+
+## Local effects
+
+After timeline work at 0f27c2b, added deterministic sound creation and a searchable effects library. Release passed, 118 desktop tests passed and one skipped. Two selected exports matched source PCM. See [media tools](docs/MEDIA_WORKFLOWS.md). [Coverage](docs/FEATURE_PARITY_MATRIX.md) includes 490 workflows with 14 verified in scope, 208 partial, 246 unstarted and 22 under research. Native views now include 31 primary and 39 supporting entries.
+
+## Sample-aligned timeline
+
+Native split, join, separate fade durations, undo and redo passed the synthetic Windows checks. The four renders matched byte for byte. Release passed, 111 desktop tests passed and one skipped. See [Windows evidence](docs/WINDOWS_VALIDATION.md).
+
+## Native media tools after V9 approval
+
+ac44c09 added independent tracks, batch speech recognition, timed captions and voice production. eed27d8 added named mixes, audiobooks and scripted episodes. 26f8136 connected local management, usage, settings and version details. 3379732 added training consent, checkpoint comparisons and source retention. Release passed. Desktop 106 passed and one skipped, isolated engine 26 passed, separate speaker suite five passed, development seven passed. [Execution and limits](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md) · [next action](NEXT_TASK.md). Prior reviews below are historical.
+
+## Phase 4C.2 · V9 owner review
+
+V8 approved at 262521c. 44c7c01 added protected reference profiles and the private local worker. c13d34c integrated the guided native flow, V8 refinements, voice selection and post-restart export. Release clean, desktop 94 passed and one skipped, engine 26 passed with six skipped and two deselected, development seven passed. Seven CPU cases and one DirectML case used synthetic speech. See [Windows evidence](docs/WINDOWS_VALIDATION.md), [recovery](SESSION_RESUME.md) and [owner review](docs/NEXT_STEPS.md). No human likeness assessment. Stop before any new phase.
+
+## Phase 4C.1 · V8 owner review
+
+The owner approved V7. The authorized native expansion was ID 13 only. 1be4928 added private SQLite revisions, audio and permission tests. 32efc46 connected the five-step workspace, search, recording management, rights history, recovery and the two editor changes. The [Windows record](docs/WINDOWS_VALIDATION.md) distinguishes isolated tests from native interactions. Release built clean. Desktop 90 passed and one skipped. Engine 24 passed, six skipped and two deselected. Development seven passed. No model run.
+
+The local 18-page review uses actual WinUI images. Nine [workflow entries](docs/FEATURE_PARITY_MATRIX.md) have new evidence with no unsupported promotion. See [recovery](SESSION_RESUME.md), [open issues](BLOCKERS.md) and [owner checkpoint](docs/NEXT_STEPS.md). No Phase 4C.2 implementation or release.
+
+## Phase 4B · V7 owner review
+
+3d5bf49 and 7b56a62 refine navigation, projects, verified backup recovery, safe confirmation and the shortest native layout. [Evidence](docs/WINDOWS_VALIDATION.md) includes 51 captures, 360 sizing probes, a restart check and five local listening files. Release built cleanly. The 489-entry ledger retains seven scoped verifications. [Phase 4C](docs/PHASE_4C_DESIGN.md) remains design only.
+
+## Phase 4B · V6 owner review
+
+V5 approved. 7155f86 and 3793b24 deliver All tools, Quickstarts, Projects, Asset library and Templates. The [V6 review](docs/PHASE_4B_PROGRESS.md) records 15 native destinations, a real selected WAV and the [next decision](docs/NEXT_STEPS.md). The ledger preserves 489 entries with 7 scoped verifications, 185 partial, 275 not started and 22 under research.
+
+## Phase 4A · V5 owner review
+
+V4 approved. Commits 576eeec and 3f9ab62 refine five workspaces and add five. [Windows validation](docs/WINDOWS_VALIDATION.md) covers live Bengali synthesis, cancellation and two selected WAV saves. The 26-page local review uses 41 available V5 originals and selected V4 comparisons. See [recovery](SESSION_RESUME.md) and [remaining limits](docs/KNOWN_LIMITATIONS.md).
+
+## Phase 3.5 · V4 review archive
+
+Signature V4 retains the five native destinations. The local 81-page review includes 49 application captures and eight labeled design examples. The workflow ledger still records 489 requirements and seven scoped verifications. See [validation](docs/VALIDATION_REPORT.md) and [recovery](SESSION_RESUME.md). Pause here for the owner.
+
+## V3 recovery verification
+
+Retained the original report and verified its hashes. Confirmed application restart, draft recovery, three saved takes, navigation shortcuts and sample identity in the disposable Windows profile. See [verification](docs/VALIDATION_REPORT.md) and [session recovery](SESSION_RESUME.md). The review boundary remains in place.
+
+## Native pilot · owner review
+
+Final application checkpoint a4fe7b0. See [validation](docs/VALIDATION_REPORT.md), [the 90-view matrix](docs/FEATURE_MATRIX.md) and [owner decision](docs/NEXT_STEPS.md). The 55-page local native review uses 38 application captures. The workflow ledger still has seven scoped verifications. No release or merge.
+
+## Signature native pilot · recovery checkpoint
+
+Direction D approved for the five native workspaces and shell only. Work continues on codex/signature-native-pilot from 44d4108. The fourth isolated preview completed 33 captures including readable compare, history and export dialogs. Script, caret, selection and scroll survived a library visit. The short render and its exported WAV both measured 1.84 s. Five dialog dismissals preserved route, focus and take. Desktop tests passed 56 with one skip. Isolated engine tests passed 24 with six skips and two filtered, excluding speaker training. Seven development tests passed. Keep the native review, display limits and owner approval separate from product readiness.
+
+## Round 02 · Signature
+
+The owner declined the previous three directions. Delivered a local [Signature proposal](docs/design/SIGNATURE_REVIEW.md) with 90 PNGs and a linked 96-page PDF. See [QA](docs/design/VISUAL_QA_REPORT.md) for measured limits. No application implementation or release. Await direction approval.
+
+## 2026-12-21 · Direction review pending
+
+The native visual baseline was rejected. Completed a [design audit](docs/design/UI_AUDIT.md), public interaction research and 17 original visual proposals across three directions. [Review the concepts](docs/design/DESIGN_DIRECTIONS.md) before authorizing implementation. Revised eight design entries without changing any functional acceptance or verification date. Native after captures and owner approval remain outstanding.
+
 ## 2026-12-21 · Native design review
 
 Added a grouped rail, task search, 17 quickstarts, session-only briefs, regional study planning, typed flow planning and caption review. The [design report](docs/design/DESIGN_QA_REPORT.md) records 78 viewport captures across 26 routes, the Ctrl+Enter fix, real local speech and a bilingual saved cue. Review remains open. [Continue design QA](docs/NEXT_TASK.md) before any new functional work.

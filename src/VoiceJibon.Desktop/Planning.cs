@@ -46,32 +46,6 @@ public sealed partial class MainWindow
         return panel;
     }
 
-    void DirectoryPage()
-    {
-        var query = new TextBox { PlaceholderText = "Find a tool by name or task" };
-        AutomationProperties.SetName(query, "Filter tools");
-        var groups = Choice("Area", ["All areas", "Workspace", "Speech", "Production", "Planning", "System"]);
-        query.Header = "Search";
-        var results = Col();
-        void Refresh()
-        {
-            results.Children.Clear();
-            var matches = Workspaces.Match(query.Text).Where(p => p.Name != "All tools" &&
-                (groups.SelectedIndex == 0 || p.Group == groups.SelectedItem as string));
-            foreach (var group in matches.GroupBy(p => p.Group))
-            {
-                results.Children.Add(Label(group.Key == "Planning" ? "Planning only  ·  No generation" : group.Key, 18, true));
-                foreach (var p in group)
-                    results.Children.Add(Pair(Label(p.Purpose, 14, false, true), Btn(p.Name, () => Go(p.Name), p.Glyph)));
-            }
-            if (results.Children.Count == 0) results.Children.Add(Label("No matching tools. Clear the search or change the area."));
-        }
-        query.TextChanged += (_, _) => Refresh();
-        groups.SelectionChanged += (_, _) => Refresh();
-        Refresh();
-        Add(Pair(query, groups, true), results);
-    }
-
     TextBox Notes(string key, string title, string hint = "", bool multiline = false)
     {
         var field = new TextBox
@@ -81,7 +55,7 @@ public sealed partial class MainWindow
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap
         };
         AutomationProperties.SetName(field, title);
-        field.TextChanged += (_, _) => plans.Set(key, title, field.Text);
+        field.TextChanging += (_, _) => plans.Set(key, title, field.Text);
         return field;
     }
 
@@ -121,7 +95,7 @@ public sealed partial class MainWindow
                 Add(Pair(direction, Field("Duration", "Minutes and seconds"), true), subject,
                     Pair(Field("Instruments", "Lead and supporting parts"), Field("Mood", "Tone and energy"), true), details);
                 break;
-            case "Sound effects":
+            case "Sound effects brief":
                 Add(subject, Pair(direction, Field("Environment", "Interior, exterior or abstract"), true),
                     Pair(Field("Attack", "Opening sound"), Field("Decay", "Tail or transition to loop"), true), details);
                 break;
@@ -167,7 +141,7 @@ public sealed partial class MainWindow
             ("Orbit shot", "Video", "Describe a camera arc around the subject and its end frame."),
             ("Beyond the frame", "Images", "Specify the edges to extend and the surrounding environment.")
         ];
-        Add(Label("Start a session brief. These recipes do not generate media. Existing notes are kept.", 14, false, true));
+        var note=Label("Planning only. Recipes add notes to a local brief and keep your existing text.",14,false,true);
         var pick = Choice("Recipe", recipes.Select(r => r.title).ToArray());
         var preview = Col();
         void Show()
@@ -186,8 +160,8 @@ public sealed partial class MainWindow
         }
         pick.SelectionChanged += (_, _) => Show();
         Show();
-        Add(pick, Card(preview), Label("Local tools", 18, true),
-            Row(Btn("Create narration", () => Go("Create speech")), Btn("Edit captions", () => Go("Caption review")), Btn("Mix audio", () => Go("Timeline"))));
+        Add(new Expander{Header="Planning briefs and recipes", HorizontalAlignment=HorizontalAlignment.Stretch, HorizontalContentAlignment=HorizontalAlignment.Stretch, Content=Col(note,pick,preview,Label("Local tools",18,true),
+            Row(Btn("Create narration", () => Go("Create speech")), Btn("Edit captions", () => Go("Caption review")), Btn("Mix audio", () => Go("Timeline"))))});
     }
 
     void Regional()
@@ -284,16 +258,5 @@ public sealed partial class MainWindow
         }
         Refresh();
         Add(controls, new Border { Style = Design("Workbench"), Child = surface }, zoom);
-    }
-
-    void Integrations()
-    {
-        Add(Card(Col(Label("Local engine", 18, true), Label(vm.Status),
-                Label("The desktop client uses an authenticated loopback session. Access ends with this session. No credentials are shown."))),
-            Label("Developer tools", 18, true),
-            Label("The source repository includes a Python client and command line examples for speech jobs. See docs/Python.md for setup."),
-            Label("Unavailable", 18, true),
-            Label("Persistent API keys, plug-ins, MCP, shared workspaces and hosted integrations are unavailable."),
-            Btn("Review local settings", () => Go("Settings")));
     }
 }

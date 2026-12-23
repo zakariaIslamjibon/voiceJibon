@@ -1,0 +1,65 @@
+using Xunit;
+using Microsoft.EntityFrameworkCore;
+
+namespace VoiceJibon;
+
+[Collection("Project storage")]
+public class ProjectTests
+{
+    [Fact]
+    public void TemplatePreservesExistingDraftAndRestoresSettings()
+    {
+        using var db=new Library();
+        db.Database.Migrate();
+        using var tx=db.Database.BeginTransaction();
+        var docs=new ProjectStore(db);
+        var options=new DraftOptions("সিলেট",1.15,250,null,new(3,4,26));
+        docs.Save("আগের খসড়া ০১। Hello","swara_m",options);
+        var starter=ScriptStarter.All[0];
+        var story=ScriptProject.New("সিলেট","Story",starter.Text,"swara");
+        docs.Activate(story);
+        db.ChangeTracker.Clear();
+        var old=Assert.Single(docs.All().Where(p=>p.Id!=story.Id).ToArray());
+        Assert.Equal(options,old.Options);
+        Assert.Equal("আগের খসড়া ০১। Hello",old.Script);
+        Assert.Equal("swara_m",old.Voice);
+        docs.Save("সম্পাদিত গল্প","swara",story.Options);
+        docs.Activate(old);
+        Assert.Equal(old.Script,db.Get("draft"));
+        Assert.Equal("সম্পাদিত গল্প",docs.Read(story.Id)!.Script);
+        Assert.Throws<InvalidOperationException>(()=>docs.Delete(old.Id));
+    }
+
+    [Fact]
+    public void SharedTakesStayProtectedUntilEveryLinkIsGone()
+    {
+        using var db=new Library();
+        db.Database.Migrate();
+        using var tx=db.Database.BeginTransaction();
+        var docs=new ProjectStore(db);
+        var id=Guid.NewGuid().ToString("N");
+        var doc=ScriptProject.New("Narration","Speech","river","en").Attach(id).Attach(id);
+        var copy=doc.Duplicate();
+        Assert.Single(copy.Takes);
+        Assert.NotEqual(doc.Id,copy.Id);
+        docs.Store(doc);docs.Store(copy);
+        Assert.Equal(2,docs.Usage(id).Length);
+        docs.Delete(doc.Id);
+        Assert.Equal(copy.Name,Assert.Single(docs.Usage(id)));
+        db.Put("timeline-1",id);db.Put("book",id);
+        docs.Delete(copy.Id);
+        Assert.Equal(new[]{"Timeline","Audiobooks"},docs.Usage(id));
+    }
+
+    [Fact]
+    public void TemplatesHaveSupportedLanguagesAndUniqueEditableContent()
+    {
+        Assert.Equal(11,ScriptStarter.All.Select(t=>t.Text).Distinct().Count());
+        Assert.Equal(11,ScriptStarter.All.Select(t=>t.Name).Distinct().Count());
+        foreach(var template in ScriptStarter.All)
+            Assert.Equal(template.Language=="Bengali"?ScriptLanguage.Bengali:ScriptLanguage.English,SignatureSession.Detect(template.Text));
+    }
+}
+
+[CollectionDefinition("Project storage",DisableParallelization=true)]
+public class ExclusiveStorage { }

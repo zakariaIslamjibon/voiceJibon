@@ -5,14 +5,21 @@ namespace VoiceJibon;
 
 internal static class Media
 {
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null)
+    internal static string FFmpeg()
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
         if (!File.Exists(exe) && Engine.SourceRoot is string root)
             exe = Directory.GetFiles(Path.Combine(root, ".venv/Lib/site-packages/imageio_ffmpeg/binaries"), "*.exe").Single();
+        return exe;
+    }
+
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true)
+    {
+        var exe = FFmpeg();
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
         var info = new ProcessStartInfo(exe) { CreateNoWindow = true, UseShellExecute = false };
         void Args(params string[] args) { foreach (var s in args) info.ArgumentList.Add(s); }
+        if(strict) Args("-xerror");
         Args("-nostdin", "-v", "error", "-n", "-protocol_whitelist", "file", "-format_whitelist", "wav,mp3,flac,ogg,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,aac,aiff", "-i", source);
         if (mix != null) Args("-i", mix, "-filter_complex", filter);
         else if (filter.Length > 0) Args("-af", filter);
@@ -27,12 +34,14 @@ internal static class Media
             await p.WaitForExitAsync();
             ct.ThrowIfCancellationRequested();
             if (p.ExitCode != 0 || !File.Exists(temp) || new FileInfo(temp).Length < 100) throw new IOException("Cannot render this audio. Check the format, time range and disk space.");
-            File.Move(temp, target, true);
+            beforeCommit?.Invoke();
+            ct.ThrowIfCancellationRequested();
+            File.Move(temp, target, overwrite);
         }
         finally { File.Delete(temp); }
     }
     internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
-        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds)
+        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "", double QuietFraction = 0)
     {
         static string Db(double level)
         {
@@ -45,20 +54,21 @@ internal static class Media
             + (FirstNearFull is double first ? $"\nFirst near-full sample at {first:0.000} s. Listen for distortion before export." : "");
     }
 
-    internal static ScanResult Scan(string path)
+    internal static ScanResult Scan(string path, CancellationToken ct = default)
     {
         using var f = new WaveFileReader(path);
         var rate = f.WaveFormat.SampleRate;
         if (f.WaveFormat.BitsPerSample != 16 || f.WaveFormat.Channels != 1 ||
             f.Length < 2 || f.Length % 2 != 0 || rate <= 0)
             throw new IOException("Expected mono 16-bit WAV.");
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         var peaks = new float[168];
         var buffer = new byte[32768];
         long n = 0, clipped = 0, quiet = 0, longest = 0, pauseStart = 0, run = 0;
         double energy = 0, windowEnergy = 0;
         double? first = null;
         int window = 0;
-        long nextWindow = rate;
+        long nextWindow = rate, lowSamples = 0;
 
         void EndRun(long end)
         {
@@ -71,7 +81,7 @@ internal static class Media
         }
         void CheckWindow()
         {
-            if (windowEnergy <= 0.005 * 0.005 * window) run += window;
+            if (windowEnergy <= 0.005 * 0.005 * window) { run += window; lowSamples += window; }
             else EndRun(n - window);
             window = 0;
             windowEnergy = 0;
@@ -80,6 +90,8 @@ internal static class Media
         int read;
         while ((read = f.Read(buffer, 0, buffer.Length)) > 0)
         {
+            ct.ThrowIfCancellationRequested();
+            hash.AppendData(buffer,0,read);
             if (read % 2 != 0) throw new IOException("Incomplete WAV sample.");
             for (int i = 0; i < read; i += 2)
             {
@@ -103,7 +115,7 @@ internal static class Media
         if (window > 0) CheckWindow();
         EndRun(n);
         return new(peaks, (double)n / rate, Math.Sqrt(energy / n), clipped, first,
-            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate);
+            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()), (double)lowSamples / n);
     }
     public static string Sec(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
 }

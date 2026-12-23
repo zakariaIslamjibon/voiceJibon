@@ -1,4 +1,8 @@
-# Status · 2026-12-21
+# Status · 2026-12-23
+
+The [Signature Windows delivery](docs/design/SIGNATURE_WINDOWS.md) is at final visual review. All 45 primary surfaces and 45 supporting entries have native implementations. 96ed22f passed the scoped release and Windows checks. Seventeen of 490 workflow requirements meet their recorded local acceptance criteria. The new design boundary pauses functional expansion until the owner approves.
+
+See [native product status](docs/PROJECT_STATUS.md) for continued development following V9 approval and [Windows validation](docs/WINDOWS_VALIDATION.md) for scope. Earlier entries are historical.
 
 The [native design review](docs/design/DESIGN_QA_REPORT.md) covers current local checks. [Planning views](docs/design/SCREEN_INVENTORY.md) keep session notes only. They do not add generation, training, collaboration or execution engines. See [the current scope](docs/PROJECT_STATE.md) before following historical next actions below.
 

@@ -1,4 +1,23 @@
-# Project state · 2026-12-21
+# Signature native development
+
+See [current status](PROJECT_STATUS.md) and [next steps](NEXT_STEPS.md). The following sections preserve prior checkpoints.
+
+## Archived direction review
+
+
+The local [review package](design/SIGNATURE_REVIEW.md) includes 45 core workspaces and 45 additional concept states. The [inventory](design/SCREEN_INVENTORY.md) maps the 96-page PDF and individual PNGs. See [verification](design/VISUAL_QA_REPORT.md) and [next decision](NEXT_TASK.md). No production XAML, application code, dependencies, backend, training or project data changed.
+
+## Round 02 scope
+
+Round 02 supersedes the previous options. A, B and C are archived, unapproved concepts. Preserve native code and data. The local design authoring workspace is .local/concepts. The Signature deliverables belong in output/design/signature and output/pdf. Only a visual proposal is authorized.
+
+## Round 01 · historical context
+
+The owner rejected the native design at 07fab37. The [design review](design/DESIGN_DIRECTIONS.md) contains three options and 17 proposal views. [Visual QA](design/VISUAL_QA_REPORT.md) separates those stills from the 78 historical captures. The proposed River design has no implementation approval. No XAML, backend, executable, personal library or model changed during this review. The ledger records design requirements only. Seven scoped workflow acceptances remain unchanged.
+
+[Next decision](NEXT_TASK.md) supersedes prior design execution instructions. Do not publish review materials or start a development run while the decision is pending.
+
+## Historical implementation · 2026-12-21
 
 Phases 06–07 are active. Continue the native Windows design only. The owner selected original design without supplied reference screenshots. The review gate remains open. No new functional research, engine work, release or training is authorized by this design task.
 

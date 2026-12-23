@@ -1,14 +1,36 @@
 version: 2
+# Keep routine updates small in number. Security updates use their own queue.
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      dotnet-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: pip
     directory: /ai-engine
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      engine-routine:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # SymPy 1.14.0 requires mpmath <1.4. Revisit with the next SymPy upgrade.
+    ignore:
+      - dependency-name: "mpmath"
+        versions: ["1.4.1"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      workflow-actions:
+        applies-to: version-updates
+        patterns: ["*"]

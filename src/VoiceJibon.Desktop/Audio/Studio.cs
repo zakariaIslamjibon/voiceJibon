@@ -12,64 +12,154 @@ public sealed partial class MainWindow
     void InitAudio()
     {
         clock.Tick += (_, _) => Sync();
-        save.Tick += (_, _) => { save.Stop(); db.Put("draft", vm.Draft); };
+        save.Tick += (_, _) => { save.Stop(); SaveDraft(); };
         Closed += (_, _) =>
         {
-            if (ready) db.Put("draft", vm.Draft);
+            measuring?.Cancel();
+            cloneGeneration?.Cancel();
+            if(page is DatasetPage or ClonePage) LeaveDatasets();
+            try { flushCaption?.Invoke(); } catch(Exception ex) {Report(ex);}
+            if (ready) SaveDraft();
             save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
         };
         Root.AllowDrop = true;
         Root.DragOver += (_, e) => { if (e.DataView.Contains(StandardDataFormats.StorageItems)) e.AcceptedOperation = DataPackageOperation.Copy; };
         Root.Drop += (_, e) => Safe(async () =>
         {
-            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f)
-                await Import(false, f.Path);
+            if(page is DatasetPage or ClonePage)
+            {
+                var target=sets.Current;
+                var items=await e.DataView.GetStorageItemsAsync();
+                if(target!=null && target==sets.Current && SetCanImport)
+                    await AddPrivate(items.OfType<StorageFile>().Select(x=>x.Path).ToArray());
+                else Say("Open Recordings in a dataset with current permission before dropping files.",true);
+                return;
+            }
+            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f && page is not (DatasetPage or ClonePage))
+                await Import(false, f.Path,effect:page==SoundPage);
         });
     }
-    void Voices()
+    int inputDevice;
+    volatile bool recordingPaused;
+    double recordedSeconds;
+    Action<double,double>? recordingUpdate;
+    StackPanel RecordingDesk()
     {
-        Add(Label("Clone my voice", 20, true), Label("OpenVoice uses the first 25 seconds of a reference recording to transfer vocal tone. No model is trained. Use clean speech without music.", 15, false, true));
-        if (!Has("tone")) Add(Btn("Get OpenVoice V2", () => Go("AI models")));
-        Add(Row(Btn("Import reference", () => Safe(() => Import(true)), "\uE8E5", true), RecordButton(true)));
-        Add(Label("Voice library", 18, true));
-        var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").OrderByDescending(i => i.Created).ToArray();
-        if (refs.Length == 0) Add(Label("Saved references will appear here.", 14, false, true));
-        foreach (var i in refs) Add(Entry(i)); Training(refs);
+        string[] devices;
+        try { devices=Enumerable.Range(0,WaveInEvent.DeviceCount).Select(i=>WaveInEvent.GetCapabilities(i).ProductName).ToArray(); }
+        catch { devices=[]; }
+        bool connected=devices.Length>0;
+        inputDevice=Math.Clamp(inputDevice,0,Math.Max(0,devices.Length-1));
+        var select=Choice("Microphone",connected?devices:["No microphone found"],inputDevice);
+        select.IsEnabled=connected && mic==null;
+        select.SelectionChanged+=(_,_)=>inputDevice=Math.Max(0,select.SelectedIndex);
+        var record=RecordButton(true);
+        record.IsEnabled=connected || mic!=null;
+        var pauseCapture=Btn(recordingPaused?"Resume":"Pause",()=>{ recordingPaused=!recordingPaused; });
+        pauseCapture.Click+=(_,_)=>
+        {
+            pauseCapture.Content=recordingPaused?"Resume":"Pause";
+            recordingUpdate?.Invoke(recordedSeconds,0);
+        };
+        pauseCapture.IsEnabled=mic!=null;
+        var elapsed=Accent("00:00",18);
+        var level=new ProgressBar {Maximum=1,Minimum=0,Height=8};
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(level,"Peak input level");
+        var feedback=Label(connected?"Start recording to check your input.":"Connect a microphone and reopen Recording, or import a reference.",14,false,true);
+        var trace=new StackPanel { Orientation=Orientation.Horizontal,Spacing=2,Height=48,HorizontalAlignment=HorizontalAlignment.Center };
+        for(int j=0;j<48;j++) trace.Children.Add(new Border {Style=Design("PositionMarker"),Width=3,Height=2,Opacity=.55,VerticalAlignment=VerticalAlignment.Center});
+        recordingUpdate=(seconds,peak)=>
+        {
+            recordedSeconds=seconds;
+            bool live=mic!=null;
+            select.IsEnabled=connected&&!live;
+            pauseCapture.IsEnabled=live;
+            record.Content=live?"Stop recording":"Record";
+            if(!live) pauseCapture.Content="Pause";
+            elapsed.Text=Time(seconds);
+            level.Value=peak;
+            if(live&&!recordingPaused)
+            {
+                for(int j=1;j<trace.Children.Count;j++) ((Border)trace.Children[j-1]).Height=((Border)trace.Children[j]).Height;
+                ((Border)trace.Children[^1]).Height=2+44*peak;
+            }
+            feedback.Text=!live?"Recording stopped. Review your reference." : recordingPaused?"Paused" :
+                peak>=.98?"Near clipping. Lower the input level." : seconds<2?"Record at least two seconds of clear speech." :
+                peak<.01?"Very low input. Check your microphone.":"Recording on this device";
+        };
+        if (mic!=null) recordingUpdate(recordedSeconds,0);
+        return Col(Label("Personal recording",19,true),select,
+            Card(Col(Columns(Label("Input level",14,true),elapsed,GridLength.Auto),trace,level,feedback)),
+            Row(record,pauseCapture,Quiet("Import",()=>Safe(()=>Import(true)),"\uE8E5","Import voice reference")),
+            Label("Recording rights",16,true),
+            Label("Use your voice or get explicit permission. Record in a quiet room for at least two seconds. Lower the input if it clips.",14,false,true));
     }
-    Button RecordButton(bool reference)
+    Button RecordButton(bool reference,VoiceSet? destination=null)
     {
         Button b = null!;
         b = Btn(mic == null ? "Record" : "Stop recording", () => Safe(async () =>
         {
             if (mic != null) { mic.StopRecording(); return; }
-            if (reference && !await Consent()) return;
+            if(destination!=null)
+            {
+                if(!SetCanImport || sets.Current?.Revision!=destination.Revision) return;
+                sets.Store.CheckAccess(destination);
+                StopPrivate();
+                if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
+            }
+            else if (reference && !await Consent()) return;
             if (WaveInEvent.DeviceCount == 0) throw new IOException("No microphone found. Connect one or import audio.");
-            var path = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
-            var input = new WaveInEvent { WaveFormat = new WaveFormat(44100, 1) };
-            var writer = new WaveFileWriter(path, input.WaveFormat);
+            var stage=destination==null?null:new AudioStage();
+            var path = stage?.Capture??Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
+            var input = new WaveInEvent { DeviceNumber = page=="Voice Lab" ? inputDevice : 0, WaveFormat = new WaveFormat(44100, 1) };
+            WaveFileWriter writer;
+            try {writer=new WaveFileWriter(path,input.WaveFormat);}
+            catch {input.Dispose();stage?.Dispose();throw;}
             mic = input;
-            input.DataAvailable += (_, e) => writer.Write(e.Buffer, 0, e.BytesRecorded);
+            privateMic=destination!=null;
+            recordingPaused=false;
+            recordedSeconds=0;
+            long bytes=0;
+            input.DataAvailable += (_, e) =>
+            {
+                if (recordingPaused) return;
+                writer.Write(e.Buffer,0,e.BytesRecorded);
+                bytes+=e.BytesRecorded;
+                if(recordingUpdate==null) { recordedSeconds=bytes/88200d; return; }
+                double peak=0;
+                for(int j=0;j+1<e.BytesRecorded;j+=2)
+                    peak=Math.Max(peak,Math.Abs(BitConverter.ToInt16(e.Buffer,j)/32768d));
+                double seconds=bytes/88200d;
+                DispatcherQueue.TryEnqueue(()=>{ if(mic==input) recordingUpdate?.Invoke(seconds,peak); });
+            };
             input.RecordingStopped += (_, e) => DispatcherQueue.TryEnqueue(() => Safe(async () =>
             {
-                writer.Dispose(); input.Dispose(); mic = null; b.Content = "Record"; Note.IsOpen = false;
+                writer.Dispose(); input.Dispose(); mic = null; recordingPaused=false; recordingUpdate?.Invoke(bytes/88200d,0); b.Content = "Record"; Note.IsOpen = false;
                 try
                 {
                     if (e.Exception != null) throw new IOException("Check microphone access and try recording again.");
-                    await Import(reference, path, true);
+                    if(destination!=null)
+                    {
+                        if(privateMic && (page is DatasetPage or ClonePage) && sets.Current?.Revision==destination.Revision)
+                            await AddPrivate([path],microphone:true);
+                    }
+                    else await Import(reference, path, true);
                 }
-                finally { File.Delete(path); }
+                finally { privateMic=false; File.Delete(path); stage?.Dispose(); }
             }));
-            try { input.StartRecording(); b.Content = "Stop recording"; Say("Microphone recording in progress. Stop from My voices or Tools."); }
-            catch { mic = null; writer.Dispose(); input.Dispose(); File.Delete(path); throw new IOException("Check microphone access and retry."); }
+            try { input.StartRecording(); recordingUpdate?.Invoke(0,0); b.Content = "Stop recording"; Say(destination==null?"Recording locally. Stop from Recording, My voices or Tools.":"Recording privately. Stop to add this take. Leaving will discard it."); }
+            catch { mic = null; privateMic=false; writer.Dispose(); input.Dispose(); File.Delete(path);stage?.Dispose(); throw new IOException("Check microphone access and retry."); }
         }), "\uE720");
         return b;
     }
     Task<bool> Consent() => Confirm("Voice permission", "I own this voice or have explicit permission to clone it. The reference will be stored locally for future generation.", "I confirm");
-    async Task Import(bool reference, string? path = null, bool recorded = false)
+    async Task Import(bool reference, string? path = null, bool recorded = false, bool effect = false)
     {
         if (reference && !recorded && !await Consent()) return;
         path ??= await Pick(".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".aiff", ".mp4", ".webm", ".mkv");
         if (path == null) return;
+        if(Path.GetFullPath(path).StartsWith(AudioStage.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Private dataset recordings cannot be added to the asset library.");
         var item = new Item { Title = recorded ? "Recording " + DateTime.Now.ToString("HH:mm") : Path.GetFileNameWithoutExtension(path), Kind = reference ? "reference" : "import", Voice = reference ? "Consent confirmed" : "Mono" };
         var keep = false;
         try
@@ -80,20 +170,19 @@ public sealed partial class MainWindow
             {
                 if (scan.seconds < 2 || scan.peaks.Max() < .01) throw new IOException("Record at least two seconds of clear speech.");
                 var name = new TextBox { Header = "Voice name", Text = item.Title };
-                if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("A quiet room and no clipping work best. Open the voice to preview it.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
+                if (!await Confirm("Save voice reference", Col(name, Label(scan.details), Label("Cancel to discard this attempt and record again. Review the saved audio in My recordings.", 13, false, true)), "Save") || name.Text.Trim().Length == 0) return;
                 item.Title = name.Text.Trim();
             }
-            db.Items.Add(item); db.SaveChanges(); keep = true;
+            db.Items.Add(item);
+              if (reference) db.Put("reference-source-"+item.Id,recorded ? "Microphone" : "Imported file");
+              else if(effect) {db.Put("media-type/"+item.Id,SoundPage);effectSearch="";effectId=item.Id;}
+              else if(recorded) db.Put("media-type/"+item.Id,"Recorded audio");
+              else db.SaveChanges();
+              keep = true;
         }
         finally { if (!keep) File.Delete(item.FileName); }
-        await Preview(item); Go(reference ? "My voices" : "Studio");
-    }
-    void Tools()
-    {
-        Transcription();
-        Add(Card(Col(Label("Record or extract audio", 19, true), Label("Import a sound file or extract the first available audio stream from video.", 14, false, true), Row(RecordButton(false), Btn("Import file", () => Safe(() => Import(false)), "\uE8E5")))),
-        Card(Col(Label("Clean up and convert", 19, true), Label("Trim silence, reduce noise, normalize or fade in Studio. Export from the player to WAV, MP3, FLAC or OGG.", 14, false, true), Btn("Open Studio", () => Go("Studio"), "\uE8D6"))),
-        Card(Col(Label("Speech to speech", 19, true), Label("Choose a source clip and a reference in Studio to transfer the vocal tone.", 14, false, true), Btn("Manage voices", () => Go("My voices"), "\uE77B"))));
+        if (!reference && page == "Flows") flowSource = item.Id;
+        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" or "Voice isolator" or "Timeline" ? page : "Studio");
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();
@@ -109,10 +198,19 @@ public sealed partial class MainWindow
     void Studio()
     {
         var item = current;
-        Add(Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7"), Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6")));
+        var library=LocalAudio().Where(x=>x.PrivatePath==null&&File.Exists(x.FileName)).ToArray();
+        var source=SourceChoice(library,item);
+        source.Header="Media pool";
+        source.IsEnabled=library.Length>0;
+        var back=Btn("Undo", () => Safe(() => Restore(undo, redo)), "\uE7A7");
+        var forward=Btn("Redo", () => Safe(() => Restore(redo, undo)), "\uE7A6");
+        back.IsEnabled=undo.Count>0;forward.IsEnabled=redo.Count>0;
+        var toolbar=Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5",item==null),back,forward);
+        toolbar.VerticalAlignment=VerticalAlignment.Bottom;
+        Add(Pair(source,toolbar));
         if (item == null || reader == null || item.Kind == "reference")
         {
-            Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); if (db.Items.Any(x => x.Kind != "reference")) Projects(true); return;
+            Add(Label("Drop audio here or open a project. Each edit saves a new version.", 15, false, true)); if (db.Items.Any(x => x.Kind != "reference")) RecentAudio(); return;
         }
         var duration = Math.Round(reader.TotalTime.TotalSeconds, 3);
         var start = Number("Start (s)", 0, 0, duration); var end = Number("End (s)", duration, 0, duration);
@@ -121,7 +219,7 @@ public sealed partial class MainWindow
         var pitch = Number("Pitch (semitones)", 0, -12, 12);
         var tempo = Number("Speed", 1, .5, 2);
         var preset = Choice("Effect", Effects.Names);
-        var summary = Col(Label(item.Title, 18, true), Label(analysis?.details ?? "", 13, false, true));
+        var summary = Col(Label(analysis?.details ?? "", 14, false, true));
         void SeekTo(double seconds)
         {
             if (current != item || reader == null) return;
@@ -137,7 +235,11 @@ public sealed partial class MainWindow
                 links.Children.Add(Btn("Go to first peak", () => SeekTo(first)));
             if (links.Children.Count > 0) summary.Children.Add(links);
         }
-        Add(summary, Pair(start, end, true), Pair(volume, fade, true), Pair(mode, preset, true), new Expander { Header = "Pitch and speed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Pair(pitch, tempo, true) });
+        var main=Col(SectionTitle(item.Title));
+        if(analysis is { } waveform) main.Children.Add(SignalEditor(item,waveform,start,end));
+        main.Children.Add(Pair(start,end,true));
+        main.Children.Add(Inspector("Signal details",summary));
+        var effects=Col(SectionTitle("Effects"),Pair(volume,fade,true),mode,preset,Inspector("Pitch and speed",Pair(pitch,tempo,true)));
         async Task Edit(string filter, string? second = null)
         {
             var result = new Item { Title = "Edit · " + item.Title, Kind = "edit", Voice = "Mono" };
@@ -145,8 +247,9 @@ public sealed partial class MainWindow
             db.Items.Add(result); db.SaveChanges();
             undo.Push(item); redo.Clear(); await Preview(result); Go("Studio");
         }
-        Add(Btn("Render edit", () => Safe(async () =>
+        effects.Children.Add(Btn("Render edit", () => Safe(async () =>
         {
+            if (current!=item) throw new IOException("Select this recording in the media pool before rendering.");
             var length = end.Value - start.Value;
             if (!(length > 0 && fade.Value <= length / 2 && double.IsFinite(volume.Value))) throw new IOException("Check the trim range, gain and fade duration.");
             var filter = $"atrim=start={Media.Sec(start.Value)}:end={Media.Sec(end.Value)},asetpts=PTS-STARTPTS,volume={Media.Sec(volume.Value)}dB";
@@ -155,19 +258,21 @@ public sealed partial class MainWindow
             filter += mode.SelectedIndex switch { 1 => ",loudnorm=I=-16:TP=-1.5:LRA=11", 2 => ",afftdn", 3 => ",silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.5:stop_threshold=-42dB", 4 => ",highpass=f=80,afftdn,dynaudnorm", _ => "" };
             await Edit(filter);
         }), null, true));
-        var clips = db.Items.AsNoTracking().Where(i => i.Id != item.Id && i.Kind != "reference").OrderByDescending(i => i.Created).ToArray();
+        effects.Children.Add(Label("Rendering saves a new recording. Export the selected take from the player.",13,false,true));
+        Add(ProductionPanels(main,Card(effects)));
+        var clips = library.Where(i=>i.Id!=item.Id).ToArray();
         if (clips.Length > 0)
         {
             var track = Choice("Second track", clips.Select(i => i.Title).ToArray());
             var delay = Number("Offset (s)", 0, 0, 86400);
-            Add(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
-            Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))));
+            Add(Inspector("Mix or append another recording",Col(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
+                Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))))));
         }
         var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").ToArray();
         if (refs.Length > 0)
         {
             var target = Choice("Target voice", refs.Select(i => i.Title).ToArray());
-            Add(Pair(target, Btn("Convert voice", () => Safe(() => Speak("", refs[target.SelectedIndex].Id, item)))));
+            Add(Inspector("Convert with a voice reference",Pair(target, Btn("Convert voice", () => Safe(() => Speak("", refs[target.SelectedIndex].Id, item))))));
         }
     }
 }

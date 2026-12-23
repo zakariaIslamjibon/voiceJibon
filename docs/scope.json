@@ -159,7 +159,8 @@
     "VTT export",
     "TXT export",
     "JSON export",
-    "Additional supported formats"
+    "Additional supported formats",
+    "Recognition keyterm prompting"
   ],
   "13": [
     "Automatic audio dubbing",

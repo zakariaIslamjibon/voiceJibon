@@ -1,0 +1,86 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+
+namespace VoiceJibon;
+
+// Project documents share immutable audio IDs. Removing a document never unlinks its media from the library.
+public sealed record ScriptProject(string Id, string Type, string Script, string Voice, DraftOptions Options,
+    DateTime Modified, string[] Takes, string? Selected)
+{
+    public string Name => string.IsNullOrWhiteSpace(Options.Title) ? "Untitled script" : Options.Title;
+    public static ScriptProject New(string title, string type, string script, string voice) =>
+        new(Guid.NewGuid().ToString("N"),type,script,voice,DraftOptions.Load("") with {Title=title},DateTime.UtcNow,[],null);
+    public ScriptProject Duplicate() => this with {Id=Guid.NewGuid().ToString("N"),Modified=DateTime.UtcNow,
+        Options=Options with {Title=Name[..Math.Min(Name.Length,Name.Length>113 && char.IsHighSurrogate(Name[112])?112:113)]+" · Copy"}};
+    public ScriptProject Attach(string id) => this with {Takes=[..Takes.Append(id).Distinct()],Selected=id,Modified=DateTime.UtcNow};
+    public bool Uses(string id) => Options.Profile==id || Takes.Contains(id);
+}
+
+public sealed class ProjectStore(Library db)
+{
+    const string Prefix="project/";
+    public string Active => db.Get("active-project");
+    public ScriptProject? Read(string id)
+    {
+        if(id.Length==0 || db.Get(Prefix+id) is not {Length:>0} raw) return null;
+        return Parse(raw);
+    }
+    static ScriptProject Parse(string raw) => JsonSerializer.Deserialize<ScriptProject>(raw)
+        ?? throw new InvalidDataException("Project data could not be read. Restore a local backup.");
+    public ScriptProject[] All() => db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith(Prefix))
+        .Select(p=>p.Value).AsEnumerable().Select(Parse).OrderByDescending(p=>p.Modified).ToArray();
+    public void Store(ScriptProject p) => db.Put(Prefix+p.Id,JsonSerializer.Serialize(p));
+    public void Save(string script,string voice,DraftOptions settings)
+    {
+        var draft=new List<(string,string)> {("draft",script),("voice",voice),("signature-draft",JsonSerializer.Serialize(settings))};
+        if(Read(Active) is { } p && (p.Script!=script || p.Voice!=voice || p.Options!=settings))
+            draft.Add((Prefix+p.Id,JsonSerializer.Serialize(p with {Script=script,Voice=voice,Options=settings,Modified=DateTime.UtcNow})));
+        db.PutTogether(draft.ToArray());
+    }
+    public void Activate(ScriptProject next)
+    {
+        var writes=new List<(string,string)>();
+        // Adopt a pre-project draft exactly once before switching the open document.
+        if(Active=="" && db.Get("draft") is { Length:>0 } text)
+        {
+            var old=ScriptProject.New("","Speech",text,db.Get("voice","en")) with { Options=DraftOptions.Load(db.Get("signature-draft")) };
+            writes.Add((Prefix+old.Id,JsonSerializer.Serialize(old)));
+        }
+        writes.AddRange(((string,string)[])[("active-project",next.Id),(Prefix+next.Id,JsonSerializer.Serialize(next)),
+            ("draft",next.Script),("voice",next.Voice),("signature-draft",JsonSerializer.Serialize(next.Options))]);
+        db.PutTogether(writes.ToArray());
+    }
+    public void Delete(string id)
+    {
+        if(Active==id) throw new InvalidOperationException("Open another project before deleting this one.");
+        foreach(var key in new[]{Prefix+id,"star-project/"+id})
+            if(db.Preferences.Find(key) is { } row) db.Preferences.Remove(row);
+        db.SaveChanges();
+    }
+    public string[] Usage(string id, ScriptProject[]? projects=null)
+    {
+        var names=(projects??All()).Where(p=>p.Uses(id)).Select(p=>p.Name).ToList();
+        names.AddRange(ProductionStore.Uses(db,id));
+        if(db.Items.Find(id)?.Kind=="reference" && db.Preferences.AsNoTracking().Any(p=>
+            (p.Key.StartsWith("captions-") || p.Key.StartsWith("english-captions-")) && p.Value.Contains(id))) names.Add("Dubbing");
+        if(DraftOptions.Load(db.Get("signature-draft")).Profile==id) names.Add("Current script");
+        return names.ToArray();
+    }
+}
+
+public record ScriptStarter(string Name,string Category,string Language,string Guidance,string Text)
+{
+    public static readonly ScriptStarter[] All=[
+        new("Bengali storytelling","Stories","Bengali","Leave space after the first sentence.","সিলেটের পাহাড়ে তখন ভোর। রিমি জানালা খুলতেই দেখল, বৃষ্টিতে ভেজা চা পাতায় রোদের ছোট ছোট বিন্দু। আজ সে দাদুর সঙ্গে নদী দেখতে যাবে।"),
+        new("Bengali announcement","Public service","Bengali","Read the time and place distinctly.","সবার দৃষ্টি আকর্ষণ করছি। আগামী শনিবার সকাল ১০টায় খুলনা নগর পাঠাগারে বই পড়ার আসর বসবে। আপনাদের সবাইকে আমন্ত্রণ জানাচ্ছি।"),
+        new("YouTube narration","Video","English","Open with a conversational question.","What can you make from a single sheet of paper? Today we will fold a boat and test it on the water."),
+        new("Documentary narration","Video","English","Try a measured pace.","Before the first ferry leaves the pier, the river is already busy. Along its banks, vendors unpack baskets of fruit."),
+        new("Educational content","Learning","English","Pause between instructions.","Place a pencil in a glass of water. Look at it from the side. The bend you see is a clue to how light travels."),
+        new("Advertisement voiceover","Business","English","Give the final line a clear beat.","A pocket notebook for the ideas that arrive on the bus. Open it anywhere. Start with a single line."),
+        new("News reading","Public service","English","Keep place names clear.","In our community bulletin today, students in Rajshahi share their designs for a shaded school garden."),
+        new("Podcast introduction","Stories","English","Welcome one listener at a time.","Welcome to The Quiet Minute. This week we follow a tailor as she turns the last scraps of fabric into something new."),
+        new("Audiobook narration","Stories","English","Use a steady reading speed.","Chapter one. The letter had waited beneath the blue door for three mornings. On the fourth, Mira finally picked it up."),
+        new("Short-form video narration","Video","English","Keep each beat short.","Watch the shadow. By noon it has almost vanished. By sunset it stretches all the way across the courtyard."),
+        new("Professional presentation","Business","English","Emphasize the two choices.","Today we will compare two delivery routes. First we will look at travel time, then we will consider the cost of each trip.")
+    ];
+}

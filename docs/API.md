@@ -1,4 +1,6 @@
 # Local API v1
+In Automation, open **Developer API**. Refresh reads the local worker health and live HTTP schema. Filter by method or path. **Save schema** exports the document without session credentials. The separate WebSocket event route is documented below. Run the engine test module as a script after any schema change and compare the generated [contract](openapi.json) with the running worker.
+
 For speech jobs, see the [Python client and CLI](Python.md). The client uses an isolated workspace.
 
 The desktop owns its child. An integration can instead launch a separate local child with the same library root. Avoid concurrent edits to shared files. See scripts/verify_engine.py for a complete isolated Python example and [OpenAPI](openapi.json) for request types.

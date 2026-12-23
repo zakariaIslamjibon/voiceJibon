@@ -116,9 +116,9 @@ class Studio:
             }[key](self.root)
         return self.cache[key]
 
-    def render(self, req, path, tick):
-        tone = self.load("tone") if req.profile else None
-        target = None
+    def render(self, req, path, tick, *, conditioning=None):
+        tone = self.load("tone") if req.profile or conditioning is not None else None
+        target = conditioning
         converter = None
         if req.trained:
             from training import adapted
@@ -136,6 +136,10 @@ class Studio:
             def write(audio):
                 if tone:
                     audio = tone.apply(audio, target, converter)
+                    if conditioning is not None and (
+                        not len(audio) or np.std(audio) < 1e-5
+                    ):
+                        raise Problem("No conditioned signal. Check the voice samples.")
                 if not len(audio) or not np.isfinite(audio).all():
                     raise Problem("Empty or invalid signal.")
                 out.write(audio)
@@ -149,8 +153,15 @@ class Studio:
                         if len(block) > 1024:
                             write(block)
             else:
-                swara = req.voice in ("swara", "swara_m")
-                for lang, text, end in pieces(req.text, "bn" if swara else req.voice):
+                route = {"swara": "bn", "swara_m": "bn", "swara_mix": "auto"}.get(
+                    req.voice, req.voice
+                )
+                for lang, text, end in pieces(req.text, route):
+                    swara = lang == "bn" and req.voice in (
+                        "swara",
+                        "swara_m",
+                        "swara_mix",
+                    )
                     if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(
                             "Confirm noncommercial use in AI models for Bengali."

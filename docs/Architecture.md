@@ -1,9 +1,13 @@
 # Architecture
 
+The [private dataset path](DATASET_MANAGER.md) uses DatasetDesk, DatasetAudio, the observable DatasetSession and local FFmpeg. The additive EF migration creates DatasetRevisions, DatasetLinks and DatasetMedia in library.db. A transaction pins the current revision before publishing a snapshot or linking PCM. AudioStage leases temporary storage outside public media.
+
+IVoiceSource pins a saved revision and purpose mask. Accept checks authorization and integrity around a database callback. Linked copies share grants. In V9, CloneDesk and CloneSession use [reference conditioning](REFERENCE_CONDITIONING.md) to stage approved WAVs for the existing Python worker. A separate additive VoiceProfiles migration links the source revision and stores [protected payloads](VOICE_PRIVACY.md). No cloud processing. Training and legacy paths remain separate.
+
 WinUI 3 → session view model → desktop services → SQLite, media tools and loopback HTTP → bounded Python job queue → model adapters.
 
 * App.xaml.cs composes the host and dependency injection. MainWindow owns navigation and session controls. CommunityToolkit.Mvvm supplies observable state. UI construction is still partly in code-behind. Shared XAML styles live in Design.xaml.
-* Library uses EF Core SQLite with an explicit initial migration and an index by item kind and time. Audio IDs are parsed as GUIDs. Settings, draft, chapter state, tracks and transcripts are persisted as preference values. Media stays on disk.
+* Library uses EF Core SQLite with an explicit initial migration and an index by item kind and time. Audio IDs are parsed as GUIDs. Settings, draft, chapter state, tracks and transcripts are persisted as preference values. Ordinary media stays on disk. Private dataset media is stored separately inside SQLite.
 * Media invokes FFmpeg with individual arguments and staged output. Mixdown uses stream providers. Sequence writes timed or consecutive clips. Player reads bounded sample buffers into 168 display bins.
 * Engine spawns a private child with redirected pipes. It starts a new instance on the next connection after an exit. Pending work cannot currently survive process loss. Each job runs on one serialized worker. Cancellation is cooperative at chunk or training step boundaries.
 * Python loads ONNX sessions on demand and uses PyTorch for optional partial decoder training. The ASR adapter uses whisper.cpp. See [contracts](API.md), [training limits](MODEL_CAPABILITY_MATRIX.md) and [security](../SECURITY.md).

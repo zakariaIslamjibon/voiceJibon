@@ -1,5 +1,49 @@
 # Security and distribution review
 
+## Signature Windows review · 23 December 2026
+
+Only original application source, isolated test code, workflow metadata and documentation are in the branch changes. No new dependency, model, identity asset, installer, recording or screenshot enters Git. The approved local Tiny Swara files matched the three catalog hashes. The desktop preview uses a separate library. Ordinary asset choices exclude private references. Creative briefs export user-entered text and settings, which may themselves be sensitive. Save them in a trusted location.
+
+Reviewed changed paths and native captures, scanned staged changes and reachable history with redaction, and checked both restored .NET package graphs including transitive packages. No reported .NET advisory or leak in those checks. The prior Python Pillow issue and default branch advisory remain open. No license, visibility, distribution or production release change.
+
+## Optional video captions
+
+Subtitles are opt-in. The exporter stages plain local text for FFmpeg and removes it in the completion path. A forced termination may leave temporary text. The selected speaker references, training permissions and names from the separate speaker field are excluded. No new dependencies or model files. The bilingual review clips and captures stay private. No distribution change.
+
+## Video Studio
+
+Uses the previously reviewed local FFmpeg executable. No new codec library, package, weight, third-party footage or generated media enters the repository. The synthetic pattern, tone and synthetic Tiny Swara dub remain private. Review the existing FFmpeg and pack notices before distribution. Audio replacement requires a selected ordinary take and explicit permission. The exporter keeps the source open during the operation and uses a fresh destination. A video can contain identifying data in the copied stream. The result is not anonymized.
+
+## Saved mixes
+
+The captions, typed tracks and recovery changes reuse EF Core, SQLite and NAudio. No new package or redistributable binary. Previous mixes keep track settings and source IDs in the ordinary library database. Caption transfer drops local voice links. The developer and media runs use isolated data. Reviewed native captures and excluded all outputs. Keep the previously recorded Python advisory and default branch warning open.
+
+## Local developer tools
+
+The native schema view uses the existing desktop connection with a fixed local path. It displays schema operations and model status. The Python handoff supports an allowlist of five fields, three base voices and the speech action. JSON includes the user script in clear text. Keep it in trusted storage. Neither credentials nor profile IDs are exported. The command runs only when explicitly invoked by the user. No package, model or license change. The schema file contains types and operation definitions. Inspected the five synthetic screenshots and kept them out of Git.
+
+## Timeline and sound effects
+
+Both workflows use the existing NAudio and local FFmpeg paths. The original procedural renderer adds no recording, dataset, model, distribution artifact, remote connection or new dependency. The local fixtures and screen evidence remain outside Git. The outstanding dependency and default branch cautions below still apply.
+
+## Native media tools
+
+The changes after bd0fef3 add no packages, model files or external services. Existing pack terms and notices apply. Reviewed the local captures using synthetic material. Keep the fixtures, models, training data, exports, usage reports, logs and screenshots out of Git. Manual caption import cannot select a local speaker ID. The training permission covers the selected recordings only. Reference and checkpoint files in this workflow have no new encryption.
+
+The NuGet check passed. Indexed base Python pins still flagged Pillow 13.0.0. The separate CUDA and DirectML pin checks returned no known findings. The [maintainer fix](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) was unavailable on the checked index. These scans do not verify binary provenance. Check the separate default branch alert with repository security access. No production release.
+
+## Phase 4C.2 branch check
+
+V9 reuses the existing local packs, Windows DPAPI, FFmpeg, NAudio and SQLite. No additional dependency, license, weight or package is shipped. See [pack terms](VOICE_MODEL_COMPARISON.md), [notices](../THIRD_PARTY_NOTICES.md) and [storage boundaries](VOICE_PRIVACY.md). Only source and technical documentation belong on the branch. Local test profiles, logs, captures, PDF and synthetic speech remain excluded.
+
+The restored NuGet graphs reported no affected packages. The indexed Python base audit still flags Pillow 13.0.0 under CVE-2026-137940. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) identifies 13.1.0 as patched. The checked [package index](https://pypi.org/project/pillow/) offered up to 13.0.0. Keep the issue open. When a supported patched Windows wheel is available, update the pinned graph, check compatibility and hashes, rerun the advisory scan and test the engine and packaging before distribution. The index-based audit cannot attest to every binary. The default branch alert remains separately unconfirmed.
+
+## Phase 4C.1 branch check
+
+The V8 source changes add no dependency, license, model or installer. Existing EF Core, SQLite, NAudio and local FFmpeg notices still apply. No model rights are inferred from a local permission. Review [storage limits](DATASET_MANAGER.md) before using personal media.
+
+Restored NuGet graphs for desktop and tests reported no vulnerable packages. The base audit still flags Pillow 13.0.0. See [advisory and device checks](KNOWN_LIMITATIONS.md). GitHub previously reported a separate default-branch alert whose relationship is unconfirmed. The private disposable profile, synthetic WAVs, local screenshots, review PDF, SQLite data and generated builds are excluded from the branch. Reviewed the changed source, native captures, candidate paths, reachable history and staged changes with redacted secret scans. No distribution qualification is implied.
+
 Review date 2026-12-20. See [threat boundaries](../SECURITY.md), [third-party notices](../THIRD_PARTY_NOTICES.md) and [compatibility evidence](HARDWARE_COMPATIBILITY.md). This is a maintainer review, without external certification.
 
 ## Controls and test evidence
@@ -21,3 +65,15 @@ Publish original source under AGPL-3.0-only. Use a clean archive tied to a known
 Keep executable packages local until all redistribution terms, native runtime notices and corresponding sources for copyleft components are addressed. Verify clean installation on a separate system, repair, upgrade, rollback, user data retention and uninstall. Configure a trusted Windows certificate and validate timestamped signatures before enabling automated installation. The current release check displays metadata only.
 
 The Windows workflow tests source on push and pull request. Run it manually for package checks. Only evidence files are uploaded by that job. For future reviewed preview tags at main, use the source workflow to create a draft with provenance where supported. Check the tag, CI, evidence and release notes before publishing. No workflow is authorized to upload models or third-party runtime binaries.
+
+## Phase 4A follow-up
+
+The V5 dependency review supersedes the earlier Python advisory snapshot. See [the open Pillow finding](KNOWN_LIMITATIONS.md) and [validation scope](WINDOWS_VALIDATION.md). No dependency, license or distribution change is included.
+
+## Phase 4B follow-up
+
+The [V6 inventory](KNOWN_LIMITATIONS.md) retains the unresolved Pillow finding. No additional dependency, license or release change. The temporary pack download was hash checked in isolation. No recordings, weights, preview binaries or local evidence belong in the source branch.
+
+## Phase 4B refinement
+
+V7 rechecked the restored NuGet graph and base Python audit. The [Pillow finding](KNOWN_LIMITATIONS.md) remains open. Model notices are unchanged. Only locally installed catalog-matched packs supplied the private listening set. The source branch excludes models, WAVs, private profiles, local evidence and generated packages. See [the test record](WINDOWS_VALIDATION.md).

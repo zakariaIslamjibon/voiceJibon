@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><title>voiceJibon · River · Voice library · Design proposal</title>
+<desc>Unimplemented design proposal. Example content from isolated synthetic tests and original manuscript drafts. No product or availability claims.</desc>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="212" height="900" rx="0" fill="#162929" stroke="none" stroke-width="1"/>
+<g transform="translate(22 32) scale(0.99)">
+<path d="M0 -4.5L0 4.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.7 -10L4.7 10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.4 -16L9.4 16" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14.100000000000001 -7L14.100000000000001 7" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.8 -12L18.8 12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.5 -5L23.5 5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.200000000000003 -2.5L28.200000000000003 2.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="41" y="8" font-family="Segoe UI" font-size="23" font-weight="400" text-anchor="start" letter-spacing="0" fill="#ffffff">voice</text>
+<text x="95" y="8" font-family="Segoe UI" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Jibon</text>
+</g>
+<rect x="14" y="70" width="184" height="40" rx="6" fill="#233b3a" stroke="#36504f" stroke-width="1"/>
+<g transform="translate(25.5 81.5) scale(0.7083333333333334)">
+<path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM3 10H21" fill="none" stroke="#bed4cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="52" y="95" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#ffffff">Local workspace</text>
+<g transform="translate(172 83) scale(0.5833333333333334)">
+<path d="M5 9L12 16L19 9" fill="none" stroke="#b9ceca" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="24" y="320" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#90aaa5">CREATE</text>
+<text x="24" y="566" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#90aaa5">DEVELOPMENT</text>
+<g transform="translate(25 142) scale(0.75)">
+<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="156" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Home</text>
+<g transform="translate(25 182) scale(0.75)">
+<path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="196" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">All tools</text>
+<g transform="translate(25 222) scale(0.75)">
+<path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM3 10H21" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="236" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Projects</text>
+<g transform="translate(25 262) scale(0.75)">
+<path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2V8M16 5H22" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="276" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Quickstarts</text>
+<g transform="translate(25 348) scale(0.75)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="362" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Text to speech</text>
+<rect x="12" y="379" width="188" height="36" rx="6" fill="#294b47" stroke="none" stroke-width="1"/>
+<rect x="12" y="387" width="3" height="20" rx="2" fill="#79debf" stroke="none" stroke-width="1"/>
+<g transform="translate(25 388) scale(0.75)">
+<path d="M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM4 10A8 8 0 0 0 20 10M12 18V22M8 22H16" fill="none" stroke="#79debf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="402" font-family="Segoe UI" font-size="14.5" font-weight="600" text-anchor="start" letter-spacing="0" fill="#ffffff">Voice library</text>
+<g transform="translate(25 428) scale(0.75)">
+<path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="442" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Audiobooks</text>
+<g transform="translate(25 468) scale(0.75)">
+<path d="M5 3V9M5 13V21M12 3V14M12 18V21M19 3V6M19 10V21M2 9H8V13H2ZM9 14H15V18H9ZM16 6H22V10H16Z" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="482" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Studio</text>
+<g transform="translate(25 508) scale(0.75)">
+<path d="M2 4H22V20H2ZM5 11H12M15 11H19M5 15H9M12 15H19" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="522" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Captions</text>
+<g transform="translate(25 594) scale(0.75)">
+<path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="608" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Regional voices</text>
+<g transform="translate(25 634) scale(0.75)">
+<path d="M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22M7 4.5L17 9.5" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="648" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">AI models</text>
+<g transform="translate(25 758) scale(0.75)">
+<path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12ZM12 11V17M12 7V8" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="772" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Help</text>
+<g transform="translate(25 798) scale(0.75)">
+<path d="M10 2H14L15 5L17 6L20 5L22 9L20 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4 13V11L2 9L4 5L7 6L9 5ZM16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12Z" fill="none" stroke="#b5ccc8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="812" font-family="Segoe UI" font-size="14.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d8e5e2">Settings</text>
+<path d="M20 839L192 839" fill="none" stroke="#35504e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="868" r="4" fill="#79debf" stroke="none" stroke-width="1"/>
+<text x="48" y="873" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#dcebe9">Local engine</text>
+<text x="183" y="873" font-family="Segoe UI" font-size="12" font-weight="600" text-anchor="end" letter-spacing="0" fill="#a9c1be">CPU</text>
+<rect x="212" y="0" width="1228" height="56" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<path d="M212 56L1440 56" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(231 19) scale(0.75)">
+<path d="M2 4H22V20H2ZM9 4V20" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M264 17L264 39" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="282" y="33" font-family="Segoe UI" font-size="13.5" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Create</text>
+<g transform="translate(376 23) scale(0.5)">
+<path d="M9 5L16 12L9 19" fill="none" stroke="#677879" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="403" y="33" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">Voice library</text>
+<rect x="734" y="11" width="349" height="34" rx="6" fill="#f6f8f7" stroke="#dbe2e0" stroke-width="1"/>
+<g transform="translate(744 20) scale(0.6666666666666666)">
+<path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L22 22" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="768" y="33" font-family="Segoe UI" font-size="13" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Search or run a command</text>
+<rect x="1024" y="17" width="51" height="22" rx="4" fill="#f6f8f7" stroke="#dbe2e0" stroke-width="1"/>
+<text x="1049" y="32" font-family="Segoe UI" font-size="12" font-weight="500" text-anchor="middle" letter-spacing="0" fill="#536567">Ctrl K</text>
+<g transform="translate(1112 19) scale(0.75)">
+<path d="M8 6H21M8 12H21M8 18H21M3 6H4M3 12H4M3 18H4" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1138" y="33" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">Tasks</text>
+<g transform="translate(1201 19) scale(0.75)">
+<path d="M5 16L6 9A6 6 0 0 1 18 9L19 16L21 18H3ZM10 21Q12 23 14 21" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M1240 16L1240 40" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1325 28L1335 28" fill="none" stroke="#536567" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1370" y="23" width="10" height="10" rx="0.5" fill="none" stroke="#536567" stroke-width="1"/>
+<path d="M1415 23L1425 33" fill="none" stroke="#536567" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1415 33L1425 23" fill="none" stroke="#536567" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="112" font-family="Segoe UI" font-size="30" font-weight="600" text-anchor="start" letter-spacing="-0.5" fill="#192728">Voice library</text>
+<rect x="1080" y="81" width="161" height="36" rx="6" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<g transform="translate(1090 91) scale(0.6666666666666666)">
+<path d="M4 15V21H20V15M12 3V16M7 11L12 16L17 11" fill="none" stroke="#192728" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1169.5" y="104" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#192728">Import reference</text>
+<rect x="1254" y="81" width="154" height="36" rx="6" fill="#006e63" stroke="none" stroke-width="1"/>
+<g transform="translate(1264 91) scale(0.6666666666666666)">
+<path d="M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM4 10A8 8 0 0 0 20 10M12 18V22M8 22H16" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1340" y="104" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#ffffff">Record voice</text>
+<text x="244" y="167" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#006e63">All voices</text>
+<rect x="244" y="179" width="72" height="3" rx="1" fill="#006e63" stroke="none" stroke-width="1"/>
+<text x="338" y="167" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Favorites</text>
+<text x="433" y="167" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">My references</text>
+<text x="557" y="167" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Regional</text>
+<path d="M244 183L1408 183" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="244" y="209" width="373" height="34" rx="6" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<g transform="translate(254 218) scale(0.6666666666666666)">
+<path d="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L22 22" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="278" y="231" font-family="Segoe UI" font-size="13" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Search by name, language or model</text>
+<rect x="630" y="208" width="195" height="36" rx="5" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<text x="642" y="231" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#192728">All languages</text>
+<g transform="translate(801 219) scale(0.5833333333333334)">
+<path d="M5 9L12 16L19 9" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="838" y="208" width="174" height="36" rx="5" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<text x="850" y="231" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#192728">All models</text>
+<g transform="translate(988 219) scale(0.5833333333333334)">
+<path d="M5 9L12 16L19 9" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="244" y="286" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#536567">LOCAL NARRATORS</text>
+<rect x="244" y="304" width="768" height="83" rx="8" fill="#f0faf6" stroke="#006e63" stroke-width="1.5"/>
+<circle cx="283" cy="345" r="20.5" fill="#006e63" stroke="none" stroke-width="1"/>
+<g transform="translate(273.57 335.57) scale(0.7858333333333333)">
+<path d="M6 3L21 12L6 21Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="320" y="340" font-family="Segoe UI" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">LJ Speech</text>
+<text x="320" y="362" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">English (US)</text>
+<text x="524" y="351" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">Piper</text>
+<path d="M618 336.3v19.4M620 336.6v18.9M622 330.4v31.3M624 330.0v32.0M626 332.2v27.6M628 331.8v28.3M630 338.1v15.7M632 337.5v16.9M634 332.6v26.8M636 342.1v7.8M638 338.5v15.0M640 332.3v27.3M642 328.6v34.8M644 328.0v36.0M646 334.5v23.1M648 341.9v8.1M650 333.2v25.5M652 341.5v8.9M654 343.9v4.2M656 336.6v18.9M658 333.1v25.9M660 333.9v24.2M662 332.8v26.3M664 333.1v25.9M666 340.2v11.6M668 342.1v7.7M670 344.0v4.0M672 344.3v3.4M674 345.5v1.0M676 344.3v3.5M678 331.5v28.9M680 330.7v30.6M682 328.8v34.4M684 334.9v22.2M686 328.0v36.0M688 328.0v35.9M690 330.8v30.5M692 331.8v28.4M694 339.5v13.0M696 329.5v33.1M698 332.9v26.1M700 336.5v19.1M702 340.9v10.2M704 340.3v11.4M706 344.3v3.5M708 337.0v18.0M710 333.5v25.0M712 340.2v11.7M714 335.6v20.8M716 333.1v25.7M718 333.4v25.1M720 338.4v15.3M722 336.1v19.8M724 338.0v15.9M726 338.6v14.9M728 333.8v24.3M730 329.1v33.9M732 330.3v31.4M734 337.1v17.8M736 341.0v10.0M738 339.2v13.5M740 333.6v24.8M742 333.6v24.9M744 334.5v22.9M746 339.3v13.5M748 341.3v9.5M750 339.1v13.7M752 339.0v13.9M754 342.8v6.4M756 344.5v2.9M758 344.9v2.1M760 345.5v1.0M762 345.5v1.0" fill="none" stroke="#006e63" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="811" y="333" width="86" height="24" rx="5" fill="#e0f1ec" stroke="none" stroke-width="1"/>
+<text x="854" y="349" font-family="Segoe UI" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#006e63">Installed</text>
+<g transform="translate(949.5 337.5) scale(0.7083333333333334)">
+<path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z" fill="#006e63" stroke="#006e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(982 338) scale(0.6666666666666666)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#536567" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="244" y="401" width="768" height="83" rx="8" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<circle cx="283" cy="442" r="20.5" fill="#f0f4f3" stroke="none" stroke-width="1"/>
+<g transform="translate(273.57 432.57) scale(0.7858333333333333)">
+<path d="M4 15V21H20V15M12 3V16M7 11L12 16L17 11" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="320" y="437" font-family="Segoe UI" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">Tiny Swara F</text>
+<text x="320" y="459" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Bengali</text>
+<text x="524" y="448" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">Tiny Swara</text>
+<rect x="792" y="425" width="126" height="34" rx="6" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<text x="855" y="447" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#192728">Set up</text>
+<g transform="translate(949.5 434.5) scale(0.7083333333333334)">
+<path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(982 435) scale(0.6666666666666666)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#536567" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="244" y="498" width="768" height="83" rx="8" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<circle cx="283" cy="539" r="20.5" fill="#f0f4f3" stroke="none" stroke-width="1"/>
+<g transform="translate(273.57 529.57) scale(0.7858333333333333)">
+<path d="M4 15V21H20V15M12 3V16M7 11L12 16L17 11" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="320" y="534" font-family="Segoe UI" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">Tiny Swara M</text>
+<text x="320" y="556" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Bengali</text>
+<text x="524" y="545" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">Tiny Swara</text>
+<rect x="792" y="522" width="126" height="34" rx="6" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<text x="855" y="544" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#192728">Set up</text>
+<g transform="translate(949.5 531.5) scale(0.7083333333333334)">
+<path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(982 532) scale(0.6666666666666666)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#536567" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="244" y="595" width="768" height="83" rx="8" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<circle cx="283" cy="636" r="20.5" fill="#f0f4f3" stroke="none" stroke-width="1"/>
+<g transform="translate(273.57 626.57) scale(0.7858333333333333)">
+<path d="M4 15V21H20V15M12 3V16M7 11L12 16L17 11" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="320" y="631" font-family="Segoe UI" font-size="16" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">MMS Bengali</text>
+<text x="320" y="653" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Bengali</text>
+<text x="524" y="642" font-family="Segoe UI" font-size="14" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">Meta MMS</text>
+<rect x="612" y="625" width="138" height="24" rx="5" fill="#f9eada" stroke="none" stroke-width="1"/>
+<text x="681" y="641" font-family="Segoe UI" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#a44c2d">Noncommercial</text>
+<rect x="792" y="619" width="126" height="34" rx="6" fill="#ffffff" stroke="#cbd5d2" stroke-width="1"/>
+<text x="855" y="641" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#192728">Review terms</text>
+<g transform="translate(949.5 628.5) scale(0.7083333333333334)">
+<path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z" fill="none" stroke="#536567" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(982 629) scale(0.6666666666666666)">
+<path d="M4 12H4.2M12 12H12.2M20 12H20.2" fill="none" stroke="#536567" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="244" y="712" width="768" height="135" rx="8" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<g transform="translate(269 738) scale(0.9166666666666666)">
+<path d="M5 10H19V22H5ZM8 10V6A4 4 0 0 1 16 6V10M12 15V17" fill="none" stroke="#006e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="307" y="754" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">Your recordings</text>
+<text x="267" y="788" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">No references in this workspace. Import only recordings you have permission to use.</text>
+<text x="267" y="820" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#006e63">Review consent and storage</text>
+<g transform="translate(453 808) scale(0.5833333333333334)">
+<path d="M9 5L16 12L9 19" fill="none" stroke="#006e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="1033" y="209" width="375" height="638" rx="9" fill="#ffffff" stroke="#dbe2e0" stroke-width="1"/>
+<text x="1057" y="246" font-family="Segoe UI" font-size="11.5" font-weight="700" text-anchor="start" letter-spacing="1.25" fill="#536567">SELECTED NARRATOR</text>
+<g transform="translate(1367.5 231.5) scale(0.7083333333333334)">
+<path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z" fill="#006e63" stroke="#006e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1057" y="298" font-family="Segoe UI" font-size="26" font-weight="600" text-anchor="start" letter-spacing="0" fill="#192728">LJ Speech</text>
+<text x="1057" y="324" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">English (US)   /   Local voice</text>
+<rect x="1056" y="355" width="328" height="103" rx="6" fill="#eef6f3" stroke="none" stroke-width="1"/>
+<circle cx="1088" cy="393" r="18" fill="#006e63" stroke="none" stroke-width="1"/>
+<g transform="translate(1079.72 384.72) scale(0.6900000000000001)">
+<path d="M6 3L21 12L6 21Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M1128 381.7v22.7M1131 382.0v22.0M1134 375.2v35.5M1137 374.4v37.3M1140 380.7v24.6M1143 376.5v33.0M1146 379.6v26.7M1149 386.7v12.7M1152 378.9v28.2M1155 377.4v31.2M1158 384.9v16.2M1161 384.3v17.5M1164 377.0v31.9M1167 372.7v40.6M1170 372.0v42.0M1173 379.4v27.1M1176 382.1v21.7M1179 378.1v29.8M1182 378.2v29.6M1185 389.4v7.3M1188 391.0v3.9M1191 380.5v25.0M1194 377.9v30.2M1197 379.3v27.4M1200 377.7v30.7M1203 377.9v30.2M1206 386.2v13.5M1209 388.5v9.0M1212 390.7v4.7M1215 391.0v3.9M1218 392.5v1.0M1221 392.5v1.0M1224 385.7v14.5M1227 376.1v33.8M1230 375.0v36.0M1233 372.9v40.1M1236 380.5v24.9M1239 372.0v42.0M1242 372.0v41.9M1245 375.2v35.5M1248 376.4v33.1M1251 383.8v18.5M1254 373.7v38.6M1257 374.2v37.7M1260 380.1v25.8M1263 384.2v17.6M1266 389.0v8.0M1269 386.4v13.3M1272 388.3v9.4M1275 381.9v22.2M1278 378.4v29.2M1281 385.5v14.9M1284 380.8v24.3M1287 378.4v29.3M1290 378.0v30.0M1293 383.1v19.9M1296 381.4v23.1M1299 383.3v19.4M1302 383.7v18.6M1305 385.0v15.9M1308 376.1v33.8M1311 373.2v39.5M1314 377.2v31.6M1317 382.6v20.8M1320 387.2v11.7M1323 385.1v15.8M1326 379.0v28.1M1329 378.5v29.0M1332 379.6v26.7M1335 381.5v22.9M1338 388.6v8.7M1341 385.2v15.7M1344 384.9v16.2M1347 386.6v12.9M1350 390.4v5.1M1353 391.3v3.4M1356 392.5v1.0M1359 392.5v1.0M1362 392.5v1.0" fill="none" stroke="#006e63" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1071" y="439" font-family="Segoe UI" font-size="13" font-weight="500" text-anchor="start" letter-spacing="0" fill="#536567">River at dawn   ·   4.46 s</text>
+<text x="1057" y="504" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Model</text>
+<text x="1383" y="504" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="end" letter-spacing="0" fill="#192728">Piper</text>
+<path d="M1057 521L1383 521" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1057" y="551" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Processing</text>
+<text x="1383" y="551" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="end" letter-spacing="0" fill="#192728">CPU</text>
+<path d="M1057 568L1383 568" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1057" y="598" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Speaking speed</text>
+<text x="1383" y="598" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="end" letter-spacing="0" fill="#192728">Supported</text>
+<path d="M1057 615L1383 615" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1057" y="645" font-family="Segoe UI" font-size="14" font-weight="400" text-anchor="start" letter-spacing="0" fill="#536567">Source</text>
+<text x="1383" y="645" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="end" letter-spacing="0" fill="#192728">Model pack</text>
+<path d="M1057 662L1383 662" fill="none" stroke="#dbe2e0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1057" y="724" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="start" letter-spacing="0" fill="#006e63">View model terms</text>
+<g transform="translate(1185.5 712.5) scale(0.5416666666666666)">
+<path d="M9 5L16 12L9 19" fill="none" stroke="#006e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="1057" y="779" width="326" height="43" rx="6" fill="#006e63" stroke="none" stroke-width="1"/>
+<g transform="translate(1067 792.5) scale(0.6666666666666666)">
+<path d="M2 10V14M6 6V18M10 3V21M14 8V16M18 5V19M22 10V14" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="1229" y="805.5" font-family="Segoe UI" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0" fill="#ffffff">Use for speech</text>
+</svg>

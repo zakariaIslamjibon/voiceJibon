@@ -13,7 +13,8 @@ public class Item
     public string Script { get; set; } = "";
     public string Voice { get; set; } = "";
     public DateTime Created { get; set; } = DateTime.UtcNow;
-    public string FileName => Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
+    internal string? PrivatePath {get;init;}
+    public string FileName => PrivatePath??Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
 }
 public record Preference(string Key, string Value);
 [DbContext(typeof(Library)), Migration("20261220000100_Library")]
@@ -26,7 +27,7 @@ public class Initial : Migration
     """);
     protected override void Down(MigrationBuilder b) => b.Sql("DROP TABLE Items; DROP TABLE Preferences;");
 }
-public class Library : DbContext
+public class Library(string? databasePath=null) : DbContext
 {
     public DbSet<Item> Items => Set<Item>();
     public DbSet<Preference> Preferences => Set<Preference>();
@@ -36,13 +37,17 @@ public class Library : DbContext
         b.Entity<Item>().HasIndex(i => new { i.Kind, i.Created });
     }
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
-        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = Path.Combine(App.Root, "library.db") }.ToString());
+        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = databasePath ?? Path.Combine(App.Root, "library.db") }.ToString());
     public string Get(string key, string fallback = "") => Preferences.Find(key)?.Value ?? fallback;
-    public void Put(string key, string value)
+    public void Put(string key, string value) => PutTogether((key, value));
+    public void PutTogether(params (string Key, string Value)[] changes)
     {
-        var p = Preferences.Find(key);
-        if (p == null) Preferences.Add(new(key, value));
-        else Entry(p).Property(x => x.Value).CurrentValue = value;
+        foreach (var (key, value) in changes)
+        {
+            var p = Preferences.Find(key);
+            if (p == null) Preferences.Add(new(key, value));
+            else Entry(p).Property(x => x.Value).CurrentValue = value;
+        }
         SaveChanges();
     }
 }

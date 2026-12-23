@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "voiceJibon",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "paths": {
     "/v1/health": {
@@ -291,7 +291,10 @@
               "auto",
               "tone",
               "asr",
-              "asr_bn"
+              "asr_bn",
+              "swara",
+              "swara_m",
+              "swara_mix"
             ],
             "title": "Voice",
             "default": "en"
@@ -386,6 +389,27 @@
               }
             ],
             "title": "Source"
+          },
+          "conditioning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditioning"
+          },
+          "samples": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Samples"
           },
           "consent": {
             "type": "boolean",
