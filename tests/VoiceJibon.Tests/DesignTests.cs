@@ -20,7 +20,8 @@ public class DesignTests
     }
 
     [Theory]
-    [InlineData(" SRT ", "Tools")]
+    [InlineData(" SRT ", "Speech to text")]
+    [InlineData("cue editor", "Subtitle editor")]
     [InlineData("district", "Regional voices")]
     [InlineData("TTS", "Create speech")]
     [InlineData("checkpoints", "My voices")]

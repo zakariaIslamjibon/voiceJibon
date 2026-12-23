@@ -123,7 +123,7 @@ public sealed partial class MainWindow : Window
             health = await api.Check();
             vm.Status = "Engine running";
             ToolTipService.SetToolTip(Dot, vm.Status);
-            if (page is "First-run setup" or "Voice library" or "Home" or "AI models" or "Settings" or "My voices" or "Tools" or "Caption review" or "Integrations") Go(page);
+            if (page is "First-run setup" or "Voice library" or "Home" or "AI models" or "Settings" or "My voices" or SpeechText or SubtitlePage or DubPage or ChangePage or "Integrations") Go(page);
         }
         catch (Exception ex) { health = null; vm.Status = "Engine offline"; ToolTipService.SetToolTip(Dot, vm.Status); if (page is "First-run setup" or "Voice library" or "Home" or "AI models") Go(page); Report(ex); }
         refreshNarrator?.Invoke();
@@ -174,6 +174,10 @@ public sealed partial class MainWindow : Window
     void Go(string name)
     {
         if (!ready) return;
+        name=name switch {"Tools"=>SpeechText,"Caption review"=>SubtitlePage,_=>name};
+        try {flushCaption?.Invoke();}
+        catch(Exception ex){Report(ex);return;}
+        flushCaption=null;
         if(privateSelection!=null) ClearPlayer();
         cloneGeneration?.Cancel();
         if(page==ClonePage) {clone.ResetPreview();readCloneRights=null;newSource=null;cloneConsent=null;captureClone=null;clone=new();}

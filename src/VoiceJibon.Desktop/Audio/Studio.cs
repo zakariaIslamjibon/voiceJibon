@@ -17,6 +17,7 @@ public sealed partial class MainWindow
         {
             cloneGeneration?.Cancel();
             if(page is DatasetPage or ClonePage) LeaveDatasets();
+            try { flushCaption?.Invoke(); } catch(Exception ex) {Report(ex);}
             if (ready) SaveDraft();
             save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
         };
@@ -178,14 +179,7 @@ public sealed partial class MainWindow
               keep = true;
         }
         finally { if (!keep) File.Delete(item.FileName); }
-        await Preview(item); Go(reference ? "My voices" : page=="Asset library" ? page : "Studio");
-    }
-    void Tools()
-    {
-        Transcription();
-        Add(Card(Col(Label("Record or extract audio", 19, true), Label("Import a sound file or extract the first available audio stream from video.", 14, false, true), Row(RecordButton(false), Btn("Import file", () => Safe(() => Import(false)), "\uE8E5")))),
-        Card(Col(Label("Clean up and convert", 19, true), Label("Trim silence, reduce noise, normalize or fade in Studio. Export from the player to WAV, MP3, FLAC or OGG.", 14, false, true), Btn("Open Studio", () => Go("Studio"), "\uE8D6"))),
-        Card(Col(Label("Speech to speech", 19, true), Label("Choose a source clip and a reference in Studio to transfer the vocal tone.", 14, false, true), Btn("Manage voices", () => Go("My voices"), "\uE77B"))));
+        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SpeechText or SubtitlePage or DubPage or ChangePage ? page : "Studio");
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();

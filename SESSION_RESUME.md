@@ -1,6 +1,12 @@
 # Windows pilot recovery
 
-## Current checkpoint · V9 owner review
+## Active implementation after V9 approval
+
+Use codex/signature-native-pilot. The full product directive supersedes earlier review pauses. At bd0fef3 the inventory had 489 unique workflows and 45 primary plus 45 supporting views, with 17 primary and 32 supporting rows marked native. Do not count menu links as working destinations. Keep local audio, installations and evidence out of Git. No new design review cycle.
+
+Media checks use isolated builds under .local/mediaA and .local/mediaB. Read review/checks.txt in preview-data/voiceJibon. The bilingual caption editor preserves separate original and English tracks. The generated Bengali source returned unrelated English from Whisper Tiny. Keep the quality limitation explicit. Next, preserve independent timelines and book and podcast projects, run the native end-to-end tests and update the functional ledger.
+
+## Archive · V9 owner review
 
 Use codex/signature-native-pilot. V8 approved at 262521c. Worker and store 44c7c01. Native work and tests c13d34c. Compare HEAD with the same remote branch and retain unrelated edits. Read [progress](docs/PHASE_4C_2_PROGRESS.md), [measurements](docs/WINDOWS_VALIDATION.md), [limits](docs/KNOWN_LIMITATIONS.md) and [next decision](docs/NEXT_STEPS.md). Wait for feedback before proceeding. This entry supersedes older directions.
 

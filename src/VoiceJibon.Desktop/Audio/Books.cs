@@ -78,7 +78,7 @@ public sealed partial class MainWindow
                 Btn("Remove", () => Safe(async () => { if (await Confirm("Remove chapter?", chapters[k].Title+"\n\nThis removes the chapter text from this book. Saved recordings remain in your library.", "Remove",destructive:true)) { chapters.RemoveAt(k); Save(); Go(page); } }))))));
         }
     }
-    async Task Dub(Cue[] cues, string?[] voices, string language)
+    async Task Dub(Cue[] cues, string?[] voices, string language,long totalFrames)
     {
         var tracks = new List<Segment>();
         var temps = new List<string>();
@@ -92,14 +92,13 @@ public sealed partial class MainWindow
                 using var wav = new WaveFileReader(clip.FileName);
                 var duration = cue.End - cue.Start;
                 if (duration <= 0) throw new IOException("Check subtitle timings.");
-                var path = clip.FileName;
-                if (wav.TotalTime.TotalSeconds > duration)
-                {
-                    var ratio = wav.TotalTime.TotalSeconds / duration;
-                    path = Path.Combine(App.Root, "audio", Guid.NewGuid().ToString("N") + ".wav");
-                    temps.Add(path);
-                    await ProcessAudio(clip.FileName, path, "atempo=" + Media.Sec(ratio));
-                }
+                var path = Path.Combine(App.Root,"audio",Guid.NewGuid().ToString("N")+".wav");
+                temps.Add(path);
+                var limit=k==cues.Length-1?totalFrames:(long)Math.Round(cue.End*22050);
+                var count=limit-(long)Math.Round(cue.Start*22050);
+                var ratio=Math.Max(1,wav.TotalTime.TotalSeconds/duration);
+                if(ratio>100 || count<1) throw new IOException("Increase the cue length before rendering.");
+                await ProcessAudio(clip.FileName,path,$"atempo={Media.Sec(ratio)},apad=whole_len={count},atrim=end_sample={count}");
                 tracks.Add(new(path, cue.Start));
             }
             await Combine(tracks.ToArray(), "Dub · " + DateTime.Now.ToString("HH:mm"), "dub");

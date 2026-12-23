@@ -118,8 +118,6 @@ public sealed partial class MainWindow
             case "Studio": Studio(); break;
             case "Audiobooks": Book(); break;
             case "Timeline": Timeline(); break;
-            case "Tools": Tools(); break;
-            case "Caption review": Transcription(); break;
             case "Regional voices": Regional(); break;
             case "Flows": FlowEditor(); break;
             case "Integrations": Integrations(); break;

@@ -32,6 +32,7 @@ public sealed partial class MainWindow
     TextBlock? timer;
     void ClearPlayer()
     {
+        stopCue=null;
         session.Select(null); analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
         output = null; reader = null; scrub = null; play = null; updateWave = null;
@@ -43,6 +44,11 @@ public sealed partial class MainWindow
     void Sync()
     {
         if (reader == null || scrub == null) return;
+        if(stopCue is double limit && reader.CurrentTime.TotalSeconds>=limit)
+        {
+            stopCue=null;
+            output?.Pause();
+        }
         seeking = true;
         scrub.Value = reader.CurrentTime.TotalSeconds;
         timer!.Text = SignatureSession.PlaybackTime(scrub.Value) + " / " + SignatureSession.PlaybackTime(reader.TotalTime.TotalSeconds);
@@ -196,6 +202,7 @@ public sealed partial class MainWindow
     }
     void ToggleAudio()
     {
+        stopCue=null;
         if (reader == null || play == null) return;
         if(current?.PrivatePath!=null && privateSelection==null) return;
         CheckPrivate();StopPrivate();

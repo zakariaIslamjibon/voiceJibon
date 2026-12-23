@@ -131,7 +131,7 @@ public sealed partial class MainWindow
         Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
         Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
-        Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Speech to text","Tools"),("Subtitle editor","Caption review"));
+        Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
         Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
         Nav.Children.Add(Rule());
         Link("Library", "Projects", "\uE8B7",false,("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"));
@@ -168,6 +168,8 @@ public sealed partial class MainWindow
     {
         switch (name)
         {
+            case SpeechText: case SubtitlePage: case DubPage: CaptionDesk();break;
+            case ChangePage: VoiceChangeDesk();break;
             case "Home": SignatureHome(); break;
             case "Projects": LibraryDesk(false); break;
             case "Asset library": LibraryDesk(true); break;

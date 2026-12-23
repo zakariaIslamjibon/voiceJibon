@@ -140,6 +140,11 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="1")
+            {
+                await VerifyMediaDesk(folder,Mark,Visit,Capture);
+                return;
+            }
             if(Environment.GetEnvironmentVariable("VJ_CLONE_REVIEW") is "start" or "restart")
             {
                 await ReviewClone(folder,resumeVoice,Mark,Visit,Capture);

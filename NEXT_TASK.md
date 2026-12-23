@@ -1,6 +1,6 @@
 # Resume here
 
-V8 approved. Stop at [V9 owner review](docs/NEXT_STEPS.md). Read [recovery](SESSION_RESUME.md), [Windows evidence](docs/WINDOWS_VALIDATION.md) and [the V9 guide](docs/INSTANT_VOICE_CLONING.md). Preserve all local reviews and test profiles. Wait for feedback. After explicit approval, the recommended task is a consented Bengali listening and device check. No new runner, unrelated workspace, professional training, regional collection, release or main merge. The guidance below applies after authorization.
+V9 approved at bd0fef3. The owner authorized continued full product implementation on codex/signature-native-pilot. This supersedes earlier routine stops and design review gates. Continue tested work, update the ledger and synchronize verified source after review. Preserve consent, model terms and local data. No main merge, license or visibility change, public release or repeated design PDF. Read [recovery](SESSION_RESUME.md) and [current evidence](docs/WINDOWS_VALIDATION.md).
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

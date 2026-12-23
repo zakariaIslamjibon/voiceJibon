@@ -62,6 +62,8 @@ public sealed class ProjectStore(Library db)
         var names=(projects??All()).Where(p=>p.Uses(id)).Select(p=>p.Name).ToList();
         if(db.Get("timeline-1").Contains(id,StringComparison.Ordinal)) names.Add("Timeline");
         if(db.Get("book").Contains(id,StringComparison.Ordinal)) names.Add("Audiobooks");
+        if(db.Items.Find(id)?.Kind=="reference" && db.Preferences.AsNoTracking().Any(p=>
+            (p.Key.StartsWith("captions-") || p.Key.StartsWith("english-captions-")) && p.Value.Contains(id))) names.Add("Dubbing");
         if(DraftOptions.Load(db.Get("signature-draft")).Profile==id) names.Add("Current script");
         return names.ToArray();
     }

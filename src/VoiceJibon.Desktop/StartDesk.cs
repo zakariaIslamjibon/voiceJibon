@@ -16,26 +16,26 @@ public sealed partial class MainWindow
         new("Regional voices","Voice discovery","\uE774","Explore Bangladesh by district. No validated regional packs."),
         new("Voice changer","Voice transformation","\uE8D6","Open a source in Studio and select an authorized reference.","OpenVoice"),
         new("Speech to text","Transcription","\uE8D2","Transcribe a recording with a local recognition pack.","ASR Tools"),
-        new("Translation and dubbing","Translation and dubbing","\uE8C1","Translate captions to English or narrate timed lines.","Whisper Tools"),
+        new("AI dubbing","Translation and dubbing","\uE8C1","Translate captions to English or narrate timed lines.","Whisper Tools"),
         new("Background tasks","AI models","\uE9F5","Check local tasks and cancel supported operations."),
         new("First-run setup","AI models","\uE713","Check recommended packs and offline use."),
-        ..Workspaces.Pages.Where(t=>t.Name is not ("All tools" or "Home" or "Create speech" or "My voices" or "Regional voices" or "Tools"))
+        ..Workspaces.Pages.Where(t=>t.Name is not ("All tools" or "Home" or "Create speech" or "My voices" or "Regional voices" or SpeechText or DubPage or ChangePage))
             .Select(t=>t with {Group=t.Name switch {
-                "Studio" or "Timeline"=>"Audio editing","Caption review"=>"Transcription",
+                "Studio" or "Timeline"=>"Audio editing",SubtitlePage=>"Transcription",
                 "Integrations" or "Settings"=>"Developer tools","AI models"=>"AI models",
                 "Flows" or "Producer" or "Conversation"=>"Automation","Dataset manager" or ClonePage=>"Voice creation","Voice design"=>"Voice creation",
                 "Speech detection"=>"Research and experiments",_=>"Content creation"}})
     ];
     static string ToolRoute(string title)=>title switch
     {
-        "Voice changer"=>"Studio","Speech to text" or "Translation and dubbing"=>"Tools",_=>title
+        "Translation and dubbing"=>DubPage,"Tools"=>SpeechText,"Caption review"=>SubtitlePage,_=>title
     };
     string ToolStatus(string title)=>title switch
     {
         "Flows"=>"Plan only","Regional voices"=>"Map only",
         "Voice changer" when !Has("tone")=>"Needs OpenVoice",
         "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Needs a speech pack",
-        "Translation and dubbing" when !Has("asr")=>"Whisper for translation",
+        DubPage when !Has("asr")=>"Whisper for translation",
         "Create speech" when !Has("en")&&!Has("swara")&&!Has("bn")=>"Pack required",
         _ when Workspaces.Plans.Any(t=>t.Name==title)=>"Brief only",
         _=>"Available"

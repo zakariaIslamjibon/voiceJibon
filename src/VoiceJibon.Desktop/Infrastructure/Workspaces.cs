@@ -36,12 +36,14 @@ public static class Workspaces
         new("Studio", "Production", "\uE8D6", "Trim, clean up or convert a recording.", "voice changer denoise pitch effects"),
         new("Timeline", "Production", "\uE9D9", "Arrange clips and render a mix.", "tracks mix"),
         new("Audiobooks", "Production", "\uE736", "Import a manuscript and narrate chapters.", "books epub docx"),
-        new("Tools", "Production", "\uE90F", "Transcribe, edit subtitles or dub audio.", "speech to text captions srt vtt dubbing microphone"),
+        new("Speech to text", "Production", "\uE90F", "Transcribe, edit subtitles or dub audio.", "speech to text captions srt vtt dubbing microphone"),
         new("AI models", "System", "\uE950", "Check packs, terms and offline setup.", "install hardware"),
         new("Settings", "System", "\uE713", "Manage appearance, hardware and privacy.", "about theme dictionary"),
         new("All tools", "Workspace", "\uE80A", "Browse workspaces and planning tools.", "directory", false),
         new("Flows", "Planning", "\uE8AB", "Arrange typed steps without execution.", "workflow nodes", false),
-        new("Caption review", "Production", "\uE8D2", "Inspect, search and correct timed speech.", "subtitles cue editor transcript", false),
+        new("AI dubbing", "Production", "\uE8C1", "Translate or render timed speech.", "dubbing captions language",false),
+        new("Voice changer", "Production", "\uE8D6", "Apply an authorized reference to a clip.", "tone conversion",false),
+        new("Subtitle editor", "Production", "\uE8D2", "Inspect, search and correct timed speech.", "subtitles cue editor transcript", false),
         new("Integrations", "System", "\uE943", "Review local developer access and limits.", "API SDK MCP automation", false),
         .. Plans.Select(x => new ToolPage(x.Name, "Planning", "\uE70F", x.Hint, x.Field + " " + x.Detail, false))
     ];
