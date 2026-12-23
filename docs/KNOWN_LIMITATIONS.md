@@ -1,4 +1,11 @@
-# V8 open checks
+# V9 open checks
+
+- [Conditioned Bengali speech](REFERENCE_CONDITIONING.md) ran with synthetic references. No personal speaker, identity, accent, noise classifier, cross-speaker consistency, intelligibility rating, prosody panel or naturalness benchmark. Human review of numbers, English switches, long pauses and likeness is still needed. No regional claim.
+- [New profile payloads](VOICE_PRIVACY.md) use current-user DPAPI. Existing source recordings, transcripts, drafts and temporary staging can be readable. Account transfer, external backups, independent imports, prior exports and recovery after account loss are outside linked withdrawal. Private takes must be exported while selected with the required rights.
+- Hardware capture, physical drop, personal reference import, broad codec and data scale coverage, full picker flow for private export, real hardware failure, prolonged memory pressure, Bengali IME, Narrator, contrast themes, text scaling and additional display densities remain open. A cooperative cancellation may wait for an inference call.
+- The [Pillow advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) still affects the 13.0.0 pin. The 13.1.0 fix was unavailable on the checked index. No suppression or untested override. See [audit](Audit.md).
+
+## Archive · V8 open checks
 
 - [Dataset manager](DATASET_MANAGER.md) stores local claims and a text reference. No document or identity verification, encryption at rest, forensic erasure, global cross-import revocation or link to existing model jobs is provided.
 - WAV tones cover the measured local paths. Live microphone capture, physical file drop, other codecs, network or redirected paths, disk exhaustion and scale testing are unqualified. Revisions can increase database size. Recovery needs matching original samples. The library checks availability and length. Deeper verification occurs on quality inspection, playback or authorization.

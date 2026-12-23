@@ -1,6 +1,6 @@
 # voiceJibon user guide
 
-See [Dataset manager and voice rights](DATASET_MANAGER.md) for the V8 feature branch. The preview implements local private collections. No new installer or release was published.
+See [Dataset manager and voice rights](DATASET_MANAGER.md) and [Instant Voice Cloning](INSTANT_VOICE_CLONING.md) for the V9 Windows feature branch. Review [local protection](VOICE_PRIVACY.md) before recording. No new installer or release was published.
 
 ## Install and launch
 Use Windows 11 x64. Run the per-user MSI or extract the entire portable ZIP into a short local path and open voiceJibon.exe. Do not run from inside the archive. This preview is unsigned. Verify the file hash and origin before launching. The release is intended for evaluation. The desktop package includes .NET, Windows App SDK, CPython and FFmpeg. No system Python or account is needed. Allow roughly 1 GB for the unpacked app plus space for models and projects.

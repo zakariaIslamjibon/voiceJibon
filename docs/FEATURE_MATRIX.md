@@ -1,24 +1,24 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. V8 adds ID 13 to 01–06, 11–12, 33–38 and 44, for 16 native destinations and 29 pending. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. V9 covers IDs 01–07, 11–13, 33–38 and 44, for 17 native destinations and 28 pending. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
-Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V7. Planned means further Signature validation is pending. Blocked records an environment or scope limit. No workflow acceptance changed.
+Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V7. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [V9 validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
 
 | ID | Signature view | Native scope | Evidence | Boundary |
 |---|---|---|---|---|
 | 01 | Home | Native UI implemented | Tested | Draft, no packs and bounded Home |
 | 02 | All tools | Native UI implemented | Tested | Voice discovery filter and map-only regional entry |
 | 03 | Quickstarts | Native UI implemented | Tested | Ten single-action rows and separate briefs. Keyboard focus observed |
-| 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, real cancellation |
-| 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details and local catalog |
-| 06 | My voices | Native UI implemented | Tested | Empty library and controls. Live references untested |
-| 07 | Instant voice cloning | Designed | Planned | Existing reference workflow only |
+| 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, conditioned reuse, selected private export and cancellation |
+| 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details, local catalog and conditioned profile selection |
+| 06 | My voices | Native UI implemented | Connected to backend | [Protected preview after restart](VOICE_PRIVACY.md), profile controls and withdrawal |
+| 07 | Instant voice cloning | Native UI implemented | Connected to backend | [Two synthetic Bengali references](INSTANT_VOICE_CLONING.md). Real speaker evaluation open |
 | 08 | Professional voice cloning | Designed | Planned | Limited decoder adaptation only |
 | 09 | Voice design | Designed | Planned | Existing brief |
 | 10 | Voice remixing | Designed | Planned | No new model |
 | 11 | Regional voices | Native UI implemented | Tested | Offline map and list. No regional pack |
 | 12 | Voice Lab | Native UI implemented | Tested | Capture UI only. No audio recorded |
-| 13 | Dataset management | Native UI implemented | Connected to backend | [V8 private SQLite revisions, rights and WAV import](DATASET_MANAGER.md). Hardware capture and model integration remain open |
+| 13 | Dataset management | Native UI implemented | Connected to backend | [Private revisions and consent](DATASET_MANAGER.md), seek and local generation. Hardware capture open |
 | 14 | Voice training dashboard | Designed | Planned | Existing adaptation, no training run |
 | 15 | Voice changer | Designed | Planned | Existing local conversion |
 | 16 | Voice isolator | Designed | Planned | Existing audio tools only |
@@ -46,7 +46,7 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 38 | Background tasks | Native UI implemented | Tested | Live operation, cancellation and failure |
 | 39 | Developer API | Designed | Planned | Existing loopback interface |
 | 40 | Integrations | Designed | Planned | Existing integration summary |
-| 41 | Workspace management | Native UI implemented | Planned | Local workspace menu only |
+| 41 | Workspace management | Designed | Planned | Local workspace menu exists. The full workspace remains pending and is excluded from the native destination count. |
 | 42 | Usage analytics | Designed | Planned | No analytics added |
 | 43 | Settings | Designed | Planned | Existing preferences |
 | 44 | First-run setup | Native UI implemented | Tested | Fresh profiles with and without packs |

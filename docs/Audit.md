@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Phase 4C.2 branch check
+
+V9 reuses the existing local packs, Windows DPAPI, FFmpeg, NAudio and SQLite. No additional dependency, license, weight or package is shipped. See [pack terms](VOICE_MODEL_COMPARISON.md), [notices](../THIRD_PARTY_NOTICES.md) and [storage boundaries](VOICE_PRIVACY.md). Only source and technical documentation belong on the branch. Local test profiles, logs, captures, PDF and synthetic speech remain excluded.
+
+The restored NuGet graphs reported no affected packages. The indexed Python base audit still flags Pillow 13.0.0 under CVE-2026-137940. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) identifies 13.1.0 as patched. The checked [package index](https://pypi.org/project/pillow/) offered up to 13.0.0. Keep the issue open. When a supported patched Windows wheel is available, update the pinned graph, check compatibility and hashes, rerun the advisory scan and test the engine and packaging before distribution. The index-based audit cannot attest to every binary. The default branch alert remains separately unconfirmed.
+
 ## Phase 4C.1 branch check
 
 The V8 source changes add no dependency, license, model or installer. Existing EF Core, SQLite, NAudio and local FFmpeg notices still apply. No model rights are inferred from a local permission. Review [storage limits](DATASET_MANAGER.md) before using personal media.

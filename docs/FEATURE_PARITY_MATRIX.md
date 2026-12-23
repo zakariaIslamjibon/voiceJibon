@@ -2,7 +2,7 @@
 
 2026-12-23
 
-489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 185 partial and 275 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 189 partial and 271 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -49,28 +49,28 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 selected FLAC decoded to matching PCM. Native picker exercised with WAV only. | C |
 | VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V5 selected OGG decoded to 68414 frames. Automated render only. No listening assessment. | C |
 | VJ-08.41 | Speech | [Additional appropriate formats](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-09.01 | Voices | [Instant Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | X |
+| VJ-09.01 | Voices | [Instant Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | OpenVoice V2 converted Tiny Swara, Piper and mixed speech with two synthetic references. Human speaker match and pronunciation review remain open. | X |
 | VJ-09.02 | Voices | [Professional Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | D |
 | VJ-09.03 | Voices | [Genuine voice model training](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md. | D |
 | VJ-09.04 | Voices | [Model fine-tuning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | D |
 | VJ-09.05 | Voices | [Text-to-voice design](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | Y |
-| VJ-09.06 | Voices | [Voice profile creation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
+| VJ-09.06 | Voices | [Voice profile creation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Protected reference profile and preview reloaded after a cold restart. No training or identity validation. | B |
 | VJ-09.07 | Voices | [Voice mixing where supported](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.08 | Voices | [Voice comparison](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.09 | Voices | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.10 | Voices | [Voice quality evaluation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
+| VJ-09.08 | Voices | [Voice comparison](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Original and generated audio both advanced on the muted native device. No blind comparison or speaker-similarity rating. | B |
+| VJ-09.09 | Voices | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment. | B |
+| VJ-09.10 | Voices | [Voice quality evaluation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary. | B |
 | VJ-09.11 | Voices | [Voice similarity evaluation](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.12 | Voices | [Voice library](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
+| VJ-09.12 | Voices | [Voice library](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Native library and My voices expose linked profiles. No cloud service or shared library. | B |
 | VJ-09.13 | Voices | [Voice categories](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
 | VJ-09.14 | Voices | [Voice search](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.15 | Voices | [Voice favorites](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.16 | Voices | [Voice tagging](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
+| VJ-09.15 | Voices | [Voice favorites](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Local favorite persistence and ordering on conditioned profiles only. No synchronization. | B |
+| VJ-09.16 | Voices | [Voice tagging](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Free-text tags included in protected profiles. No managed taxonomy or tag filters. | B |
 | VJ-09.17 | Voices | [Voice import](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
 | VJ-09.18 | Voices | [Voice export](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
 | VJ-09.19 | Voices | [Voice backup](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
 | VJ-09.20 | Voices | [Consent-based voice sharing](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.21 | Voices | [Voice profile editing](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.22 | Voices | [Voice metadata management](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
+| VJ-09.21 | Voices | [Voice profile editing](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Version-checked name, description and favorite changes. A changed source requires a fresh preview. | B |
+| VJ-09.22 | Voices | [Voice metadata management](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | DPAPI profile metadata includes tags, variety, model and source revision. No external profile interchange. | B |
 | VJ-10.01 | Training | [Guided microphone recording](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Private staging uses the existing capture device. Live microphone and interruption during capture remain untested. | D |
 | VJ-10.02 | Training | [Audio file import](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Two private WAV copies imported together. Windows picker added another fixture on restart. Other formats and physical drop remain unqualified. | D |
 | VJ-10.03 | Training | [Recording scripts](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |

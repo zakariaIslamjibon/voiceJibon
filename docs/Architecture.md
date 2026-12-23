@@ -1,8 +1,8 @@
 # Architecture
 
-The [V8 dataset path](DATASET_MANAGER.md) stays in the desktop process and local FFmpeg. DatasetDesk and DatasetAudio use the observable DatasetSession, the existing WinUI shell, native pickers and shared XAML resources. DatasetStore uses short-lived SQLite connections to the same library.db. The additive EF migration creates DatasetRevisions, DatasetLinks and DatasetMedia. A transaction checks the current revision before publishing a snapshot or linking private PCM. AudioStage keeps an exclusive lease outside the public media directory. No cloud or model service receives this data.
+The [private dataset path](DATASET_MANAGER.md) uses DatasetDesk, DatasetAudio, the observable DatasetSession and local FFmpeg. The additive EF migration creates DatasetRevisions, DatasetLinks and DatasetMedia in library.db. A transaction pins the current revision before publishing a snapshot or linking PCM. AudioStage leases temporary storage outside public media.
 
-IVoiceSource is a future contract. Authorize pins a saved revision and explicit purpose mask. Accept validates permission, integrity and revision before and after a transactional database callback. Copies share grants. Deletion rechecks dependencies and retains shared clips. These rules cover the private store. Existing legacy references and trained models remain separate.
+IVoiceSource pins a saved revision and purpose mask. Accept checks authorization and integrity around a database callback. Linked copies share grants. In V9, CloneDesk and CloneSession use [reference conditioning](REFERENCE_CONDITIONING.md) to stage approved WAVs for the existing Python worker. A separate additive VoiceProfiles migration links the source revision and stores [protected payloads](VOICE_PRIVACY.md). No cloud processing. Training and legacy paths remain separate.
 
 WinUI 3 → session view model → desktop services → SQLite, media tools and loopback HTTP → bounded Python job queue → model adapters.
 

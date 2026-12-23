@@ -61,7 +61,7 @@ partial = {
         39,
         40,
     ],
-    9: [1, 3, 4, 6, 9, 10, 12, 14, 17, 18, 21],
+    9: [1, 3, 4, 6, 8, 9, 10, 12, 14, 15, 16, 17, 18, 21, 22],
     10: [
         1,
         2,
@@ -154,6 +154,18 @@ licenses = {
     "Whisper": "MIT",
     "Zipformer": "CC BY-SA 4.0, review base and dataset terms",
 }
+conditioning_paths = {
+    "09.01": "OpenVoice V2 converted Tiny Swara, Piper and mixed speech with two synthetic references. Human speaker match and pronunciation review remain open.",
+    "09.06": "Protected reference profile and preview reloaded after a cold restart. No training or identity validation.",
+    "09.08": "Original and generated audio both advanced on the muted native device. No blind comparison or speaker-similarity rating.",
+    "09.09": "A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment.",
+    "09.10": "Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary.",
+    "09.12": "Native library and My voices expose linked profiles. No cloud service or shared library.",
+    "09.15": "Local favorite persistence and ordering on conditioned profiles only. No synchronization.",
+    "09.16": "Free-text tags included in protected profiles. No managed taxonomy or tag filters.",
+    "09.21": "Version-checked name, description and favorite changes. A changed source requires a fresh preview.",
+    "09.22": "DPAPI profile metadata includes tags, variety, model and source revision. No external profile interchange.",
+}
 dataset_paths = {
     "10.01": "Private staging uses the existing capture device. Live microphone and interruption during capture remain untested.",
     "10.02": "Two private WAV copies imported together. Windows picker added another fixture on restart. Other formats and physical drop remain unqualified.",
@@ -200,6 +212,7 @@ for i, f in enumerate(families, 8):
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
             **dataset_paths,
+            **conditioning_paths,
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "10.33": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding.",
             "10.36": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
@@ -258,6 +271,20 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in conditioning_paths:
+            rows[-1].update(
+                workflow="Instant Voice Cloning and My voices → " + name,
+                input="Authorized samples, selected script and scoped voice permission",
+                output="Local reference profile, preview or private take",
+                models="OpenVoice V2 ONNX, Tiny Swara, Piper",
+                weightLicense=[
+                    "See VOICE_MODEL_COMPARISON.md for distinct model, export and data terms"
+                ],
+                options="See INSTANT_VOICE_CLONING.md for the supported controls",
+                strategy="Preserve revision-bound authorization and evaluate with consenting speakers",
+                evidence="V9 Windows review, DatasetTests.cs and scripts/check_conditioning.py. See WINDOWS_VALIDATION.md.",
+                testCoverage="Functional subset only. Human evaluation pending.",
+            )
         if ident in dataset_paths:
             rows[-1].update(
                 workflow="Dataset manager → " + name,
@@ -268,7 +295,9 @@ for i, f in enumerate(families, 8):
                 options="See DATASET_MANAGER.md for private recordings and checks",
                 strategy="Maintain the isolated local path and close the listed gaps",
                 evidence="V8 Windows review and DatasetTests.cs. See WINDOWS_VALIDATION.md for scope.",
-                testCoverage="Staging only, hardware pending" if ident == "10.01" else "Scoped local checks, full acceptance pending",
+                testCoverage="Staging only, hardware pending"
+                if ident == "10.01"
+                else "Scoped local checks, full acceptance pending",
             )
 for n, line in enumerate(
     (docs / "discovery.tsv").read_text(encoding="utf8").splitlines(), 1
@@ -398,7 +427,8 @@ snapshot = docs / "FEATURE_PARITY_MATRIX.json"
 def functional(entry):
     """Compare functional evidence independently of the design review."""
     return {
-        k: v for k, v in entry.items()
+        k: v
+        for k, v in entry.items()
         if k not in ("verificationDate", "acceptance", "designRef")
     }
 

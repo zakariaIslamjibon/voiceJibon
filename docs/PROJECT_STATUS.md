@@ -1,5 +1,9 @@
 # Native pilot status
 
+V8 approved. [Phase 4C.2](PHASE_4C_2_PROGRESS.md) is at [V9 owner review](NEXT_STEPS.md). The native desktop and local worker generated a Bengali preview from two synthetic references, restored a protected voice and exported a new take. [Validation](WINDOWS_VALIDATION.md) covers execution only. Real-speaker likeness and human preference remain open. The [matrix](FEATURE_MATRIX.md) retains 45 workspaces, 17 native and 28 pending, plus 45 supporting views. No additional workflow reached full verification.
+
+## V8 archive
+
 V7 approved. [V8 Dataset manager and Voice rights](DATASET_MANAGER.md) is at owner review on the feature branch. The [matrix](FEATURE_MATRIX.md) now records 16 native destinations and 29 remaining. [Validation](WINDOWS_VALIDATION.md) adds evidence for nine partial workflows. No additional whole workflow is classified as verified. Wait for a decision before Phase 4C.2.
 
 ## V7 archive

@@ -1,4 +1,12 @@
-# V8 owner review
+# V9 owner review
+
+Open output/pdf/voiceJibon-native-ui-review-v9.pdf. Pages 3–6 cover dataset improvements. Pages 7–17 show the five steps and blocked states. Pages 18–23 cover reuse, withdrawal and compact views. Pages 24–29 contain measurements, limits and the review decision.
+
+Listen locally to reference0.wav, source.wav and sample1.wav under output/audio/native-v9. The reference uses different words. Compare the two readings of the same script, then check the mixed number example in sample4.wav and longer pacing in sample7.wav. The selected post-restart WAV is a new render of script 3. See [the evidence](WINDOWS_VALIDATION.md).
+
+Stop here for owner feedback. Recommended next work, only after approval, is a small consented Bengali listening and device validation pass. Agree on recording retention, speaker permission and a blind comparison protocol first. Keep review of the Pillow fix open. No professional training, regional collection, new workspace, merge or release is authorized by this plan.
+
+## Archive · V8 owner review
 
 Open output/pdf/voiceJibon-native-ui-review-v8.pdf. Review creation and permissions on pages 2–5, recording checks and history on 6–10, recovery and responsive behavior on 11–15, then architecture, tests and gaps on 16–18. See [validation](WINDOWS_VALIDATION.md) and the [user guide](DATASET_MANAGER.md).
 

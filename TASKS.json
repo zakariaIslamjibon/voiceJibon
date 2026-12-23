@@ -2,6 +2,14 @@
   "version": 1,
   "priorities": [
     {
+      "id": "instant-conditioned-voice",
+      "workflow": "VJ-09.01",
+      "goal": "Deliver the Phase 4C.2 reference workflow and stop for V9 owner review. No model training.",
+      "after": ["dataset-local-rights"],
+      "state": "done",
+      "evidence": "44c7c01, c13d34c and docs/WINDOWS_VALIDATION.md. Synthetic speech only. Human evaluation is pending."
+    },
+    {
       "id": "dataset-local-rights",
       "workflow": "VJ-10.07",
       "goal": "Deliver the Phase 4C.1 local Dataset manager and Voice rights pilot. Stop before model integration.",

@@ -1,4 +1,53 @@
-# Windows validation · Signature V8
+# Windows validation · Signature V9
+
+Windows x64 · 23 December 2026 · 44c7c01 and c13d34c on codex/signature-native-pilot, after V8 approval at 262521c. [User guide](INSTANT_VOICE_CLONING.md) · [model comparison](VOICE_MODEL_COMPARISON.md) · [open checks](KNOWN_LIMITATIONS.md)
+
+## Build and isolated regression
+
+- dotnet build VoiceJibon.sln -c Release --no-restore succeeded with zero warnings and errors. dotnet test tests/VoiceJibon.Tests -c Release --no-restore passed 94, skipped one live release feed and failed zero. DatasetTests includes the additive profile migration, private staging, stale and revoked permissions, protected restart, edits, deletion and exact scopes. Existing tests cover malformed or unsupported input, duplicate PCM and rollback.
+- With VJ_MODELS and VJ_ROUNDTRIP unset, python -B -m pytest ai-engine -q --ignore=ai-engine/test_speaker.py -k "not train and not real and not swara_worker" passed 26 with six skipped, two deselected and one Starlette test-client deprecation. The failure and fallback cases use isolated substitutes. No physical provider outage was induced. python -B -m unittest scripts.test_development passed seven. Ruff passed. See [dependency review](Audit.md).
+- The working ledger retained all 489 requirements. Ten voice entries gained scoped evidence. Four became partial. Totals are 7 verified, 189 partial, 271 unstarted and 22 under research. The inventory retains 45 workspaces and 45 supporting views. ID 07 brings native destinations to 17.
+
+## Real desktop and local inference
+
+| Exercise | Evidence |
+|---|---|
+| Profile isolation | Fresh instrumented WinUI 3 build, empty SQLite store and installed verified packs. Two original Tiny Swara M speech renders used different words from the first test script. No personal recordings or training. |
+| Creation | Native controls started with no ownership or purposes selected. Imported two Bengali-named WAVs into a new private collection and confirmed it. A second saved collection with redistribution permission exercised the dataset entry, two selected references and subsequent exports. |
+| Transport and rights | Seek to 1.2 seconds, playback and pause advanced the sample clock. Duplicate and missing confirmation were rejected. Inspected the expired state. Another fresh profile without packs showed recovery. |
+| Preview | The first Bengali script produced a conditioned preview in 3,699 ms. Original and output clocks advanced on muted playback. Saved the protected card and preview. No ordinary media asset appeared. |
+| Cold restart | Restored the card ID and Bengali name, played and paused the protected preview, opened Voice library and used that profile in Text to speech. The third script produced a new private selection in 3,879 ms. |
+| Export | The harness supplied a destination to the native export method. WAV 238,450 bytes and FLAC 125,074 bytes matched selected PCM after decoding. MP3 22,109 bytes and Ogg 32,005 bytes decoded with signal. All four measured 5.404 s. The system save picker was outside this run. |
+| Interruption | Cancelled one active private job. During another active job withdrew through a linked copy. Both left no accepted preview. Saved playback was denied. Ordinary assets and abandoned staging were empty after the run. |
+| Layout | 52 measured root views from 624 × 481 to 1920 × 1032 at 100% scale showed no horizontal overflow. One additional missing-pack capture brings the review to 53 PNGs. Compact light and dark, maximized samples, Ctrl+K and keyboard focus were exercised. Root measurements cannot exclude every child clipping issue. |
+| Readability | Secondary text contrast calculated against the light and dark surfaces was 5.53:1 and 10.90:1. Lowest sampled status ratios were 5.24:1 and 9.70:1. Symbols and labels accompany color. Contrast themes, Narrator, high DPI, larger text and live Bengali IME composition remain open. |
+| Timing | Process to healthy review entry 6,356 ms initially and 4,214 ms on restart. Native idle samples 215.0 and 215.1 MiB. These are individual observations. |
+
+## Independent model run
+
+AMD Ryzen 5 2600, 12 logical processors, 23.9 GiB RAM. NVIDIA GeForce GTX 1650, 4,096 MiB VRAM, driver 621.47. The worker used two generated Bengali references. Timings exclude reference creation. RSS was sampled roughly every 200 ms plus monitoring overhead. CPU time sums process user and system time across threads. The first case also generated a separate unconditioned comparison outside its render timer.
+
+| Case | Characters | CPU render s | Audio s |
+|---|---:|---:|---:|
+| Morning by the river | 56 | 2.828 | 5.178 |
+| Introduction | 40 | 2.218 | 3.692 |
+| Friday meeting | 69 | 3.047 | 5.404 |
+| Temperature, Bengali digits and English | 35 | 3.203 | 3.501 |
+| Eight divisions | 66 | 3.782 | 7.227 |
+| English | 52 | 3.235 | 3.611 |
+| Four repetitions of three passages | 775 | 28.235 | 71.240 |
+
+CPU run 47.23 s wall, 141.48 core seconds, 548.7 MiB sampled peak RSS and 112.0 MiB final. DirectML converter with CPU reference encoder and speech synthesis ran only the first script. Render 6.969 s for 5.167 s of audio, no fallback. Run 8.00 s wall, 9.58 core seconds, 430.7 MiB peak and 357.1 MiB final. System-wide GPU memory first and peak 742 and 978 MiB. Other applications contribute. The two runs generated their own reference clips and differed in duration. Keep CPU as the default. Cleared model caches do not imply all native allocator memory is immediately returned.
+
+All seven CPU results contained signal at 22,050 Hz. No decoded sample exceeded 99.5% of full scale. The benchmark's rms field is standard deviation, equivalent to AC RMS. The first converted waveform differed from the plain source. Bengali Zipformer read back scripts 1, 2, 3 and 5 with zero normalized word edits across 36 words in each of the source and converted sets. The mixed number example, English and long passage were excluded from this readback. No human judgment of pauses, word stress, rhythm, accent, speaker match or naturalness was made.
+
+## Reproduction and local evidence
+
+1. Use a local environment with verified tone, swara and en packs. Point VJ_MODELS to that model folder. Run python -B -X utf8 scripts/check_conditioning.py NEW_PRIVATE_FOLDER with VJ_ACCELERATION unset. For a separate DirectML run use VJ_ACCELERATION=gpu and another fresh folder on an equipped machine. Check the reported device. For readback, install the approved asr_bn pack, unset VJ_ACCELERATION and pass the existing CPU folder followed by --readback. Keep all outputs private.
+2. Publish a fresh Release build with VoiceJibonUITest=true and VoiceJibonDesignReview=true into a disposable directory. Use only a blank preview-data/voiceJibon profile. Copy the seven verified source and converter files into its models directory. Place the two generated references beside the executable in fixtures as সকাল.wav and নদী.wav respectively. Set VJ_PILOT_REVIEW=1 and VJ_CLONE_REVIEW=start only for that process. Wait for Finished V9 initial in review/checks.txt. Close and relaunch the same isolated build with VJ_CLONE_REVIEW=restart. That run withdraws the fixture grant. Never point the harness at personal data. Repeat start on a new profile without packs for the missing-model state.
+3. Local originals under output/screenshots/native-v9, output/reports/native-v9 and output/audio/native-v9 remain excluded from Git. The 29-page owner PDF and its local SHA-256 record were checked. Every page was rendered and visually reviewed. Poppler logged missing display fonts for unrelated font families. English text and the captured Bengali content remained legible.
+
+## Archive · Windows validation · Signature V8
 
 Windows x64, 23 December 2026. Phase 4C.1 at 32efc46 includes private storage from 1be4928. [Scope](DATASET_MANAGER.md) and [open checks](KNOWN_LIMITATIONS.md) apply. The owner review is local at output/pdf/voiceJibon-native-ui-review-v8.pdf.
 

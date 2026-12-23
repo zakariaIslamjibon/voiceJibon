@@ -1,5 +1,9 @@
 # Milestone log
 
+## Phase 4C.2 · V9 owner review
+
+V8 approved at 262521c. 44c7c01 added protected reference profiles and the private local worker. c13d34c integrated the guided native flow, V8 refinements, voice selection and post-restart export. Release clean, desktop 94 passed and one skipped, engine 26 passed with six skipped and two deselected, development seven passed. Seven CPU cases and one DirectML case used synthetic speech. See [Windows evidence](docs/WINDOWS_VALIDATION.md), [recovery](SESSION_RESUME.md) and [owner review](docs/NEXT_STEPS.md). No human likeness assessment. Stop before any new phase.
+
 ## Phase 4C.1 · V8 owner review
 
 The owner approved V7. The authorized native expansion was ID 13 only. 1be4928 added private SQLite revisions, audio and permission tests. 32efc46 connected the five-step workspace, search, recording management, rights history, recovery and the two editor changes. The [Windows record](docs/WINDOWS_VALIDATION.md) distinguishes isolated tests from native interactions. Release built clean. Desktop 90 passed and one skipped. Engine 24 passed, six skipped and two deselected. Development seven passed. No model run.

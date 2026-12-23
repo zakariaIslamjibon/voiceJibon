@@ -1,6 +1,12 @@
 # Windows pilot recovery
 
-## Current checkpoint · V8 owner review
+## Current checkpoint · V9 owner review
+
+Use codex/signature-native-pilot. V8 approved at 262521c. Worker and store 44c7c01. Native work and tests c13d34c. Compare HEAD with the same remote branch and retain unrelated edits. Read [progress](docs/PHASE_4C_2_PROGRESS.md), [measurements](docs/WINDOWS_VALIDATION.md), [limits](docs/KNOWN_LIMITATIONS.md) and [next decision](docs/NEXT_STEPS.md). Wait for feedback before proceeding. This entry supersedes older directions.
+
+The owner PDF is output/pdf/voiceJibon-native-ui-review-v9.pdf, 29 pages, SHA-256 fa9b7484e328d222955553ab1cc5e9311e6cc8a1cefdee988b27fd32da054aef. Keep output/{audio,reports,screenshots}/native-v9, .local/concepts/reportV9.py, .local/v9cpu1, .local/v9gpu1, .local/v9r3 and .local/v9rempty local. The restart harness intentionally withdrew its source. Do not reuse that profile for a new run. Preserve the previous profiles and all model files. If the owner approves a listening pass, agree on the speaker, exact consent, retention and local handling before importing any personal content.
+
+## Archive · V8 owner review
 
 Use codex/signature-native-pilot. The owner approved V7 at fa610a5. Private storage and tests are in 1be4928, native UI and final tests in 32efc46. Compare the current HEAD with the same branch on origin. Preserve unrelated changes. Never force-push. This entry supersedes the in-progress notes below.
 

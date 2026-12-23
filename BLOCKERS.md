@@ -2,7 +2,8 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
-| Further UI rollout | V8 adds private datasets and rights, bringing the native count to 16. Four other voice destinations and 25 further designs remain. | Owner approval for Phase 4C.2. |
+| Further UI rollout | V9 adds ID 07. 17 native workspaces, 28 pending. | Owner review of V9 and explicit next scope. |
+| Personal speech and likeness | Two synthetic speech references exercised real local conversion. No authorized personal speaker or listening panel used. | Agree on permission, retention and a Bengali listening protocol before testing a person. |
 | Windows validation | High contrast, Narrator, live IME, larger text, 125 to 200 percent scaling and QHD or 4K hardware remain open. | Suitable interactive test sessions. |
 | Distribution review | Base audit flagged Pillow 13.0.0 under CVE-2026-137940. GitHub also reported [a moderate alert on the default branch](https://github.com/zakariaIslamjibon/voiceJibon/security/dependabot/1). The push notice did not identify the package. | Compare the alert to the branch audit with authorized repository access before distribution. |
 | Dataset qualification | Device capture, physical drop, larger collections, non-WAV media and installed-pack Mixed switching remain open. The future permission boundary has isolated tests only. | Authorized equipment and fixtures, plus owner approval for new work. |
