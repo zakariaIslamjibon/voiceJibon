@@ -17,6 +17,19 @@ public sealed class CaptionTests : IDisposable
         new(3601.001,3603.456,"আগামীকাল ৩০°")];
 
     [Fact]
+    public void VideoCaptionsKeepPlainWordsAndRejectOverlapsAndExcessDuration()
+    {
+        var cue=new Caption(.15,.55,"নদীর পাশে\nBeside the river","Speaker","private");
+        var plain=new VideoSubtitles(false,[cue]).PlainText(22050);
+        Assert.Contains(cue.Text,plain);
+        Assert.DoesNotContain("private",plain);
+        Assert.DoesNotContain("Speaker",plain);
+        Assert.Throws<IOException>(()=>new VideoSubtitles(true,[cue,cue]).PlainText(22050));
+        Assert.Throws<IOException>(()=>new VideoSubtitles(false,[cue]).PlainText(2205));
+        Assert.Throws<IOException>(()=>new VideoSubtitles(false,[cue with{Text="<tag>"}]).PlainText(22050));
+    }
+
+    [Fact]
     public void EnglishOnlyMixReopensOnTheTransferredTrack()
     {
         using var db=new Library(FileAt("mix.db"));db.Database.Migrate();

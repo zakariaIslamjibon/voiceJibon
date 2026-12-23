@@ -52,6 +52,21 @@ public sealed partial class MainWindow
             await ExportVideo(picture,dubbedTake,take,output,true);
             Check(File.Exists(output),"Selected MKV soundtrack");
             await ExportVideo(picture,dubbedTake,take,Path.Combine(folder,"preview.mp4"),true);
+            var originalText=new CaptionTrack(db,dubbedTake.Id);
+            var translation=new CaptionTrack(db,dubbedTake.Id,true);
+            originalText.Save([new(.125,2.35,"আমার নাম জাকির।"),new(2.4,5.1,"বাংলাদেশে থাকি।")]);
+            translation.Save([new(.125,2.35,"My name is Zakir."),new(2.4,5.1,"I live in Bangladesh.")]);
+            visit(VideoPage);await Task.Delay(420);
+            var fold=FindControls<Expander>(Body).First(x=>x.Header as string=="Include subtitles");
+            fold.IsExpanded=true;await Task.Delay(470);
+            foreach(var box in FindControls<CheckBox>(Body).Where(b=>b.Content as string is "Original" or "English translation"))
+                if(box.IsEnabled)box.IsChecked=true;
+            Check(FindControls<CheckBox>(Body).Count(b=>b.IsChecked==true)==2,"Both subtitle choices available");
+            await Shot("VideoSubtitles");
+            VideoSubtitles[] both=[new(false,originalText.Rows),new(true,translation.Rows)];
+            foreach(var ext in new[]{".mkv",".mp4"})
+                await ExportVideo(picture,dubbedTake,take,Path.Combine(folder,"bilingual"+ext),true,both);
+            mark("Two bilingual exports written");
             var old=new FileInfo(output).Length;
             blocked=false;
             try {await ExportVideo(picture,dubbedTake,take,output,true);}

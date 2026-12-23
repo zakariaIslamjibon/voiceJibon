@@ -5425,8 +5425,8 @@
       "status": "Partially supported",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
       "evidence": "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
-      "limitations": "Separate original and English tracks survive edits. No additional language versions.",
-      "blockers": "Separate original and English tracks survive edits. No additional language versions. • verify multiple language versions",
+      "limitations": "Original and English subtitle streams survived extraction from both local video containers. No additional translated audio versions.",
+      "blockers": "Original and English subtitle streams survived extraction from both local video containers. No additional translated audio versions. • verify multiple language versions",
       "designRef": "N",
       "acceptance": "Multiple language versions • Check segment boundaries against the original and review each language. Test the named case with media and corrected captions, inspect timed speech independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -5487,8 +5487,8 @@
       "status": "Partially supported",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
       "evidence": "MediaDeskChecks.cs, ProductionTests.cs and decoded frame and audio comparison in WINDOWS_VALIDATION.md",
-      "limitations": "Selected Bengali dub exported as MP4 and MKV. All 130 synthetic frames unchanged. One tested source codec. No lip sync.",
-      "blockers": "Selected Bengali dub exported as MP4 and MKV. All 130 synthetic frames unchanged. One tested source codec. No lip sync. • verify video export",
+      "limitations": "Selected Bengali dub and optional original and English text exported as MP4 and MKV. 130 synthetic frames unchanged. One tested source codec. No lip sync.",
+      "blockers": "Selected Bengali dub and optional original and English text exported as MP4 and MKV. 130 synthetic frames unchanged. One tested source codec. No lip sync. • verify video export",
       "designRef": "N",
       "acceptance": "Video export • Check segment boundaries against the original and review each language. Test the named case with Authorized video and local soundtrack, inspect Video with selected audio independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -7873,8 +7873,8 @@
       "status": "Partially supported",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
       "evidence": "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
-      "limitations": "Optional original and English tracks follow sample-aligned trim, split and offset. Speaker labels retained and local reference grants excluded. No visual subtitle lane.",
-      "blockers": "Optional original and English tracks follow sample-aligned trim, split and offset. Speaker labels retained and local reference grants excluded. No visual subtitle lane. • verify caption tracks",
+      "limitations": "Optional original and English tracks follow sample-aligned trim, split and offset. Voice IDs excluded. Two selectable text streams checked in both video formats. No visual subtitle lane.",
+      "blockers": "Optional original and English tracks follow sample-aligned trim, split and offset. Voice IDs excluded. Two selectable text streams checked in both video formats. No visual subtitle lane. • verify caption tracks",
       "designRef": "P",
       "acceptance": "Caption tracks • Mute one track and compare the recovered mix against its original. Test the named case with local clips, inspect rendered project independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -8909,8 +8909,8 @@
       "status": "Partially supported",
       "testCoverage": "Local subset. See WINDOWS_VALIDATION.md",
       "evidence": "MediaDeskChecks.cs, ProductionTests.cs and decoded frame and audio comparison in WINDOWS_VALIDATION.md",
-      "limitations": "Video Studio exported AAC in MP4 and PCM in Matroska using existing FFmpeg. Other inputs and hardware players unqualified.",
-      "blockers": "Video Studio exported AAC in MP4 and PCM in Matroska using existing FFmpeg. Other inputs and hardware players unqualified. • verify video export",
+      "limitations": "Video Studio exported MP4 with AAC and mov_text and MKV with PCM and SubRip. Checked decoded words and times. Other inputs and hardware players unqualified.",
+      "blockers": "Video Studio exported MP4 with AAC and mov_text and MKV with PCM and SubRip. Checked decoded words and times. Other inputs and hardware players unqualified. • verify video export",
       "designRef": "P",
       "acceptance": "Video export • Mute one track and compare the recovered mix against its original. Test the named case with Authorized video and local soundtrack, inspect Video with selected audio independently and check invalid input, cancellation and recovery where applicable."
     },

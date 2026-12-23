@@ -29,6 +29,8 @@ Edits save locally after a short delay and on navigation. Undo and redo apply wi
 
 Choose a local MP4, MOV, MKV or WebM that starts at zero and has complete frame timings. **Extract audio** saves the source soundtrack to the ordinary library. You can then transcribe, correct cues and render in AI dubbing. Return to Video Studio, select the replacement recording, check permission and choose an output folder. A new filename is derived from the source name. Existing files are protected. Use a different folder for additional versions.
 
+Under **Include subtitles**, choose an ordinary recording with saved text. This can be the original source of a dub. Select Original, English translation or both. Both options start off. Resolve overlaps on each track, remove markup and keep cue times within the picture. The first language is left unspecified. The separate English track is tagged as English. Video Studio writes plain selectable text without speaker labels or voice links. The player determines initial visibility. Temporary subtitle files contain plain text during processing.
+
 The first non-cover video stream is copied. Additional streams and chapters are discarded. Audio starts at zero. The app measures presentation timestamps, trims longer audio and pads shorter clips to the picture duration. MP4 uses lossy AAC. MKV uses 16-bit PCM. Choose a compatible container. Jobs have a 30-minute timeout. No automatic lip sync, multitrack picture editing or embedded video player is included.
 
 ## Training

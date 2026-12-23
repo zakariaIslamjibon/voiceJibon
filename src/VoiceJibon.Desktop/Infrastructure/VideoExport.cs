@@ -2,6 +2,24 @@ using System.Diagnostics;
 
 namespace VoiceJibon;
 
+internal sealed record VideoSubtitles(bool English,Caption[] Cues)
+{
+    internal string PlainText(int samples)
+    {
+        CaptionFiles.Check(Cues);
+        long last=0;
+        foreach(var c in Cues)
+        {
+            if(CaptionFiles.Millis(c.Start)<last || CaptionFiles.Millis(c.End)>CaptionFiles.Millis(samples/22050d))
+                throw new IOException("Remove overlapping captions and keep each cue inside the picture.");
+            if(c.Text.IndexOfAny(['<','>','{','}','\\'])>=0)
+                throw new IOException("Use plain captions without markup, braces or backslashes for video.");
+            last=CaptionFiles.Millis(c.End);
+        }
+        return CaptionFiles.Encode(Cues,".srt");
+    }
+}
+
 internal static class VideoExport
 {
     // Read packet timestamps for the selected video stream only. Container duration
@@ -60,7 +78,7 @@ internal static class VideoExport
         finally {if(!p.HasExited)p.Kill(true);}
     }
 
-    internal static async Task ReplaceAudio(string source,string wav,string destination,CancellationToken ct,Action check)
+    internal static async Task ReplaceAudio(string source,string wav,string destination,CancellationToken ct,Action check,params VideoSubtitles[] subtitles)
     {
         ct.ThrowIfCancellationRequested();
         string video=Path.GetFullPath(source),audio=Path.GetFullPath(wav),target=Path.GetFullPath(destination);
@@ -77,14 +95,33 @@ internal static class VideoExport
         check();
         var start=new ProcessStartInfo(Media.FFmpeg()){UseShellExecute=false,CreateNoWindow=true};
         void Args(params string[] args){foreach(var s in args)start.ArgumentList.Add(s);}
-        Args("-nostdin","-n","-hide_banner","-loglevel","error","-xerror","-protocol_whitelist","file",
-            "-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm","-i",video,
-            "-protocol_whitelist","file","-format_whitelist","wav","-i",audio,
-            "-map","0:V:0","-map","1:a:0","-map_metadata","-1","-map_chapters","-1",
-            "-c:v","copy","-af",$"apad=whole_len={samples},atrim=end_sample={samples}","-c:a",type==".mp4"?"aac":"pcm_s16le",
-            "-metadata","comment=Soundtrack created with voiceJibon",temp);
+        if(subtitles.Select(x=>x.English).Distinct().Count()!=subtitles.Length)throw new IOException("Choose each subtitle track once.");
+        var staging=new List<string>();
         try
         {
+            Args("-nostdin","-n","-hide_banner","-loglevel","error","-xerror","-protocol_whitelist","file",
+                "-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm","-i",video,
+                "-protocol_whitelist","file","-format_whitelist","wav","-i",audio);
+            foreach(var track in subtitles)
+            {
+                var text=track.PlainText(samples);
+                var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".srt");
+                staging.Add(file);
+                await File.WriteAllTextAsync(file,text,ct);
+                Args("-protocol_whitelist","file","-f","srt","-i",file);
+            }
+            Args("-map","0:V:0","-map","1:a:0","-map_metadata","-1","-map_chapters","-1");
+            for(int i=0;i<subtitles.Length;i++)
+            {
+                var english=subtitles[i].English;
+                Args("-map",$"{i+2}:s:0",$"-c:s:{i}",type==".mp4"?"mov_text":"copy",
+                    $"-metadata:s:s:{i}",english?"language=eng":"language=und",
+                    $"-metadata:s:s:{i}",english?"title=English":"title=Original",
+                    $"-disposition:s:{i}","0");
+            }
+            Args("-c:v","copy","-af",$"apad=whole_len={samples},atrim=end_sample={samples}","-c:a",type==".mp4"?"aac":"pcm_s16le",
+                "-metadata","comment=Soundtrack created with voiceJibon",temp);
+            ct.ThrowIfCancellationRequested();
             using var p=Process.Start(start)??throw new IOException("Video tools could not start.");
             using var cancel=ct.Register(()=>{try{if(!p.HasExited)p.Kill(true);}catch(InvalidOperationException){}});
             await p.WaitForExitAsync();
@@ -95,6 +132,10 @@ internal static class VideoExport
             ct.ThrowIfCancellationRequested();
             File.Move(temp,target);
         }
-        finally {File.Delete(temp);}
+        finally
+        {
+            foreach(var file in staging)File.Delete(file);
+            File.Delete(temp);
+        }
     }
 }

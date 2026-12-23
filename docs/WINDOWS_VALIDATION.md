@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Selectable video captions · 23 December 2026
+
+Release passed with zero warnings and errors. Desktop 132 passed, one live release feed test skipped. The isolated text test rejected overlap, markup and captions beyond the picture. The VJ_MEDIA_CHECK video harness now also saves two original Bengali and two manually supplied English cues. The Windows view exposed both choices. The harness supplied the chosen tracks directly to the export service. Reviewed the native control state. The operating system folder picker and final button sequence were outside the automated run.
+
+Re-extracted each stream to SubRip for comparison. The text and both timestamp pairs, 0.125–2.350 and 2.400–5.100 s, matched exactly in both outputs. The MP4 used mov_text and the MKV used SubRip. Both retained all 130 original frames and decoded to 114,660 audio samples. No automatic translation assessment. Private evidence and synthetic outputs are in output/media-validation/video-02. See [guide](MEDIA_WORKFLOWS.md).
+
 ## Video Studio soundtrack replacement · 23 December 2026
 
 The Release solution build succeeded with zero warnings or errors. Desktop 131 passed, one live feed skipped. Isolated checks covered reordered packet timestamps, missing timing, invalid start, paths, pre-cancellation and selection mismatch. The native Windows scenario checked required permission, extraction, two containers, a changed player selection and existing file protection. The synthetic test supplied paths and grants directly. Reviewed four captures across light and dark layouts.

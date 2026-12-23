@@ -160,6 +160,14 @@
       "workflow": "VJ-19.07",
       "goal": "Add explicit opt-in subtitle streams to video export using edited local cues, preserve original and English tracks separately and compare decoded multilingual text and timing.",
       "after": ["video-local-soundtrack"],
+      "state": "done",
+      "evidence": "VideoSubtitles, CaptionTests.cs and video-02. Both languages re-extracted with exact timings."
+    },
+    {
+      "id": "executable-audio-flow",
+      "workflow": "VJ-22.10",
+      "goal": "Preserve existing flow notes and add validation and real ordered execution for local audio inputs, effects and a new saved output. Check errors, cancellation and replay.",
+      "after": ["typed-audio-tracks"],
       "state": "ready"
     }
   ]

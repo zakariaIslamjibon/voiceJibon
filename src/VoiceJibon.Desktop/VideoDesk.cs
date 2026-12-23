@@ -37,9 +37,36 @@ public sealed partial class MainWindow
         if(selected!=null && session.ExportContext is { } take)
             Add(Pair(Label($"{selected.Title}   ·   {Time(take.Seconds)}",15,true),Btn("Play or pause",()=>Safe(()=>PlayItem(selected)))));
         else Add(Label("Create a dub or choose a saved clip from the library.",14,false,true));
-        var grant=new CheckBox{Content=Label("I have permission to combine and export this video and audio.",14)};
+        var persisted=db.Preferences.Where(p=>p.Key.StartsWith("captions-") || p.Key.StartsWith("english-captions-"))
+            .Select(p=>p.Key).ToHashSet();
+        var candidates=clips.Where(c=>persisted.Contains(CaptionTrack.Key(c.Id,false)) || persisted.Contains(CaptionTrack.Key(c.Id,true))).ToArray();
+        var index=Array.FindIndex(candidates,c=>c.Id==selected?.Id);
+        var origin=Choice("Caption source",candidates.Select(c=>$"{c.Title}   ·   {Modified(c.Created)}").ToArray(),index);
+        origin.PlaceholderText="Select a recording with captions";
+        var original=new CheckBox{Content="Original"};
+        var english=new CheckBox{Content="English translation"};
+        void Options()
+        {
+            original.IsChecked=english.IsChecked=false;
+            var source=origin.SelectedIndex<0?null:candidates[origin.SelectedIndex];
+            original.IsEnabled=source!=null && new CaptionTrack(db,source.Id).Rows.Length>0;
+            english.IsEnabled=source!=null && new CaptionTrack(db,source.Id,true).Rows.Length>0;
+        }
+        origin.SelectionChanged+=(_,_)=>Options();Options();
+        if(candidates.Length>0)
+            Add(FoldSet("Include subtitles",Col(origin,Row(original,english),
+                Label("Choose saved tracks to include as selectable text. Timings start at zero with the video. Temporary subtitle files are removed after export.",14,false,true))));
+        else Add(Label("Save captions in Subtitle editor to include selectable tracks.",14,false,true));
+        var grant=new CheckBox{Content=Label("I have permission to combine and export the selected media and text.",14)};
         var save=Btn("Export video",()=>Safe(async ()=>{
             if(selected==null || path==null || session.ExportContext is not {} context)return;
+            var captions=new List<VideoSubtitles>();
+            if(origin.SelectedIndex>=0)
+            {
+                var key=candidates[origin.SelectedIndex].Id;
+                if(original.IsChecked==true)captions.Add(new(false,new CaptionTrack(db,key).Rows));
+                if(english.IsChecked==true)captions.Add(new(true,new CaptionTrack(db,key,true).Rows));
+            }
             var picker=new FolderPicker();
             WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));
             picker.FileTypeFilter.Add("*");
@@ -47,7 +74,7 @@ public sealed partial class MainWindow
             if(folder==null)return;
             var name=TakeContext.ExportStem(Path.GetFileNameWithoutExtension(path))+" - voiceJibon"+(videoFormat==0?".mp4":".mkv");
             var file=Path.Combine(folder.Path,name);
-            await ExportVideo(path,selected,context,file,grant.IsChecked==true);
+            await ExportVideo(path,selected,context,file,grant.IsChecked==true,captions.ToArray());
             Say("Saved "+name);
         }),"\uE74E",true);
         save.IsEnabled=false;
@@ -58,7 +85,7 @@ public sealed partial class MainWindow
             grant,Row(save,Btn("Asset library",()=>Go("Asset library"))));
     }
 
-    async Task ExportVideo(string source,Item item,TakeContext take,string destination,bool authorized)
+    async Task ExportVideo(string source,Item item,TakeContext take,string destination,bool authorized,params VideoSubtitles[] captions)
     {
         if(!authorized)throw new IOException("Confirm permission to export both recordings.");
         if(active!=null)throw new IOException("Wait for the current job.");
@@ -75,7 +102,7 @@ public sealed partial class MainWindow
         {
             await TrackWork("Export video",async task=>{
                 task.Update(false,null);
-                await VideoExport.ReplaceAudio(source,item.FileName,destination,token.Token,Guard);
+                await VideoExport.ReplaceAudio(source,item.FileName,destination,token.Token,Guard,captions);
                 return true;
             });
         }

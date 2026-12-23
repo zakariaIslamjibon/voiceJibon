@@ -28,7 +28,7 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 20 | Audiobooks | Native UI implemented | Connected to backend | Two Bengali chapters assembled with first take reuse. |
 | 21 | Podcasts | Native UI implemented | Connected to backend | Bilingual scripted dialogue, per-turn narrator and assembled episode. |
 | 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with trim, split, join, locks, independent fades, volume automation, optional caption transfer and recovery as a copy. |
-| 23 | Video Studio | Native UI implemented | Connected to backend | One local picture stream and a selected replacement soundtrack. MP4 and MKV tested. |
+| 23 | Video Studio | Native UI implemented | Connected to backend | One video stream, selected audio and two optional subtitle tracks. MP4 and MKV tested. |
 | 24 | Sound effects | Native UI implemented | Connected to backend | Six procedural sounds, local search, reuse, import and WAV export. Prompt inference pending. |
 | 25 | Music generation | Designed | Planned | Existing planning brief |
 | 26 | Image generation | Designed | Planned | Existing planning brief |

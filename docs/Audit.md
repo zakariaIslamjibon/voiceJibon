@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Optional video captions
+
+Subtitles are opt-in. The exporter stages plain local text for FFmpeg and removes it in the completion path. A forced termination may leave temporary text. The selected speaker references, training permissions and names from the separate speaker field are excluded. No new dependencies or model files. The bilingual review clips and captures stay private. No distribution change.
+
 ## Video Studio
 
 Uses the previously reviewed local FFmpeg executable. No new codec library, package, weight, third-party footage or generated media enters the repository. The synthetic pattern, tone and synthetic Tiny Swara dub remain private. Review the existing FFmpeg and pack notices before distribution. Audio replacement requires a selected ordinary take and explicit permission. The exporter keeps the source open during the operation and uses a fresh destination. A video can contain identifying data in the copied stream. The result is not anonymized.

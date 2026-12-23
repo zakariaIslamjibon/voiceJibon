@@ -1,5 +1,9 @@
 # Milestone log
 
+## Selectable bilingual video captions
+
+a3a9984 added the native video workspace. Selected original and English subtitle streams round-tripped through MP4 and MKV while preserving picture frames and duration. Release passed, 132 desktop tests passed and one skipped. Current scope is 34 of 45 primary and 39 of 45 supporting views, with 17 scoped verifications in 490 workflows. See [Windows evidence](docs/WINDOWS_VALIDATION.md) and [current work](NEXT_TASK.md).
+
 ## Video Studio
 
 Following recovery at f8917db, native local video export now copies one picture stream and replaces its soundtrack. Fixed early audio termination. Both tested containers retained 130 frames and matched the 5.2 s duration. [Windows evidence](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md). Desktop 131 passed, one skipped. 34 primary destinations and 39 supporting views are native. Of 490 workflows, 17 are verified in scope, 214 partial, 237 unstarted and 22 under research.
