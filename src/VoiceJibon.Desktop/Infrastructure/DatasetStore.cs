@@ -71,6 +71,14 @@ internal sealed class DatasetStore : IVoiceSource
         return sets.ToArray();
     }
     internal VoiceSet[] List()=>Run(Heads);
+    internal (VoiceSet[] Rows,HashSet<Guid> Unavailable) Inventory()=>Run((c,t)=>{
+        var rows=Heads(c,t);
+        var sizes=new Dictionary<string,long>();
+        using var cmd=Command(c,t,"SELECT Media,length(Audio) FROM DatasetMedia");
+        using var reader=cmd.ExecuteReader();
+        while(reader.Read()) sizes[reader.GetString(0)]=reader.GetInt64(1);
+        return (rows,rows.Where(x=>x.Clips.Any(a=>sizes.GetValueOrDefault(a.Media)!=a.Bytes)).Select(x=>x.Id).ToHashSet());
+    });
     static VoiceSet Current(SqliteConnection c,SqliteTransaction tx,Guid id,Guid? revision=null)
     {
         using var cmd=Command(c,tx,"SELECT Snapshot FROM DatasetRevisions WHERE Dataset=$p0 ORDER BY Seq DESC LIMIT 1",id.ToString());
@@ -111,7 +119,10 @@ internal sealed class DatasetStore : IVoiceSource
         {
             CheckLocal(live);
             if(live.Clips.Length==0) throw new IOException("Add at least one recording.");
+            if(live.Clips.Any(x=>Row(c,t,x.Media)==0)) throw new IOException("Recover missing audio before saving.");
         }
+        if(live.Clips.Zip(value.Clips,(a,b)=>a.Name!=b.Name || a.Transcript!=b.Transcript).Any(changed=>changed))
+            CheckLocal(live);
         var clips=live.Clips.Zip(value.Clips,(a,b)=>a with {Name=b.Name,Transcript=b.Transcript}).ToArray();
         return Append(c,t,value with {Clips=clips},reason);
     },true);
@@ -158,8 +169,13 @@ internal sealed class DatasetStore : IVoiceSource
         var info=Usage(c,t,Current(c,t,set.Id,set.Revision));
         if(info.Removable!=shown.Removable || info.Shared!=shown.Shared || !info.OtherSets.SequenceEqual(shown.OtherSets))
             throw new IOException("Dependencies changed. Review them before deleting.");
+        // Only reclaim media owned by this history, never unrelated orphan rows.
+        Execute(c,t,"""
+            DELETE FROM DatasetMedia WHERE Media IN (
+                SELECT l.Media FROM DatasetLinks l JOIN DatasetRevisions r ON r.Revision=l.Revision
+                GROUP BY l.Media HAVING MIN(r.Dataset)=$p0 AND MAX(r.Dataset)=$p0)
+            """,set.Id.ToString());
         Execute(c,t,"DELETE FROM DatasetRevisions WHERE Dataset=$p0",set.Id.ToString());
-        Execute(c,t,"DELETE FROM DatasetMedia WHERE NOT EXISTS(SELECT 1 FROM DatasetLinks WHERE DatasetLinks.Media=DatasetMedia.Media)");
         return true;
     },true);
     void CheckLocal(VoiceSet set)
@@ -168,12 +184,37 @@ internal sealed class DatasetStore : IVoiceSource
             throw new IOException("A current permission for private storage and review is required. Open Voice rights.");
     }
     internal void CheckAccess(VoiceSet set)=>Run((c,t)=>{CheckLocal(Current(c,t,set.Id,set.Revision));return true;});
+    static bool Intact(SqliteConnection c,SqliteTransaction t,VoiceClip clip,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        long row=Row(c,t,clip.Media);
+        if(row==0) return false;
+        using var blob=new SqliteBlob(c,"DatasetMedia","Audio",row,true);
+        if(blob.Length!=clip.Bytes) return false;
+        try
+        {
+            using var wave=new WaveFileReader(blob);
+            return wave.WaveFormat.SampleRate==22050 && wave.WaveFormat.Channels==1 &&
+                wave.WaveFormat.BitsPerSample==16 && wave.WaveFormat.Encoding==WaveFormatEncoding.Pcm &&
+                PrivateAudio.Digest(wave,ct)==clip.Digest;
+        }
+        catch(Exception e) when(e is IOException or InvalidDataException or FormatException or ArgumentException or OverflowException)
+        { return false; }
+    }
+    internal string[] Inspect(VoiceSet set,CancellationToken ct=default)=>Run((c,t)=>{
+        var live=Current(c,t,set.Id,set.Revision);
+        CheckLocal(live);
+        var issues=live.Clips.Where(x=>!Intact(c,t,x,ct)).Select(x=>x.Id).ToArray();
+        CheckLocal(live);
+        return issues;
+    });
     void Require(SqliteConnection c,SqliteTransaction t,VoiceSet set,VoiceUse use)
     {
         CheckLocal(set);
         if(!set.Rights.Allows(use,Today) || set.Step!=0 || set.Clips.Length==0 ||
-           set.Clips.Any(x=>Row(c,t,x.Media)==0))
+           set.Clips.Any(x=>!Intact(c,t,x,default)))
             throw new IOException("This revision does not permit the requested use.");
+        CheckLocal(set);
     }
     public VoicePermit Authorize(Guid id,VoiceUse use)=>Run((c,t)=>{
         var live=Current(c,t,id);
@@ -263,7 +304,9 @@ internal sealed class DatasetStore : IVoiceSource
             });
             stream.Position=0;
             var wave=new PrivateWave(stream);
-            if(PrivateAudio.Digest(wave,ct)!=clip.Digest) throw new IOException("Damaged recording. Locate its original.");
+            if(stream.Length!=clip.Bytes || wave.WaveFormat.SampleRate!=22050 || wave.WaveFormat.Channels!=1 ||
+               wave.WaveFormat.BitsPerSample!=16 || wave.WaveFormat.Encoding!=WaveFormatEncoding.Pcm ||
+               PrivateAudio.Digest(wave,ct)!=clip.Digest) throw new IOException("Damaged recording. Locate its original.");
             wave.Position=0;
             CheckAccess(set);
             return wave;

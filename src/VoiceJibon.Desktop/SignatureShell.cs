@@ -118,7 +118,7 @@ public sealed partial class MainWindow
             Link("Voice Lab", "Voice Lab", "\uE9D9");
             Button extra=null!;
             extra=Quiet(compact ? "" : "More",()=>Menu(extra,
-                ("My voices","My voices"),("Generation history","Generation history"),("Set up this PC","First-run setup"),
+                ("My voices","My voices"),("Dataset manager","Dataset manager"),("Generation history","Generation history"),("Set up this PC","First-run setup"),
                 ("All tools","All tools"),("Quickstarts","Quickstarts"),("Studio","Studio"),
                 ("Automation","Flows"),("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
             extra.HorizontalAlignment=HorizontalAlignment.Stretch;
@@ -129,7 +129,7 @@ public sealed partial class MainWindow
         Link("Quickstarts", "Quickstarts", "\uE8BC");
         Nav.Children.Add(Rule());
         Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
-        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),("Voice design","Voice design"));
+        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),("Dataset manager","Dataset manager"),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Speech to text","Tools"),("Subtitle editor","Caption review"));
         Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
@@ -177,6 +177,7 @@ public sealed partial class MainWindow
             case "Create speech": SpeechDesk(); break;
             case "Voice library": VoiceBrowser(); break;
             case "Regional voices": RegionDesk(); break;
+            case DatasetPage: DatasetDesk(); break;
             case "Voice Lab": Lab(); break;
             case "AI models": Models(); break;
             case "My voices": Voices(); break;

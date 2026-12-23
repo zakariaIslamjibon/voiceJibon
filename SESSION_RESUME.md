@@ -49,3 +49,7 @@ The first V7 push was verified at 1dfe9c0. GitHub reported one moderate default-
 ## Phase 4C.1 in progress
 
 Owner approved V7 at fa610a5. Scope is Dataset Manager and Voice Rights only, alongside the two editor refinements. The additive SQLite migration, private media, revision and permission checks and seven isolated tests are in place. Desktop suite passed 86 and skipped the live feed. Continue with the WinUI workspace, isolated native review, V8 PDF, evidence and branch sync. No training, remaining four workspaces, main merge or release.
+
+## Phase 4C.1 native checkpoint
+
+Continue from 1be4928 plus the native workspace commit on this branch. Release built without warnings. The isolated desktop suite passed 90 with the live-feed check skipped. The V8 preview completed with 44 captures and 38 layout samples. A second process resumed at Voice rights with the saved Bengali description and transcript intact. Use output/screenshots/native-v8 and output/reports/native-v8 for the PDF. The disposable V8 profiles are local only. Remaining work at this checkpoint is the review PDF, ledger and documentation reconciliation, branch checks and authorized sync. Stop before Phase 4C.2.

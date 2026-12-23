@@ -17,10 +17,16 @@ internal sealed class AudioStage : IDisposable
         folder=Directory.CreateDirectory(Path.Combine(Root,Guid.NewGuid().ToString("N"))).FullName;
         lease=File.Open(Path.Combine(folder,"active"),FileMode.CreateNew,FileAccess.Write,FileShare.None);
     }
-    internal static void Recover()
+    internal static void Recover(string? directory=null)
     {
-        if(!Directory.Exists(Root)) return;
-        foreach(var path in Directory.EnumerateDirectories(Root))
+        try { RecoverAbandoned(directory??Root); }
+        catch(IOException) { }
+        catch(UnauthorizedAccessException) { }
+    }
+    static void RecoverAbandoned(string directory)
+    {
+        if(!Directory.Exists(directory) || File.GetAttributes(directory).HasFlag(FileAttributes.ReparsePoint)) return;
+        foreach(var path in Directory.EnumerateDirectories(directory))
         {
             if(!Guid.TryParseExact(Path.GetFileName(path),"N",out _) ||
                 File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) continue;

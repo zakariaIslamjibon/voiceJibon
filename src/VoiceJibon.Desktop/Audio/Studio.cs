@@ -15,6 +15,7 @@ public sealed partial class MainWindow
         save.Tick += (_, _) => { save.Stop(); SaveDraft(); };
         Closed += (_, _) =>
         {
+            if(page==DatasetPage) LeaveDatasets();
             if (ready) SaveDraft();
             save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
         };
@@ -22,7 +23,16 @@ public sealed partial class MainWindow
         Root.DragOver += (_, e) => { if (e.DataView.Contains(StandardDataFormats.StorageItems)) e.AcceptedOperation = DataPackageOperation.Copy; };
         Root.Drop += (_, e) => Safe(async () =>
         {
-            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f)
+            if(page==DatasetPage)
+            {
+                var target=sets.Current;
+                var items=await e.DataView.GetStorageItemsAsync();
+                if(target!=null && target==sets.Current && SetCanImport)
+                    await AddPrivate(items.OfType<StorageFile>().Select(x=>x.Path).ToArray());
+                else Say("Open Recordings in a dataset with current permission before dropping files.",true);
+                return;
+            }
+            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f && page!=DatasetPage)
                 await Import(false, f.Path);
         });
     }
@@ -81,18 +91,29 @@ public sealed partial class MainWindow
             Label("Recording rights",16,true),
             Label("Use your voice or get explicit permission. Record in a quiet room for at least two seconds. Lower the input if it clips.",14,false,true));
     }
-    Button RecordButton(bool reference)
+    Button RecordButton(bool reference,VoiceSet? destination=null)
     {
         Button b = null!;
         b = Btn(mic == null ? "Record" : "Stop recording", () => Safe(async () =>
         {
             if (mic != null) { mic.StopRecording(); return; }
-            if (reference && !await Consent()) return;
+            if(destination!=null)
+            {
+                if(!SetCanImport || sets.Current?.Revision!=destination.Revision) return;
+                sets.Store.CheckAccess(destination);
+                StopPrivate();
+                if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
+            }
+            else if (reference && !await Consent()) return;
             if (WaveInEvent.DeviceCount == 0) throw new IOException("No microphone found. Connect one or import audio.");
-            var path = Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
+            var stage=destination==null?null:new AudioStage();
+            var path = stage?.Capture??Path.Combine(App.Root, Guid.NewGuid().ToString("N") + ".wav");
             var input = new WaveInEvent { DeviceNumber = page=="Voice Lab" ? inputDevice : 0, WaveFormat = new WaveFormat(44100, 1) };
-            var writer = new WaveFileWriter(path, input.WaveFormat);
+            WaveFileWriter writer;
+            try {writer=new WaveFileWriter(path,input.WaveFormat);}
+            catch {input.Dispose();stage?.Dispose();throw;}
             mic = input;
+            privateMic=destination!=null;
             recordingPaused=false;
             recordedSeconds=0;
             long bytes=0;
@@ -114,12 +135,17 @@ public sealed partial class MainWindow
                 try
                 {
                     if (e.Exception != null) throw new IOException("Check microphone access and try recording again.");
-                    await Import(reference, path, true);
+                    if(destination!=null)
+                    {
+                        if(privateMic && page==DatasetPage && sets.Current?.Revision==destination.Revision)
+                            await AddPrivate([path],microphone:true);
+                    }
+                    else await Import(reference, path, true);
                 }
-                finally { File.Delete(path); }
+                finally { privateMic=false; File.Delete(path); stage?.Dispose(); }
             }));
-            try { input.StartRecording(); recordingUpdate?.Invoke(0,0); b.Content = "Stop recording"; Say("Recording locally. Stop from Recording, My voices or Tools."); }
-            catch { mic = null; writer.Dispose(); input.Dispose(); File.Delete(path); throw new IOException("Check microphone access and retry."); }
+            try { input.StartRecording(); recordingUpdate?.Invoke(0,0); b.Content = "Stop recording"; Say(destination==null?"Recording locally. Stop from Recording, My voices or Tools.":"Recording privately. Stop to add this take. Leaving will discard it."); }
+            catch { mic = null; privateMic=false; writer.Dispose(); input.Dispose(); File.Delete(path);stage?.Dispose(); throw new IOException("Check microphone access and retry."); }
         }), "\uE720");
         return b;
     }
@@ -129,6 +155,8 @@ public sealed partial class MainWindow
         if (reference && !recorded && !await Consent()) return;
         path ??= await Pick(".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".aiff", ".mp4", ".webm", ".mkv");
         if (path == null) return;
+        if(Path.GetFullPath(path).StartsWith(AudioStage.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Private dataset recordings cannot be added to the asset library.");
         var item = new Item { Title = recorded ? "Recording " + DateTime.Now.ToString("HH:mm") : Path.GetFileNameWithoutExtension(path), Kind = reference ? "reference" : "import", Voice = reference ? "Consent confirmed" : "Mono" };
         var keep = false;
         try

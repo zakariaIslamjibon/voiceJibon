@@ -154,7 +154,12 @@ public sealed partial class MainWindow
                 await ManagePack(pack);
             else BrowseModels("swara");
         }));
-        var guidanceActions = Row(bengaliPack,Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
+        var mixedVoice=Btn("Switch to Mixed",()=>{
+            if(!SignatureSession.CanSwitchToMixed(SignatureSession.Detect(editor.Text),vm.Voice,active!=null,Noncommercial,Has)) return;
+            language.SelectedIndex=2;
+            model.SelectedIndex=Array.FindIndex(candidates,x=>x.Id=="auto");
+        });
+        var guidanceActions = Row(mixedVoice,bengaliPack,Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
             Quiet("Review voice packs", () => Go("AI models"), "\uE950"));
         var setup = Col(guidance,guidanceActions);
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
@@ -221,7 +226,8 @@ public sealed partial class MainWindow
             drawer.Visibility = DisplayIf(!inline);
             area.ColumnDefinitions[1].Width = new(inline ? 314 : 0);
             area.ColumnSpacing = inline ? 24 : 0;
-            editor.Height = tiny ? Math.Max(60,Scroll.ViewportHeight-82) : Math.Clamp(Scroll.ViewportHeight - (inline ? 278 : 335) - (setup.Visibility == Visibility.Visible ? 98 : 0), 116,860);
+            editor.Padding=tiny ? new(12,0,12,0) : new(12,14,12,14);
+            editor.Height = tiny ? Math.Max(66,Scroll.ViewportHeight-82) : Math.Clamp(Scroll.ViewportHeight - (inline ? 278 : 335) - (setup.Visibility == Visibility.Visible ? 98 : 0), 116,860);
 
         }
         updateEditorLayout = Adapt;
@@ -246,10 +252,14 @@ public sealed partial class MainWindow
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
             count.Text = $"{editor.Text.Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             details.Text = voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
+            var switchable=SignatureSession.CanSwitchToMixed(detected,vm.Voice,active!=null,Noncommercial,Has);
+            mixedVoice.Visibility=DisplayIf(switchable);
             guidance.Text = state switch
             {
                 SpeechState.Offline => vm.Status,
-                SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => "Bengali + English detected. Choose Mixed, or render a matching selection in Advanced settings.",
+                SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => switchable ?
+                    "Bengali and English detected. Switch voices to read both languages." :
+                    "Mixed speech needs Piper, MMS and accepted MMS terms. You can also render a matching selection.",
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Other => "This script needs a supported language. Your text is preserved.",
                 SpeechState.WrongLanguage => $"{detected} detected   ·   Selected voice is {voice?.Language}. Choose a matching voice.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",

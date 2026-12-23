@@ -143,6 +143,8 @@ public sealed class DatasetTests : IDisposable
         using var db=new Library(Db);
         db.Database.ExecuteSqlRaw("UPDATE DatasetMedia SET Audio=zeroblob(length(Audio))");
         Assert.ThrowsAny<Exception>(()=>store.Open(set,file.Info.Id));
+        Assert.Equal(file.Info.Id,Assert.Single(store.Inspect(set)));
+        Assert.Throws<IOException>(()=>store.Authorize(set.Id,VoiceUse.Synthesis));
         db.Database.ExecuteSqlRaw("DELETE FROM DatasetMedia");
         Assert.Single(store.Missing(set));
         Assert.Throws<IOException>(()=>store.Authorize(set.Id,VoiceUse.Synthesis));
@@ -184,5 +186,69 @@ public sealed class DatasetTests : IDisposable
         Assert.Equal("Replace recording",quiet.Info.Check(RecordingPolicy.General).State);
         Assert.False((grant with {Evidence=""}).Allows(VoiceUse.Synthesis,today));
         Assert.False((grant with {Granted=today.AddDays(1)}).Allows(VoiceUse.Synthesis,today));
+    }
+    [Fact]
+    public void InterruptedStageCleanupPreservesActiveLeasesAndUnrelatedFiles()
+    {
+        var abandoned=Directory.CreateDirectory(Path.Combine(folder,Guid.NewGuid().ToString("N"))).FullName;
+        var audio=Path.Combine(abandoned,"normalized.wav");
+        var marker=Path.Combine(abandoned,"active");
+        File.WriteAllText(audio,"incomplete");
+        using(var held=File.Create(marker))
+        {
+            AudioStage.Recover(folder);
+            Assert.True(File.Exists(audio));
+        }
+        AudioStage.Recover(folder);
+        Assert.False(Directory.Exists(abandoned));
+        Assert.True(File.Exists(Db));
+    }
+    [Fact]
+    public void MixedShortcutRequiresBothPacksAndTerms()
+    {
+        var mixed=SignatureSession.Detect("নদী River");
+        Assert.True(SignatureSession.CanSwitchToMixed(mixed,"en",false,true,_=>true));
+        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"en",false,false,_=>true));
+        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"en",false,true,key=>key=="en"));
+        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"auto",false,true,_=>true));
+        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"bn",true,true,_=>true));
+    }
+    [Fact]
+    public async Task LibrarySearchFiltersSortingAndStorage()
+    {
+        using var file=await PrivateAudio.Prepare(Wave(),default);
+        var complete=Complete(file);
+        var archived=store.Archive(store.Create("Archived"));
+        var draft=store.Create("New collection");
+        var list=new DatasetSession(store);
+        (list.Library,list.Unavailable)=list.Load();
+        Assert.Empty(list.Unavailable);
+        Assert.Equal(2,list.Results().Count());
+        list.Query="সিলেট";
+        Assert.Equal(complete.Id,Assert.Single(list.Results()).Id);
+        list.Query="speaker a";
+        Assert.Equal(complete.Id,Assert.Single(list.Results()).Id);
+        list.Query="";
+        list.Filter=1;
+        Assert.Equal(draft.Id,Assert.Single(list.Results()).Id);
+        list.Filter=2;
+        Assert.Equal(archived.Id,Assert.Single(list.Results()).Id);
+        list.Filter=4;
+        list.Sort=2;
+        Assert.Equal(file.Info.Bytes,list.Results().First().Storage);
+        using var db=new Library(Db);
+        db.Database.ExecuteSqlRaw("DELETE FROM DatasetMedia");
+        Assert.Contains(complete.Id,list.Load().Unavailable);
+    }
+    [Fact]
+    public void AuthorizationRequiresEvidenceAndPreservesSeparateScopes()
+    {
+        Assert.False((grant with {Evidence=""}).Allows(VoiceUse.Synthesis,today));
+        Assert.False((grant with {Granted=today.AddDays(1)}).Allows(VoiceUse.Synthesis,today));
+        Assert.False((grant with {Confirmed=false}).Allows(VoiceUse.Synthesis,today));
+        var own=grant with {Owner="My own voice",Evidence="",Purposes=VoiceUse.Commercial|VoiceUse.Conversion};
+        Assert.True(own.Allows(VoiceUse.Commercial|VoiceUse.Conversion,today));
+        Assert.False(own.Allows(VoiceUse.Adaptation,today));
+        Assert.False(own.Allows(VoiceUse.None,today));
     }
 }

@@ -40,7 +40,7 @@ public sealed partial class MainWindow : Window
     void SizeWorkspace()
     {
         // A stretched ScrollViewer can center on desired width before children fill the panel.
-        Body.Width = page is "Projects" or "Asset library" or "Templates" or "All tools" or "Quickstarts" or "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
+        Body.Width = page is DatasetPage or "Projects" or "Asset library" or "Templates" or "All tools" or "Quickstarts" or "AI models" or "My voices" or "Background tasks" or "Generation history" or "First-run setup"
             ? Math.Max(0,Math.Min(Body.MaxWidth,Scroll.ActualWidth-Body.Margin.Left-Body.Margin.Right))
             : double.NaN;
     }
@@ -174,6 +174,7 @@ public sealed partial class MainWindow : Window
     void Go(string name)
     {
         if (!ready) return;
+        if (page == DatasetPage) LeaveDatasets();
         if (page == "Create speech") SaveDraft();
         RememberTool(name);
         session.Visit(name);
@@ -187,7 +188,7 @@ public sealed partial class MainWindow : Window
         Body.MaxWidth = name switch
         {
             "Create speech" => Token("WritingWidth"),
-            "Home" or "Voice library" or "Regional voices" or "Voice Lab" => Token("WorkspaceWidth"),
+            "Home" or "Voice library" or "Regional voices" or "Voice Lab" or DatasetPage => Token("WorkspaceWidth"),
             _ => 1060
         };
         SizeWorkspace();

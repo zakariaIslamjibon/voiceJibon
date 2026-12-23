@@ -74,6 +74,9 @@ public record TakeContext(string Id, string Project, string Script, string Voice
 }
 public sealed class SignatureSession : ObservableObject
 {
+    internal static bool CanSwitchToMixed(ScriptLanguage script,string voice,bool busy,bool terms,Func<string,bool> installed)=>
+        script==ScriptLanguage.Mixed && !busy && voice!="auto" && terms && installed("en") && installed("bn");
+
     readonly Stack<string> history = new();
     public string Route { get; private set; } = "Home";
     public bool CanBack => history.Count > 0;

@@ -138,6 +138,160 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_DATASET_REVIEW")=="1")
+            {
+                if(sets.Store.List().Length!=0) throw new IOException("Use an empty dataset profile.");
+                void CheckSet(bool valid,string note)
+                {
+                    Mark(note+" "+valid);
+                    if(!valid) throw new IOException(note);
+                }
+                async Task Shot(string name)
+                {
+                    Note.IsOpen=false;
+                    await Task.Delay(280);
+                    await Capture(name);
+                    var left=Body.TransformToVisual(Root).TransformPoint(new Windows.Foundation.Point()).X;
+                    var right=left+Body.ActualWidth;
+                    File.AppendAllText(Path.Combine(folder,"layout-v8.csv"),
+                        FormattableString.Invariant($"{name},{Root.ActualWidth},{left},{right},{Scroll.ScrollableWidth}\n"));
+                    if(left< -1 || right>Root.ActualWidth+1 || Scroll.ScrollableWidth>1)
+                        Mark("Inspect bounds "+name);
+                }
+                async Task DatasetSize(int x,int y)
+                {
+                    AppWindow.Resize(new(x,y));await Task.Delay(550);
+                }
+                File.WriteAllText(Path.Combine(folder,"layout-v8.csv"),"view,root,left,right,horizontalScroll\n");
+                await DatasetSize(1380,860);
+                Visit(DatasetPage);
+                await Shot("Empty");
+                ShowSet(sets.Store.Create());
+                await Shot("New");
+                var title=ChildOf<TextBox>(Body)!;
+                title.Text="সিলেটের সকাল";await Task.Delay(850);
+                CheckSet(sets.Store.Get(sets.Current!.Id).Name==title.Text,"Bengali draft persisted");
+                var draft=sets.Store.Save(sets.Current with {Description="Morning passages for a private listening session.",
+                    Varieties="সিলেটি, বাংলা",Locations=["Sylhet / Sylhet","Sylhet / Habiganj"],Environment="Quiet room",
+                    Background="Speaker-provided language notes",Pronunciation="Review names and place words."},"Recording notes");
+                ShowSet(draft);
+                await Shot("Information");
+                var notes=ChildOf<Expander>(Body)!;
+                notes.IsExpanded=true;await Task.Delay(410);
+                Scroll.ChangeView(null,256,null,true);
+                await Shot("Metadata");
+                AdvanceSet(1);
+                var choice=ChildOf<ComboBox>(Body)!;
+                CheckSet(choice.SelectedIndex<0,"No implied ownership");
+                await Shot("PermissionBlank");
+                var grant=new VoiceRights {Owner="Licensed dataset",Source="Synthetic test tones",Speaker="Demo A",
+                    Evidence="Local test fixture",Confirmed=true,Granted=sets.Store.Today, Purposes=VoiceUse.Synthesis};
+                ShowSet(sets.Store.UpdateRights(sets.Current!,grant));
+                await Shot("Rights");
+                AdvanceSet(-1); AdvanceSet(1);
+                CheckSet(sets.Current!.Rights==grant,"Back and forward preserve grant");
+                AdvanceSet(1);
+                string TestWave(string name,int hz,bool quiet=false)
+                {
+                    var path=Path.Combine(folder,name+".wav");
+                    using var wav=new NAudio.Wave.WaveFileWriter(path,new NAudio.Wave.WaveFormat(22050,1));
+                    var sine=Enumerable.Range(0,22050*6).Select(j=>(short)((quiet && j<90000?0:7400)*
+                        Math.Sin(2*Math.PI*j*hz/22050)*Math.Pow(Math.Sin(j/4100d),2))).ToArray();
+                    wav.WriteSamples(sine,0,sine.Length);
+                    return path;
+                }
+                var sampleA=TestWave("সকালের নদী",280);
+                var sampleB=TestWave("Room check",370,true);
+                await AddPrivate([sampleA,sampleB]);
+                CheckSet(sets.Current!.Clips.Length==2 && !db.Items.Any(),"Two private clips outside general assets");
+                var first=sets.Current!.Clips[0] with {Transcript="ভোরের আলোয় ছোট্ট নৌকা। সকাল ৮টা।"};
+                var written=sets.Store.Save(sets.Current with {Clips=[first,sets.Current.Clips[1]]},"Transcript edited");
+                ShowSet(written);
+                await Shot("Recordings");
+                await Modal("Transcript",()=>EditClip(written,first));
+                await Modal("Remove",()=>RemovePrivate(written,first));
+                try {await AddPrivate([sampleA]);throw new InvalidOperationException();}
+                catch(IOException e)
+                {
+                    CheckSet(e.Message.Contains("Duplicate") && sets.Store.Get(written.Id).Clips.Length==2,"Duplicate rejected");
+                    Say(e.Message,true);await Capture("Duplicate");
+                }
+                using(var preview=sets.Store.Open(written,first.Id))
+                using(var sink=new NAudio.Wave.WaveOutEvent())
+                {
+                    sink.Init(preview);sink.Volume=0;sink.Play();await Task.Delay(480);sink.Pause();
+                    CheckSet(preview.Position>0 && sink.PlaybackState==NAudio.Wave.PlaybackState.Paused,"Muted private device play and pause");
+                }
+                AdvanceSet(1);await Shot("Quality");
+                CheckSet(privateWork==null && sets.Missing.Length==0,"Audio integrity rechecked");
+                var qualityProfile=ChildOf<ComboBox>(Body)!;
+                qualityProfile.SelectedIndex=1;await Shot("MultiTake");
+                CheckSet(sets.Current!.Policy=="OpenVoice multi-take","Optional profile saved");
+                ChildOf<ComboBox>(Body)!.SelectedIndex=0;await Task.Delay(500);
+                CheckSet(sets.Current.Policy=="General audio","General audio restored");
+                AdvanceSet(1);await Shot("Review");
+                AdvanceSet(1);await Shot("Details");
+                var complete=sets.Current!;
+                var changed=sets.Store.Duplicate(complete);
+                await Modal("Delete",()=>DeleteSet(changed));
+                await Modal("Withdraw",()=>WithdrawSet(changed));
+                await Modal("HistoryV8",()=>SetHistory(complete));
+                CheckSet(sets.Store.Dependencies(complete).Shared==2,"Shared copies retained on dismiss");
+                var withdrawn=sets.Store.UpdateRights(changed,grant,true);
+                ShowSet(withdrawn,2);await Shot("Withdrawn");
+                CheckSet(sets.Store.Get(complete.Id).Rights.Withdrawn!=null,"Copy withdrawal propagated");
+                var fresh=sets.Store.Create("Studio passages");
+                var allowed=sets.Store.UpdateRights(fresh,grant with {Speaker="Demo B",Purposes=VoiceUse.None});
+                var audioSet=await sets.Add(allowed,[sampleA],null,false,false,default);
+                var finalSet=sets.Store.Save(audioSet with {Step=0},"Saved");
+                var mediaKey=finalSet.Clips.Single().Media;
+                db.Database.ExecuteSqlInterpolated($"DELETE FROM DatasetMedia WHERE Media={mediaKey}");
+                Visit(DatasetPage);await Shot("RecoveryList");
+                CheckSet(sets.Unavailable.Contains(finalSet.Id),"Missing media visible in library");
+                ShowSet(finalSet,3);await Shot("Recovery");
+                await AddPrivate([sampleA],finalSet.Clips[0].Id,true);
+                CheckSet(sets.Missing.Length==0,"Recovered exact private audio");
+                await Shot("Restored");
+                var activeSet=sets.Current!;
+                sets.Store.Create("নতুন কথোপকথন");
+                Visit(DatasetPage);await Shot("Library");
+                sets.Query="সিলেট";Visit(DatasetPage);await Shot("SearchV8");sets.Query="";
+                Root.RequestedTheme=ElementTheme.Dark;
+                Visit(DatasetPage);await Shot("DarkLibrary");
+                ShowSet(activeSet,3);await Shot("DarkAudio");
+                if(AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter maxSet)
+                {
+                    maxSet.Maximize();await Task.Delay(650);ShowSet(activeSet,0);await Shot("MaxDetails");
+                    maxSet.Restore();await Task.Delay(550);
+                }
+                await DatasetSize(1280,720);ShowSet(activeSet,2);await Shot("LaptopRights");
+                await DatasetSize(960,660);Visit(DatasetPage);await Shot("MidLibrary");
+                await DatasetSize(640,460);
+                foreach(var theme in new[]{ElementTheme.Dark,ElementTheme.Light})
+                {
+                    Root.RequestedTheme=theme;
+                    Visit(DatasetPage);await Shot("Compact"+theme+"Library");
+                    foreach(var n in new[]{0,1,2,3,4})
+                    {
+                        ShowSet(activeSet,n);
+                        await Shot("Compact"+theme+n);
+                    }
+                }
+                await DatasetSize(640,360);
+                ShowSet(activeSet,2);await Shot("ShortestRights");
+                Visit("Create speech");
+                scriptBox!.Text="নদীর পাড়ে। সকাল ৮টা। Chapter 2";await Task.Delay(500);
+                await DatasetSize(640,360);await Shot("TinyEditor");
+                await DatasetSize(1380,860);await Shot("Mixed");
+                CheckSet(db.Items.Count()==0 && !db.Preferences.Any(x=>x.Key.StartsWith("take-")),"No public dataset media or takes");
+                await Import(false,TestWave("Layout sample",312));
+                Visit("Create speech");
+                scriptBox!.Text="নদীর পাড়ে শ্রাবণের বৃষ্টি।\rশহরে এখন সকাল ৮টা।";
+                await DatasetSize(640,360);await Shot("TinyOpen");
+                ClearPlayer();
+                Mark("Finished dataset review");
+                return;
+            }
             if(Environment.GetEnvironmentVariable("VJ_PHASE4B_REFINEMENT")=="1")
             {
                 if(Documents.All().Length>0 || !Has("swara") || !Has("en"))
