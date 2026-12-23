@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Video Studio soundtrack replacement · 23 December 2026
+
+The Release solution build succeeded with zero warnings or errors. Desktop 131 passed, one live feed skipped. Isolated checks covered reordered packet timestamps, missing timing, invalid start, paths, pre-cancellation and selection mismatch. The native Windows scenario checked required permission, extraction, two containers, a changed player selection and existing file protection. The synthetic test supplied paths and grants directly. Reviewed four captures across light and dark layouts.
+
+Use VJ_MEDIA_CHECK set to video with the isolated test publish below. Under fixtures, use the synthetic two-cue Bengali dub as dub.wav and an original 480 × 270, 25 fps, 5.2 s FFmpeg testsrc2 pattern with a 440 Hz tone as নদী.mp4. The source used MPEG-4 Simple Profile, no B-frames and AAC. No external recordings are required.
+
+An initial shortest-stream export ended decoded MP4 audio 996 samples early. Reading presentation timestamps and sizing the audio to the video fixed the discrepancy. All 130 decoded YUV420p frames matched the source byte for byte in both containers. Both decoded tracks contained 114,660 mono samples at 22,050 Hz. The MKV matched all 114,250 dub samples and added 410 zeros. The MP4 AAC was lossy, with a normalized waveform dot product of 0.99588. This measurement does not establish perceptual quality. See private output/media-validation/video-01. Coverage is limited to the tested source. Other codecs, nonzero starts, long material, picker interactions, mid-export cancellation and player interoperability require further work.
+
 ## Previous mix recovery · 23 December 2026
 
 Release passed with zero warnings and errors. Desktop 129 passed, one live feed skipped. A separate database reopen test covered malformed current JSON, failed stale writes, invalid ranges, missing sources, Bengali recovery names, discard validation and usage tracking. Both the current mix and one previous list are saved together.

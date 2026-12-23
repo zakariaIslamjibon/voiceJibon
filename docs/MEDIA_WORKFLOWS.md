@@ -23,7 +23,13 @@ Edits save locally after a short delay and on navigation. Undo and redo apply wi
 
 **Voice changer** applies an authorized personal reference using OpenVoice V2. Confirm the intended use, render and compare the original and converted clips. A conversion becomes an ordinary library asset.
 
-**AI dubbing** uses an original or English track. Choose a narrator and optionally a personal reference per cue. Render one line to a new item or generate the whole track. Full rendering resynthesizes all lines. Long lines are accelerated, remaining time padded and the end aligned to the original mono audio length. Check short segments for artifacts. The process saves individual takes and a combined audio item. Replacing a video soundtrack remains open.
+**AI dubbing** uses an original or English track. Choose a narrator and optionally a personal reference per cue. Render one line to a new item or generate the whole track. Full rendering resynthesizes all lines. Long lines are accelerated, remaining time padded and the end aligned to the original mono audio length. Check short segments for artifacts. The process saves individual takes and a combined audio item. Open **Video Studio** to replace the soundtrack with the selected dub.
+
+## Video Studio
+
+Choose a local MP4, MOV, MKV or WebM that starts at zero and has complete frame timings. **Extract audio** saves the source soundtrack to the ordinary library. You can then transcribe, correct cues and render in AI dubbing. Return to Video Studio, select the replacement recording, check permission and choose an output folder. A new filename is derived from the source name. Existing files are protected. Use a different folder for additional versions.
+
+The first non-cover video stream is copied. Additional streams and chapters are discarded. Audio starts at zero. The app measures presentation timestamps, trims longer audio and pads shorter clips to the picture duration. MP4 uses lossy AAC. MKV uses 16-bit PCM. Choose a compatible container. Jobs have a 30-minute timeout. No automatic lip sync, multitrack picture editing or embedded video player is included.
 
 ## Training
 

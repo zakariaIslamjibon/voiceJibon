@@ -38,7 +38,7 @@ public sealed partial class MainWindow
         Availability();
         panel.Children.Add(target);
         panel.Children.Add(help);
-        panel.Children.Add(Row(render,line));
+        panel.Children.Add(Row(render,line,Btn(VideoPage,()=>Go(VideoPage))));
         panel.Children.Add(Row(Btn("Original",()=>Safe(()=>PlayItem(source))),Btn("AI models",()=>Go("AI models"))));
     }
     void ValidateDub(Caption[] rows,string model)

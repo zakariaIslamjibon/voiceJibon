@@ -34,6 +34,44 @@ public sealed partial class MainWindow
             Check(Scroll.ScrollableWidth<=1 && left>=-1 && left+Body.ActualWidth<=Root.ActualWidth+1,name+" bounds");
         }
         muted=true;AppWindow.Resize(new(1330,930));await Task.Delay(520);
+        if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="video")
+        {
+            var fixtures=Path.Combine(AppContext.BaseDirectory,"fixtures");
+            var picture=Path.Combine(fixtures,"নদী.mp4");
+            visit(VideoPage);await Shot("VideoEmpty");
+            await Import(false,Path.Combine(fixtures,"dub.wav"));
+            var dubbedTake=current!;
+            var take=session.ExportContext!;
+            localVideo=picture;
+            visit(VideoPage);await Shot("Video");
+            var output=Path.Combine(folder,"নদী.mkv");
+            bool blocked=false;
+            try {await ExportVideo(picture,dubbedTake,take,output,false);}
+            catch(IOException){blocked=true;}
+            Check(blocked && !File.Exists(output),"Video permission required");
+            await ExportVideo(picture,dubbedTake,take,output,true);
+            Check(File.Exists(output),"Selected MKV soundtrack");
+            await ExportVideo(picture,dubbedTake,take,Path.Combine(folder,"preview.mp4"),true);
+            var old=new FileInfo(output).Length;
+            blocked=false;
+            try {await ExportVideo(picture,dubbedTake,take,output,true);}
+            catch(IOException){blocked=true;}
+            Check(blocked && old==new FileInfo(output).Length,"Existing export preserved");
+            await Import(false,picture);
+            var originalTrack=current!;
+            Check(Media.Scan(originalTrack.FileName).PcmHash!=Media.Scan(dubbedTake.FileName).PcmHash,"Extracted original differs");
+            blocked=false;
+            var stale=Path.Combine(folder,"stale.mp4");
+            try {await ExportVideo(picture,dubbedTake,take,stale,true);}
+            catch(IOException){blocked=true;}
+            Check(blocked && !File.Exists(stale),"Changed selection blocked");
+            await Preview(dubbedTake);
+            Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(530);
+            visit(VideoPage);await Shot("SmallVideo");
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);await Shot("SmallVideoOutput");
+            mark("Finished video checks");
+            return;
+        }
         if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="developer")
         {
             visit(DeveloperPage);

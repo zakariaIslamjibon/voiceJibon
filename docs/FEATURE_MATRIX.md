@@ -1,6 +1,6 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 24 and 33–45. The 33 native workspaces have varying functional coverage. 12 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–24 and 33–45. The 34 native workspaces have varying functional coverage. 11 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
 Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to the explicitly exercised local operations. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [Windows validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
 
@@ -24,11 +24,11 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 16 | Voice isolator | Designed | Planned | Existing audio tools only |
 | 17 | Speech to text | Native UI implemented | Connected to backend | Two Bengali recordings through Zipformer. Separate Whisper translation has a known quality failure. |
 | 18 | Subtitle editor | Native UI implemented | Connected to backend | Multiline edit, seek, saved speaker labels and timed text export. |
-| 19 | AI dubbing | Native UI implemented | Connected to backend | Two corrected cues fit to the original audio length. No video remux. |
+| 19 | AI dubbing | Native UI implemented | Connected to backend | Two corrected cues fit to the original audio length. Video Studio accepts the selected dub. |
 | 20 | Audiobooks | Native UI implemented | Connected to backend | Two Bengali chapters assembled with first take reuse. |
 | 21 | Podcasts | Native UI implemented | Connected to backend | Bilingual scripted dialogue, per-turn narrator and assembled episode. |
 | 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with trim, split, join, locks, independent fades, volume automation, optional caption transfer and recovery as a copy. |
-| 23 | Video Studio | Designed | Planned | No dedicated pilot |
+| 23 | Video Studio | Native UI implemented | Connected to backend | One local picture stream and a selected replacement soundtrack. MP4 and MKV tested. |
 | 24 | Sound effects | Native UI implemented | Connected to backend | Six procedural sounds, local search, reuse, import and WAV export. Prompt inference pending. |
 | 25 | Music generation | Designed | Planned | Existing planning brief |
 | 26 | Image generation | Designed | Planned | Existing planning brief |

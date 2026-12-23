@@ -100,11 +100,12 @@ partial = {
     ],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
     12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
-    13: [1, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+    13: [1, 2, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
     15: [2, 3, 4, 7, 9, 10, 11, 12],
     19: [
         1,
         2,
+        3,
         5,
         6,
         7,
@@ -138,6 +139,7 @@ partial = {
         41,
         42,
         43,
+        44,
     ],
     20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22],
     21: [1, 2, 4],
@@ -211,6 +213,10 @@ production_paths = {
     "12.16": "Local replacement and multiline corrections. No language model correction.",
     "12.17": "Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume.",
     "12.23": "Public recognition guide documents vocabulary biasing. No verified local decoder integration.",
+    "13.02": "Extract audio, render a timed dub and select it in Video Studio. Manual handoff. No automatic translation acceptance.",
+    "13.23": "Selected Bengali dub exported as MP4 and MKV. All 130 synthetic frames unchanged. One tested source codec. No lip sync.",
+    "19.03": "One source video stream with external audio replacement. No multi-clip video timeline.",
+    "19.44": "Video Studio exported AAC in MP4 and PCM in Matroska using existing FFmpeg. Other inputs and hardware players unqualified.",
     "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
     "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
     "13.11": "Two-cue Bengali dub matched source length to one sample. No perceptual sync score or video.",
@@ -379,6 +385,13 @@ for i, f in enumerate(families, 8):
                     testCoverage="Local subset. See WINDOWS_VALIDATION.md",
                     limitations=verified.get(ident, row_limit),
                 )
+                if ident in ("13.02", "13.23", "19.03", "19.44"):
+                    item.update(
+                        input="Authorized video and local soundtrack",
+                        output="Video with selected audio",
+                        workflow="Video Studio → " + name,
+                        evidence="MediaDeskChecks.cs, ProductionTests.cs and decoded frame and audio comparison in WINDOWS_VALIDATION.md",
+                    )
                 if i == 15:
                     item.update(
                         evidence=verified.get(ident, row_limit),

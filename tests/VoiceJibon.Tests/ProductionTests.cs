@@ -281,6 +281,36 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void VideoTimebaseUsesPresentationEndWithReorderedPackets()
+    {
+        string[] frames=["#tb 0: 1/12800","0, -512, 0, 512, 3","0, 0, 1024, 512, 3","0, 512, 512, 512, 3"];
+        Assert.Equal(2646,VideoExport.AudioFrames(frames));
+        Assert.Throws<IOException>(()=>VideoExport.AudioFrames([]));
+        Assert.Throws<IOException>(()=>VideoExport.AudioFrames(["#tb 0: 1/25","0, 0, 0, 0, 3"]));
+        Assert.Throws<IOException>(()=>VideoExport.AudioFrames(["#tb 0: 1/25","0, 0, 4, 1, 3"]));
+    }
+
+    [Fact]
+    public async Task SoundtrackGuardLeavesVideoAndExistingDestinationUntouched()
+    {
+        var src=At("original.mp4");
+        var audio=At("পথ.wav");
+        var target=At("out.mkv");
+        File.WriteAllText(src,"video");
+        File.WriteAllText(audio,"recording");
+        await Assert.ThrowsAsync<OperationCanceledException>(()=>VideoExport.ReplaceAudio(src,audio,target,new(true),()=>{}));
+        await Assert.ThrowsAsync<IOException>(()=>VideoExport.ReplaceAudio(src,audio,src,default,()=>{}));
+        await Assert.ThrowsAsync<IOException>(()=>VideoExport.ReplaceAudio(src,audio,At("output.wav"),default,()=>{}));
+        await Assert.ThrowsAsync<IOException>(()=>VideoExport.ReplaceAudio(src,audio,target,default,()=>throw new IOException("Changed")));
+        Assert.False(File.Exists(target));
+        File.WriteAllText(target,"existing");
+        await Assert.ThrowsAsync<IOException>(()=>VideoExport.ReplaceAudio(src,audio,target,default,()=>{}));
+        Assert.Equal("video",File.ReadAllText(src));
+        Assert.Equal("recording",File.ReadAllText(audio));
+        Assert.Equal("existing",File.ReadAllText(target));
+    }
+
+    [Fact]
     public void TrimOffsetGainFadeAndCancelPreserveOriginal()
     {
         var input=At("voice.wav");

@@ -5,11 +5,17 @@ namespace VoiceJibon;
 
 internal static class Media
 {
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null)
+    internal static string FFmpeg()
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
         if (!File.Exists(exe) && Engine.SourceRoot is string root)
             exe = Directory.GetFiles(Path.Combine(root, ".venv/Lib/site-packages/imageio_ffmpeg/binaries"), "*.exe").Single();
+        return exe;
+    }
+
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null)
+    {
+        var exe = FFmpeg();
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
         var info = new ProcessStartInfo(exe) { CreateNoWindow = true, UseShellExecute = false };
         void Args(params string[] args) { foreach (var s in args) info.ArgumentList.Add(s); }

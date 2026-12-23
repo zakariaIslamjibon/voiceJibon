@@ -152,6 +152,14 @@
       "workflow": "VJ-13.02",
       "goal": "Connect local video soundtrack replacement to a selected dubbed take, preserve the source and check duration, streams, cancellation and rights with synthetic material.",
       "after": ["mix-captions"],
+      "state": "done",
+      "evidence": "VideoExport.cs, ProductionTests.cs and private video-01 decoded comparisons. Partial workflow. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "video-caption-streams",
+      "workflow": "VJ-19.07",
+      "goal": "Add explicit opt-in subtitle streams to video export using edited local cues, preserve original and English tracks separately and compare decoded multilingual text and timing.",
+      "after": ["video-local-soundtrack"],
       "state": "ready"
     }
   ]

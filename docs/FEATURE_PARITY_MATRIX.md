@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 210 partial and 241 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 214 partial and 237 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -162,7 +162,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-12.22 | Recognition | [Additional supported formats](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
 | VJ-12.23 | Recognition | [Recognition keyterm prompting](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Not started | Public recognition guide documents vocabulary biasing. No verified local decoder integration. | G |
 | VJ-13.01 | Dubbing | [Automatic audio dubbing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.02 | Dubbing | [Automatic video dubbing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
+| VJ-13.02 | Dubbing | [Automatic video dubbing](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Extract audio, render a timed dub and select it in Video Studio. Manual handoff. No automatic translation acceptance. | N |
 | VJ-13.03 | Dubbing | [Professional dubbing studio](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.04 | Dubbing | [Speaker detection](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.05 | Dubbing | [Speaker identification](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
@@ -183,7 +183,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-13.20 | Dubbing | [Subtitle editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.21 | Dubbing | [Multiple language versions](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Separate original and English tracks survive edits. No additional language versions. | N |
 | VJ-13.22 | Dubbing | [Audio export](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.23 | Dubbing | [Video export](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
+| VJ-13.23 | Dubbing | [Video export](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Selected Bengali dub exported as MP4 and MKV. All 130 synthetic frames unchanged. One tested source codec. No lip sync. | N |
 | VJ-13.24 | Dubbing | [Lip synchronization](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.25 | Dubbing | [Singing voice localization where technically and legally supported](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-14.01 | Music | [Text-to-music](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
@@ -264,7 +264,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-18.10 | Avatars | [Video export](https://elevenlabs.io/docs/overview/capabilities/image-video/avatars) | Not started | Need consent controls and verified animation model | M |
 | VJ-19.01 | Studio | [Multi-track timeline](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Named local mixes survive reopening independently. No video tracks. | P |
 | VJ-19.02 | Studio | [Audio tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset | P |
-| VJ-19.03 | Studio | [Video tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.03 | Studio | [Video tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One source video stream with external audio replacement. No multi-clip video timeline. | P |
 | VJ-19.04 | Studio | [Image tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
 | VJ-19.05 | Studio | [Music tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Select music-tagged assets and mix at an offset with independent gain. Checked with a pitched chime. No tempo grid or stems. | P |
 | VJ-19.06 | Studio | [Sound effect tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Sound effects filter and named tracks. Verified a procedural effect mix and selected WAV export. No surround or bus effects. | P |
@@ -305,7 +305,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.41 | Studio | [Background rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.42 | Studio | [Project rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.43 | Studio | [Audio export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
-| VJ-19.44 | Studio | [Video export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.44 | Studio | [Video export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Video Studio exported AAC in MP4 and PCM in Matroska using existing FFmpeg. Other inputs and hardware players unqualified. | P |
 | VJ-20.01 | Books and podcasts | [Document import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
 | VJ-20.02 | Books and podcasts | [TXT import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
 | VJ-20.03 | Books and podcasts | [PDF import where supported](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |

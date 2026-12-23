@@ -36,6 +36,7 @@ public static class Workspaces
         new("My voices", "Speech", "\uE77B", "Manage references and training checkpoints.", "clone recording adaptation"),
         new("Regional voices", "Speech", "\uE774", "Plan a Bangladesh language study.", "district variety dialect consent dataset"),
         new("Studio", "Production", "\uE8D6", "Trim, clean up or convert a recording.", "voice changer denoise pitch effects"),
+        new("Video Studio","Production","\uE714","Replace a local video soundtrack with a selected recording.","dub footage MP4 MKV mux",false),
         new("Sound effects", "Production", "\uE9D9", "Create procedural sounds and organize local effects.", "sfx noise ambience rain chime sound design", false),
         new("Timeline", "Production", "\uE9D9", "Arrange clips and render a mix.", "tracks mix"),
         new("Podcasts", "Production", "\uE720", "Arrange speakers and render a local episode.", "dialogue podcast conversation",false),

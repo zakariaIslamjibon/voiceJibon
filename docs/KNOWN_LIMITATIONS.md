@@ -1,6 +1,6 @@
 # Open media checks
 
-- Whisper Tiny produced unrelated English for a Bengali source. Check all text manually. Keyterms, speaker identification, rich subtitle styles and video replacement remain open.
+- Whisper Tiny produced unrelated English for a Bengali source. Check all text manually. Keyterms, speaker identification, rich subtitle styles and automatic video translation remain open. Video Studio supports manual replacement on a single stream. Additional codecs and embedded captions require testing.
 - Dubbing fits duration by accelerating or padding speech. Check intelligibility, cue edges and timing by ear. The podcast editor starts from a prepared script. Timeline editing remains mono.
 - Multi-take training adjusts a limited decoder subset on authorized ordinary references. The private dataset permissions do not authorize training. Older reference files and checkpoints remain readable locally. Synthetic speech established execution only.
 - Physical microphone capture, full picker and dialog interaction, live Bengali IME, Narrator, contrast themes and higher display scaling need interactive checks. See [Windows evidence](WINDOWS_VALIDATION.md) and [security](Audit.md).

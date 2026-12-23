@@ -1,5 +1,9 @@
 # Milestone log
 
+## Video Studio
+
+Following recovery at f8917db, native local video export now copies one picture stream and replaces its soundtrack. Fixed early audio termination. Both tested containers retained 130 frames and matched the 5.2 s duration. [Windows evidence](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md). Desktop 131 passed, one skipped. 34 primary destinations and 39 supporting views are native. Of 490 workflows, 17 are verified in scope, 214 partial, 237 unstarted and 22 under research.
+
 ## Previous mix recovery
 
 After e2ec5b9, added one prior track list per mix with a recover-as-copy dialog. Desktop 129 passed, one skipped. [Windows checks](docs/WINDOWS_VALIDATION.md) include identical rendered audio. 17 workflows verified within scope, 210 partial, 241 unstarted and 22 under research. The earlier sections are historical.

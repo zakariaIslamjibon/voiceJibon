@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Video Studio
+
+Uses the previously reviewed local FFmpeg executable. No new codec library, package, weight, third-party footage or generated media enters the repository. The synthetic pattern, tone and synthetic Tiny Swara dub remain private. Review the existing FFmpeg and pack notices before distribution. Audio replacement requires a selected ordinary take and explicit permission. The exporter keeps the source open during the operation and uses a fresh destination. A video can contain identifying data in the copied stream. The result is not anonymized.
+
 ## Saved mixes
 
 The captions, typed tracks and recovery changes reuse EF Core, SQLite and NAudio. No new package or redistributable binary. Previous mixes keep track settings and source IDs in the ordinary library database. Caption transfer drops local voice links. The developer and media runs use isolated data. Reviewed native captures and excluded all outputs. Keep the previously recorded Python advisory and default branch warning open.
