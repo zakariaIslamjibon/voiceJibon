@@ -179,11 +179,16 @@ def test_real(api, tmp_path):
     assert not (tmp_path / "audio" / (key + ".wav")).exists()
 
 
+def test_saved_openapi_matches_local_engine(tmp_path):
+    document = Path(__file__).resolve().parents[1] / "docs/openapi.json"
+    assert json.loads(document.read_text(encoding="utf8")) == create(tmp_path, "temporary").openapi()
+
+
 if __name__ == "__main__":
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
         Path("docs/openapi.json").write_text(
-            json.dumps(create(Path(tmp), "temporary").openapi(), indent=2),
+            json.dumps(create(Path(tmp), "temporary").openapi(), indent=2) + "\n",
             encoding="utf8",
         )

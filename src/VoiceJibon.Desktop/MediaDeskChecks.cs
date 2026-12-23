@@ -34,6 +34,36 @@ public sealed partial class MainWindow
             Check(Scroll.ScrollableWidth<=1 && left>=-1 && left+Body.ActualWidth<=Root.ActualWidth+1,name+" bounds");
         }
         muted=true;AppWindow.Resize(new(1330,930));await Task.Delay(520);
+        if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="developer")
+        {
+            visit(DeveloperPage);
+            for(int n=0;n<120 && liveContract==null;n++)await Task.Delay(100);
+            Check(liveContract!=null && liveContract.Operations.Any(x=>x.StartsWith("POST   /v1/jobs")),"Worker contract loaded");
+            await DeveloperFiles.Save(Path.Combine(folder,"schema.json"),liveContract!.Json);
+            await Shot("Developer");
+            var filter=FindControls<TextBox>(Body).First(t=>t.Header as string=="Filter operations");
+            filter.Text="health";await Task.Delay(220);
+            Check(FindControls<TextBlock>(Body).Any(t=>t.Text.Contains("/v1/health")) &&
+                !FindControls<TextBlock>(Body).Any(t=>t.Text.Contains("/v1/jobs")),"Filter live operations");
+            visit("Integrations");await Task.Delay(350);
+            var input=FindControls<TextBox>(Body).First(t=>t.Header as string=="Script");
+            input.Text="আজকের সকালটা অনেক সুন্দর।";
+            FindControls<NumberBox>(Body).First(n=>n.Header as string=="Pause (ms)").Value=230;
+            await Shot("Integrations");
+            Check(handoff.Text==input.Text && handoff.Pause==230 && handoff.Voice=="swara_m","Bengali request values");
+            await DeveloperFiles.Save(Path.Combine(folder,"request.json"),handoff.Json());
+            Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(540);
+            visit(DeveloperPage);
+            for(int n=0;n<120 && liveContract==null;n++)await Task.Delay(100);
+            Check(liveContract!=null,"Contract refreshed");
+            await Shot("SmallDeveloper");
+            visit("Integrations");await Task.Delay(390);
+            Check(FindControls<TextBox>(Body).Any(t=>t.Header as string=="Script" && t.Text==handoff.Text),"Request draft restored");
+            await Shot("SmallRequest");
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);await Shot("SmallCommand");
+            mark("Finished developer checks");
+            return;
+        }
         if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="effects")
         {
             async Task Click(string name)

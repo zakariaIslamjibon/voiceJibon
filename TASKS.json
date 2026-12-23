@@ -120,6 +120,14 @@
       "workflow": "VJ-26.04",
       "goal": "Show the live worker schema in Developer API and validate an offline Bengali handoff to the Python client.",
       "after": [],
+      "state": "done",
+      "evidence": "DeveloperDesk.cs, test_client.py, test_engine.py and developer-01 native run."
+    },
+    {
+      "id": "mix-captions",
+      "workflow": "VJ-19.07",
+      "goal": "Carry original subtitle tracks into rendered mixes. Clip to source ranges, shift to timeline time, skip muted items and preserve multilingual source cues.",
+      "after": ["gain-automation"],
       "state": "ready"
     }
   ]

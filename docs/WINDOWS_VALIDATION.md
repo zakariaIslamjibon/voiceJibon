@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Developer API and Integrations · 23 December 2026
+
+Release solution build passed with zero warnings and errors. Desktop 126 passed, one live feed skipped. Isolated engine 28 passed, seven skipped and two deselected with the same Starlette warning. Two separate model tests passed for English Piper and Bengali Tiny Swara M. The male voice now resolves the shared swara pack. The request reader rejects unsupported actions, voices, additional fields, profile references, invalid speed, blank text and invalid pause.
+
+Use the same isolated preview flags as below with VJ_MEDIA_CHECK set to developer. No model is needed in this profile. Health and schema took 54 ms in the first capture, 13 ms on refresh. Five HTTP operations were listed. The filter reduced them to the health operation. The saved JSON matched the regenerated 0.2.1 [local schema](openapi.json) structurally. test_saved_openapi_matches_local_engine checks future drift. Five native captures covered normal and compact sizes, the English interface, Bengali text and restored in-window draft. Save paths were supplied directly.
+
+Used the resulting request file with the [source CLI](Python.md) in a separate synthetic model environment. Tiny Swara M produced a 22,050 Hz WAV with 45,761 frames, 2.0753 seconds, peak 30,098 on the signed 16-bit scale and RMS 0.1230. Output and request are private under output/media-validation/developer-01. No remote client, personal profile, operating system picker or listening evaluation was involved.
+
 ## Fades and volume automation · 23 December 2026
 
 Release passed with no warnings or errors, 123 desktop checks passed, one live feed check skipped. The four envelope cases checked every one of 88,200 rendered samples against the expected linear amplitude within 0.0001. Cuts inside fades failed. Additional constant-signal tests checked both directions of a linear dB ramp, its midpoint, source-relative trimming, locks, invalid curves and reloaded split and joined outputs.

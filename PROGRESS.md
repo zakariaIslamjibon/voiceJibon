@@ -1,5 +1,9 @@
 # Milestone log
 
+## Developer tools and Bengali integration
+
+a87dcbb completed independent fade and volume checks. The native API and Integrations views now connect to the live worker contract and an isolated Python speech file. Desktop 126 passed, one skipped. Engine 28 isolated and two separate client model cases passed. Updated the checked-in schema and added a drift test. See [evidence](docs/WINDOWS_VALIDATION.md). The 490 workflows include 17 scoped verifications, 206 partial, 245 unstarted and 22 under research. 33 primary and 39 supporting views are native.
+
 ## Timeline verification and volume automation
 
 Desktop 123 passed, one skipped. Independent linear fades passed sample-level checks and native control edits. Source-relative volume automation survived split and join. See [measurements](docs/WINDOWS_VALIDATION.md). The ledger now counts 16 scoped verifications, 207 partial, 245 unstarted and 22 under research.

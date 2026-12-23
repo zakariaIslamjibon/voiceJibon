@@ -132,7 +132,7 @@ public sealed partial class MainWindow
         Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),(TrainingPage,TrainingPage),(DashboardPage,DashboardPage),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),(SoundPage,SoundPage),("Audiobooks","Audiobooks"),("Podcasts","Podcasts"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
-        Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
+        Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"),(DeveloperPage,DeveloperPage),("Integrations","Integrations"));
         Nav.Children.Add(Rule());
         Link("Library", "Projects", "\uE8B7",false,("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"));
         Link("Voice Lab", "Voice Lab", "\uE9D9");
@@ -175,6 +175,8 @@ public sealed partial class MainWindow
             case AboutPage: AboutDesk();break;
             case "Audiobooks": case "Podcasts": NarrationDesk(name=="Podcasts");break;
             case "Studio": Add(Pair(Heading("Audio Studio"),Row(Btn("Timeline",()=>Go("Timeline")),Btn("Voice changer",()=>Go(ChangePage))))); Studio();break;
+            case DeveloperPage: DeveloperDesk();break;
+            case "Integrations": HandoffDesk();break;
             case SoundPage: SoundDesk();break;
             case "Timeline": Add(Pair(Heading("Timeline"),Btn("Audio Studio",()=>Go("Studio"))));Timeline();break;
             case SpeechText: case SubtitlePage: case DubPage: CaptionDesk();break;

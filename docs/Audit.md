@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Local developer tools
+
+The native schema view uses the existing desktop connection with a fixed local path. It displays schema operations and model status. The Python handoff supports an allowlist of five fields, three base voices and the speech action. JSON includes the user script in clear text. Keep it in trusted storage. Neither credentials nor profile IDs are exported. The command runs only when explicitly invoked by the user. No package, model or license change. The schema file contains types and operation definitions. Inspected the five synthetic screenshots and kept them out of Git.
+
 ## Timeline and sound effects
 
 Both workflows use the existing NAudio and local FFmpeg paths. The original procedural renderer adds no recording, dataset, model, distribution artifact, remote connection or new dependency. The local fixtures and screen evidence remain outside Git. The outstanding dependency and default branch cautions below still apply.

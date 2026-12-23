@@ -51,7 +51,8 @@ public static class Workspaces
         new("AI dubbing", "Production", "\uE8C1", "Translate or render timed speech.", "dubbing captions language",false),
         new("Voice changer", "Production", "\uE8D6", "Apply an authorized reference to a clip.", "tone conversion",false),
         new("Subtitle editor", "Production", "\uE8D2", "Inspect, search and correct timed speech.", "subtitles cue editor transcript", false),
-        new("Integrations", "System", "\uE943", "Review local developer access and limits.", "API SDK MCP automation", false),
+        new("Developer API", "System", "\uE943", "Inspect and save the running local API contract.", "OpenAPI schema endpoints status",false),
+        new("Integrations", "System", "\uE943", "Prepare an offline speech request for the Python client.", "API SDK MCP automation", false),
         .. Plans.Select(x => new ToolPage(x.Name, "Planning", "\uE70F", x.Hint, x.Field + " " + x.Detail, false))
     ];
 

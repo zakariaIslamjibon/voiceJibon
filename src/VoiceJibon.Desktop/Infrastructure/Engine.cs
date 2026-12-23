@@ -85,6 +85,9 @@ public sealed class Engine : IDisposable
         catch { Stop(); throw; }
         finally { gate.Release(); }
     }
+    internal async Task<ServiceContract> Contract()
+        =>ServiceContract.Read(await (await Connect()).GetStringAsync("/openapi.json"));
+
     public async Task<Health> Check() => (await (await Connect()).GetFromJsonAsync<Health>("health"))!;
     public async Task<string> Run(object payload, Action<Ticket> progress, CancellationToken ct)
     {

@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 16 verified for the stated local scope (3.27%), 207 partial and 245 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 206 partial and 245 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -449,10 +449,10 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-26.01 | Developer | [Local REST API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
 | VJ-26.02 | Developer | [WebSocket API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
 | VJ-26.03 | Developer | [Streaming APIs](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
-| VJ-26.04 | Developer | [OpenAPI documentation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
-| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Speech jobs only. Tested in test_client.py. See Python.md | AF |
+| VJ-26.04 | Developer | [OpenAPI documentation](https://elevenlabs.io/docs/api-reference/introduction) | Verified | Authenticated local HTTP schema 0.2.1 matched docs/openapi.json. Native filter, schema refresh and saved JSON checked. Event streams documented separately. | AF |
+| VJ-26.05 | Developer | [Python SDK](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Isolated English and Bengali Tiny Swara M jobs with WAV export. Speech only. See test_client.py and Python.md. | AF |
 | VJ-26.06 | Developer | [C# SDK](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only | AF |
-| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | UTF-8 script to WAV only. See Python.md | AF |
+| VJ-26.07 | Developer | [CLI tools](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | UTF-8 script or desktop JSON request to WAV. Verified swara_m output from Integrations. See Python.md. | AF |
 | VJ-26.08 | Developer | [API authentication](https://elevenlabs.io/docs/api-reference/introduction) | Verified | test_security and verify_engine.py • HTTP bearer, session scoped | AF |
 | VJ-26.09 | Developer | [Local API key management](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only | AF |
 | VJ-26.10 | Developer | [Batch generation](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |

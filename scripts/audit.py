@@ -156,6 +156,7 @@ verified = {
     "19.16": "Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run.",
     "19.23": "Independent linear fade-in on mono audio. All samples checked for four envelope cases including split and native range edits in ProductionTests.cs and WINDOWS_VALIDATION.md.",
     "19.24": "Independent linear fade-out on mono audio. Sample comparison through the final frame, split, join and separate Windows controls. ProductionTests.cs and WINDOWS_VALIDATION.md.",
+    "26.04": "Authenticated local HTTP schema 0.2.1 matched docs/openapi.json. Native filter, schema refresh and saved JSON checked. Event streams documented separately.",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
     "26.12": "test_real • cancelled long speech, no completed file",
 }
@@ -281,8 +282,8 @@ for i, f in enumerate(families, 8):
             "10.36": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
             "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
-            "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",
-            "26.07": "UTF-8 script to WAV only. See Python.md",
+            "26.05": "Isolated English and Bengali Tiny Swara M jobs with WAV export. Speech only. See test_client.py and Python.md.",
+            "26.07": "UTF-8 script or desktop JSON request to WAV. Verified swara_m output from Integrations. See Python.md.",
             **production_paths,
         }.get(ident, limit)
         status = (

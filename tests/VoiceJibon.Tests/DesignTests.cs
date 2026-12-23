@@ -4,6 +4,21 @@ namespace VoiceJibon;
 
 public class DesignTests
 {
+    [Fact]
+    public void DeveloperRequestsIncludeOnlyPortableFields()
+    {
+        var request=new SpeechRequest("swara_m","সকাল",1,230);
+        using var doc=System.Text.Json.JsonDocument.Parse(request.Json());
+        Assert.Equal("সকাল",doc.RootElement.GetProperty("text").GetString());
+        Assert.Equal(["action","voice","text","speed","pause"],doc.RootElement.EnumerateObject().Select(p=>p.Name).ToArray());
+        foreach(var invalid in new[]{request with{Voice="tone"},request with{Speed=double.NaN},
+            request with{Pause=3001},request with{Text=" "},request with{Text=new string('a',50001)}})
+            Assert.Throws<IOException>(()=>invalid.Json());
+        var schema=ServiceContract.Read("""{"openapi":"3.1.0","info":{"title":"voiceJibon","version":"1"},"paths":{"/v1/jobs":{"post":{"summary":"Create"},"parameters":[]}}}""");
+        Assert.Single(schema.Operations);
+        Assert.StartsWith("POST",schema.Operations[0]);
+    }
+
     [Theory]
     [InlineData("en", false, false, "en", true)]
     [InlineData("en", true, false, "en", false)]
@@ -20,6 +35,8 @@ public class DesignTests
     }
 
     [Theory]
+    [InlineData("OpenAPI", "Developer API")]
+    [InlineData("SDK", "Integrations")]
     [InlineData(" SRT ", "Speech to text")]
     [InlineData("cue editor", "Subtitle editor")]
     [InlineData("district", "Regional voices")]

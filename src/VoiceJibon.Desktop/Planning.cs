@@ -259,15 +259,4 @@ public sealed partial class MainWindow
         Refresh();
         Add(controls, new Border { Style = Design("Workbench"), Child = surface }, zoom);
     }
-
-    void Integrations()
-    {
-        Add(Card(Col(Label("Local engine", 18, true), Label(vm.Status),
-                Label("The desktop client uses an authenticated loopback session. Access ends with this session. No credentials are shown."))),
-            Label("Developer tools", 18, true),
-            Label("The source repository includes a Python client and command line examples for speech jobs. See docs/Python.md for setup."),
-            Label("Unavailable", 18, true),
-            Label("Persistent API keys, plug-ins, MCP, shared workspaces and hosted integrations are unavailable."),
-            Btn("Review local settings", () => Go("Settings")));
-    }
 }

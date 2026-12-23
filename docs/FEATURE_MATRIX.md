@@ -1,6 +1,6 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 24, 33–38 and 41–45. The 31 native workspaces have varying functional coverage. 14 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 24 and 33–45. The 33 native workspaces have varying functional coverage. 12 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
 Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to the explicitly exercised local operations. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [Windows validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
 
@@ -44,8 +44,8 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 36 | Generation history | Native UI implemented | Tested | Bengali search, selection and Windows Save As |
 | 37 | AI model manager | Native UI implemented | Tested | Pack state, filters and dismissed review dialogs |
 | 38 | Background tasks | Native UI implemented | Tested | Live operation, cancellation and failure |
-| 39 | Developer API | Designed | Planned | Existing loopback interface |
-| 40 | Integrations | Designed | Planned | Existing integration summary |
+| 39 | Developer API | Native UI implemented | Connected to backend | Live worker health, filtered HTTP operations and schema export. |
+| 40 | Integrations | Native UI implemented | Connected to backend | Bounded request file rendered through the local Python client. No external connectors. |
 | 41 | Workspace management | Native UI implemented | Tested | Local workspace name and production switcher. No shared roles. |
 | 42 | Usage analytics | Native UI implemented | Connected to backend | Local audio size and duration, aggregate JSON, current task and memory snapshot. |
 | 43 | Settings | Native UI implemented | Tested | Hardware, storage, release channel and dictionary in the native shell. Manual release feed skipped. |

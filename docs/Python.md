@@ -16,7 +16,19 @@ For mixed Bengali and English scripts select both base packs. Use the following 
 .venv/Scripts/python ai-engine/voicejibon_client.py "$HOME/passage.txt" "$HOME/mixed.wav" --voice auto --noncommercial
 ```
 
-Supported voice choices are en, bn and auto. Speed is 0.6 to 1.6 for English. Other voices require the default speed of 1. Pause is in milliseconds from 0 through 3000. Limit scripts to 50,000 characters. The CLI returns JSON with the byte count on success. Existing output files are preserved. Use Ctrl+C while waiting to request cancellation.
+Supported voice choices are en, bn, auto, swara and swara_m. Both Bengali Tiny Swara choices use the swara pack. Speed is 0.6 to 1.6 for English and Tiny Swara. MMS and Auto require the default speed of 1. Pause is in milliseconds from 0 through 3000. Limit scripts to 50,000 characters. The CLI returns JSON with the byte count on success. Existing output files are preserved. Use Ctrl+C while waiting to request cancellation.
+
+## Native speech request
+
+Open Automation and choose **Integrations**. Enter text for Piper English or either Tiny Swara voice and set speed and pause. **Save request** writes a plain JSON document with action, voice, text, speed and pause. Protect the script as user data. The in-window form survives navigation until closed. The app does not execute external commands.
+
+For a file saved in your private home folder, run this from the source repository.
+
+```powershell
+.venv/Scripts/python ai-engine/voicejibon_client.py "$HOME/request.json" "$HOME/reading.wav" --request
+```
+
+Choose a fresh WAV path. The client rejects other fields, actions, references and unsupported packs. It runs speech through a separate local worker. The request contains no local file paths, model permissions or session material. See [model terms](../THIRD_PARTY_NOTICES.md) for attribution.
 
 ## Python job control
 
