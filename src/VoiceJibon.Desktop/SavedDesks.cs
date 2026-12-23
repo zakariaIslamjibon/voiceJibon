@@ -22,7 +22,7 @@ public sealed partial class MainWindow
         if(Documents.Usage(item.Id).Length>0) throw new IOException("This file is in use. Remove its project links before deleting it.");
         string message=item.Kind=="reference"?"The reference audio and its local checkpoints will be deleted. Existing renders will stay in your library.":
             "The local audio and its saved settings will be deleted. Your open draft will stay unchanged.";
-        if(!await Confirm("Delete local copy?",item.Title+"\n\n"+message,"Delete")) return;
+        if(!await Confirm("Delete local copy?",item.Title+"\n\n"+message,"Delete",destructive:true)) return;
         if(active!=null) throw new IOException("Wait for the current job before deleting.");
         if(Documents.Usage(item.Id).Length>0) throw new IOException("This file is now in use.");
         if(db.Items.Find(item.Id) is not { } saved) return;
@@ -30,7 +30,7 @@ public sealed partial class MainWindow
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         File.Delete(checkpoint.Active);File.Delete(checkpoint.Previous);File.Delete(checkpoint.History);
-        foreach(var prefix in new[]{"star-audio/","media-type/","take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
+        foreach(var prefix in new[]{"audio-pcm/","star-audio/","media-type/","take-","captions-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
         if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
             db.Preferences.Remove(preferred);
@@ -117,7 +117,7 @@ public sealed partial class MainWindow
                     TakeCommand("Delete",item,()=>DeleteLocal(item),"\uE74D"));
                 AutomationProperties.SetName(actions.Children[1],"Select "+item.Title);
                 ToolTipService.SetToolTip(actions.Children[1],"Select "+item.Title+" for playback or export");
-                rows.Children.Add(Split(left,actions,308));rows.Children.Add(Rule());
+                rows.Children.Add(Split(left,actions,308,listRow:true));rows.Children.Add(Rule());
             }
             Selected();
             if(list.Length>limit) rows.Children.Add(Btn("Show more",()=>{limit+=15;Show(false);}));

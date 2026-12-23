@@ -55,6 +55,8 @@ public sealed partial class MainWindow
         Media.ScanResult data;
         try { data = await Task.Run(() => Media.Scan(i.FileName)); }
         catch { session.RejectSelection(request); throw; }
+        if(i.Kind!="reference" && db.Get(AudioRecovery.Key(i))=="" && db.Items.Find(i.Id)!=null)
+            db.Put(AudioRecovery.Key(i),data.PcmHash);
         if (!session.CompleteSelection(request, data.seconds, db.Get("take-" + i.Id, "Settings not recorded"))) return;
         if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
             Documents.Store(open with {Selected=i.Id});
@@ -124,7 +126,7 @@ public sealed partial class MainWindow
         var title = Label("Selected   ·   "+i.Title,15,true);
         title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(title,i.Title);
-        var speaker = Label(LocalVoice.Get(i.Voice)?.Title ?? i.Kind,13,false,true);
+        var speaker = Label(LocalVoice.Get(i.Voice)?.Title ?? ClipType(i),13,false,true);
         var previous = Quiet("",()=>Safe(()=>Adjacent(-1)),"\uE892","Previous take");
         var next = Quiet("",()=>Safe(()=>Adjacent(1)),"\uE893","Next take");
         var speech = i.Kind is "speech" or "cloned speech";
@@ -141,14 +143,16 @@ public sealed partial class MainWindow
         transport.Spacing = 4;
         var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
         Button fold = null!;
+        bool shortWindow=false, autoFold=false;
         void Fold()
         {
-            chart.Visibility=DisplayIf(!collapsedAudio);
-            var label = collapsedAudio ? "Show waveform" : "Hide waveform";
+            var folded=collapsedAudio || autoFold;
+            chart.Visibility=DisplayIf(!folded);
+            var label = folded ? "Show waveform" : "Hide waveform";
             fold.Content = new FontIcon {Glyph=collapsedAudio ? "\uE70E" : "\uE70D",FontSize=15};
             AutomationProperties.SetName(fold,label); ToolTipService.SetToolTip(fold,label);
         }
-        fold = Quiet("",()=> { collapsedAudio=!collapsedAudio; Fold(); },"\uE70D","Hide waveform");
+        fold = Quiet("",()=> { collapsedAudio=!(collapsedAudio || autoFold); autoFold=false; Fold(); },"\uE70D","Hide waveform");
         Fold();
         var tools = Group(Orientation.Horizontal,[mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player")]);
         tools.Spacing = 4;
@@ -163,6 +167,15 @@ public sealed partial class MainWindow
         rack.Children.Add(transport); rack.Children.Add(center); rack.Children.Add(tools);
         Grid.SetColumn(tools,2); Grid.SetColumn(center,1);
         transport.VerticalAlignment=tools.VerticalAlignment=VerticalAlignment.Center;
+        void FitHeight(object sender,SizeChangedEventArgs args)
+        {
+            bool compactHeight=Root.ActualHeight<520 && rack.ActualWidth<920;
+            if(compactHeight==shortWindow) return;
+            shortWindow=autoFold=compactHeight;
+            Fold();
+        }
+        rack.Loaded+=(_,_)=>Root.SizeChanged+=FitHeight;
+        rack.Unloaded+=(_,_)=>Root.SizeChanged-=FitHeight;
         rack.SizeChanged += (_,e) =>
         {
             bool small = e.NewSize.Width<920;
@@ -173,11 +186,7 @@ public sealed partial class MainWindow
             if(e.NewSize.Width<460) { export.Content=new FontIcon { Glyph="\uE896", FontSize=17 }; }
             else export.Content="Export";
             speaker.Visibility = DisplayIf(e.NewSize.Width>=475);
-            if (small && Root.ActualHeight<520 && chart.Visibility==Visibility.Visible && !collapsedAudio)
-            {
-                // Keep transport and the writing surface reachable on short windows.
-                if (rack.Tag == null) { rack.Tag="compact"; collapsedAudio=true; Fold(); }
-            }
+            FitHeight(rack,e);
         };
         Player.Children.Add(new Border {Style=Design("Dock"), Child=rack});
         Sync();

@@ -141,7 +141,7 @@ public sealed partial class MainWindow
             ("Orbit shot", "Video", "Describe a camera arc around the subject and its end frame."),
             ("Beyond the frame", "Images", "Specify the edges to extend and the surrounding environment.")
         ];
-        Add(Label("Start a session brief. These recipes do not generate media. Existing notes are kept.", 14, false, true));
+        var note=Label("Planning only. Recipes add notes to a local brief and keep your existing text.",14,false,true);
         var pick = Choice("Recipe", recipes.Select(r => r.title).ToArray());
         var preview = Col();
         void Show()
@@ -160,8 +160,8 @@ public sealed partial class MainWindow
         }
         pick.SelectionChanged += (_, _) => Show();
         Show();
-        Add(pick, Card(preview), Label("Local tools", 18, true),
-            Row(Btn("Create narration", () => Go("Create speech")), Btn("Edit captions", () => Go("Caption review")), Btn("Mix audio", () => Go("Timeline"))));
+        Add(new Expander{Header="Planning briefs and recipes", HorizontalAlignment=HorizontalAlignment.Stretch, HorizontalContentAlignment=HorizontalAlignment.Stretch, Content=Col(note,pick,preview,Label("Local tools",18,true),
+            Row(Btn("Create narration", () => Go("Create speech")), Btn("Edit captions", () => Go("Caption review")), Btn("Mix audio", () => Go("Timeline"))))});
     }
 
     void Regional()

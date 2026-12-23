@@ -67,7 +67,7 @@ public sealed partial class MainWindow
         {
             if (active != null) throw new IOException("Wait for the active job to finish.");
             var i = Selected();
-            if (!await Confirm("Restore previous checkpoint?", "The current weights will become the backup. This also switches off trained playback until you enable it again.", "Restore")) return;
+            if (!await Confirm("Restore previous checkpoint?", "The current weights will become the backup. This also switches off trained playback until you enable it again.", "Restore",destructive:true)) return;
             try { new CheckpointHistory(i, db).Restore(); }
             finally { SyncTraining(); }
             Say("Restored previous checkpoint.");

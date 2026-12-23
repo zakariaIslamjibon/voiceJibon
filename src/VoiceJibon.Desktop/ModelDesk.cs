@@ -24,7 +24,7 @@ public sealed partial class MainWindow
         bool install=!model.Installed;
         if (install && model.Id=="bn" && !Noncommercial) { BrowseModels("bn"); return; }
         if (install ? !await ReviewPack(model) : !await Confirm("Remove local model?",
-            $"{model.Name}\nRemoving this pack stops offline use until you download it again. Your projects and recordings will stay on this PC.","Remove")) return;
+            $"{model.Name}\nRemoving this pack stops offline use until you download it again. Your projects and recordings will stay on this PC.","Remove",destructive:true)) return;
         if (health?.Models.FirstOrDefault(m=>m.Id==model.Id)!=model)
             throw new IOException("Pack status changed. Refresh the model manager.");
         try

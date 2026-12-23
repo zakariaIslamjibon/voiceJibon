@@ -9,11 +9,11 @@ public sealed partial class MainWindow
 {
     static readonly ToolPage[] DirectoryTools=[
         new("Create speech","Speech generation","\uE8BD","Turn a script into narration with a local voice.","tts text to speech bengali"),
-        new("Voice library","Speech generation","\uE720","Find a voice for your script and review its terms."),
+        new("Voice library","Voice discovery","\uE720","Find a voice for your script and review its terms."),
         new("Generation history","Speech generation","\uE81C","Listen to saved takes, compare versions or export."),
         new("Voice Lab","Voice creation","\uE9D9","Prepare a recording and check your microphone."),
         new("My voices","Voice creation","\uE77B","Organize private references and check their source."),
-        new("Regional voices","Training and research","\uE774","Explore Bangladesh by district. No validated regional packs."),
+        new("Regional voices","Voice discovery","\uE774","Explore Bangladesh by district. No validated regional packs."),
         new("Voice changer","Voice transformation","\uE8D6","Open a source in Studio and select an authorized reference.","OpenVoice"),
         new("Speech to text","Transcription","\uE8D2","Transcribe a recording with a local recognition pack.","ASR Tools"),
         new("Translation and dubbing","Translation and dubbing","\uE8C1","Translate captions to English or narrate timed lines.","Whisper Tools"),
@@ -24,7 +24,7 @@ public sealed partial class MainWindow
                 "Studio" or "Timeline"=>"Audio editing","Caption review"=>"Transcription",
                 "Integrations" or "Settings"=>"Developer tools","AI models"=>"AI models",
                 "Flows" or "Producer" or "Conversation"=>"Automation","Voice design"=>"Voice creation",
-                "Speech detection"=>"Training and research",_=>"Content creation"}})
+                "Speech detection"=>"Research and experiments",_=>"Content creation"}})
     ];
     static string ToolRoute(string title)=>title switch
     {
@@ -32,9 +32,9 @@ public sealed partial class MainWindow
     };
     string ToolStatus(string title)=>title switch
     {
-        "Flows"=>"Plan only","Regional voices"=>"Explore only",
-        "Voice changer" when !Has("tone")=>"Pack required",
-        "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Pack required",
+        "Flows"=>"Plan only","Regional voices"=>"Map only",
+        "Voice changer" when !Has("tone")=>"Needs OpenVoice",
+        "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Needs a speech pack",
         "Translation and dubbing" when !Has("asr")=>"Whisper for translation",
         "Create speech" when !Has("en")&&!Has("swara")&&!Has("bn")=>"Pack required",
         _ when Workspaces.Plans.Any(t=>t.Name==title)=>"Brief only",
@@ -62,7 +62,7 @@ public sealed partial class MainWindow
             rows.Children.Clear();first=null;
             toolsView.Query=search.Text;toolsView.Type=(string)group.SelectedItem;toolsView.Order=filter.SelectedIndex;
             var recent=db.Get("recent-tools").Split('|');
-            var entries=DirectoryTools.Where(t=>(group.SelectedIndex==0||t.Group==toolsView.Type) &&
+            var entries=DirectoryTools.OrderBy(t=>t.Group=="Research and experiments"?2:t.Group=="Automation"?1:0).Where(t=>(group.SelectedIndex==0||t.Group==toolsView.Type) &&
                 $"{t.Name} {t.Purpose} {t.Group} {t.Keywords}".Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase));
             entries=toolsView.Order switch {
                 1=>entries.Where(t=>db.Get("tool/"+t.Name)=="yes"),
@@ -77,7 +77,11 @@ public sealed partial class MainWindow
                     var link=Quiet(tool.Name,()=>Go(ToolRoute(tool.Name)),tool.Glyph);
                     var line=Col(link,Label(tool.Purpose,14,false,true));line.Spacing=1;
                     var star=Star("tool/"+tool.Name,tool.Name,Draw);
-                    rows.Children.Add(Columns(line,Row(Label(ToolStatus(tool.Name),13,false,true),star),GridLength.Auto));
+                    var status=ToolStatus(tool.Name);
+                    var availability=status=="Available"?Accent(status,13):Label(status,13,true,true);
+                    availability.MaxWidth=138;
+                    AutomationProperties.SetHelpText(link,tool.Purpose+" "+status);
+                    rows.Children.Add(Columns(line,Row(availability,star),GridLength.Auto));
                     rows.Children.Add(Rule());
                 }
             }
@@ -89,25 +93,33 @@ public sealed partial class MainWindow
     void QuickstartDesk()
     {
         Add(Pair(Heading("Quickstarts"),Quiet("Browse templates",()=>Go("Templates"),"\uE8A5")));
-        void Start(string name,string detail,Action run,string glyph)
+        var writing=Col(Accent("Write and narrate",16));
+        var voices=Col(Accent("Record and explore",16));
+        writing.Spacing=voices.Spacing=Token("SpaceSmall");
+        void Pathway(StackPanel section,string name,string detail,Action run,string glyph)
         {
-            var notes=Col(Label(name,17,true),Label(detail,14,false,true));notes.Spacing=4;
-            Add(Columns(notes,Quiet("Start",run,glyph,"Start "+name),GridLength.Auto),Rule());
+            var action=Btn(name,run);
+            action.Style=Design("QuickstartAction");
+            AutomationProperties.SetHelpText(action,detail);
+            var copy=Col(Label(name,16,true),Label(detail,14,false,true));
+            copy.Spacing=4;
+            var inner=Columns(new FontIcon{Glyph=glyph,FontSize=19},copy,new GridLength(1,GridUnitType.Star),12);
+            inner.ColumnDefinitions[0].Width=GridLength.Auto;
+            action.Content=Columns(inner,new FontIcon{Glyph="\uE76C",FontSize=12},GridLength.Auto);
+            section.Children.Add(action);
         }
-        string Guidance(string pack,string name)=>Has(pack)?name+" is installed. Start a new script.":"Write now. Review "+name+" before generating.";
-        Add(Accent("Write and narrate",16));
-        Start("Generate Bengali speech",Guidance("swara","Tiny Swara"),()=>Safe(()=>NewProject(voice:"swara")),"\uE8BD");
-        Start("Generate English speech",Guidance("en","LJ Speech"),()=>Safe(()=>NewProject(voice:"en")),"\uE8BD");
-        Start("Create a narration","Write or import a document. Choose an installed voice to render.",()=>Safe(()=>NewProject(type:"Narration")),"\uE70F");
-        Start("Create a voiceover","Write a short script, then bring the take into the timeline.",()=>Safe(()=>NewProject(type:"Voiceover")),"\uE768");
-        Start("Start an audiobook","Import or write chapters. Each chapter needs a compatible voice.",()=>Go("Audiobooks"),"\uE736");
-        Add(Accent("Record and explore",16));
-        Start("Record a personal voice","Check the microphone and confirm permission before recording.",()=>{labStep=0;Go("Voice Lab");},"\uE720");
-        Start("Import a voice reference","Use a recording you have permission to use. No pack is needed.",()=>Safe(()=>Import(true)),"\uE8E5");
-        Start("Transcribe audio",Has("asr")||Has("asr_bn")?"Open a recording and choose a compatible language.":"Import audio first. Recognition requires Whisper or Bangla Zipformer.",()=>Go("Tools"),"\uE8D2");
-        Start("Explore regional voices","Browse the offline map. Regional packs are still under study.",()=>Go("Regional voices"),"\uE774");
-        Start("Manage local AI models","Review terms and storage before installing packs.",()=>Go("AI models"),"\uE950");
-        Add(Accent("Planning only",16));
+        string Guidance(string pack,string name)=>Has(pack)?name+" is installed. Write a new script.":"Write now. Review "+name+" before generating.";
+        Pathway(writing,"Generate Bengali speech",Guidance("swara","Tiny Swara"),()=>Safe(()=>NewProject(voice:"swara")),"\uE8BD");
+        Pathway(writing,"Generate English speech",Guidance("en","LJ Speech"),()=>Safe(()=>NewProject(voice:"en")),"\uE8BD");
+        Pathway(writing,"Create a narration","Write or import a document and choose a voice.",()=>Safe(()=>NewProject(type:"Narration")),"\uE70F");
+        Pathway(writing,"Create a voiceover","Write a short script for the timeline.",()=>Safe(()=>NewProject(type:"Voiceover")),"\uE768");
+        Pathway(writing,"Start an audiobook","Prepare chapters and assign a voice to each.",()=>Go("Audiobooks"),"\uE736");
+        Pathway(voices,"Record a personal voice","Check your microphone and recording rights.",()=>{labStep=0;Go("Voice Lab");},"\uE720");
+        Pathway(voices,"Import a voice reference","Choose a recording you have permission to use.",()=>Safe(()=>Import(true)),"\uE8E5");
+        Pathway(voices,"Transcribe audio",Has("asr")||Has("asr_bn")?"Choose a recording and source language.":"Review Whisper or Bangla Zipformer first.",()=>Go("Tools"),"\uE8D2");
+        Pathway(voices,"Explore regional voices","Browse the Bangladesh map. No regional packs yet.",()=>Go("Regional voices"),"\uE774");
+        Pathway(voices,"Manage AI models","Check storage, terms and available downloads.",()=>Go("AI models"),"\uE950");
+        Add(Split(writing,voices,460),Rule());
         Recipes();
     }
     ScriptStarter? selectedStarter;

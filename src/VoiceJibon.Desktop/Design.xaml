@@ -136,6 +136,12 @@
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="CornerRadius" Value="6"/>
 </Style>
+<Style x:Key="QuickstartAction" TargetType="Button" BasedOn="{StaticResource Destination}">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Padding" Value="10,12"/>
+    <Setter Property="MinHeight" Value="76"/>
+    <Setter Property="UseSystemFocusVisuals" Value="True"/>
+</Style>
 <Style TargetType="TextBlock" x:Key="TaskError">
     <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
 </Style>

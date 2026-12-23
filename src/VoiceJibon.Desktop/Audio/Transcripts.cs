@@ -76,7 +76,7 @@ public sealed partial class MainWindow
                     if (!Has("asr_bn")) throw new IOException("Install Bangla Zipformer in AI models for Bengali captions.");
                 }
                 else if (!Has("asr")) throw new IOException("Install Whisper in AI models for this task.");
-                if (db.Get(key) != "" && !await Confirm("Replace saved transcript?", "This will replace edits to these captions.", "Transcribe")) return;
+                if (db.Get(key) != "" && !await Confirm("Replace saved transcript?", "This will replace edits to these captions.", "Transcribe",destructive:true)) return;
                 Cue[] cues = [];
                 await Run("Transcribing", new { action = "transcribe", source = item.Id, language = lang, translate = translate.IsChecked == true }, j => cues = j.Cues ?? []);
                 db.Put(key, JsonSerializer.Serialize(cues));
@@ -195,7 +195,7 @@ public sealed partial class MainWindow
                 await File.WriteAllTextAsync(path, result); Say("Captions exported.");
             })), Btn("Use as script", () => Safe(async () =>
             {
-                if (vm.Draft.Length > 0 && !await Confirm("Replace draft?", "Saved audio projects are kept.", "Use transcript")) return;
+                if (vm.Draft.Length > 0 && !await Confirm("Replace draft?", "This replaces your current text. Saved audio projects are kept.", "Use transcript",destructive:true)) return;
                 vm.Draft = string.Join("\n", segments.Select(s => s.Text));
                 Go("Create speech");
             }))));

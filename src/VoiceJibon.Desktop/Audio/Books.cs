@@ -75,7 +75,7 @@ public sealed partial class MainWindow
             script.TextChanged += (_, _) => Changed(); title.TextChanged += (_, _) => Changed();
             lang.SelectionChanged += (_, _) => Changed(); voice.SelectionChanged += (_, _) => Changed();
             Add(Card(Col(title, script, Pair(lang, voice, true), Row(Btn("Render chapter", () => Safe(async () => { await Narrate(k); if (page == "Audiobooks") Go(page); }), null, true), preview,
-                Btn("Remove", () => Safe(async () => { if (await Confirm("Remove chapter?", chapters[k].Title, "Remove")) { chapters.RemoveAt(k); Save(); Go(page); } }))))));
+                Btn("Remove", () => Safe(async () => { if (await Confirm("Remove chapter?", chapters[k].Title+"\n\nThis removes the chapter text from this book. Saved recordings remain in your library.", "Remove",destructive:true)) { chapters.RemoveAt(k); Save(); Go(page); } }))))));
         }
     }
     async Task Dub(Cue[] cues, string?[] voices, string language)

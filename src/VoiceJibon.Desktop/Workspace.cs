@@ -49,10 +49,36 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(b, title);
         return b;
     }
-    async Task<bool> Confirm(string title, object content, string action, string close = "Cancel")
+    async Task<bool> Confirm(string title, object content, string action, string close = "Cancel", bool destructive = false)
     {
         var dialog = new ContentDialog { Title = title, Content = content is string message ? Label(message) : content, PrimaryButtonText = action, CloseButtonText = close, XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme };
+        if(destructive)
+        {
+            dialog.DefaultButton=ContentDialogButton.Close;
+            dialog.Opened+=(_,_)=>{
+                // The dialog presenter can focus an expander after Opened.
+                dialog.DispatcherQueue.TryEnqueue(()=>{
+                    if(dialog.Content is not FrameworkElement {IsLoaded:true} content) return;
+                    DependencyObject root=content;
+                    while(VisualTreeHelper.GetParent(root) is { } parent && root!=dialog) root=parent;
+                    FindCloseButton(root)?.Focus(FocusState.Keyboard);
+                });
+            };
+            // Require deliberate Space or pointer activation. Enter always cancels.
+            dialog.PreviewKeyDown+=(_,e)=>{
+                if(e.Key!=Windows.System.VirtualKey.Enter) return;
+                e.Handled=true;
+                dialog.Hide();
+            };
+        }
         return await ShowDialog(dialog) == ContentDialogResult.Primary;
+    }
+    static Button? FindCloseButton(DependencyObject parent)
+    {
+        if(parent is Button {Name:"CloseButton"} close) return close;
+        for(int j=0;j<VisualTreeHelper.GetChildrenCount(parent);j++)
+            if(FindCloseButton(VisualTreeHelper.GetChild(parent,j)) is { } button) return button;
+        return null;
     }
     async void Safe(Func<Task> run)
     {

@@ -70,7 +70,7 @@ public sealed partial class MainWindow
         var from = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
         var origin = page;
         dialog.CornerRadius = new(12);
-        dialog.PrimaryButtonStyle = Design("DialogAction");
+        dialog.PrimaryButtonStyle = Design(dialog.DefaultButton==ContentDialogButton.Close?"DialogClose":"DialogAction");
         dialog.CloseButtonStyle = Design("DialogClose");
         if (dialog.Content is StackPanel body) body.Spacing = 16;
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
@@ -149,7 +149,7 @@ public sealed partial class MainWindow
         Grid.SetColumn(right, 1); g.Children.Add(left); g.Children.Add(right);
         return g;
     }
-    Grid Split(FrameworkElement a, FrameworkElement b, double width = 320)
+    Grid Split(FrameworkElement a, FrameworkElement b, double width = 320, bool listRow = false)
     {
         var g = Columns(a,b,new(width),Token("SpaceLarge"));
         g.RowDefinitions.Add(new() { Height = GridLength.Auto });
@@ -160,7 +160,7 @@ public sealed partial class MainWindow
             Grid.SetColumn(b, stack ? 0 : 1); Grid.SetRow(b, stack ? 1 : 0);
             g.ColumnDefinitions[1].Width = new(stack ? 0 : width);
             g.ColumnSpacing = stack ? 0 : Token("SpaceLarge");
-            g.RowSpacing = stack ? Token("SectionGap") : 0;
+            g.RowSpacing = stack ? Token(listRow ? "SpaceSmall" : "SectionGap") : 0;
         };
         return g;
     }

@@ -88,7 +88,10 @@ public sealed partial class MainWindow
             }
             move.ValueChanged += (_, _) => Change(); gain.ValueChanged += (_, _) => Change();
             mute.Click += (_, _) => Change(); solo.Click += (_, _) => Change();
-            list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => { tracks.RemoveAt(j); Commit(); Go("Timeline"); })), Pair(Pair(move, gain, true), Row(mute, solo)))));
+            list.Children.Add(Card(Col(Pair(Label($"{j + 1}   {library[t.Id].Title}", 15, true), Btn("Remove", () => Safe(async () => {
+                if(!await Confirm("Remove track?","Remove this track from the timeline. Its original audio stays in the library.","Remove",destructive:true)) return;
+                tracks.RemoveAt(j); Commit(); Go("Timeline");
+            }))), Pair(Pair(move, gain, true), Row(mute, solo)))));
         }
         if (tracks.Count > 0) Add(Btn("Render mix", () => Safe(async () =>
         {

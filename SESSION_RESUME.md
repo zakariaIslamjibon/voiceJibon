@@ -31,3 +31,7 @@ Final V6 application commit 3793b24. Local evidence is under output/screenshots/
 ## Exact next action
 
 Wait for the V6 owner decision. Compare the local and remote feature branch tips before requested changes. Read docs/PHASE_4B_PROGRESS.md, docs/WINDOWS_VALIDATION.md and docs/KNOWN_LIMITATIONS.md. Reuse the evidence unless affected code changes. Retain private files outside Git. No additional migration, backend expansion, training, public release or main merge.
+
+## Phase 4B refinement checkpoint
+
+Continue from the V6 baseline a4a68e7 on codex/signature-native-pilot. The review-only pass uses VJ_PILOT_REVIEW=1 and VJ_PHASE4B_REFINEMENT=1 with both compile-time review flags. Use a fresh disposable preview with authorized local Tiny Swara and LJ Speech files. Never reuse a personal profile. The first pass exposed cropped first-row actions in short windows. The second pass uses tighter list gaps and adaptive player folding. Delete project, delete audio and restore opened on Cancel and preserved the prior selection on dismissal. Five local sample exports matched the source PCM. No Phase 4C implementation or training is authorized.

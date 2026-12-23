@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
     void Layout(double width)
     {
         Body.Margin = (Thickness)Application.Current.Resources[width < 720 ? "CompactMargin" : "DesktopMargin"];
+        Body.Spacing = Token(Root.ActualHeight < 520 ? "SpaceSmall" : "SectionGap");
         Job.ColumnSpacing = Token("ColumnGap");
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
@@ -143,7 +144,7 @@ public sealed partial class MainWindow : Window
     {
         var job = active;
         if (job == null) return;
-        bool confirmed = await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running");
+        bool confirmed = await Confirm("Cancel this task?", "Keep earlier files and your working draft.", "Cancel task", "Keep running",destructive:true);
         SignatureSession.ConfirmCancellation(job,active,confirmed);
     }
     Style Design(string key) => (Style)Application.Current.Resources[key];

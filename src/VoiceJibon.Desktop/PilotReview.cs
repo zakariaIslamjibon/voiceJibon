@@ -126,6 +126,8 @@ public sealed partial class MainWindow
                         target = element;
                     if (element.Name == "BackgroundElement") break;
                 }
+                if(FocusManager.GetFocusedElement(Root.XamlRoot) is Button focused)
+                    Mark($"{name} focus {focused.Content}, default {dialog.DefaultButton}");
                 await Capture(name, target);
             }
             catch (Exception error) { Mark("Capture failed "+name+" "+error.GetType().Name); }
@@ -136,6 +138,196 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_PHASE4B_REFINEMENT")=="1")
+            {
+                if(Documents.All().Length>0 || !Has("swara") || !Has("en"))
+                    throw new IOException("Use an empty preview with Tiny Swara and LJ Speech installed.");
+                void Verify(bool ok,string label)
+                {
+                    Mark(label+" "+ok);
+                    if(!ok) throw new IOException(label);
+                }
+                async Task View(string route,string name)
+                {
+                    Visit(route);
+                    await Capture(name);
+                }
+                async Task Size(int width,int height)
+                {
+                    AppWindow.Resize(new(width,height));
+                    await Task.Delay(450);
+                }
+                await Size(1440,900);
+                await View("All tools","Tools");
+                toolsView.Type="Voice discovery";await View("All tools","Discovery");toolsView.Type="";
+                await View("Quickstarts","Quickstarts");
+                Button? FindAction(DependencyObject d)
+                {
+                    if(d is Button b && Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(b)=="Generate Bengali speech") return b;
+                    for(int k=0;k<VisualTreeHelper.GetChildrenCount(d);k++)
+                        if(FindAction(VisualTreeHelper.GetChild(d,k)) is { } hit) return hit;
+                    return null;
+                }
+                if(FindAction(Body) is { } start)
+                {
+                    Mark("Quickstart keyboard focus "+start.Focus(FocusState.Keyboard));
+                    await Capture("KeyFocus");
+                }
+                const string mixed="শ্রাবণের বৃষ্টি থেমেছে। আজ ২১ ফেব্রুয়ারি, সকাল ৮টা।\r“রূপা, তুমি কি প্রস্তুত?” — হ্যাঁ!\rChapter 2 · নদীর পাড়ে, ২০২৬।";
+                Visit("Create speech");
+                scriptBox!.Text=mixed;
+                await Task.Delay(450);
+                scriptBox.Select(mixed.IndexOf("রূপা",StringComparison.Ordinal),4);
+                var draftText=scriptBox.Text;
+                await View("Create speech","Bengali");
+                Verify(scriptBox!.Text==draftText && draftText.Contains("Chapter 2") && draftText.Contains("ফেব্রুয়ারি"),"Mixed draft round trip");
+                var story=ScriptProject.New("নদীর পাড়ে","Story","ভোরের আলোয় নদীর জল ঝিলমিল করছে। ওপারে ছোট্ট একটি নৌকা এসে থামল।","swara");
+                await UseProject(story);
+                await Task.Delay(450);
+                Verify(Documents.All().Any(x=>x.Script==draftText),"Previous multiline draft saved");
+                await Generate(vm.Draft);
+                var narration=current!;
+                var saved=Documents.Read(story.Id)!;
+                Verify(saved.Selected==narration.Id && saved.Takes.Contains(narration.Id),"Narration linked");
+                await Capture("Generated");
+                var samples=Directory.CreateDirectory(Path.Combine(folder,"listening")).FullName;
+                async Task Sample(string key,params Item[] clips)
+                {
+                    var path=Path.Combine(samples,key+".wav");
+                    var input=clips[0].FileName;
+                    if(clips.Length>1)
+                    {
+                        input=Path.Combine(folder,key+".wav");
+                        await Task.Run(()=>Sequence.Assemble(clips.Select(x=>new Segment(x.FileName)),input,default));
+                    }
+                    await ProcessAudio(input,path,generated:"yes");
+                    var scan=Media.Scan(path);
+                    Verify(scan.Rms>0 && scan.PcmHash==Media.Scan(input).PcmHash,key+" PCM match");
+                    File.AppendAllText(Path.Combine(samples,"transcripts.txt"),key+" "+scan.seconds.ToString("F2")+" s\n"+
+                        string.Join("\n",clips.Select(x=>x.Voice+"   "+x.Script))+"\n\n");
+                }
+                Task<Item> Line(string title,string script,string voice="swara")=>Speak(script,null,narrator:voice,customTitle:title);
+                await Sample("03-narration",narration);
+                await Sample("01-names",await Line("Names and places","রূপা আর রাশেদ ঢাকায় থাকেন। শুক্রবার তাঁরা সিলেট যাবেন।"));
+                await Sample("02-numbers",await Line("Dates and numbers","আজ ২১ ফেব্রুয়ারি। সকাল ৮টা ৩০ মিনিটে ১২ জন আসবেন।","swara_m"));
+                await Sample("04-dialogue",await Line("At the station","তুমি কখন পৌঁছাবে?"),
+                    await Line("Arrival","আমি বিকেলে আসব। তুমি কি অপেক্ষা করবে?","swara_m"));
+                await Sample("05-language-switch",await Line("Departure","আমাদের যাত্রা শুরু হচ্ছে।"),
+                    await Line("Announcement","Please take your seats.","en"),await Line("Welcome","সবাইকে স্বাগতম।"));
+                await UseProject(saved);
+                await Task.Delay(400);
+                Verify(current?.Id==narration.Id && session.ExportContext?.Source==narration.FileName,"Reopen restores export source");
+                var second=saved.Duplicate();
+                Documents.Store(second);
+                Verify(Documents.Usage(narration.Id).Length>=2,"Shared take");
+                try {await DeleteLocal(narration);throw new InvalidOperationException();}
+                catch(IOException){Verify(File.Exists(narration.FileName),"Blocked shared deletion");}
+                Visit("Projects");
+                await Modal("DeleteProject",()=>RemoveProject(second));
+                Verify(Documents.Read(second.Id)!=null,"Project dismissal preserved script");
+                Documents.Delete(second.Id);
+                var backup=Path.Combine(AppContext.BaseDirectory,"River backup.wav");
+                File.Copy(Path.Combine(samples,"03-narration.wav"),backup);
+                var longPath=Path.Combine(folder,"নদীর পাড়ে — সকালের যাত্রা, ২১ ফেব্রুয়ারি — Riverside recording and production notes for the morning broadcast.wav");
+                File.Copy(backup,longPath);
+                Visit("Asset library");
+                await Import(false,longPath);
+                var clip=current!;
+                Verify(clip.Kind=="import" && clip.Title==Path.GetFileNameWithoutExtension(longPath),"Long Unicode filename");
+                await View("Asset library","Assets");
+                await Modal("DeleteAudio",()=>DeleteLocal(clip));
+                Verify(File.Exists(clip.FileName),"Dismiss retained audio");
+                ClearPlayer();
+                // Remove only a fresh preview import created above. Preserve both source copies.
+                File.Delete(clip.FileName);
+                assetsView.Order=3;
+                await View("Asset library","Missing");
+                if(ChildOf<Expander>(Body) is { } details){details.IsExpanded=true;await Capture("FileDetails");}
+                await Modal("Restore",()=>LocateFile(clip,backup));
+                Verify(!File.Exists(clip.FileName),"Dismiss retained missing state");
+                var expected=db.Get(AudioRecovery.Key(clip));
+                using(var verified=await AudioRecovery.Prepare(clip,backup,expected,false,default))
+                    verified.Restore(expected,false);
+                Verify(Media.Scan(clip.FileName).PcmHash==expected,"Verified backup restored");
+                assetsView.Order=0;
+                Documents.Store(saved with {Modified=DateTime.UtcNow});
+                db.Put("star-project/"+saved.Id,"yes");
+                await View("Projects","Projects");
+                projectsView.Order=3;await View("Projects","Favorites");projectsView.Order=0;
+                projectsView.Query="নদী";await View("Projects","Search");projectsView.Query="";
+                await View("Regional voices","Regional");
+                Root.RequestedTheme=ElementTheme.Dark;
+                await View("Quickstarts","DarkQuickstarts");
+                await UseAsset(clip);
+                await View("Asset library","DarkAssets");
+                await View("Projects","DarkProjects");
+                if(AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter large)
+                {
+                    large.Maximize(); await Task.Delay(600);
+                    await View("Projects","MaxOpen");
+                    ClearPlayer();await View("Quickstarts","MaxClosed");
+                    large.Restore();await Task.Delay(500);
+                }
+                string[] screens=["Quickstarts","All tools","Create speech","Projects","Asset library","Generation history"];
+                var matrix=Path.Combine(folder,"layout-probes.csv");
+                File.WriteAllText(matrix,"route,player,requested,divisor,widthDIP,heightDIP,scale,extent,viewport,scrollHeight,playerHeight\n");
+                foreach(bool playing in new[]{false,true})
+                {
+                    if(playing) await UseAsset(clip); else ClearPlayer();
+                    await Size(640,460);
+                    foreach(var theme in new[]{ElementTheme.Light,ElementTheme.Dark})
+                    {
+                        Root.RequestedTheme=theme;
+                        foreach(var screen in screens)
+                            await View(screen,"Small"+theme+(playing?"Open":"Closed")+screen.Replace(" ",""));
+                    }
+                    Root.RequestedTheme=ElementTheme.Light;
+                    if(playing)
+                    {
+                        await Size(640,360);
+                        await View("Create speech","ShortEditor");
+                        await View("Projects","ShortProjects");
+                        Scroll.ChangeView(null,130,null,true);await Capture("ShortScrolled");
+                    }
+                    await Size(960,660);
+                    Visit("Quickstarts");await Task.Delay(400);
+                    var reset=new List<Action>();
+                    void ScaleText(DependencyObject node)
+                    {
+                        if(node is TextBlock block)
+                        {
+                            var old=block.FontSize;
+                            reset.Add(()=>block.FontSize=old);
+                            block.FontSize=old*1.5;
+                        }
+                        for(int j=0;j<VisualTreeHelper.GetChildrenCount(node);j++)
+                            ScaleText(VisualTreeHelper.GetChild(node,j));
+                    }
+                    ScaleText(Body);
+                    await Capture(playing?"LargeTextOpen":"LargeTextClosed");
+                    foreach(var revert in reset) revert();
+                    foreach(var (x,y) in new[]{(1280,720),(1366,768),(1600,900),(1920,1080),(2560,1440),(3840,2160)})
+                    foreach(double divisor in new[]{1d,1.25,1.5,1.75,2})
+                    {
+                        AppWindow.Resize(new((int)Math.Round(x/divisor),(int)Math.Round(y/divisor)));
+                        await Task.Delay(160);
+                        foreach(var route in screens)
+                        {
+                            Visit(route);await Task.Delay(100);Root.UpdateLayout();
+                            File.AppendAllText(matrix,FormattableString.Invariant($"{route},{current!=null},{x}x{y},{divisor},{Root.ActualWidth},{Root.ActualHeight},{Root.XamlRoot.RasterizationScale},{Scroll.ExtentWidth},{Scroll.ViewportWidth},{Scroll.ViewportHeight},{Player.ActualHeight}\n"));
+                        }
+                    }
+                }
+                await Size(1180,780);
+                ClearPlayer();
+                await Import(false,backup);
+                var missing=current!;
+                Verify(missing.Kind=="import" && missing.Id!=clip.Id,"Separate recovery fixture");
+                ClearPlayer();
+                File.Delete(missing.FileName);
+                Mark("Finished refinement");
+                return;
+            }
             if(Environment.GetEnvironmentVariable("VJ_PHASE4B_REVIEW")=="1")
             {
                 if(db.Items.Any()||Documents.All().Length>0||vm.Draft.Length>0)

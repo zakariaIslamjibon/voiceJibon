@@ -32,7 +32,7 @@ internal static class Media
         finally { File.Delete(temp); }
     }
     internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
-        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds)
+        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "")
     {
         static string Db(double level)
         {
@@ -45,13 +45,14 @@ internal static class Media
             + (FirstNearFull is double first ? $"\nFirst near-full sample at {first:0.000} s. Listen for distortion before export." : "");
     }
 
-    internal static ScanResult Scan(string path)
+    internal static ScanResult Scan(string path, CancellationToken ct = default)
     {
         using var f = new WaveFileReader(path);
         var rate = f.WaveFormat.SampleRate;
         if (f.WaveFormat.BitsPerSample != 16 || f.WaveFormat.Channels != 1 ||
             f.Length < 2 || f.Length % 2 != 0 || rate <= 0)
             throw new IOException("Expected mono 16-bit WAV.");
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         var peaks = new float[168];
         var buffer = new byte[32768];
         long n = 0, clipped = 0, quiet = 0, longest = 0, pauseStart = 0, run = 0;
@@ -80,6 +81,8 @@ internal static class Media
         int read;
         while ((read = f.Read(buffer, 0, buffer.Length)) > 0)
         {
+            ct.ThrowIfCancellationRequested();
+            hash.AppendData(buffer,0,read);
             if (read % 2 != 0) throw new IOException("Incomplete WAV sample.");
             for (int i = 0; i < read; i += 2)
             {
@@ -103,7 +106,7 @@ internal static class Media
         if (window > 0) CheckWindow();
         EndRun(n);
         return new(peaks, (double)n / rate, Math.Sqrt(energy / n), clipped, first,
-            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate);
+            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()));
     }
     public static string Sec(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
 }

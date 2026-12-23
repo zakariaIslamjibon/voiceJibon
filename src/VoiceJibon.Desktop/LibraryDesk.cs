@@ -77,7 +77,7 @@ public sealed partial class MainWindow
     {
         if(active!=null) throw new IOException("Finish the current operation before deleting a project.");
         if(Documents.Active==p.Id) throw new IOException("Open another project before deleting the current script.");
-        if(await Confirm("Delete project?",p.Name+"\n\nThis removes the saved script and settings. Audio stays in the asset library.","Delete"))
+        if(await Confirm("Delete project?",p.Name+"\n\nThis removes the saved script and settings. Audio stays in the asset library.","Delete",destructive:true))
         { Documents.Delete(p.Id); Go("Projects"); }
     }
     void ToggleStar(string key,Action redraw)
@@ -160,6 +160,40 @@ public sealed partial class MainWindow
         if(!File.Exists(item.FileName)) {Folder("audio");return;}
         Process.Start(new ProcessStartInfo("explorer.exe",$"/select,\"{item.FileName}\""){UseShellExecute=true});
     }
+    async Task LocateFile(Item item,string? candidate=null)
+    {
+        if(active!=null) throw new IOException("Finish the current task before restoring a file.");
+        var expected=db.Get(AudioRecovery.Key(item));
+        bool linked=Documents.Usage(item.Id).Length>0;
+        if(!AudioRecovery.Eligible(item,expected,linked))
+            throw new IOException("Restore this older recording from its original backup. See File details.");
+        candidate??=await Pick(".wav");
+        if(candidate==null) return;
+        if(active!=null) throw new IOException("Another task started. Try again after it finishes.");
+        using var ct=new CancellationTokenSource();
+        active=ct;Stage.Text="Checking local audio";Job.Visibility=Visibility.Visible;Progress.IsIndeterminate=true;
+        AudioRecovery verified;
+        try
+        {
+            verified=await TrackWork("Check audio backup",entry=>Task.Run(()=>AudioRecovery.Prepare(item,candidate,expected,linked,ct.Token)));
+        }
+        finally {Job.Visibility=Visibility.Collapsed;Progress.IsIndeterminate=false;active=null;}
+        using(verified)
+        {
+            ct.Token.ThrowIfCancellationRequested();
+            var message=expected.Length>0?"The samples match the saved recording. All project links will stay intact.":
+                "This older import has no saved fingerprint. Confirm that you chose the original backup.";
+            var details=Col(Label(item.Title,17,true),Label(message),Label("The selected WAV will be copied to this PC. Its source stays unchanged.",14,false,true),
+                new Expander{Header="File details",Content=Label(Path.GetFileName(candidate)+"   ·   "+SignatureSession.PlaybackTime(verified.Scan.seconds))});
+            if(!await Confirm("Restore missing audio?",details,"Restore copy",destructive:true)) return;
+            if(db.Items.Find(item.Id) is not { } saved || saved.Kind!=item.Kind || active!=null)
+                throw new IOException("The local library changed. Please try again.");
+            verified.Restore(db.Get(AudioRecovery.Key(item)),Documents.Usage(item.Id).Length>0);
+            db.Put(AudioRecovery.Key(item),verified.Scan.PcmHash);
+            if(assetsView.Order==3) assetsView.Order=0;
+            Go(page);Say("Recording restored. The original links are intact.");
+        }
+    }
     async Task UseAsset(Item item)
     {
         if(!File.Exists(item.FileName)) throw new IOException("Restore the missing WAV in your local audio folder or import a new copy.");
@@ -184,19 +218,28 @@ public sealed partial class MainWindow
     async Task ProjectDetails(ScriptProject p)
     {
         ContentDialog? details=null;
+        string? pendingUnlink=null;
         var info=Col(Label($"{p.Type}   ·   {Modified(p.Modified)}"),Label($"{names(p.Voice)}   ·   {p.Options.Speed:0.00}×   ·   {p.Options.Pause} ms pause"),
             Label("Local storage   ·   library.db and audio folder",14,false,true));
         foreach(var id in p.Takes.Reverse())
         {
             var file=db.Items.Find(id);
-            var text=file!=null&&File.Exists(file.FileName)?file.Title:"Missing audio · Restore "+id+".wav";
+            var text=file!=null&&File.Exists(file.FileName)?file.Title:"Missing audio · Open Asset library to recover it";
             info.Children.Add(Pair(Label((id==p.Selected?"Selected · ":"")+text),Row(
                 Btn("Choose",()=>{Documents.Store(p with {Selected=id,Modified=DateTime.UtcNow});CloseDetails();}),
-                Btn("Unlink",()=>{Documents.Store(p with {Takes=p.Takes.Where(x=>x!=id).ToArray(),Selected=p.Selected==id?null:p.Selected,Modified=DateTime.UtcNow});CloseDetails();}))));
+                Btn("Unlink",()=>{pendingUnlink=id;details?.Hide();}))));
         }
         void CloseDetails(){details?.Hide();Go("Projects");}
         details=new(){Title=p.Name,Content=new ScrollViewer{Content=info,MaxHeight=370},CloseButtonText="Close",XamlRoot=Root.XamlRoot,RequestedTheme=Root.RequestedTheme};
         await ShowDialog(details);
+        if(pendingUnlink is { } key && await Confirm("Unlink recording?",
+            "This removes the link from "+p.Name+". The recording stays in the asset library and in other projects.",
+            "Unlink",destructive:true) && Documents.Read(p.Id) is { } latest)
+        {
+            Documents.Store(latest with {Takes=latest.Takes.Where(x=>x!=key).ToArray(),
+                Selected=latest.Selected==key?null:latest.Selected,Modified=DateTime.UtcNow});
+            Go("Projects");
+        }
     }
     sealed record LibraryRow(string Title,string Type,DateTime Date,ScriptProject? Document,Item? Media);
     void LibraryDesk(bool assets)
@@ -219,22 +262,23 @@ public sealed partial class MainWindow
         var view=Quiet(state.Grid?"List":"Grid",()=>{state.Grid=!state.Grid;Go(key);},state.Grid?"\uEA37":"\uE80A");
         Add(Pair(Heading(key),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
             SearchBar(search,Columns(kind,order,new GridLength(1,GridUnitType.Star),10)),
-            Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Saved scripts and standalone audio on this PC",14,false,true),
+            Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
                 assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
         FrameworkElement Build(LibraryRow row)
         {
             var title=Label(row.Title,17,true); title.MaxLines=1;title.TextTrimming=TextTrimming.CharacterEllipsis;
+            ToolTipService.SetToolTip(title,row.Title);
             var info=Col(title); info.Spacing=4;
             var commands=Row();
-            var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,266),Padding=new(0,8,0,8)};
+            var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,266,listRow:true),Padding=new(0,8,0,8)};
             if(row.Document is { } p)
             {
                 var status=p.Id==Documents.Active?"Current   ·   ":"";
-                info.Children.Add(Accent(status+p.Type+"   ·   "+names(p.Voice)));
+                info.Children.Add(Accent(status+"Script   ·   "+p.Type+"   ·   "+names(p.Voice)));
                 info.Children.Add(Label($"{Modified(p.Modified)}   ·   {p.Script.Length:N0} characters   ·   {p.Takes.Length} linked",13,false,true));
                 if(p.Takes.Any(id=>!File.Exists(new Item{Id=id}.FileName))) info.Children.Add(Label("Missing audio · See project info",13));
-                commands.Children.Add(Btn("Open",()=>Safe(()=>UseProject(p)),"\uE8B7"));
+                commands.Children.Add(Btn("Open script",()=>Safe(()=>UseProject(p)),"\uE8B7"));
                 commands.Children.Add(Star(Favorite(row),p.Name,Draw));
                 commands.Children.Add(MoreActions(host,p.Name,("Project info and takes",()=>Safe(()=>ProjectDetails(p))),
                     ("Rename",()=>Safe(()=>RenameProject(p))),("Duplicate",()=>{Documents.Store(p.Duplicate());Go(key);}),
@@ -244,8 +288,10 @@ public sealed partial class MainWindow
             {
                 var used=Documents.Usage(item.Id,docs);
                 var exists=File.Exists(item.FileName);
-                info.Children.Add(Label(row.Type+"   ·   "+Modified(item.Created),14,false,true));
-                var data=Label(exists?"Reading audio…":"Missing file · Restore "+item.Id+".wav in the audio folder",13,false,true);
+                var generated=item.Kind is "speech" or "cloned speech" or "conversion";
+                var type=generated?"Generated recording":item.Kind=="import"?"Standalone   ·   "+row.Type:row.Type;
+                info.Children.Add(Label((assets?row.Type:type)+"   ·   "+Modified(item.Created),14,false,true));
+                var data=Label(exists?"Reading audio…":"File missing. Choose a local WAV backup to restore this recording.",14,false,true);
                 info.Children.Add(data);
                 if(exists) ReadAudioLabel(data,item,used.Length==0?"":"   ·   Used by "+string.Join(", ",used));
                 if(exists)
@@ -257,14 +303,28 @@ public sealed partial class MainWindow
                     }
                     else
                     {
-                        commands.Children.Add(Btn("Open",()=>Open(item),"\uE8B7"));
+                        commands.Children.Add(generated?Btn("Play audio",()=>Safe(()=>PlayItem(item)),"\uE768"):
+                            Btn("Open audio",()=>Safe(async ()=>{await UseAsset(item);if(current?.Id==item.Id) Go("Studio");}),"\uE8D6"));
                         commands.Children.Add(Star(Favorite(row),item.Title,Draw));
                     }
                 }
-                else commands.Children.Add(Btn("Audio folder",()=>Folder("audio")));
-                var actions=new List<(string,Action)>{("Rename",()=>Safe(()=>RenameLocal(item))),("Reveal in Explorer",()=>Reveal(item)),("Change type",()=>Safe(()=>Classify(item)))};
+                else
+                {
+                    var supported=AudioRecovery.Eligible(item,db.Get(AudioRecovery.Key(item)),used.Length>0);
+                    if(supported)
+                        commands.Children.Add(Btn("Locate file",()=>Safe(()=>LocateFile(item)),"\uE8B7"));
+                    else data.Text="No saved match for this older recording. Restore the original file from backup using File details.";
+                    var expected=Label(Path.GetFileName(item.FileName),13,false,true);expected.IsTextSelectionEnabled=true;
+                    info.Children.Add(new Expander {Header="File details",Content=Col(
+                        Label("Original library name",13,true),expected,
+                        Label("Mono PCM WAV   ·   22,050 Hz   ·   16 bit",13,false,true),
+                        Quiet("Open audio folder",()=>Folder("audio"),"\uE8B7"))});
+                }
+                var actions=new List<(string,Action)>{("Rename",()=>Safe(()=>RenameLocal(item))),("Change type",()=>Safe(()=>Classify(item)))};
+                if(exists && !assets && item.Script.Length>0) actions.Add(("Open script",()=>Open(item)));
+                if(exists) actions.Add(("Reveal in Explorer",()=>Reveal(item)));
                 if(exists) actions.Add(("Link to open project",()=>LinkProject(item)));
-                if(item.Script.Length>0) actions.Add(("Copy to new project",()=>Safe(()=>UseProject(FromTake(item)))));
+                if(exists && item.Script.Length>0) actions.Add(("Copy to new project",()=>Safe(()=>UseProject(FromTake(item)))));
                 if(used.Length==0) actions.Add(("Remove local copy",()=>Safe(()=>DeleteLocal(item))));
                 commands.Children.Add(MoreActions(host,item.Title,actions.ToArray()));
             }

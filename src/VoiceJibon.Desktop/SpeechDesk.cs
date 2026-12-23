@@ -43,7 +43,7 @@ public sealed partial class MainWindow
     async Task<bool> ReplaceDraft(string title, string text, string? voice = null)
     {
         if (vm.Draft.Length > 0 && vm.Draft != text &&
-            !await Confirm("Replace the current draft?", "The current script will be replaced. Saved audio stays in Projects.", "Replace")) return false;
+            !await Confirm("Replace the current draft?", "The current script will be replaced. Saved audio stays in Projects.", "Replace",destructive:true)) return false;
         scriptBox = null;
         vm.Draft = text;
         if (voice != null && LocalVoice.Get(voice) != null) vm.Voice = voice;
