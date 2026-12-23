@@ -43,3 +43,5 @@ Application commits 3d5bf49 and 7b56a62. Keep the earlier V6 evidence. The final
 The 19-page output/pdf/voiceJibon-native-ui-review-v7.pdf has SHA-256 a7892c0855a9b5d12daacc33aca89ba4b5339c7e38fd324e7a151b32d04185f7. Preserve output/screenshots/native-v7, output/reports/native-v7 and output/audio/native-v7. The private final review profile is .local/v7r3. The audio recovery and keyboard restart interaction used .local/v7r2. Reuse .local/concepts/reportV7.py and evidenceV7.py locally. Do not publish them or rerun a review on a populated profile.
 
 Read docs/NEXT_STEPS.md and docs/PHASE_4C_DESIGN.md. Wait for owner review. Do not train, implement the next batch, merge or release.
+
+The first V7 push was verified at 1dfe9c0. GitHub reported one moderate default-branch alert. The GitHub CLI had no signed-in session to compare it with the local Pillow finding. Treat the relationship as unknown. See BLOCKERS.md. Verify the current branch tip after this documentation checkpoint.
