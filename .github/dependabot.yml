@@ -24,7 +24,7 @@ updates:
     # SymPy 1.14.0 requires mpmath <1.4. Revisit with the next SymPy upgrade.
     ignore:
       - dependency-name: "mpmath"
-        versions: ["1.4.1"]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
