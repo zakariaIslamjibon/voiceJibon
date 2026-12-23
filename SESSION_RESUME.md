@@ -2,9 +2,9 @@
 
 ## Current checkpoint · 23 December 2026
 
-Use codex/signature-native-pilot. b3e6621 preserved the interrupted audio flow implementation. 96ed22f is the tested native UI source. All 45 primary destinations and 45 supporting entries have a [view record](docs/FEATURE_MATRIX.md). The latest design instruction overrides older automatic continuation. Await the owner's visual decision. No remaining primary route needs creation. Do not run workers or begin new backend work.
+The pilot was squash-merged into `main` in [PR #12](https://github.com/zakariaIslamjibon/voiceJibon/pull/12) as `b312a99`. Preserve local edits and use the latest `origin/main` as the base for future changes. b3e6621 preserved the interrupted audio flow implementation. 96ed22f is the tested native UI source. All 45 primary destinations and 45 supporting entries have a [view record](docs/FEATURE_MATRIX.md). The latest design instruction overrides older automatic continuation. Await the owner's visual decision. No remaining primary route needs creation. Do not run workers or begin new backend work.
 
-The interactive x64 preview is output/ui-final/Windows/voiceJibonPreview.exe. Keep the checkout intact. The local Validation folder contains review logs and measurements. See [Windows tests](docs/WINDOWS_VALIDATION.md) and [delivery notes](docs/design/SIGNATURE_WINDOWS.md). Use git show --stat 96ed22f for the complete changed UI and test file list. Compare the branch head with the local output/ui-final/Validation/checkpoint.txt if resuming. Preserve local data. Revisit only changed surfaces and unverified physical conditions.
+The interactive x64 preview is output/ui-final/Windows/voiceJibonPreview.exe. Keep the checkout intact. The local Validation folder contains review logs and measurements. See [Windows tests](docs/WINDOWS_VALIDATION.md) and [delivery notes](docs/design/SIGNATURE_WINDOWS.md). Review the original commits in PR #12. Compare the local preview with output/ui-final/Validation/checkpoint.txt when resuming. Its original revision can differ from the squash commit. Preserve local data. Revisit only changed surfaces and unverified physical conditions.
 
 ## Historical instructions below
 
