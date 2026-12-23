@@ -1,6 +1,6 @@
 # Resume here
 
-Continue with the first ready [priority](TASKS.json). Preserve all existing media links. Preserve a previous valid named mix and provide an explicit restore action. Test a fresh database connection and invalid saved ranges. See [current status](docs/PROJECT_STATUS.md).
+Continue with the first ready [priority](TASKS.json). Preserve all existing media links. Inspect the existing FFmpeg adapter and selected-take export guard. Use a short synthetic local video and selected dub to verify the first Video Studio soundtrack workflow. The initial check can use existing synthetic media and installed tools. See [current status](docs/PROJECT_STATUS.md).
 
 V9 approved at bd0fef3. The owner authorized continued full product implementation on codex/signature-native-pilot. This supersedes earlier routine stops and design review gates. Continue tested work, update the ledger and synchronize verified source after review. Preserve consent, model terms and local data. No main merge, license or visibility change, public release or repeated design PDF. Read [recovery](SESSION_RESUME.md) and [current evidence](docs/WINDOWS_VALIDATION.md).
 

@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 209 partial and 242 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 210 partial and 241 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -300,7 +300,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.36 | Studio | [Undo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Invoked Undo for split and join in the native Timeline. History stays within the active project. | P |
 | VJ-19.37 | Studio | [Redo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Invoked Redo for split and join. History is session-only. | P |
 | VJ-19.38 | Studio | [Autosave](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
-| VJ-19.39 | Studio | [Crash recovery](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.39 | Studio | [Crash recovery](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One previous named mix stored with the current edit. Reopen and recover as a separate copy. No physical crash or full library recovery test. | P |
 | VJ-19.40 | Studio | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.41 | Studio | [Background rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.42 | Studio | [Project rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |

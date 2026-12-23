@@ -144,6 +144,14 @@
       "workflow": "VJ-19.39",
       "goal": "Keep the previous named mix on disk, restore after an invalid edit and protect linked sources.",
       "after": ["typed-audio-tracks"],
+      "state": "done",
+      "evidence": "ProductionTests.cs and private timeline-04 recovery dialog run. No physical power failure test."
+    },
+    {
+      "id": "video-local-soundtrack",
+      "workflow": "VJ-13.02",
+      "goal": "Connect local video soundtrack replacement to a selected dubbed take, preserve the source and check duration, streams, cancellation and rights with synthetic material.",
+      "after": ["mix-captions"],
       "state": "ready"
     }
   ]

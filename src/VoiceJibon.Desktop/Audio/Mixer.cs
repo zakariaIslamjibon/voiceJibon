@@ -1,12 +1,10 @@
 using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Text.Json;
 
 namespace VoiceJibon;
-
-
 
 public sealed partial class MainWindow
 {
@@ -14,6 +12,27 @@ public sealed partial class MainWindow
     List<Track> tracks = [];
     double zoom = 1;
     readonly Stack<string> timelineUndo = new(), timelineRedo = new();
+    Expander MixRecovery(MixHistory history,Production project,Func<string,double?> duration)
+    {
+        var recover=Btn("Recover as copy",()=>Safe(async ()=>
+        {
+            var previous=history.Previous;
+            var rows=MixHistory.Read(previous,duration);
+            var proposed=project.Name[..Math.Min(104,project.Name.Length)]+" · Recovered";
+            var name=new TextBox{Header="New mix name",MaxLength=120,Text=proposed};
+            if(!await Confirm("Recover earlier mix",Col(Label($"Saved tracks   ·   {rows.Length}"),name,
+                Label("The active mix and original audio will be kept.",14,false,true)),"Create copy"))return;
+            history.Recover(previous,name.Text,duration);Go("Timeline");
+        }));
+        var discard=Btn("Discard previous",()=>Safe(async ()=>
+        {
+            var previous=history.Previous;
+            if(!await Confirm("Discard recovery copy?","This removes only the previous track list. The active mix and library audio stay on this PC.","Discard",destructive:true))return;
+            history.Discard(previous);Go("Timeline");
+        }));
+        return FoldSet("Previous mix",Col(Label("Each edit keeps one previous track list on this PC. Its linked audio stays protected until you discard the copy or make another edit.",14,false,true),Row(recover,discard)));
+    }
+
     void Timeline()
     {
         var store=new ProductionStore(db,"mix");
@@ -22,10 +41,29 @@ public sealed partial class MainWindow
         if(timelineId!=timelineKey){timelineUndo.Clear();timelineRedo.Clear();timelineId=timelineKey;}
         ProductionPicker(store,"Mix");
         var library = db.Items.Where(i => i.Kind != "reference").AsEnumerable().Where(i=>i.PrivatePath == null).ToDictionary(i => i.Id);
-        tracks = (JsonSerializer.Deserialize<List<Track>>(db.Get(timelineKey, "[]")) ?? []).ToList();
-        if(tracks.Any(t=>!library.TryGetValue(t.Id,out var item) || !File.Exists(item.FileName)))
+        var history=new MixHistory(db,timelineKey);
+        var snapshot=history.Current;
+        var durations=new Dictionary<string,double>();
+        double? DurationOf(string id)
         {
-            Add(Label("A track needs recovery. Restore the recording before editing this mix."),Btn("Asset library",()=>Go("Asset library")));
+            if(!library.TryGetValue(id,out var media) || !File.Exists(media.FileName))return null;
+            if(durations.TryGetValue(id,out var seconds))return seconds;
+            try
+            {
+                using var file=new WaveFileReader(media.FileName);
+                return durations[id]=file.TotalTime.TotalSeconds;
+            }
+            catch(Exception e) when(e is IOException or FormatException or InvalidOperationException or UnauthorizedAccessException)
+            { return null; }
+        }
+        var recovery=MixRecovery(history,project,DurationOf);
+        recovery.Visibility=history.Previous==""?Visibility.Collapsed:Visibility.Visible;
+        Add(recovery);
+        try { tracks=MixHistory.Read(snapshot,DurationOf).ToList(); }
+        catch(IOException e)
+        {
+            tracks=[];
+            Add(SectionHint("Mix unavailable",e.Message+" The saved mix has been kept."),Btn("Asset library",()=>Go("Asset library")));
             return;
         }
         var list = Col();
@@ -70,19 +108,20 @@ public sealed partial class MainWindow
         }
         void Commit()
         {
-            var previous=db.Get(timelineKey,"[]");
+            var previous=snapshot;
             var updated=JsonSerializer.Serialize(tracks);
             if(updated==previous)return;
-            db.Put(timelineKey,updated);
+            try {history.Commit(previous,updated,DurationOf);}
+            catch(IOException e){Go("Timeline");Report(e);return;}
+            snapshot=updated;recovery.Visibility=Visibility.Visible;
             timelineUndo.Push(previous);timelineRedo.Clear();Draw();
         }
         void RestoreTimeline(Stack<string> from, Stack<string> to)
         {
-            if (!from.TryPeek(out var snapshot)) return;
-            if ((JsonSerializer.Deserialize<Track[]>(snapshot)??[]).Any(t=>!library.TryGetValue(t.Id,out var item) || !File.Exists(item.FileName)))
+            if (!from.TryPeek(out var restored)) return;
+            if ((JsonSerializer.Deserialize<Track[]>(restored)??[]).Any(t=>!library.TryGetValue(t.Id,out var item) || !File.Exists(item.FileName)))
                 throw new IOException("This edit needs audio that is no longer in the library.");
-            var previous=db.Get(timelineKey,"[]");
-            db.Put(timelineKey,snapshot);from.Pop();to.Push(previous);Go("Timeline");
+            history.Commit(snapshot,restored,DurationOf);from.Pop();to.Push(snapshot);Go("Timeline");
         }
         var add=Btn("Add track",()=>
         {
@@ -96,10 +135,17 @@ public sealed partial class MainWindow
         {
             var keep=choice.SelectedIndex>=0 && choice.SelectedIndex<choices.Count?choices[choice.SelectedIndex].Id:current?.Id;
             choices=assets.Where(i=>category.SelectedIndex<=0 || TypeOf(i)==category.SelectedItem as string).ToList();
-            choice.ItemsSource=choices.Select(i=>$"{i.Title}   ·   {Modified(i.Created)}").ToArray();
+            choice.ItemsSource=choices.Select(i=>i.Title).ToArray();
             choice.SelectedIndex=choices.Count>0?Math.Max(0,choices.FindIndex(i=>i.Id==keep)):-1;
             add.IsEnabled=choices.Count>0;
         }
+        choice.SelectionChanged+=(_,_)=>{
+            if(choice.SelectedIndex>=0 && choice.SelectedIndex<choices.Count)
+            {
+                var selected=choices[choice.SelectedIndex];
+                ToolTipService.SetToolTip(choice,$"{selected.Title}   ·   {Modified(selected.Created)}");
+            }
+        };
         category.SelectionChanged+=(_,_)=>SelectType();
         SelectType();
         scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };

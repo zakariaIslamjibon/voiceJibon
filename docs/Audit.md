@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Saved mixes
+
+The captions, typed tracks and recovery changes reuse EF Core, SQLite and NAudio. No new package or redistributable binary. Previous mixes keep track settings and source IDs in the ordinary library database. Caption transfer drops local voice links. The developer and media runs use isolated data. Reviewed native captures and excluded all outputs. Keep the previously recorded Python advisory and default branch warning open.
+
 ## Local developer tools
 
 The native schema view uses the existing desktop connection with a fixed local path. It displays schema operations and model status. The Python handoff supports an allowlist of five fields, three base voices and the speech action. JSON includes the user script in clear text. Keep it in trusted storage. Neither credentials nor profile IDs are exported. The command runs only when explicitly invoked by the user. No package, model or license change. The schema file contains types and operation definitions. Inspected the five synthetic screenshots and kept them out of Git.

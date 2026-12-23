@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Previous mix recovery · 23 December 2026
+
+Release passed with zero warnings and errors. Desktop 129 passed, one live feed skipped. A separate database reopen test covered malformed current JSON, failed stale writes, invalid ranges, missing sources, Bengali recovery names, discard validation and usage tracking. Both the current mix and one previous list are saved together.
+
+The Windows timeline harness now writes an invalid current list to its isolated synthetic profile only. It opened Previous mix, invoked Recover as copy and activated Create copy on the native dialog. The recovered project used a different ID. The unreadable list remained untouched. The recovered WAV matched the original ramped render byte for byte. Reviewed the warning, dialog and resulting project. Evidence under output/media-validation/timeline-04 includes the earlier range and caption checks. No power loss, corrupt database, physical drive recovery or destructive dialog was tested.
+
 ## Music and effects tracks · 23 December 2026
 
 The native effects scenario added the saved rain from Sound effects and a generated pitched chime tagged as Music. The sample exercises music classification only. The saved adjustment of -12 dB on the first track and 0.46 s delay on the second survived navigation. The selected arrangement and WAV export had identical PCM. Compared all 88,200 frames against independently summed and delayed inputs. Maximum absolute difference was below two signed 16-bit quantization steps. Reviewed the track list and compact picker. Local outputs are under output/media-validation/effects-02. Release build passed, desktop 128 passed and one skipped.

@@ -248,6 +248,31 @@ public sealed partial class MainWindow
             await CaptionFiles.Export(Path.Combine(folder,"mix.srt"),cues);
             Root.RequestedTheme=ElementTheme.Light;AppWindow.Resize(new(1330,930));await Task.Delay(540);
             await Shot("MixEditor");
+            visit("Timeline");await Task.Delay(500);
+            var earlier=new MixHistory(db,project);
+            var prior=earlier.Previous;
+            Check(prior!="" && prior!=earlier.Current,"Independent previous mix stored");
+            db.Put(project,"[invalid synthetic fixture");
+            visit("Timeline");await Task.Delay(430);
+            var section=FindControls<Expander>(Body).First(x=>x.Header as string=="Previous mix");
+            section.IsExpanded=true;await Task.Delay(440);
+            await Shot("Recovery");
+            reviewDialog=null;
+            await Press("Recover as copy");await Task.Delay(360);
+            if(reviewDialog is not {} recoveryDialog)throw new IOException("Recovery dialog missing.");
+            FrameworkElement recoveryTarget=recoveryDialog;
+            for(var node=recoveryDialog.Content as FrameworkElement;node!=null;node=VisualTreeHelper.GetParent(node) as FrameworkElement)
+            {
+                if(node.ActualWidth>0 && node.ActualWidth<Root.ActualWidth-10)recoveryTarget=node;
+                if(node.Name=="BackgroundElement")break;
+            }
+            await capture("RecoverAsCopy",recoveryTarget);
+            var primary=FindControls<Button>(recoveryTarget).First(b=>b.Content as string=="Create copy");
+            ((IInvokeProvider)new ButtonAutomationPeer(primary).GetPattern(PatternInterface.Invoke)).Invoke();
+            for(int j=0;j<50 && store.Active.Key==project;j++)await Task.Delay(100);
+            Check(store.Active.Key!=project && db.Get(store.Active.Key)==prior && earlier.Current=="[invalid synthetic fixture","Recovered as separate mix");
+            await Shot("Recovered");
+            Check(await Render("recovered")==expected,"Recovered audio PCM");
             mark("Finished timeline checks");
             return;
         }

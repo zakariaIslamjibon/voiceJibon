@@ -66,10 +66,10 @@ internal sealed class ProductionStore
             throw new IOException("Choose a different project name.");
         return name;
     }
-    internal void Create(string name,bool copy=false)
+    internal void Create(string name,bool copy=false)=>CreateWithData(name,copy?db.Get(Active.Key,"[]"):"[]");
+    internal void CreateWithData(string name,string value)
     {
         var added=new Production(prefix+Guid.NewGuid().ToString("N"),Name(name));
-        var value=copy?db.Get(Active.Key,"[]"):"[]";
         db.PutTogether((IndexKey,JsonSerializer.Serialize(All().Append(added))),(added.Key,value),(prefix+"active",added.Key));
     }
     internal void Rename(string name)
@@ -94,13 +94,54 @@ internal sealed class ProductionStore
     internal static string[] Uses(Library db,string id)
     {
         var links=db.Preferences.AsNoTracking().Where(p=>
-            (p.Key=="book" || p.Key=="podcast" || p.Key=="timeline-1" || p.Key.StartsWith("production/")) &&
+            (p.Key=="book" || p.Key=="podcast" || p.Key=="timeline-1" || p.Key.StartsWith("production/") || p.Key.StartsWith("mix-recovery/")) &&
             !p.Key.EndsWith("/index") && !p.Key.EndsWith("/active") && p.Value.Contains(id)).Select(x=>x.Key).ToHashSet();
         if(links.Count==0) return [];
         var names=new List<string>();
         foreach(var kind in new[]{"mix","book","podcast"})
             foreach(var project in new ProductionStore(db,kind).All().Where(p=>links.Contains(p.Key)))
                 names.Add(project.Key switch {"book"=>"Audiobooks","timeline-1"=>"Timeline",_=>project.Name});
+        foreach(var mix in new ProductionStore(db,"mix").All().Where(p=>links.Contains(MixHistory.BackupKey(p.Key))))
+            names.Add(mix.Name+" (previous mix)");
         return names.ToArray();
+    }
+}
+
+internal sealed class MixHistory(Library db,string key)
+{
+    internal static string BackupKey(string id)=>"mix-recovery/"+id;
+    internal string Current=>db.Get(key,"[]");
+    internal string Previous=>db.Get(BackupKey(key));
+    internal static Track[] Read(string text,Func<string,double?> length)
+    {
+        Track[] rows;
+        try {rows=JsonSerializer.Deserialize<Track[]>(text)??throw new JsonException();}
+        catch(JsonException e){throw new IOException("The saved track list is unreadable.",e);}
+        foreach(var t in rows)
+        {
+            if(t==null || string.IsNullOrWhiteSpace(t.Id) || length(t.Id) is not double seconds)
+                throw new IOException("A track needs its source recording. Restore it in Asset library.");
+            t.Duration(seconds);
+        }
+        return rows;
+    }
+    internal void Commit(string expected,string next,Func<string,double?> length)
+    {
+        if(Current!=expected)throw new IOException("This mix changed. Reopen it before saving.");
+        if(expected==next)return;
+        Read(expected,length);
+        Read(next,length);
+        db.PutTogether((key,next),(BackupKey(key),expected));
+    }
+    internal void Recover(string snapshot,string name,Func<string,double?> length)
+    {
+        if(snapshot=="" || Previous!=snapshot)throw new IOException("Reopen the mix to see the latest recovery copy.");
+        Read(snapshot,length);
+        new ProductionStore(db,"mix").CreateWithData(name,snapshot);
+    }
+    internal void Discard(string snapshot)
+    {
+        if(snapshot=="" || Previous!=snapshot)throw new IOException("The recovery copy changed. Reopen the mix.");
+        db.Put(BackupKey(key),"");
     }
 }

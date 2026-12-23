@@ -1,5 +1,9 @@
 # Milestone log
 
+## Previous mix recovery
+
+After e2ec5b9, added one prior track list per mix with a recover-as-copy dialog. Desktop 129 passed, one skipped. [Windows checks](docs/WINDOWS_VALIDATION.md) include identical rendered audio. 17 workflows verified within scope, 210 partial, 241 unstarted and 22 under research. The earlier sections are historical.
+
 ## Media type selection
 
 50f03f1 added mix caption transfer. Added track filtering for tagged music, effects and ordinary audio. Verified the two-track render against both source signals. Desktop 128 passed, one skipped. [Windows evidence](docs/WINDOWS_VALIDATION.md).

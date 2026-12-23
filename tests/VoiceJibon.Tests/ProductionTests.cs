@@ -42,6 +42,41 @@ public sealed class ProductionTests : IDisposable
         Assert.Equal("[]",fresh.Get(reopened.Active.Key));
     }
     [Fact]
+    public void RecoveryAcrossRestartPreservesSourcesAndLeavesDamagedDataUntouched()
+    {
+        var id=Guid.NewGuid().ToString("N");
+        var value=JsonSerializer.Serialize(new[]{new Track(id,.5,-6,Fade:.1,FadeOut:.2)});
+        var key="timeline-1";
+        double? Duration(string asset)=>asset==id?2:null;
+        using(var db=new Library(At("restore.db")))
+        {
+            db.Database.Migrate();
+            var mix=new MixHistory(db,key);
+            mix.Commit("[]",value,Duration);
+            mix.Commit(value,"[]",Duration);
+            Assert.Contains("First mix (previous mix)",ProductionStore.Uses(db,id));
+            Assert.Throws<IOException>(()=>mix.Commit(value,"[]",Duration));
+            Assert.Throws<IOException>(()=>mix.Commit("[]","[null]",Duration));
+            Assert.Throws<IOException>(()=>mix.Commit("[]",value,_=>.05));
+            Assert.Equal(value,mix.Previous);
+            db.Put(key,"[broken");
+        }
+        using var fresh=new Library(At("restore.db"));
+        var restore=new MixHistory(fresh,key);
+        Assert.Throws<IOException>(()=>MixHistory.Read(restore.Current,Duration));
+        Assert.Throws<IOException>(()=>restore.Recover(value,"Test",_=>null));
+        Assert.Throws<IOException>(()=>restore.Recover("[]","Test",Duration));
+        restore.Recover(value,"ফিরে পাওয়া",Duration);
+        var store=new ProductionStore(fresh,"mix");
+        Assert.Equal(value,fresh.Get(store.Active.Key));
+        Assert.Equal("[broken",restore.Current);
+        Assert.Throws<IOException>(()=>restore.Discard("[]"));
+        restore.Discard(value);
+        Assert.Equal("",restore.Previous);
+        Assert.Equal(["ফিরে পাওয়া"],ProductionStore.Uses(fresh,id));
+    }
+
+    [Fact]
     public void DialogueAssignmentRetentionAndStaleRender()
     {
         using var db=new Library(At("test.db"));db.Database.Migrate();
