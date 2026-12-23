@@ -5,7 +5,7 @@ namespace VoiceJibon;
 
 internal static class Media
 {
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null)
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false)
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
         if (!File.Exists(exe) && Engine.SourceRoot is string root)
@@ -13,6 +13,7 @@ internal static class Media
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
         var info = new ProcessStartInfo(exe) { CreateNoWindow = true, UseShellExecute = false };
         void Args(params string[] args) { foreach (var s in args) info.ArgumentList.Add(s); }
+        if(strict) Args("-xerror");
         Args("-nostdin", "-v", "error", "-n", "-protocol_whitelist", "file", "-format_whitelist", "wav,mp3,flac,ogg,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,aac,aiff", "-i", source);
         if (mix != null) Args("-i", mix, "-filter_complex", filter);
         else if (filter.Length > 0) Args("-af", filter);
@@ -32,7 +33,7 @@ internal static class Media
         finally { File.Delete(temp); }
     }
     internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
-        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "")
+        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "", double QuietFraction = 0)
     {
         static string Db(double level)
         {
@@ -59,7 +60,7 @@ internal static class Media
         double energy = 0, windowEnergy = 0;
         double? first = null;
         int window = 0;
-        long nextWindow = rate;
+        long nextWindow = rate, lowSamples = 0;
 
         void EndRun(long end)
         {
@@ -72,7 +73,7 @@ internal static class Media
         }
         void CheckWindow()
         {
-            if (windowEnergy <= 0.005 * 0.005 * window) run += window;
+            if (windowEnergy <= 0.005 * 0.005 * window) { run += window; lowSamples += window; }
             else EndRun(n - window);
             window = 0;
             windowEnergy = 0;
@@ -106,7 +107,7 @@ internal static class Media
         if (window > 0) CheckWindow();
         EndRun(n);
         return new(peaks, (double)n / rate, Math.Sqrt(energy / n), clipped, first,
-            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()));
+            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()), (double)lowSamples / n);
     }
     public static string Sec(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
 }

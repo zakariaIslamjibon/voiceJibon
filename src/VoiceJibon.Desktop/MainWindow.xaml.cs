@@ -86,7 +86,7 @@ public sealed partial class MainWindow : Window
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             rootLoaded=Age();
 #endif
-            await Task.Run(() => db.Database.Migrate());
+            await Task.Run(() => { db.Database.Migrate(); AudioStage.Recover(); });
             Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
             Root.RequestedTheme = Enum.TryParse<ElementTheme>(db.Get("theme"), out var t) ? t : ElementTheme.Default;
             vm.Draft = db.Get("draft"); vm.Voice = db.Get("voice", "en");

@@ -26,7 +26,7 @@ public class Initial : Migration
     """);
     protected override void Down(MigrationBuilder b) => b.Sql("DROP TABLE Items; DROP TABLE Preferences;");
 }
-public class Library : DbContext
+public class Library(string? databasePath=null) : DbContext
 {
     public DbSet<Item> Items => Set<Item>();
     public DbSet<Preference> Preferences => Set<Preference>();
@@ -36,7 +36,7 @@ public class Library : DbContext
         b.Entity<Item>().HasIndex(i => new { i.Kind, i.Created });
     }
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
-        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = Path.Combine(App.Root, "library.db") }.ToString());
+        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = databasePath ?? Path.Combine(App.Root, "library.db") }.ToString());
     public string Get(string key, string fallback = "") => Preferences.Find(key)?.Value ?? fallback;
     public void Put(string key, string value) => PutTogether((key, value));
     public void PutTogether(params (string Key, string Value)[] changes)
