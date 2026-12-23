@@ -1,5 +1,7 @@
 # Open media checks
 
+The current [native design](design/SIGNATURE_WINDOWS.md) has a single picture stream and one replacement soundtrack. Flows run a bounded linear chain. Collections use one label. Generation briefs and agent rehearsals are manual. Session-only settings or references can be lost when the app closes. Save exportable text explicitly. See [tested boundaries](WINDOWS_VALIDATION.md).
+
 - Whisper Tiny produced unrelated English for a Bengali source. Check all text manually. Keyterms, speaker identification, rich subtitle styles and automatic video translation remain open. Video Studio supports manual replacement on a single stream. Additional codecs, styling and hardware playback of selectable captions need testing.
 - Dubbing fits duration by accelerating or padding speech. Check intelligibility, cue edges and timing by ear. The podcast editor starts from a prepared script. Timeline editing remains mono.
 - Multi-take training adjusts a limited decoder subset on authorized ordinary references. The private dataset permissions do not authorize training. Older reference files and checkpoints remain readable locally. Synthetic speech established execution only.

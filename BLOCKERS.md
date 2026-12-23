@@ -2,6 +2,8 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
+| Next functional phase | Owner requested one visual checkpoint. The Windows build and private evidence are in output/ui-final. | Explicit owner design approval |
+| Physical display and assistive coverage | Real scale was 1.0. Higher scale was approximated by resize. Review the [limits](docs/WINDOWS_VALIDATION.md). | Suitable hardware and an interactive accessibility session |
 | Bengali to English quality | Whisper Tiny produced unrelated English from the synthetic morning sentence. Keep the original transcript separate. | Test a properly licensed stronger model on bilingual material with independent reviewers. |
 | Personal speech and likeness | Two synthetic speech references exercised real local conversion. No authorized personal speaker or listening panel used. | Agree on permission, retention and a Bengali listening protocol before testing a person. |
 | Windows validation | High contrast, Narrator, live IME, larger text, 125 to 200 percent scaling and QHD or 4K hardware remain open. | Suitable interactive test sessions. |

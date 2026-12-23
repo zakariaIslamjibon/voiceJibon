@@ -168,7 +168,16 @@
       "workflow": "VJ-22.10",
       "goal": "Preserve existing flow notes and add validation and real ordered execution for local audio inputs, effects and a new saved output. Check errors, cancellation and replay.",
       "after": ["typed-audio-tracks"],
-      "state": "ready"
+      "state": "done",
+      "evidence": "b3e6621 and 96ed22f. Ordered audio path, parameter validation, cancellation, replay and intermediate output. Branching remains out of scope."
+    },
+    {
+      "id": "signature-visual-review",
+      "workflow": "VJ-27.01",
+      "goal": "Obtain the owner's visual decision on the Windows build before starting the next functional phase.",
+      "after": ["executable-audio-flow"],
+      "state": "blocked",
+      "reason": "The latest owner directive requires final design approval. Hold functional expansion and new model work. See docs/design/SIGNATURE_WINDOWS.md."
     }
   ]
 }

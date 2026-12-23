@@ -1,8 +1,6 @@
 # Resume here
 
-Continue with the first ready [priority](TASKS.json). Preserve all existing media links. Inspect Planning.cs and the existing typed flow steps. Retain the planning notes and connect a validated local audio path to the tested effects and new-output pipeline. Test cancellation, execution and replay on the private synthetic fixtures. See [current status](docs/PROJECT_STATUS.md).
-
-V9 approved at bd0fef3. The owner authorized continued full product implementation on codex/signature-native-pilot. This supersedes earlier routine stops and design review gates. Continue tested work, update the ledger and synchronize verified source after review. Preserve consent, model terms and local data. No main merge, license or visibility change, public release or repeated design PDF. Read [recovery](SESSION_RESUME.md) and [current evidence](docs/WINDOWS_VALIDATION.md).
+Hold at the final Signature visual review on codex/signature-native-pilot. The latest design directive supersedes the earlier automatic continuation. Do not launch a runner, train a model or start functional expansion before explicit owner approval. Keep local previews private. Open output/ui-final/Windows/voiceJibonPreview.exe in place. See [delivery](docs/design/SIGNATURE_WINDOWS.md) and [recovery](SESSION_RESUME.md).
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

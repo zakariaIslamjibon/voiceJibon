@@ -1,6 +1,6 @@
 # Native product status
 
-The V9 foundation is approved for continued implementation. The [inventory](FEATURE_MATRIX.md) now records 34 of 45 primary workspaces and 39 of 45 supporting views as native. [Local production](MEDIA_WORKFLOWS.md) covers editable tracks through exported captions, trained and conditioned comparisons, books, episodes and mixes. See [observed results](WINDOWS_VALIDATION.md). The [ledger](FEATURE_PARITY_MATRIX.md) retains all 489 original IDs and adds recognition keyterms. Seventeen of 490 workflows meet their stated local acceptance scope. Whole-product parity remains open.
+The [native delivery](design/SIGNATURE_WINDOWS.md) is awaiting the owner's visual decision. The [inventory](FEATURE_MATRIX.md) accounts for all 45 primary workspaces and 45 supporting entries. The [ledger](FEATURE_PARITY_MATRIX.md) records 17 verified local scopes, 230 partial workflows, 221 unstarted workflows and 22 research items. See [Windows evidence](WINDOWS_VALIDATION.md) and [earlier production work](MEDIA_WORKFLOWS.md). The next functional phase remains on hold.
 
 ## Archive · Native pilot status
 

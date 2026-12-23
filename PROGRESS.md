@@ -1,5 +1,9 @@
 # Milestone log
 
+## Native Signature owner review · 23 December 2026
+
+Preserved the interrupted audio recipe in b3e6621. Integrated shell, voice, editorial, creative, discovery, collection and supporting surfaces in 96ed22f. Built both the standard app and the isolated interactive preview. The native tests caught and corrected immediate-navigation text loss, a one-frame split error and narrow heading layout. The [review](docs/design/SIGNATURE_WINDOWS.md) covers 45 primary and 45 supporting entries, 262 local images and [checks](docs/WINDOWS_VALIDATION.md). Owner visual approval is the next action. No new inference backend or training.
+
 ## Selectable bilingual video captions
 
 a3a9984 added the native video workspace. Selected original and English subtitle streams round-tripped through MP4 and MKV while preserving picture frames and duration. Release passed, 132 desktop tests passed and one skipped. Current scope is 34 of 45 primary and 39 of 45 supporting views, with 17 scoped verifications in 490 workflows. See [Windows evidence](docs/WINDOWS_VALIDATION.md) and [current work](NEXT_TASK.md).

@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Signature Windows review · 23 December 2026
+
+Only original application source, isolated test code, workflow metadata and documentation are in the branch changes. No new dependency, model, identity asset, installer, recording or screenshot enters Git. The approved local Tiny Swara files matched the three catalog hashes. The desktop preview uses a separate library. Ordinary asset choices exclude private references. Creative briefs export user-entered text and settings, which may themselves be sensitive. Save them in a trusted location.
+
+Reviewed changed paths and native captures, scanned staged changes and reachable history with redaction, and checked both restored .NET package graphs including transitive packages. No reported .NET advisory or leak in those checks. The prior Python Pillow issue and default branch advisory remain open. No license, visibility, distribution or production release change.
+
 ## Optional video captions
 
 Subtitles are opt-in. The exporter stages plain local text for FFmpeg and removes it in the completion path. A forced termination may leave temporary text. The selected speaker references, training permissions and names from the separate speaker field are excluded. No new dependencies or model files. The bilingual review clips and captures stay private. No distribution change.

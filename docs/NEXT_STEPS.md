@@ -1,6 +1,6 @@
 # Ongoing product work
 
-V9 approved. Earlier routine pauses are superseded. Use [current priorities](../TASKS.json) and [recovery](../SESSION_RESUME.md). Continue the [remaining native tools](WORKSPACE_MIGRATION_PLAN.md) and functional gaps in existing tools. Check [open evidence](KNOWN_LIMITATIONS.md) when hardware, licenses or authorized samples change. Preserve local data and synchronize verified source only to codex/signature-native-pilot.
+The latest owner instruction pauses functional expansion for one final visual decision on [the Windows build](design/SIGNATURE_WINDOWS.md). Keep the development branch codex/signature-native-pilot. Do not run automatic functional batches or train or install new models. Record any requested design changes against the [view matrix](FEATURE_MATRIX.md). Recheck the [priorities](../TASKS.json) only after approval.
 
 ## Archive · V9 owner review
 

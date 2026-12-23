@@ -1,5 +1,9 @@
 # Signature screen inventory
 
+See the [current native Windows delivery](SIGNATURE_WINDOWS.md) and [view-by-view status](../FEATURE_MATRIX.md) for implementation and evidence. Native screenshot numbers after 45 indicate extra destinations. Supporting IDs below map to screen states as documented in the delivery.
+
+## Historical concepts
+
 Round 02 includes the 45 requested workspaces in order and 45 supplemental states, destinations and menus. The numbers identify concept views, independent of workflow IDs. The owner approved D for five native workspaces. See the [current implementation matrix](../FEATURE_MATRIX.md).
 
 The local review in output/pdf/voiceJibon-signature-design-review.pdf opens with two linked indexes. PNG filenames below are relative to output/design/signature. Keep the PDF and high-resolution review files local. See [evidence and limitations](VISUAL_QA_REPORT.md).

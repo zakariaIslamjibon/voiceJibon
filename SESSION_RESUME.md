@@ -1,5 +1,13 @@
 # Windows pilot recovery
 
+## Current checkpoint · 23 December 2026
+
+Use codex/signature-native-pilot. b3e6621 preserved the interrupted audio flow implementation. 96ed22f is the tested native UI source. All 45 primary destinations and 45 supporting entries have a [view record](docs/FEATURE_MATRIX.md). The latest design instruction overrides older automatic continuation. Await the owner's visual decision. No remaining primary route needs creation. Do not run workers or begin new backend work.
+
+The interactive x64 preview is output/ui-final/Windows/voiceJibonPreview.exe. Keep the checkout intact. The local Validation folder contains review logs and measurements. See [Windows tests](docs/WINDOWS_VALIDATION.md) and [delivery notes](docs/design/SIGNATURE_WINDOWS.md). Use git show --stat 96ed22f for the complete changed UI and test file list. Compare the branch head with the local output/ui-final/Validation/checkpoint.txt if resuming. Preserve local data. Revisit only changed surfaces and unverified physical conditions.
+
+## Historical instructions below
+
 ## Active implementation after V9 approval
 
 Use codex/signature-native-pilot. The full product directive supersedes earlier review pauses. At bd0fef3 the inventory had 489 unique workflows and 45 primary plus 45 supporting views, with 17 primary and 32 supporting rows marked native. Do not count menu links as working destinations. Keep local audio, installations and evidence out of Git. No new design review cycle.

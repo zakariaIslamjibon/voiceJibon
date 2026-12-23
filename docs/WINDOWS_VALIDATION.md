@@ -1,5 +1,30 @@
 # Windows verification · native media tools
 
+## Signature Windows review · 23 December 2026
+
+Source b3e6621 and 96ed22f on codex/signature-native-pilot. See the [design record](design/SIGNATURE_WINDOWS.md), [inventory](FEATURE_MATRIX.md) and local output/ui-final/Validation. Review runs used new profiles, synthetic media and existing local packs. No physical microphone input, new training or downloads. The final interactive app was separately published with VoiceJibonUITest enabled for data isolation and VoiceJibonDesignReview disabled. A direct launch in place showed a responsive voiceJibon window, separate library.db, Python child and no review folder. The executable needs the existing development environment.
+
+| Run | Result |
+|---|---|
+| Release x64 | Solution build 0 errors and 0 warnings. 138 .NET passes, 1 skipped live release feed. Standard and interactive publish paths checked separately |
+| Isolated checks | 28 Python passes, 7 skipped, 2 deselected, one warning. 7 development queue tests passed separately |
+| Native automation | 09 final, support, editors, video and flows. 08 voice, effects and timeline retained from the preceding pass. Each has a completion marker. Private output includes 262 PNGs and their hashes |
+| Layout | 45 workspaces, 14 additional routes and the tool grid in three presentations. 184 outer bounds and button samples including first and maximized states. Zero flagged outer overflows and zero unnamed buttons under the scoped heuristic. This does not measure every nested control |
+| Static color checks | The five main text tokens on four surfaces in light and dark produced 40 ratios. Minimum 4.97 to 1 for light accent on rail. No compositing, antialiasing, focus outline or contrast-theme claim |
+| Resize | 6 tools × 6 dimensions × 5 factors = 180 samples, zero reported outer scrolling widths. Create speech, Timeline, Flows, All tools, Video Studio and Subtitle editor. Requested 1280×720, 1366×768, 1600×900, 1920×1080, 2560×1440 and 3840×2160 divided by 1, 1.25, 1.5, 1.75 and 2. Actual client sizes ranged from 624×351 to 1924×1091. Windows limited the larger requests. Actual scale was 100% throughout |
+| Speech | Bengali survived navigation. Mixed text rendered. The rejection state used a review-only injected failure. Existing Tiny Swara rendered a selected 3.199 s take, then a faster reading. Selected WAV PCM matched. No quality rating |
+| Dialogs and library | Seven final dialog captures. The cancellation question defaulted to Keep running. The first job completed during this interaction, changing the selection from none to its new output. The other six reported preserved selection. All seven reported route and focus restoration. Search, five rail menus, project menu, bilingual collection save and filter, batch and caption dialogs and full screen return exercised |
+| Editing | Tested inspector collapse and range retention, independent fades, locked movement and keyboard alternative, sample boundary split, undo, rejoin, recovery, caption transfer, typed tracks, effects and source preservation. The split and rejoined PCM matched. Bilingual subtitle edit saved |
+| Picture | Windows opened synthetic video and accepted a seek to 40%. Checked permission and selection guards and collision protection. Re-decoded the latest bilingual MP4 and MKV. All picture frames matched the source in YUV420p, both subtitle texts and all four boundaries per language matched to the millisecond |
+| Voice and creative | District list selection survived map toggle. Guided and advanced practice, evaluation and versions exercised. 23 creative checks included version retention, dimensions, blocked generation, agent separation and port ordering. Documentary scenes retained narration. Canceling an audio flow left no output, replay reproduced PCM, rendering one effect kept the chain and source |
+| Performance | Final instrumented run during concurrent checks recorded 13.837 s to healthy review entry and a 211.5 MiB idle sample. This is a single observation with instrumentation and competing processes |
+
+After assembling the private evidence, run `python scripts/check_signature.py` from the checkout. This checks the PNG manifest, run terminators, view IDs, outer bounds, button heuristic, resize coverage and static theme pairs. Review interaction outcomes separately.
+
+Inspected native renders across all destinations, then rechecked changed editor, dialog, menu and compact views. Moved narrow header actions below long titles, waited for monitor initialization in captures, saved changes during text updates and quantized cursor splits against the absolute sample boundary. The final PNG collection includes crops and intentionally empty, loading, unavailable and validation states.
+
+A physical 4K or mixed-DPI desktop, alternate Windows scaling, system text enlargement, Narrator, a real contrast theme, live Bengali IME composition, microphone capture, complete pointer drag coverage and all OS picker paths remain open. Large text samples and programmatic keyboard alternatives provide partial evidence. No full WCAG conformance claim.
+
 ## Selectable video captions · 23 December 2026
 
 Release passed with zero warnings and errors. Desktop 132 passed, one live release feed test skipped. The isolated text test rejected overlap, markup and captions beyond the picture. The VJ_MEDIA_CHECK video harness now also saves two original Bengali and two manually supplied English cues. The Windows view exposed both choices. The harness supplied the chosen tracks directly to the export service. Reviewed the native control state. The operating system folder picker and final button sequence were outside the automated run.

@@ -143,7 +143,8 @@ partial = {
     ],
     20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22],
     21: [1, 2, 4],
-    25: [1, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 22, 23, 24],
+    22: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 18, 19, 20, 21, 32],
+    25: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 22, 23, 24],
     27: [1, 7, 8, 9],
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
@@ -350,6 +351,29 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if i == 22 and present:
+            flow_limit = "One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache."
+            rows[-1].update(
+                workflow="Visual flows → " + name,
+                input="Ordinary library audio and an ordered recipe",
+                output="New WAV or validation feedback",
+                options="Audio ports, compatible effects, movement, zoom, presets, order, render through a step, cancel and replay",
+                models="Local FFmpeg audio filters",
+                dependencies="WinUI, local library, FFmpeg",
+                evidence="AudioFlow.cs, FlowDesk.cs, CreativeFlowBoard.cs, FlowTests.cs, MediaDeskChecks.cs and CreativeReview.cs",
+                testCoverage="Validation, ordering, cancellation, source preservation and replay. Pointer and accessibility checks remain.",
+                limitations=flow_limit,
+                blockers=flow_limit + " Verify " + name.lower() + " independently.",
+            )
+        if ident == "25.06":
+            rows[-1].update(
+                workflow="Projects or Asset library → Set collection → Collection filter",
+                options="One editable label per library entry",
+                evidence="LibraryDesk.cs and SupportReview.cs",
+                testCoverage="Bilingual project label saved and filtered after navigation",
+                limitations="Flat collections only. No file moves or multiple labels.",
+                blockers="Nested folders and multi-tag organization remain open.",
+            )
         if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21", "15.06", "15.08", "19.16", "19.23", "19.24"):
             item = rows[-1]
             if i == 12:

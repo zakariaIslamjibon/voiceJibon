@@ -2,7 +2,7 @@
 
 2026-12-23
 
-490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 214 partial and 237 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 230 partial and 221 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -337,27 +337,27 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-21.07 | Performance | [Speaking style preservation where supported](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | No explicit performance controller | E |
 | VJ-21.08 | Performance | [Original and generated performance comparison](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | No explicit performance controller | E |
 | VJ-21.09 | Performance | [Individual segment regeneration](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | No explicit performance controller | E |
-| VJ-22.01 | Flows | [Infinite canvas](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.02 | Flows | [Drag-and-drop nodes](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.03 | Flows | [Typed input and output ports](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.04 | Flows | [Node connections](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.05 | Flows | [Compatible node suggestions](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.06 | Flows | [Zoom](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.07 | Flows | [Pan](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.08 | Flows | [Node grouping](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
+| VJ-22.01 | Flows | [Infinite canvas](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.02 | Flows | [Drag-and-drop nodes](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.03 | Flows | [Typed input and output ports](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.04 | Flows | [Node connections](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.05 | Flows | [Compatible node suggestions](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.06 | Flows | [Zoom](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.07 | Flows | [Pan](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.08 | Flows | [Node grouping](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
 | VJ-22.09 | Flows | [Reusable subgraphs](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.10 | Flows | [Workflow validation](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.11 | Flows | [Dependency graph execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
+| VJ-22.10 | Flows | [Workflow validation](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.11 | Flows | [Dependency graph execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
 | VJ-22.12 | Flows | [Conditional execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.13 | Flows | [Batch execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.14 | Flows | [Parallel execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.15 | Flows | [Intermediate result caching](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.16 | Flows | [Partial regeneration](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.17 | Flows | [Selective downstream execution](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.18 | Flows | [Background jobs](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.19 | Flows | [Execution history](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.20 | Flows | [Error recovery](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.21 | Flows | [Workflow templates](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
+| VJ-22.18 | Flows | [Background jobs](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.19 | Flows | [Execution history](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.20 | Flows | [Error recovery](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
+| VJ-22.21 | Flows | [Workflow templates](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
 | VJ-22.22 | Flows | [Workflow import](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.23 | Flows | [Workflow export](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.24 | Flows | [Text](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
@@ -368,7 +368,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-22.29 | Flows | [Transcription](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.30 | Flows | [Translation](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.31 | Flows | [Dubbing](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
-| VJ-22.32 | Flows | [Audio processing](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
+| VJ-22.32 | Flows | [Audio processing](https://elevenlabs.io/docs/eleven-creative/products/flows) | Partially supported | One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache. | Q |
 | VJ-22.33 | Flows | [Music](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.34 | Flows | [Sound effects](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
 | VJ-22.35 | Flows | [Image generation](https://elevenlabs.io/docs/eleven-creative/products/flows) | Not started | Need graph editor, execution isolation and caching | Q |
@@ -426,7 +426,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.03 | Library | [Project folders](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.04 | Library | [Media search](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local title and script search. Bengali name lookup verified in V6. | T |
 | VJ-25.05 | Library | [Filtering](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local type filters and sort. Imported audio filter exercised in V6. | T |
-| VJ-25.06 | Library | [Tags](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
+| VJ-25.06 | Library | [Tags](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Flat collections only. No file moves or multiple labels. | T |
 | VJ-25.07 | Library | [Categories](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio categories. Music and effects are user classifications only. | T |
 | VJ-25.08 | Library | [Favorites](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local project, tool and template stars. No synchronization. | T |
 | VJ-25.09 | Library | [Audio previews](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 shared player, measured waveform and muted seek position. No listening score. | T |
