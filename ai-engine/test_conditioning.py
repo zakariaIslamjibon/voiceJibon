@@ -15,14 +15,26 @@ def key():
 
 
 def test_private_order_scope():
-    payload = dict(text="বাংলা", voice="swara_mix", samples=[key()], conditioning=key(), consent=True)
+    payload = {
+        "text": "বাংলা",
+        "voice": "swara_mix",
+        "samples": [key()],
+        "conditioning": key(),
+        "consent": True,
+    }
     Order(**payload)
     repeated = key()
     for change in [
-        dict(consent=False), dict(samples=[]), dict(samples=[repeated, repeated]),
-        dict(conditioning="../"), dict(source=key()), dict(profile=key()),
-        dict(trained=True), dict(action="train"), dict(action="inspect"),
-        dict(samples=[key() for _ in range(7)]),
+        {"consent": False},
+        {"samples": []},
+        {"samples": [repeated, repeated]},
+        {"conditioning": "../"},
+        {"source": key()},
+        {"profile": key()},
+        {"trained": True},
+        {"action": "train"},
+        {"action": "inspect"},
+        {"samples": [key() for _ in range(7)]},
     ]:
         with pytest.raises(ValidationError):
             Order(**(payload | change))

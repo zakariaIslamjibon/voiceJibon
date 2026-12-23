@@ -15,7 +15,8 @@ public sealed partial class MainWindow
         save.Tick += (_, _) => { save.Stop(); SaveDraft(); };
         Closed += (_, _) =>
         {
-            if(page==DatasetPage) LeaveDatasets();
+            cloneGeneration?.Cancel();
+            if(page is DatasetPage or ClonePage) LeaveDatasets();
             if (ready) SaveDraft();
             save.Stop(); active?.Cancel(); mic?.StopRecording(); ClearPlayer();
         };
@@ -23,7 +24,7 @@ public sealed partial class MainWindow
         Root.DragOver += (_, e) => { if (e.DataView.Contains(StandardDataFormats.StorageItems)) e.AcceptedOperation = DataPackageOperation.Copy; };
         Root.Drop += (_, e) => Safe(async () =>
         {
-            if(page==DatasetPage)
+            if(page is DatasetPage or ClonePage)
             {
                 var target=sets.Current;
                 var items=await e.DataView.GetStorageItemsAsync();
@@ -32,7 +33,7 @@ public sealed partial class MainWindow
                 else Say("Open Recordings in a dataset with current permission before dropping files.",true);
                 return;
             }
-            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f && page!=DatasetPage)
+            if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f && page is not (DatasetPage or ClonePage))
                 await Import(false, f.Path);
         });
     }
@@ -137,7 +138,7 @@ public sealed partial class MainWindow
                     if (e.Exception != null) throw new IOException("Check microphone access and try recording again.");
                     if(destination!=null)
                     {
-                        if(privateMic && page==DatasetPage && sets.Current?.Revision==destination.Revision)
+                        if(privateMic && (page is DatasetPage or ClonePage) && sets.Current?.Revision==destination.Revision)
                             await AddPrivate([path],microphone:true);
                     }
                     else await Import(reference, path, true);

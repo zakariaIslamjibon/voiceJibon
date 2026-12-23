@@ -2,7 +2,6 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using System.Text.Json;
-using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 
 namespace VoiceJibon;

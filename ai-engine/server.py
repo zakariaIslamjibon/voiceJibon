@@ -28,9 +28,9 @@ class Order(BaseModel):
     action: Literal[
         "speech", "train", "inspect", "transcribe", "install", "remove", "unload"
     ] = "speech"
-    voice: Literal["en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m", "swara_mix"] = (
-        "en"
-    )
+    voice: Literal[
+        "en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m", "swara_mix"
+    ] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
@@ -53,18 +53,17 @@ class Order(BaseModel):
     def check(self):
         if self.voice == "swara_mix" and not self.conditioning:
             raise ValueError()
-        if self.conditioning or self.samples:
-            if (
-                self.action != "speech"
-                or not self.conditioning
-                or not self.consent
-                or not self.samples
-                or self.trained
-                or self.source
-                or self.profile
-                or len(set(self.samples)) != len(self.samples)
-            ):
-                raise ValueError()
+        if (self.conditioning or self.samples) and (
+            self.action != "speech"
+            or not self.conditioning
+            or not self.consent
+            or not self.samples
+            or self.trained
+            or self.source
+            or self.profile
+            or len(set(self.samples)) != len(self.samples)
+        ):
+            raise ValueError()
         if self.action == "inspect" and not self.dataset:
             raise ValueError()
         if self.dataset and (
@@ -80,9 +79,14 @@ class Order(BaseModel):
         ):
             raise ValueError()
         if self.action == "speech":
-            if self.voice not in ("en", "bn", "auto", "swara", "swara_m", "swara_mix") or not (
-                self.text or self.source
-            ):
+            if self.voice not in (
+                "en",
+                "bn",
+                "auto",
+                "swara",
+                "swara_m",
+                "swara_mix",
+            ) or not (self.text or self.source):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:
                 raise ValueError()

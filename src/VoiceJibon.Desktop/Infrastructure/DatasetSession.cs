@@ -33,10 +33,13 @@ internal sealed class DatasetSession(DatasetStore? store=null) : ObservableObjec
     }
     internal IEnumerable<VoiceSet> Results()
     {
-        var query=Library.Where(d=>(d.Name+" "+d.Description+" "+d.Rights.Speaker+" "+d.Language+" "+d.Varieties+" "+string.Join(" ",d.Locations))
+        var query=Library.Where(d=>(d.Name+" "+d.Description+" "+d.Rights.Speaker+" "+d.Language+" "+d.Varieties+" "+string.Join(" ",d.Locations)+" "+string.Join(" ",d.Clips.Select(x=>x.Name+" "+x.Transcript)))
             .Contains(Query.Trim(),StringComparison.OrdinalIgnoreCase) && (Filter switch {
-                0=>!d.Archived,1=>d.Step>0 && !d.Archived,2=>d.Archived,3=>d.Rights.Status(Store.Today)!="Current",_=>true}));
-        return Sort switch {1=>query.OrderBy(x=>x.Name),2=>query.OrderByDescending(x=>x.Seconds),_=>query};
+                0=>!d.Archived,1=>d.Step>0 && !d.Archived,2=>d.Archived,3=>d.Rights.Status(Store.Today)!="Current",5=>d.Readiness(Store.Today)=="Ready" && !Unavailable.Contains(d.Id),
+                6=>d.Readiness(Store.Today)=="Needs attention" || Unavailable.Contains(d.Id),
+                7=>d.Rights.Status(Store.Today)=="Expired",8=>d.Rights.Withdrawn!=null,_=>true}));
+        return Sort switch {1=>query.OrderBy(x=>x.Name),2=>query.OrderByDescending(x=>x.Seconds),
+            3=>query.OrderByDescending(x=>x.Clips.Length),4=>query.OrderByDescending(x=>x.Storage),_=>query};
     }
     internal async Task<VoiceSet> Add(VoiceSet set,string[] paths,string? replacement,bool recover,bool microphone,CancellationToken ct)
     {

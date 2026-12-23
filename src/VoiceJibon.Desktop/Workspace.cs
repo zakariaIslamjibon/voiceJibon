@@ -298,6 +298,11 @@ public sealed partial class MainWindow
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
+        if(reference!=null && Personal(reference))
+        {
+            if(source!=null || narrator!=null) throw new IOException("Choose this private voice in Text to speech.");
+            return await SpeakProfile(reference,text,voice);
+        }
         if (voice is "swara" or "swara_m" && !Has("swara")) throw new IOException("Install Tiny Swara in AI models first.");
         if (voice is "bn" or "auto" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");

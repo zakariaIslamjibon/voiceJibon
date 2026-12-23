@@ -136,10 +136,11 @@ public sealed partial class MainWindow
     }
     void Voices()
     {
-        Add(Pair(Heading("My voices"),Btn("Open Voice Lab",()=>{labStep=0;Go("Voice Lab");},"\uE720",true)),
+        Add(Pair(Heading("My voices"),Btn(ClonePage,()=>Go(ClonePage),"\uE720",true)),
             Label("Keep recordings you own or have permission to use. References stay on this PC.",15,false,true));
         var refs=db.Items.AsNoTracking().Where(i=>i.Kind=="reference").OrderByDescending(i=>i.Created).ToArray();
-        Add(Row(Quiet("Import reference",()=>Safe(()=>Import(true)),"\uE8E5"),RecordButton(true),
+        ProfileRows(false);
+        Add(Label("Personal references",18,true),Row(Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE720"),Quiet("Import reference",()=>Safe(()=>Import(true)),"\uE8E5"),RecordButton(true),
             Quiet("Voice library",()=>Go("Voice library"),"\uE77B")),Rule());
         if(refs.Length==0)
         {

@@ -6,6 +6,8 @@
 <SolidColorBrush x:Key="Rail" Color="#F3F4F5"/>
 <SolidColorBrush x:Key="Ink" Color="#17181A"/>
 <SolidColorBrush x:Key="Hint" Color="#62666D"/>
+<SolidColorBrush x:Key="AttentionInk" Color="#865104"/>
+<SolidColorBrush x:Key="BlockedInk" Color="#AD242C"/>
 <SolidColorBrush x:Key="Line" Color="#E4E5E7"/>
 <SolidColorBrush x:Key="Active" Color="#FFFFFF"/>
 <SolidColorBrush x:Key="AccentInk" Color="#0F766E"/>
@@ -29,7 +31,9 @@
 <SolidColorBrush x:Key="Surface" Color="#1C1D20"/>
 <SolidColorBrush x:Key="Rail" Color="#161719"/>
 <SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
-<SolidColorBrush x:Key="Hint" Color="#A5A9B0"/>
+<SolidColorBrush x:Key="Hint" Color="#C0C5CE"/>
+<SolidColorBrush x:Key="AttentionInk" Color="#F1C075"/>
+<SolidColorBrush x:Key="BlockedInk" Color="#FFA09F"/>
 <SolidColorBrush x:Key="Line" Color="#2D3035"/>
 <SolidColorBrush x:Key="Active" Color="#222326"/>
 <SolidColorBrush x:Key="AccentInk" Color="#5EEAD4"/>
@@ -67,6 +71,8 @@
 <SolidColorBrush x:Key="Rail" Color="{ThemeResource SystemColorWindowColor}"/>
 <SolidColorBrush x:Key="Ink" Color="{ThemeResource SystemColorWindowTextColor}"/>
 <SolidColorBrush x:Key="Hint" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="AttentionInk" Color="{ThemeResource SystemColorWindowTextColor}"/>
+<SolidColorBrush x:Key="BlockedInk" Color="{ThemeResource SystemColorWindowTextColor}"/>
 <SolidColorBrush x:Key="Line" Color="{ThemeResource SystemColorWindowTextColor}"/>
 <SolidColorBrush x:Key="Active" Color="{ThemeResource SystemColorHighlightColor}"/>
 <SolidColorBrush x:Key="AccentInk" Color="{ThemeResource SystemColorWindowTextColor}"/>
@@ -146,6 +152,8 @@
     <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}"/>
 </Style>
 <Style TargetType="TextBlock" x:Key="NormalText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Ink}"/></Style>
+<Style TargetType="TextBlock" x:Key="AttentionText" BasedOn="{StaticResource NormalText}"><Setter Property="Foreground" Value="{ThemeResource AttentionInk}"/></Style>
+<Style TargetType="TextBlock" x:Key="BlockedText" BasedOn="{StaticResource NormalText}"><Setter Property="Foreground" Value="{ThemeResource BlockedInk}"/></Style>
 <Style TargetType="TextBlock" x:Key="QuietText"><Setter Property="FontFamily" Value="{StaticResource InterfaceFont}"/><Setter Property="Foreground" Value="{ThemeResource Hint}"/></Style>
 <Style TargetType="Button" x:Key="Current" BasedOn="{StaticResource Destination}"><Setter Property="Foreground" Value="{ThemeResource SelectedInk}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="{ThemeResource Active}"/></Style>
 <Style TargetType="Path" x:Key="Wave"><Setter Property="Stroke" Value="{ThemeResource AccentInk}"/></Style>

@@ -25,6 +25,16 @@ public sealed partial class MainWindow
     static string SetTitle(VoiceSet d)=>string.IsNullOrWhiteSpace(d.Name)?"Untitled dataset":d.Name;
     static string Stats(VoiceSet d)=>$"{d.Clips.Length} recording{(d.Clips.Length==1?"":"s")} · {SignatureSession.PlaybackTime(d.Seconds)} · {SizeLabel(d.Storage)}";
     static string Uses(VoiceRights r)=>r.Purposes==0?"Local review only":string.Join(", ",Purposes.Where(x=>r.Purposes.HasFlag(x.Use)).Select(x=>x.Name));
+    TextBlock Signal(string status)
+    {
+        bool ready=status is "Ready" or "Current";
+        bool blocked=status is "Expired" or "Withdrawn" or "Replace recording" or "Recovery needed";
+        string icon=ready?"\u2713":blocked?"\u2298":status is "Draft" or "Archived"?"\u25CB":"\u26A0";
+        var text=Label(icon+"  "+status,14,true);
+        text.Style=Design(ready?"AccentText":blocked?"BlockedText":status is "Draft" or "Archived"?"QuietText":"AttentionText");
+        AutomationProperties.SetName(text,status);
+        return text;
+    }
     void TrackSetDraft()
     {
         if(saveSetFields==null || sets.Current?.Step==0) return;
@@ -94,9 +104,9 @@ public sealed partial class MainWindow
     }
     void DatasetRows()
     {
-        var input=SearchField("Search datasets, speakers and locations",sets.Query);
-        var filter=CompactChoice("Show datasets",["Active","Drafts","Archived","Check permission","All datasets"],sets.Filter);
-        var sort=CompactChoice("Sort datasets",["Last modified","Name A–Z","Duration"],sets.Sort);
+        var input=SearchField("Search names, speakers or transcripts",sets.Query);
+        var filter=CompactChoice("Show datasets",["Active","Drafts","Archived","Check permission","All datasets","Ready","Needs attention","Expired","Withdrawn"],sets.Filter);
+        var sort=CompactChoice("Sort datasets",["Last modified","Name A–Z","Duration","Recording count","Storage"],sets.Sort);
         Add(SearchBar(input,Columns(filter,sort,new GridLength(1,GridUnitType.Star),10),364));
         var rows=Col();rows.Spacing=8;
         Add(rows);
@@ -114,7 +124,7 @@ public sealed partial class MainWindow
                 welcome.MaxWidth=540;welcome.Margin=new(0,64,0,24);
                 rows.Children.Add(welcome);return;
             }
-            rows.Children.Add(Pair(Accent($"{records.Length} dataset{(records.Length==1?"":"s")}"),Label("Private on this PC",14,false,true)));
+            rows.Children.Add(Pair(Accent($"{records.Length} dataset{(records.Length==1?"":"s")}   ·   {records.Sum(x=>x.Clips.Length)} recordings   ·   {SignatureSession.PlaybackTime(records.Sum(x=>x.Seconds))}"),Label("Private on this PC",14,false,true)));
             if(records.Length==0) rows.Children.Add(Label("No matching datasets. Try a different filter or search."));
             foreach(var item in records)
             {
@@ -124,7 +134,7 @@ public sealed partial class MainWindow
                     Label($"Permission   ·   {d.Rights.Status(sets.Store.Today)}     /     {Modified(d.Modified)}",13,false,true));
                 copy.Spacing=5;
                 var buttons=Row();
-                var status=Accent(sets.Unavailable.Contains(d.Id)?"Recovery needed":d.Readiness(sets.Store.Today));
+                var status=Signal(sets.Unavailable.Contains(d.Id)?"Recovery needed":d.Readiness(sets.Store.Today));
                 var host=Split(copy,Columns(status,buttons,GridLength.Auto,8),334,listRow:true);
                 var open=Btn(d.Step>0 && !d.Archived && d.Rights.Withdrawn==null?"Resume":"Open",()=>ShowSet(sets.Store.Get(d.Id)));
                 AutomationProperties.SetName(open,open.Content+" "+SetTitle(d));
@@ -202,6 +212,12 @@ public sealed partial class MainWindow
     }
     void ShowSet(VoiceSet d,int? view=null,bool inspected=false)
     {
+        if(page==ClonePage)
+        {
+            if(d.Rights.Withdrawn!=null) {Go(DatasetPage);ShowSet(d,0);return;}
+            ShowClone(view==2?4:2,d);
+            return;
+        }
         ResetSetBody();sets.Current=d;
         setView=view??(d.Archived || d.Rights.Withdrawn!=null?0:d.Step);
         sets.Missing=sets.MissingClips(d);
@@ -270,13 +286,19 @@ public sealed partial class MainWindow
         var heading=Pair(Heading("Dataset details"),tools);
         tools.Children.Add(Quiet("History",()=>Safe(()=>SetHistory(d)),"\uE81C"));
         tools.Children.Add(SetMenu(heading,d));
-        Add(heading,Pair(Accent(sets.Missing.Length>0?"Recovery needed":d.Readiness(sets.Store.Today),17),Label(Stats(d),15,true)),
+        Add(heading,Pair(Signal(sets.Missing.Length>0?"Recovery needed":d.Readiness(sets.Store.Today)),Label(Stats(d),15,true)),
             Label(d.Description.Length>0?d.Description:"No description",15,false,true));
         void Section(string title,string body,string verb,int view)
         {
             var a=Btn(verb,()=>ShowSet(d,view));a.IsEnabled=!d.Archived;
             Add(Rule(),Pair(Col(Label(title,17,true),Label(body,14,false,true)),a));
         }
+        var compatible=d.Clips.Count(Conditioning.Eligible);
+        var create=Btn("Instant Voice Cloning",()=>OpenClone(d),null,true);
+        create.IsEnabled=!d.Archived && d.Step==0 && d.Rights.Allows(Conditioning.Use,sets.Store.Today) && compatible>0 && sets.Missing.Length==0;
+        Add(Pair(Col(Label($"OpenVoice V2   ·   {compatible} of {d.Clips.Length} suitable by signal and duration",16,true),
+            Label(!create.IsEnabled?"Check permission for synthesis and conversion, then review the samples.":
+            Has("tone")?"Reference conditioning is available on this PC.":"Install OpenVoice V2 before previewing.",14,false,true)),create));
         Section("Dataset information",d.Language+"   ·   "+d.Review+(d.Varieties==""?"":"   ·   "+d.Varieties),"Edit details",1);
         Section("Voice rights",d.Rights.Status(sets.Store.Today)+"   ·   "+Uses(d.Rights),"Review rights",2);
         Section("Recordings",sets.Missing.Length==0?"Preview, edit transcripts or replace a private copy.":"Missing recordings need recovery.","Manage recordings",3);
@@ -338,7 +360,7 @@ public sealed partial class MainWindow
     {
         var r=d.Rights;
         var state=Accent(r.Status(sets.Store.Today),16);
-        var shared=sets.Store.Dependencies(d).OtherSets;
+        var shared=d==newSource?Array.Empty<string>():sets.Store.Dependencies(d).OtherSets;
         if(shared.Length>0) Add(Label("Permission changes also apply to "+string.Join(", ",shared)+".",14,false,true));
         if(r.Withdrawn!=null)
         {
@@ -374,13 +396,21 @@ public sealed partial class MainWindow
         owner.SelectionChanged+=(_,_)=>{if(owner.IsLoaded) Revise();};
         issued.DateChanged+=(_,_)=>{if(issued.IsLoaded) Revise();};expires.DateChanged+=(_,_)=>{if(expires.IsLoaded) Revise();};
         foreach(var flag in flags) flag.Click+=(_,_)=>Revise();
-        confirm.Click+=(_,_)=>{state.Text=Read().Status(sets.Store.Today);TrackSetDraft();};
+        confirm.Checked+=(_,_)=>state.Text=Read().Status(sets.Store.Today);
+        confirm.Unchecked+=(_,_)=>state.Text="Confirm changes";
+        confirm.Click+=(_,_)=>TrackSetDraft();
         VoiceRights Read()=>new(){Owner=owner.SelectedItem as string??"",Source=source.Text,Speaker=speaker.Text,Evidence=proof.Text,
             Granted=Date(issued),Expires=Date(expires),Confirmed=confirm.IsChecked==true,
             Purposes=Purposes.Where((x,i)=>flags[i].IsChecked==true).Aggregate(VoiceUse.None,(all,x)=>all|x.Use)};
         Add(Pair(Label("Choose each allowed use separately. Leave everything else off.",15,false,true),state),
             Pair(owner,speaker,true),Pair(source,proof,true),Pair(issued,expires,true),
-            Label("Approved purposes",17,true),options,confirm);
+            Label("Approved purposes",17,true),options,
+            FoldSet("What does each permission allow?",Col(
+                Label("Local storage keeps a private copy for playback and review. It does not allow generation."),
+                Label("Synthesis reads new text. Reference conversion applies a speaker’s tone. Instant Voice Cloning needs both."),
+                Label("Adaptation changes model weights. This workspace never trains a model."),
+                Label("Commercial use covers paid work. Redistribution lets you share outputs. Dataset sharing concerns the source material itself."))),confirm);
+        if(d==newSource) {readCloneRights=Read;return;}
         if(d.Step==0 || r.Confirmed)
             Add(Row(Quiet("Permission history",()=>Safe(()=>SetHistory(sets.Current!)),"\uE81C"),
                 Quiet("Withdraw permission",()=>Safe(()=>WithdrawSet(sets.Current!)),"\uE711")));

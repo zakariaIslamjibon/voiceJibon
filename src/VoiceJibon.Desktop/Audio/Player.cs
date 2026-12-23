@@ -35,6 +35,8 @@ public sealed partial class MainWindow
         session.Select(null); analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
         output = null; reader = null; scrub = null; play = null; updateWave = null;
+        guardVoice.Stop();
+        privateSelection?.Stage.Dispose();privateSelection=null;
         Player.Children.Clear();
     }
     static string Time(double sec) => $"{(int)sec / 60:00}:{(int)sec % 60:00}";
@@ -126,7 +128,7 @@ public sealed partial class MainWindow
         var title = Label("Selected   ·   "+i.Title,15,true);
         title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(title,i.Title);
-        var speaker = Label(LocalVoice.Get(i.Voice)?.Title ?? ClipType(i),13,false,true);
+        var speaker = Label(i.PrivatePath!=null?"OpenVoice V2":LocalVoice.Get(i.Voice)?.Title ?? ClipType(i),13,false,true);
         var previous = Quiet("",()=>Safe(()=>Adjacent(-1)),"\uE892","Previous take");
         var next = Quiet("",()=>Safe(()=>Adjacent(1)),"\uE893","Next take");
         var speech = i.Kind is "speech" or "cloned speech";
@@ -142,6 +144,7 @@ public sealed partial class MainWindow
         var transport = Group(Orientation.Horizontal,[previous,play,stop,next]);
         transport.Spacing = 4;
         var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
+        if(i.PrivatePath!=null && string.IsNullOrEmpty(i.Script)) export.Visibility=Visibility.Collapsed;
         Button fold = null!;
         bool shortWindow=false, autoFold=false;
         void Fold()
@@ -194,6 +197,8 @@ public sealed partial class MainWindow
     void ToggleAudio()
     {
         if (reader == null || play == null) return;
+        if(current?.PrivatePath!=null && privateSelection==null) return;
+        CheckPrivate();StopPrivate();
         if (output == null)
         {
             try { output = new(); output.Init(reader); }
@@ -228,6 +233,7 @@ public sealed partial class MainWindow
     async Task ExportSelected()
     {
         if (current is not { } item || session.ExportContext is not { } take) return;
+        CheckPrivateExport(item);
         var format = Choice("Format", ["wav","mp3","flac","ogg"]);
         var filename = new TextBox { Header="File name", MaxLength=100, Text=TakeContext.ExportStem(take.Project) };
         var hint = Label("",14,false,true);
@@ -251,10 +257,17 @@ public sealed partial class MainWindow
         if (!System.IO.Path.GetExtension(target).Equals("."+format.SelectedItem,StringComparison.OrdinalIgnoreCase)) throw new IOException("Choose the selected file extension.");
         if (System.IO.Path.GetFullPath(target).StartsWith(App.Root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Choose a destination outside the application data folder.");
         if (session.ExportContext != take) throw new IOException("Select the take again before exporting.");
-        await ProcessAudio(take.Source, target, generated: item.Kind is "speech" or "cloned speech" or "conversion" ? "yes" : null);
+        await ExportTake(item,take,target);
         Say("Export complete.");
     }
-    async Task ProcessAudio(string from, string to, string filter = "", string? mix = null, string? generated = null)
+    async Task ExportTake(Item item,TakeContext take,string target)
+    {
+        if(current!=item || session.ExportContext!=take) throw new IOException("Select this take before exporting.");
+        CheckPrivateExport(item);
+        await ProcessAudio(take.Source,target,generated:item.PrivatePath!=null || item.Kind is "speech" or "cloned speech" or "conversion"?"yes":null,
+            beforeCommit:()=>{if(session.ExportContext!=take) throw new IOException("Selection changed. Export cancelled.");CheckPrivateExport(item);});
+    }
+    async Task ProcessAudio(string from, string to, string filter = "", string? mix = null, string? generated = null,Action? beforeCommit=null)
     {
         if (active != null) throw new IOException("A job is already in progress.");
         using var ct = new CancellationTokenSource(); active = ct; Stage.Text = "Processing audio"; Job.Visibility = Visibility.Visible; Progress.IsIndeterminate = true;
@@ -266,7 +279,7 @@ public sealed partial class MainWindow
             await TrackWork(operation,async entry=>
             {
                 entry.Update(false,null); refreshTasks?.Invoke();
-                await Media.Render(from,to,ct.Token,filter,mix,generated);
+                await Media.Render(from,to,ct.Token,filter,mix,generated,beforeCommit:beforeCommit);
                 return true;
             });
         }

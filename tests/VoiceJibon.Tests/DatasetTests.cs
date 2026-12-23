@@ -272,6 +272,10 @@ public sealed class DatasetTests : IDisposable
         var cold=new DatasetStore(Db,()=>today);
         var entry=Assert.Single(cold.Profiles());
         Assert.Equal(card.Name,entry.Card.Name);
+        Assert.Equal(card.Tags,entry.Card.Tags);
+        Assert.Equal(card.Variety,entry.Card.Variety);
+        Assert.Equal(card.Engine,entry.Card.Engine);
+        Assert.Equal(card.Samples,entry.Card.Samples);
         Assert.Equal(audio,cold.LoadPreview(entry.Card));
         using var db=new Library(Db);
         Assert.Equal(0,db.Database.SqlQueryRaw<int>("SELECT count(*) AS Value FROM VoiceProfiles WHERE substr(Preview,1,4)=x'52494646'").Single());
@@ -279,6 +283,7 @@ public sealed class DatasetTests : IDisposable
         Assert.Throws<IOException>(()=>cold.DeleteVoice(entry));
         entry=Assert.Single(cold.Profiles());
         Assert.True(entry.Card.Favorite);
+        Assert.Equal("New name",entry.Card.Name);
         Assert.Equal("Edited",entry.Card.Description);
         var dependency=cold.Dependencies(set);
         Assert.Equal(1,dependency.Profiles);
@@ -323,5 +328,23 @@ public sealed class DatasetTests : IDisposable
         Assert.Throws<IOException>(()=>store.AcceptVoice(card,card.Id));
         store.UpdateRights(set,grant);
         Assert.Throws<IOException>(()=>store.Authorize(card.Dataset,Conditioning.Use));
+    }
+    [Fact]
+    public async Task ProfileRequiresExactPurposeSetAndCompatibleSource()
+    {
+        var (set,card,audio)=await Conditioned();
+        var session=new CloneSession {Source=set,Approved=card.Permit,Name="Fixture",Tags="Reading",Selected=[card.Samples[0]]};
+        Assert.Equal(card.Samples,session.Card().Samples);
+        Assert.True(CloneSession.Compatible("swara_mix",key=>key is "tone" or "swara" or "en"));
+        Assert.False(CloneSession.Compatible("swara_mix",key=>key is "swara" or "tone"));
+        Assert.False(CloneSession.Compatible("bn",_=>true));
+        Assert.False(CloneSession.Compatible("swara",key=>key=="swara"));
+        Assert.False(Conditioning.Eligible(set.Clips[0] with {Seconds=1.99}));
+        Assert.False(Conditioning.Eligible(set.Clips[0] with {Seconds=25.01}));
+        Assert.Throws<IOException>(()=>store.Authorize(set.Id,Conditioning.Use|VoiceUse.Redistribution));
+        var changed=store.UpdateRights(set,grant with {Purposes=VoiceUse.Conversion});
+        Assert.Throws<IOException>(()=>store.SaveVoice(card,audio));
+        Assert.Throws<IOException>(()=>store.Authorize(changed.Id,Conditioning.Use));
+        Assert.Empty(store.Profiles());
     }
 }

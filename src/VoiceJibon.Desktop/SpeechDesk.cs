@@ -60,6 +60,9 @@ public sealed partial class MainWindow
             { db.Put("dict",dict.Text); refreshNarrator?.Invoke(); }
     }
     SpeechState Readiness(string text) =>
+        Personal(profile) && vm.Voice=="swara_mix" ?
+            active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
+        Personal(profile) && vm.Voice is "auto" or "bn"?SpeechState.ChooseVoice:
         SignatureSession.Status(Pronounced(text),vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
     async Task Generate(string text)
     {
@@ -131,7 +134,13 @@ public sealed partial class MainWindow
         speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
         gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; QueueDraft(); };
         var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
-        var reference = Choice("Voice profile", ["Original voice", ..refs.Select(x=>x.Title)], Array.FindIndex(refs,x=>x.Id == profile)+1);
+        SavedVoice[] protectedVoices=[];
+        try {protectedVoices=sets.Store.Profiles();}
+        catch {Say("Check your Windows account to use protected profiles.",true);}
+        var keys=refs.Select(x=>x.Id).Concat(protectedVoices.Select(x=>ProfilePrefix+x.Card.Id)).ToList();
+        var names=refs.Select(x=>x.Title).Concat(protectedVoices.Select(x=>x.Card.Name+" · OpenVoice")).ToList();
+        if(Personal(profile) && !keys.Contains(profile!)) {keys.Add(profile!);names.Add("Unavailable profile");}
+        var reference = Choice("Voice profile", ["Original voice", ..names], keys.IndexOf(profile??"")+1);
         var languages = new[] { "English (US)", "Bengali", "Mixed" };
         var language = Choice("Language", languages, Array.IndexOf(languages,LocalVoice.Get(vm.Voice)?.Language ?? options.Language));
         var model = Choice("Voice and model", [], -1);
@@ -141,6 +150,8 @@ public sealed partial class MainWindow
         {
             binding = true;
             candidates = LocalVoice.Catalog.Where(v => v.Language == language.SelectedItem as string).ToArray();
+            if(Personal(profile) && language.SelectedIndex==2)
+                candidates=[new("swara_mix","English + Bengali","Mixed","Tiny Swara + Piper","swara")];
             model.ItemsSource = candidates.Select(v => v.Title+" · "+v.Model).ToArray();
             model.SelectedIndex = Array.FindIndex(candidates,v => v.Id == vm.Voice);
             model.PlaceholderText = "Choose a voice";
@@ -155,6 +166,12 @@ public sealed partial class MainWindow
             else BrowseModels("swara");
         }));
         var mixedVoice=Btn("Switch to Mixed",()=>{
+            if(Personal(profile))
+            {
+                if(!SupportsPreview("swara_mix") || active!=null) return;
+                language.SelectedIndex=2;model.SelectedIndex=0;
+                return;
+            }
             if(!SignatureSession.CanSwitchToMixed(SignatureSession.Detect(editor.Text),vm.Voice,active!=null,Noncommercial,Has)) return;
             language.SelectedIndex=2;
             model.SelectedIndex=Array.FindIndex(candidates,x=>x.Id=="auto");
@@ -165,9 +182,10 @@ public sealed partial class MainWindow
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
         ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
+        var privateNotice=Label("Private takes are temporary. Export before leaving. An external copy requires redistribution permission.",13,false,true);
         var inspector = Col(Label("Voice settings",19,true),
             Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"), preview),
-            language, model, details, rate,
+            language, model, details, privateNotice, rate,
             Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
             new Expander { Header = "Advanced settings", HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Col(gap,reference,Row(selection,batch)) },
@@ -247,21 +265,26 @@ public sealed partial class MainWindow
             bool missing = state is not (SpeechState.Empty or SpeechState.Ready or SpeechState.Working);
             generate.IsEnabled = state == SpeechState.Ready;
             selection.IsEnabled = Readiness(editor.SelectedText) == SpeechState.Ready;
-            batch.IsEnabled = generate.IsEnabled;
-            preview.IsEnabled = active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
+            batch.IsEnabled = generate.IsEnabled && !Personal(profile);
+            preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
             count.Text = $"{editor.Text.Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
-            details.Text = voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
-            var switchable=SignatureSession.CanSwitchToMixed(detected,vm.Voice,active!=null,Noncommercial,Has);
+            privateNotice.Visibility=DisplayIf(Personal(profile));
+            details.Text = Personal(profile)?(reference.SelectedItem+" · Private take"):
+                voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
+            var switchable=Personal(profile)?detected==ScriptLanguage.Mixed && vm.Voice!="swara_mix" && active==null && SupportsPreview("swara_mix"):
+                SignatureSession.CanSwitchToMixed(detected,vm.Voice,active!=null,Noncommercial,Has);
             mixedVoice.Visibility=DisplayIf(switchable);
             guidance.Text = state switch
             {
                 SpeechState.Offline => vm.Status,
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => switchable ?
                     "Bengali and English detected. Switch voices to read both languages." :
+                    Personal(profile)?"Mixed private speech needs Tiny Swara, Piper and OpenVoice V2.":
                     "Mixed speech needs Piper, MMS and accepted MMS terms. You can also render a matching selection.",
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Other => "This script needs a supported language. Your text is preserved.",
                 SpeechState.WrongLanguage => $"{detected} detected   ·   Selected voice is {voice?.Language}. Choose a matching voice.",
+                SpeechState.ChooseVoice when Personal(profile)=>"Choose Tiny Swara or Piper for this profile.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",
                 SpeechState.MissingPack => profile != null && !Has("tone") ? "Your reference requires OpenVoice." : "The selected voice needs a local pack.",
                 SpeechState.Terms => "Review the noncommercial terms for MMS before generating.",
@@ -292,7 +315,18 @@ public sealed partial class MainWindow
         };
         reference.SelectionChanged += (_,_) =>
         {
-            profile = reference.SelectedIndex <= 0 ? null : refs[reference.SelectedIndex - 1].Id;
+            profile = reference.SelectedIndex <= 0 ? null : keys[reference.SelectedIndex - 1];
+            if(Personal(profile))
+            {
+                var selected=protectedVoices.FirstOrDefault(x=>ProfilePrefix+x.Card.Id==profile);
+                if(selected!=null)
+                {
+                    language.SelectedIndex=selected.Card.Voice switch {"en"=>0,"swara_mix"=>2,_=>1};
+                    vm.Voice=selected.Card.Voice;
+                }
+            }
+            else if(vm.Voice=="swara_mix") vm.Voice="auto";
+            Bind();
             QueueDraft(); Update();
         };
         refreshNarrator = Update;

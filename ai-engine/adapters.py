@@ -157,7 +157,11 @@ class Studio:
                     req.voice, req.voice
                 )
                 for lang, text, end in pieces(req.text, route):
-                    swara = lang == "bn" and req.voice in ("swara", "swara_m", "swara_mix")
+                    swara = lang == "bn" and req.voice in (
+                        "swara",
+                        "swara_m",
+                        "swara_mix",
+                    )
                     if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(
                             "Confirm noncommercial use in AI models for Bengali."

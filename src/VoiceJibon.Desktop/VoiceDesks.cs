@@ -49,6 +49,7 @@ public sealed partial class MainWindow
         info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
         if (!use) { Go("AI models"); return; }
+        if(Personal(profile)) profile=null;
         vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
     }
     string voiceQuery = "";
@@ -60,7 +61,8 @@ public sealed partial class MainWindow
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
         Add(Pair(Heading("Voice library"), back),
             Row(Quiet("My voices", () => Go("My voices"), "\uE77B"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
-                Quiet("Create a voice", () => Go("Voice Lab"), "\uE720")));
+                Quiet(ClonePage, () => Go(ClonePage), "\uE720")));
+        ProfileRows(true);
         if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; }
         var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
         var order = Choice("Sort voices",["Recommended","Name A–Z","Installed first","Recently used"],voiceSort);
@@ -107,6 +109,7 @@ public sealed partial class MainWindow
                 })) continue;
                 var use = Btn("Use voice", () =>
                 {
+                    if(Personal(profile)) profile=null;
                     vm.Voice = v.Id; db.Put("voice",v.Id); Go("Create speech");
                 });
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
@@ -173,7 +176,7 @@ public sealed partial class MainWindow
     static readonly RegionalVoice[] regionalCatalog = [];
     void Lab()
     {
-        Add(Pair(Heading("Voice Lab"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774")));
+        Add(Pair(Heading("Voice Lab"), Row(Quiet(ClonePage,()=>Go(ClonePage),"\uE720"),Quiet("Regional voices", () => Go("Regional voices"), "\uE774"))));
         var steps = new[] { "Recording", "My recordings", "Datasets", "Training", "Evaluation", "Model versions", "Regional studies" };
         var links = Row();
         for (int i=0;i<steps.Length;i++)
@@ -208,7 +211,7 @@ public sealed partial class MainWindow
                 break;
             case 2:
                 Add(Label("Dataset preparation",20,true),Label("Review recording rights and inspect noise before selecting references. Keep separate evaluation takes.",16),
-                    Row(Btn("Review personal recordings", () => Go("My voices")), Btn("Next: Training",()=>{labStep=3; Go("Voice Lab");})),
+                    Row(Btn("Dataset manager",()=>Go(DatasetPage)),Btn("Review personal recordings", () => Go("My voices")), Btn("Next: Training",()=>{labStep=3; Go("Voice Lab");})),
                     Label("Regional collection, automatic segmentation and dataset import are unavailable. Use Regional studies to plan annotations.",15,false,true));
                 break;
             case 3:

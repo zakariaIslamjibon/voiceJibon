@@ -82,9 +82,11 @@ internal sealed record VoiceSet
     internal string Readiness(DateOnly today)
     {
         if(Archived) return "Archived";
-        if(Rights.Status(today)!="Current") return "Permission required";
-        if(Clips.Length==0) return "Add recordings";
+        var status=Rights.Status(today);
+        if(status is "Withdrawn" or "Expired") return status;
         if(Step>0) return "Draft";
+        if(status!="Current") return "Permission required";
+        if(Clips.Length==0) return "Add recordings";
         if(Policy=="OpenVoice multi-take" && Clips.Length is <3 or >12) return "Needs attention";
         if(Clips.Any(c=>c.Check(Requirements).State!="Ready") || Clips.DistinctBy(c=>c.Digest).Count()!=Clips.Length)
             return "Needs attention";

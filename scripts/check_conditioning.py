@@ -16,8 +16,7 @@ import numpy as np
 import psutil
 import soundfile as sf
 from catalog import installed
-from server import Worker, Order, Job
-
+from server import Job, Order, Worker
 
 SCRIPTS = [
     "আজকের সকালটা অনেক সুন্দর। নদীর পাশে বসে পাখির ডাক শুনছি।",
@@ -36,12 +35,16 @@ def qualify(models, out):
     out.mkdir(parents=True, exist_ok=False)
     worker = Worker(out, models)
     process = psutil.Process()
-    for index, phrase in enumerate([
-        "বহুদূরে মাঠের পাশে ছোট্ট একটি গ্রাম। শিশুরা খেলছে।",
-        "আমাদের বাগানে লাল গোলাপ ফুটেছে। আজ আকাশ খুব পরিষ্কার।",
-    ]):
+    for index, phrase in enumerate(
+        [
+            "বহুদূরে মাঠের পাশে ছোট্ট একটি গ্রাম। শিশুরা খেলছে।",
+            "আমাদের বাগানে লাল গোলাপ ফুটেছে। আজ আকাশ খুব পরিষ্কার।",
+        ]
+    ):
         target = out / f"reference{index}.wav"
-        worker.studio.render(Order(text=phrase, voice="swara_m"), target, lambda _: None)
+        worker.studio.render(
+            Order(text=phrase, voice="swara_m"), target, lambda _: None
+        )
         print(target.name, sf.info(target).duration, flush=True)
     worker.studio.cache.clear()
     print(accelerator.status(), flush=True)
@@ -55,7 +58,11 @@ def qualify(models, out):
             used = None
             if accelerator.ENABLED:
                 raw = subprocess.check_output(
-                    ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                    [
+                        "nvidia-smi",
+                        "--query-gpu=memory.used",
+                        "--format=csv,noheader,nounits",
+                    ],
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
                 used = int(raw.splitlines()[0])
@@ -78,30 +85,77 @@ def qualify(models, out):
             shutil.copyfile(out / f"reference{n}.wav", folder / (ids[-1] + ".wav"))
         voice = {3: "swara_mix", 5: "en"}.get(index, "swara")
         if index == 0:
-            worker.studio.render(Order(text=text, voice=voice), out / "source.wav", lambda _: None)
-        order = Order(voice=voice, text=text, consent=True, conditioning=key, samples=ids)
+            worker.studio.render(
+                Order(text=text, voice=voice), out / "source.wav", lambda _: None
+            )
+        order = Order(
+            voice=voice, text=text, consent=True, conditioning=key, samples=ids
+        )
         job = Job(id=uuid.uuid4().hex)
         t = time.monotonic()
         worker.run(job, order)
         seconds = time.monotonic() - t
         assert job.state == "done" and not worker.studio.cache
-        result = out / f"sample{index+1}.wav"
+        result = out / f"sample{index + 1}.wav"
         (folder / "normalized.wav").rename(result)
         wave, rate = sf.read(result)
         assert len(wave) > 22050 and rate == 22050 and np.std(wave) > 0.001
         if index == 0:
             assert not np.array_equal(wave, sf.read(out / "source.wav")[0])
-        print(json.dumps(dict(case=index+1, chars=len(text), seconds=round(seconds,3),
-                              audio=round(len(wave)/rate,3), rms=round(float(np.std(wave)),5),
-                              near_full=int(np.sum(abs(wave) > .995)), device=job.acceleration)), flush=True)
+        print(
+            json.dumps(
+                {
+                    "case": index + 1,
+                    "chars": len(text),
+                    "seconds": round(seconds, 3),
+                    "audio": round(len(wave) / rate, 3),
+                    "rms": round(float(np.std(wave)), 5),
+                    "near_full": int(np.sum(abs(wave) > 0.995)),
+                    "device": job.acceleration,
+                }
+            ),
+            flush=True,
+        )
     stop.set()
     thread.join(4)
     elapsed = time.monotonic() - start
-    print("wall, CPU core seconds, peak RSS MiB, final RSS MiB, system GPU MiB first/peak",
-          round(elapsed,2), round(sum(process.cpu_times()[:2])-start_cpu,2),
-          round(max(x[0] for x in memory),1), round(process.memory_info().rss / 2**20,1),
-          memory[0][1], max((x[1] or 0) for x in memory))
+    print(
+        "wall, CPU core seconds, peak RSS MiB, final RSS MiB, system GPU MiB first/peak",
+        round(elapsed, 2),
+        round(sum(process.cpu_times()[:2]) - start_cpu, 2),
+        round(max(x[0] for x in memory), 1),
+        round(process.memory_info().rss / 2**20, 1),
+        memory[0][1],
+        max((x[1] or 0) for x in memory),
+    )
+
+
+def readback(models, out):
+    """Compare automatic Bengali readbacks on synthetic evaluation cases only."""
+    from adapters import Studio
+    from recognition import recognize
+    from test_roundtrip import distance, words
+
+    studio = Studio(models)
+    for index in [0, 1, 2, 4]:
+        phrase = SCRIPTS[index]
+        base = out / f"base{index + 1}.wav"
+        if not base.exists():
+            studio.render(Order(text=phrase, voice="swara"), base, lambda _: None)
+        values = []
+        for sample in [base, out / f"sample{index + 1}.wav"]:
+            cues = recognize(
+                studio,
+                sample,
+                Order(text=phrase, language="bn"),
+                lambda _: None,
+                lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in cues)
+            values.append((distance(words(phrase), words(transcript)), transcript))
+        print(index + 1, len(words(phrase)), values, flush=True)
 
 
 if __name__ == "__main__":
-    qualify(Path(os.environ["VJ_MODELS"]), Path(sys.argv[1]))
+    action = readback if "--readback" in sys.argv else qualify
+    action(Path(os.environ["VJ_MODELS"]), Path(sys.argv[1]))

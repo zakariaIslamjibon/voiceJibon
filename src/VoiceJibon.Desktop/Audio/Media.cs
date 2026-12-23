@@ -5,7 +5,7 @@ namespace VoiceJibon;
 
 internal static class Media
 {
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false)
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null)
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
         if (!File.Exists(exe) && Engine.SourceRoot is string root)
@@ -28,6 +28,7 @@ internal static class Media
             await p.WaitForExitAsync();
             ct.ThrowIfCancellationRequested();
             if (p.ExitCode != 0 || !File.Exists(temp) || new FileInfo(temp).Length < 100) throw new IOException("Cannot render this audio. Check the format, time range and disk space.");
+            beforeCommit?.Invoke();
             File.Move(temp, target, true);
         }
         finally { File.Delete(temp); }

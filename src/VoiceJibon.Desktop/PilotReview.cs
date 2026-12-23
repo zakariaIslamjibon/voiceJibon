@@ -65,11 +65,13 @@ public sealed partial class MainWindow
     }
     async Task ReviewPilot()
     {
-        if (!freshReview || db.Items.Any() || vm.Draft.Length != 0) return;
+        bool resumeVoice=Environment.GetEnvironmentVariable("VJ_CLONE_REVIEW")=="restart" &&
+            File.Exists(Path.Combine(App.Root,"review","fixture.txt"));
+        if (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0) return;
         reviewing = true;
         Root.IsHitTestVisible = false;
         string folder = Directory.CreateDirectory(Path.Combine(App.Root,"review")).FullName;
-        string log = Path.Combine(folder,"measurements.csv");
+        string log = Path.Combine(folder,resumeVoice?"restart.csv":"measurements.csv");
         var watch = Stopwatch.StartNew();
         File.WriteAllText(log,"view,widthDIP,heightDIP,scale,extent,viewport,workingMB,layoutMs\n");
         void Mark(string value) => File.AppendAllText(Path.Combine(folder,"checks.txt"),value + "\n");
@@ -138,6 +140,11 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_CLONE_REVIEW") is "start" or "restart")
+            {
+                await ReviewClone(folder,resumeVoice,Mark,Visit,Capture);
+                return;
+            }
             if(Environment.GetEnvironmentVariable("VJ_DATASET_REVIEW")=="1")
             {
                 if(sets.Store.List().Length!=0) throw new IOException("Use an empty dataset profile.");
@@ -907,7 +914,7 @@ public sealed partial class MainWindow
             }
             Mark("Finished");
         }
-        catch (Exception ex) { Mark(ex.GetType().Name+" "+ex.StackTrace); throw; }
+        catch (Exception ex) { Mark(ex.GetType().Name+" "+ex.Message+" "+ex.StackTrace); throw; }
         finally
         {
             reviewing=false; Root.IsHitTestVisible=true;

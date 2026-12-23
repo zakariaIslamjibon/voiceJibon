@@ -51,13 +51,13 @@ public sealed partial class MainWindow
         };
         var checks=d.Clips.Select(x=>SetCheck(d,x)).ToArray();
         Add(Pair(Col(Accent($"{checks.Count(x=>x.State=="Ready")} of {checks.Length} ready",19),
-            Label("These checks measure the private audio copies.",14,false,true)),profile));
+            Label("Signal checks only. Listen for noise, clarity and other speakers.",14,false,true)),profile));
         if(d.Policy!="General audio") Add(Label((checks.Length is <3 or >12?"Needs attention. Adjust the recording count. ":"")+"OpenVoice multi-take uses 3 to 12 recordings of 5 to 120 seconds each. Reserve a separate validation take. This check does not run a model.",14));
         int j=0;
         foreach(var clip in d.Clips)
         {
             var check=checks[j++];
-            Add(Rule(),Pair(Col(Label(clip.Name,17,true),Label(check.Advice,14,false,true)),Accent(check.State)),
+            Add(Rule(),Pair(Col(Label(clip.Name,17,true),Label(check.Advice,14,false,true)),Signal(check.State)),
                 Label(Measurements(clip),14));
         }
         Add(FoldSet("How these checks work",Label("Private copies use 22,050 Hz mono 16-bit PCM. Quiet time counts 50 ms windows with RMS at or below 0.005. Near-full samples exceed 99.5% of full scale. Listen for noise, overlapping voices and pronunciation. Speech coverage and speaker identity are not measured.")),
@@ -77,7 +77,7 @@ public sealed partial class MainWindow
                 Btn("Voice rights",()=>ShowSet(d,2)));
             return;
         }
-        var import=Btn("Import audio",()=>Safe(()=>PickPrivate(d)),"\uE8E5",d.Step==0);
+        var import=Btn("Import audio",()=>Safe(()=>PickPrivate(d)),"\uE8E5",d.Step==0 && page!=ClonePage);
         var record=RecordButton(false,d);
         record.IsEnabled=mic==null;
         var summary=Label(Stats(d),15,true);
@@ -110,16 +110,32 @@ public sealed partial class MainWindow
             if(missing) Add(Accent(check.Advice));
             else
             {
-                var trace=new Grid{Height=32,ColumnSpacing=1};
+                var trace=new Grid{Height=40,ColumnSpacing=1};
                 AutomationProperties.SetName(trace,"Waveform of "+clip.Name);
                 for(int n=0;n<clip.Peaks.Length;n++)
                 {
                     trace.ColumnDefinitions.Add(new());
                     var bar=new Border{Style=Design("PositionMarker"),VerticalAlignment=VerticalAlignment.Center,
-                        Height=Math.Max(1,clip.Peaks[n]*32),Opacity=.68};
+                        Height=Math.Max(2,Math.Sqrt(clip.Peaks[n])*40),Opacity=.92};
                     Grid.SetColumn(bar,n);trace.Children.Add(bar);
                 }
-                Add(trace);
+                var position=new Slider{Minimum=0,Maximum=clip.Seconds,StepFrequency=.1,SmallChange=.5,LargeChange=2};
+                var elapsed=Label("00:00.00 / "+SignatureSession.PlaybackTime(clip.Seconds),13,false,true);
+                AutomationProperties.SetName(position,"Seek "+clip.Name);
+                bool tracking=false;
+                void TimeAt(double value)
+                {
+                    elapsed.Text=SignatureSession.PlaybackTime(value)+" / "+SignatureSession.PlaybackTime(clip.Seconds);
+                    tracking=true;position.Value=value;tracking=false;
+                }
+                position.ValueChanged+=(_,e)=>{
+                    if(tracking) return;
+                    elapsed.Text=SignatureSession.PlaybackTime(e.NewValue)+" / "+SignatureSession.PlaybackTime(clip.Seconds);
+                    if(play.Tag!=null && privateReader!=null) privateReader.CurrentTime=TimeSpan.FromSeconds(e.NewValue);
+                };
+                trace.Tapped+=(_,e)=>position.Value=clip.Seconds*Math.Clamp(e.GetPosition(trace).X/Math.Max(1,trace.ActualWidth),0,1);
+                play.CommandParameter=(position,(Action<double>)TimeAt);
+                Add(trace,Pair(position,elapsed));
             }
             if(clip.Transcript.Length>0)
             {
@@ -185,7 +201,7 @@ public sealed partial class MainWindow
             sets.Busy=false;privateWork=null;
             if(Body.Children.Contains(status)) Body.Children.Remove(status);
         }
-        if(page==DatasetPage && sets.Current?.Revision==d.Revision)
+        if((page is DatasetPage or ClonePage) && sets.Current?.Revision==d.Revision)
         {
             if(restore && replace!=null) sets.MarkDamage(result,sets.Missing.Where(x=>x!=replace).ToArray());
             ShowSet(result,3);
@@ -224,9 +240,11 @@ public sealed partial class MainWindow
             privateOutput=new WaveOutEvent();
             privateOutput.Init(wave);
             privateOutput.Volume=(float)(muted?0:volume);
+            var controls=((Slider Slider,Action<double> Update))button.CommandParameter;
+            wave.CurrentTime=TimeSpan.FromSeconds(controls.Slider.Value);
             privateOutput.Play();
             button.Tag=clip.Id;button.Content="Pause";
-            resetPrivate=()=>{button.Tag=null;button.Content="Play";};
+            resetPrivate=()=>{button.Tag=null;button.Content="Play";controls.Update(0);};
             privateClock=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(350)};
             privateClock.Tick+=(_,_)=>{
                 if(checkingPrivate) return;
@@ -234,7 +252,7 @@ public sealed partial class MainWindow
                 try
                 {
                     if(privateOutput?.PlaybackState==PlaybackState.Stopped) StopPrivate();
-                    else sets.Store.CheckAccess(d);
+                    else {sets.Store.CheckAccess(d);controls.Update(wave.CurrentTime.TotalSeconds);}
                 }
                 catch {StopPrivate();Say("Playback stopped. Reopen this dataset and check permission.",true);}
                 finally {checkingPrivate=false;}
