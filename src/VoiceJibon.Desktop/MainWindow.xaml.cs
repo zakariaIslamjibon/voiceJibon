@@ -93,6 +93,7 @@ public sealed partial class MainWindow : Window
             options = DraftOptions.Load(db.Get("signature-draft"));
             vm.Speed = options.Speed; pause = options.Pause;
             profile = options.Profile;
+            RefreshWorkspaceLabel();
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
             var firstVisit = !db.Preferences.Any() && !db.Items.Any();
             Go(firstVisit ? "First-run setup" : "Home");
@@ -178,6 +179,7 @@ public sealed partial class MainWindow : Window
         try {flushCaption?.Invoke();}
         catch(Exception ex){Report(ex);return;}
         flushCaption=null;
+        measuring?.Cancel();
         if(privateSelection!=null) ClearPlayer();
         cloneGeneration?.Cancel();
         if(page==ClonePage) {clone.ResetPreview();readCloneRights=null;newSource=null;cloneConsent=null;captureClone=null;clone=new();}

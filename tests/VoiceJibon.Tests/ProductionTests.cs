@@ -66,6 +66,27 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public async Task UsageSkipsPrivateAudioAndExportsOnlyGroupedFigures()
+    {
+        var media=new Item{Title="Private title",Script="Secret words"};
+        Directory.CreateDirectory(Path.GetDirectoryName(media.FileName)!);
+        try
+        {
+            using(var w=new WaveFileWriter(media.FileName,new WaveFormat(22050,1)))
+                w.Write(new byte[44100],0,44100);
+            var all=new[]{media,new Item{Kind="reference"},new Item{PrivatePath=media.FileName},new Item()};
+            var result=LocalUsage.Measure(all,default);
+            Assert.Equal(1,result.Count);Assert.Equal(1,result.Missing);Assert.Equal(1,result.Duration,3);
+            Assert.Throws<OperationCanceledException>(()=>LocalUsage.Measure(all,new(true)));
+            await result.Export(At("usage.json"));
+            var json=File.ReadAllText(At("usage.json"));
+            Assert.DoesNotContain(media.Title,json);Assert.DoesNotContain(media.Script,json);
+            Assert.DoesNotContain(media.Id,json);
+        }
+        finally {File.Delete(media.FileName);}
+    }
+
+    [Fact]
     public void TrimOffsetGainFadeAndCancelPreserveOriginal()
     {
         var input=At("voice.wav");

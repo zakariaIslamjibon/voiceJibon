@@ -47,7 +47,7 @@ public sealed partial class MainWindow
         if (session.CanBack) Go(session.Back());
     }
     void WorkspaceMenu(object sender, RoutedEventArgs e) =>
-        Menu(WorkspaceButton, ("Projects", "Projects"), ("Asset library","Asset library"), ("Templates","Templates"), ("Generation history","Generation history"), ("Set up this PC","First-run setup"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
+        Menu(WorkspaceButton, (WorkspacePage,WorkspacePage),(UsagePage,UsagePage),("Projects", "Projects"), ("Asset library","Asset library"), ("Templates","Templates"), ("Generation history","Generation history"), ("Set up this PC","First-run setup"), ("Import and edit", "Studio"), ("Workspace settings", "Settings"));
     void Menu(Button owner, params (string title, string target)[] routes)
     {
         var menu = new MenuFlyout();
@@ -168,6 +168,10 @@ public sealed partial class MainWindow
     {
         switch (name)
         {
+            case WorkspacePage: LocalDesk();break;
+            case UsagePage: Safe(UsageDesk);break;
+            case "Settings": Add(Pair(Heading(name),Row(Btn(WorkspacePage,()=>Go(WorkspacePage)),Btn(AboutPage,()=>Go(AboutPage)))));Settings();break;
+            case AboutPage: AboutDesk();break;
             case "Audiobooks": case "Podcasts": NarrationDesk(name=="Podcasts");break;
             case "Studio": Add(Pair(Heading("Audio Studio"),Row(Btn("Timeline",()=>Go("Timeline")),Btn("Voice changer",()=>Go(ChangePage))))); Studio();break;
             case "Timeline": Add(Pair(Heading("Timeline"),Btn("Audio Studio",()=>Go("Studio"))));Timeline();break;

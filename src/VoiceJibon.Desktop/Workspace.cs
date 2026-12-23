@@ -114,7 +114,6 @@ public sealed partial class MainWindow
         {
             case "Home": Home(); break;
             case "Create speech": Editor(); break;
-            case "Settings": Settings(); break;
             case "Regional voices": Regional(); break;
             case "Flows": FlowEditor(); break;
             case "Integrations": Integrations(); break;
@@ -179,7 +178,7 @@ public sealed partial class MainWindow
     {
         var theme = Choice("Appearance", ["System", "Light", "Dark"], (int)Root.RequestedTheme);
         theme.SelectionChanged += (_, _) => { Root.RequestedTheme = (ElementTheme)theme.SelectedIndex; db.Put("theme", Root.RequestedTheme.ToString()); Go(page); };
-        var options = new[] { "None", "Create speech", "My voices", "AI models", "Projects" };
+        var options = new[] { "None", "Create speech", "My voices", "AI models", "Projects", SpeechText, SubtitlePage, DubPage, ChangePage, "Timeline", "Podcasts", "Audiobooks", UsagePage };
         var pin = Choice("Pin to Home", options, Math.Max(0, Array.IndexOf(options, db.Get("pin"))));
         pin.SelectionChanged += (_, _) => db.Put("pin", pin.SelectedIndex == 0 ? "" : (string)pin.SelectedItem);
         var device = Choice("Processing preference", ["CPU", "Prefer GPU with CPU fallback"], api.PreferGpu ? 1 : 0);
@@ -206,20 +205,18 @@ public sealed partial class MainWindow
             db.Put("compute", useGpu ? "gpu" : "cpu");
             Say(useGpu ? "GPU preference applied. Check hardware status for availability." : "CPU mode selected.");
         }));
-        Add(Pair(theme, pin, true), Card(Col(Label("Hardware", 18, true), Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
+        Add(Pair(theme, pin, true), FoldSet("Hardware and processing",Col( Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
             device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply)),
-            Card(Col(Label("Privacy and storage", 18, true), Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics))))),
+            FoldSet("Privacy and storage",Col( Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics))))),
             Label("Pronunciation dictionary", 17, true));
         var dict = new TextBox { Header = "Replacement rules", AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
         dict.LostFocus += (_, _) => db.Put("dict", dict.Text);
-        var previews = new CheckBox { Content = "Include preview releases", IsChecked = true };
-        var check = Btn("Check GitHub releases", () => Safe(async () =>
-        {
-            var notes = await ReleaseFeed.Check(previews.IsChecked == true);
-            if (await Confirm("Published versions", new ScrollViewer { MaxHeight = 360, Content = Label(notes) }, "View releases"))
-                Process.Start(new ProcessStartInfo(ReleaseFeed.Project + "/releases") { UseShellExecute = true });
-        }));
-        Add(dict, Card(Col(Label("Updates", 17, true), Label("Only connects to GitHub when you check. Review the release notes before updating.", 13, false, true), Row(previews, check))), Label("voiceJibon   /   0.2.1", 20, true), Label("Your Voice. Your Freedom.\nCreated by Zakaria Islam Jibon", 14, false, true));
+        var previews=new CheckBox{Content="Include preview releases",IsChecked=db.Get("preview-feed","yes")=="yes"};
+        previews.Click+=(_,_)=>db.Put("preview-feed",previews.IsChecked==true?"yes":"no");
+        var check=Btn("Check GitHub releases",()=>Safe(ReviewReleases));
+        Add(dict,FoldSet("Updates",Col(Label("Only connects to GitHub when you check. Review release notes before updating.",14,false,true),Row(previews,check))),
+            Row(Btn(UsagePage,()=>Go(UsagePage)),Btn("AI models",()=>Go("AI models"))));
+
     }
     void Editor()
     {

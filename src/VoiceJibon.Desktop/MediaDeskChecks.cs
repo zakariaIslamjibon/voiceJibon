@@ -128,10 +128,18 @@ public sealed partial class MainWindow
         await Task.Run(()=>Mixer.Render(arrangement.Select(t=>t.Source(new Item{Id=t.Id}.FileName)).ToArray(),mixed,default));
         Check(Media.Scan(mixed).Rms>.002 && tracks[0].Locked && tracks[1].Offset==.8,"Rendered locked and trimmed timeline");
         Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(480);
-        foreach(string route in new[]{"Podcasts","Audiobooks","Studio","Timeline",SpeechText,DubPage,ChangePage})
+        foreach(string route in new[]{WorkspacePage,UsagePage,AboutPage,"Settings","Podcasts","Audiobooks","Studio","Timeline",SpeechText,DubPage,ChangePage})
         {
             visit(route);await Shot("Compact"+route.Replace(" ",""));
         }
+        Root.RequestedTheme=ElementTheme.Light;AppWindow.Resize(new(1330,930));await Task.Delay(480);
+        foreach(string route in new[]{WorkspacePage,UsagePage,AboutPage,"Settings"})
+        {
+            visit(route);await Shot(route.Replace(" ",""));
+        }
+        var report=LocalUsage.Measure(db.Items.ToArray(),default);
+        Check(report.Count==db.Items.Count(i=>i.Kind!="reference") && report.Missing==0 && report.Duration>0,"Local counts exclude references");
+        await report.Export(Path.Combine(folder,"summary.json"));
         mark("Finished media checks");
     }
 }

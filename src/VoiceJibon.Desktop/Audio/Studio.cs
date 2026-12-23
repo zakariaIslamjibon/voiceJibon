@@ -15,6 +15,7 @@ public sealed partial class MainWindow
         save.Tick += (_, _) => { save.Stop(); SaveDraft(); };
         Closed += (_, _) =>
         {
+            measuring?.Cancel();
             cloneGeneration?.Cancel();
             if(page is DatasetPage or ClonePage) LeaveDatasets();
             try { flushCaption?.Invoke(); } catch(Exception ex) {Report(ex);}

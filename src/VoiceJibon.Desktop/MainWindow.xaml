@@ -27,7 +27,7 @@
     </Button>
     <Button x:Name="WorkspaceButton" Grid.Column="1" Click="WorkspaceMenu" Style="{StaticResource SubtleButtonStyle}">
         <StackPanel Orientation="Horizontal" Spacing="12">
-            <FontIcon Glyph="&#xE8B7;" FontSize="18"/><TextBlock Text="Local workspace" FontSize="15" FontWeight="SemiBold"/><FontIcon Glyph="&#xE70D;" FontSize="13"/>
+            <FontIcon Glyph="&#xE8B7;" FontSize="18"/><TextBlock x:Name="WorkspaceTitle" MaxWidth="165" TextTrimming="CharacterEllipsis" Text="Local workspace" FontSize="15" FontWeight="SemiBold"/><FontIcon Glyph="&#xE70D;" FontSize="13"/>
         </StackPanel>
     </Button>
     <Grid x:Name="DragRegion" Grid.Column="2" Background="Transparent" MinWidth="32"/>
