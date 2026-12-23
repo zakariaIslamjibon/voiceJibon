@@ -174,7 +174,8 @@ public sealed partial class MainWindow
             Quiet("", () => { if (editor.CanRedo) editor.Redo(); }, "\uE7A6", "Redo (Ctrl + Y)"),
             Quiet("", () => { SaveDraft(); Say("Draft saved locally."); }, "\uE74E", "Save draft (Ctrl + S)"));
         var divider=Rule();
-        var contents=Col(Columns(title,tools,GridLength.Auto),divider,editor,setup);
+        var scriptHeader=Columns(title,tools,GridLength.Auto);
+        var contents=Col(scriptHeader,divider,editor,setup);
         var panel=Card(contents);
         var footer = Columns(Row(count,draftIndicator),generate,GridLength.Auto,8);
         footer.MaxWidth = Token("WritingWidth");
@@ -197,7 +198,20 @@ public sealed partial class MainWindow
             bool low = Root.ActualHeight < 520;
             top.Visibility = DisplayIf(!low);
             smallActions.Visibility = DisplayIf(low);
-            drawer.Header = low ? "Script, voice settings and history" : "Voice settings and history";
+            // At the shortest viewport the dock otherwise cuts through the first line.
+            bool tiny=low && Scroll.ViewportHeight is >0 and <210;
+            if(tiny && scriptHeader.Parent==contents)
+            {
+                contents.Children.Remove(scriptHeader);
+                inspector.Children.Insert(0,scriptHeader);
+            }
+            else if(!tiny && scriptHeader.Parent==inspector)
+            {
+                inspector.Children.Remove(scriptHeader);
+                contents.Children.Insert(0,scriptHeader);
+            }
+            drawer.Header = tiny ? "Title, script tools and voice settings" :
+                low ? "Script, voice settings and history" : "Voice settings and history";
             divider.Visibility=DisplayIf(!low);
             contents.Spacing=low ? 0 : Token("FieldGap");
             panel.Padding = low ? new(10,4,10,6) : new(18);
@@ -207,7 +221,7 @@ public sealed partial class MainWindow
             drawer.Visibility = DisplayIf(!inline);
             area.ColumnDefinitions[1].Width = new(inline ? 314 : 0);
             area.ColumnSpacing = inline ? 24 : 0;
-            editor.Height = Math.Clamp(Scroll.ViewportHeight - (inline ? 278 : 335) - (setup.Visibility == Visibility.Visible ? 98 : 0), 116,860);
+            editor.Height = tiny ? Math.Max(60,Scroll.ViewportHeight-82) : Math.Clamp(Scroll.ViewportHeight - (inline ? 278 : 335) - (setup.Visibility == Visibility.Visible ? 98 : 0), 116,860);
 
         }
         updateEditorLayout = Adapt;

@@ -286,6 +286,11 @@ public sealed partial class MainWindow
                     {
                         await Size(640,360);
                         await View("Create speech","ShortEditor");
+                        if(ChildOf<Expander>(Body) is { } inspector)
+                        {
+                            inspector.IsExpanded=true;
+                            await Capture("ShortTools");
+                        }
                         await View("Projects","ShortProjects");
                         Scroll.ChangeView(null,130,null,true);await Capture("ShortScrolled");
                     }
