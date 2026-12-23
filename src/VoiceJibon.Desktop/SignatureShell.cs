@@ -129,7 +129,7 @@ public sealed partial class MainWindow
         Link("Quickstarts", "Quickstarts", "\uE8BC");
         Nav.Children.Add(Rule());
         Link("Create", "Create speech", "\uE710", false, ("Text to speech","Create speech"),("Generation history","Generation history"),("Music brief","Music"),("Image brief","Images"),("Video brief","Video"));
-        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),("Voice design","Voice design"));
+        Link("Voices", "Voice library", "\uE720", false, ("Voice library","Voice library"),("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),(TrainingPage,TrainingPage),(DashboardPage,DashboardPage),("Voice design","Voice design"));
         Link("Regional voices", "Regional voices", "\uE774");
         Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),("Audiobooks","Audiobooks"),("Podcasts","Podcasts"),(SpeechText,SpeechText),(SubtitlePage,SubtitlePage),(DubPage,DubPage),(ChangePage,ChangePage));
         Link("Automation", "Flows", "\uE8F1", false, ("Flow planner","Flows"),("Producer","Producer"),("Conversation","Conversation"));
@@ -168,6 +168,7 @@ public sealed partial class MainWindow
     {
         switch (name)
         {
+            case TrainingPage: case DashboardPage: TrainingDesk(name==DashboardPage);break;
             case WorkspacePage: LocalDesk();break;
             case UsagePage: Safe(UsageDesk);break;
             case "Settings": Add(Pair(Heading(name),Row(Btn(WorkspacePage,()=>Go(WorkspacePage)),Btn(AboutPage,()=>Go(AboutPage)))));Settings();break;

@@ -48,7 +48,7 @@ public sealed partial class MainWindow
             throw new IOException("Review narrator packs and model terms first.");
         foreach(var c in rows)
         {
-            if(c.Reference!=null && (db.Items.Find(c.Reference) is not {Kind:"reference"} r || !File.Exists(r.FileName)))
+            if(c.Reference!=null && (db.Items.Find(c.Reference) is not {Kind:"reference",Voice:"Consent confirmed"} r || !File.Exists(r.FileName)))
                 throw new IOException("A voice reference is missing. Select a replacement for the affected cue.");
             var language=SignatureSession.Detect(c.Text);
             if(language==ScriptLanguage.Other || LocalVoice.Get(model)?.Accepts(language)==false)
@@ -68,7 +68,7 @@ public sealed partial class MainWindow
     {
         var clips=LocalAudio();
         var source=clips.FirstOrDefault(c=>c.Id==current?.Id);
-        var voices=db.Items.Where(i=>i.Kind=="reference").OrderBy(i=>i.Title).ToArray();
+        var voices=ConfirmedReferences().OrderBy(i=>i.Title).ToArray();
         Add(Pair(Heading(ChangePage),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5"),RecordButton(false))));
         Add(Label("Keep the words and timing of a recording while applying the tone of an authorized personal reference.",15,false,true));
         if(clips.Length>0) Add(SourceChoice(clips,source));
@@ -103,7 +103,7 @@ public sealed partial class MainWindow
     async Task<Item> ChangeVoice(Item source,Item target)
     {
         if(source.Kind=="reference" || source.PrivatePath!=null || target.Kind!="reference" ||
-            db.Items.Find(target.Id)?.Kind!="reference" || !File.Exists(target.FileName) || !File.Exists(source.FileName))
+            db.Items.Find(target.Id) is not {Kind:"reference",Voice:"Consent confirmed"} || !File.Exists(target.FileName) || !File.Exists(source.FileName))
             throw new IOException("Choose a library clip and an available authorized reference.");
         return await Speak("",target.Id,source);
     }

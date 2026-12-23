@@ -23,7 +23,7 @@ public sealed partial class MainWindow
             .Select(t=>t with {Group=t.Name switch {
                 "Studio" or "Timeline"=>"Audio editing",SubtitlePage=>"Transcription",
                 "Integrations" or "Settings" or AboutPage or WorkspacePage or UsagePage=>"Developer tools","AI models"=>"AI models",
-                "Flows" or "Producer" or "Conversation"=>"Automation","Dataset manager" or ClonePage=>"Voice creation","Voice design"=>"Voice creation",
+                "Flows" or "Producer" or "Conversation"=>"Automation","Dataset manager" or ClonePage or TrainingPage or DashboardPage=>"Voice creation","Voice design"=>"Voice creation",
                 "Speech detection"=>"Research and experiments",_=>"Content creation"}})
     ];
     static string ToolRoute(string title)=>title switch

@@ -91,6 +91,9 @@ public sealed partial class MainWindow
         var scan=Media.Scan(dubbed.FileName);
         Check(dubbed.Kind=="dub" && Math.Abs(scan.seconds-duration)<.00005 && scan.Rms>.002,"Timed two-line dub");
         await Shot("Dubbed");
+        OpenCaptions(SubtitlePage,source);
+        Check(current?.Id==dubbed.Id && captionSource==source.Id && transcript?.Rows.Length==2,"Source cues retained while dub selected");
+        await Shot("OriginalCues");
         var target=new Item{Kind="reference",Title="Synthetic Bengali test",Voice="Consent confirmed"};
         await Media.Render(Path.Combine(fixture,"reference.wav"),target.FileName,default);
         db.Items.Add(target);db.SaveChanges();
@@ -140,6 +143,33 @@ public sealed partial class MainWindow
         var report=LocalUsage.Measure(db.Items.ToArray(),default);
         Check(report.Count==db.Items.Count(i=>i.Kind!="reference") && report.Missing==0 && report.Duration>0,"Local counts exclude references");
         await report.Export(Path.Combine(folder,"summary.json"));
+        var training=new List<Item>();
+        foreach(var n in new[]{1,3,5})
+        {
+            var asset=new Item{Kind="reference",Voice="Consent confirmed",Title=$"Synthetic speech {n}"};
+            await Media.Render(Path.Combine(fixture,$"base{n}.wav"),asset.FileName,default);
+            db.Items.Add(asset);db.SaveChanges();
+            training.Add(asset);
+        }
+        trainingProfile=training[0].Id;
+        visit(TrainingPage);await Shot("Training");
+        var history=new CheckpointHistory(training[0],db);
+        history.BeforeChange();
+        watch.Restart();
+        var keys=new[]{training[0].Id,training[2].Id,training[1].Id};
+        await Run("Training",new{action="train",profile=training[0].Id,dataset=keys,consent=true,epochs=1,rate=.0001,resume=false});
+        var saved=history.Read();
+        mark("Synthetic Bengali training ms "+watch.ElapsedMilliseconds);
+        Check(saved.Metrics.Length==1 && saved.Takes.SequenceEqual(keys),"Saved held-out decoder report");
+        visit(DashboardPage);await Shot("Dashboard");
+        await CompareCheckpoint(training[0],"আজকের সকালটা অনেক সুন্দর।","swara_m");
+        var pair=db.Get("training-pair-"+training[0].Id).Split('|').Select(x=>db.Items.Find(x)!).ToArray();
+        Check(pair.Length==2 && pair.All(x=>Media.Scan(x.FileName).Rms>.001) &&
+            db.Get("trained-"+training[0].Id)=="no","Comparison saved without changing playback preference");
+        visit(DashboardPage);await Shot("Comparison");
+        Root.RequestedTheme=ElementTheme.Dark;AppWindow.Resize(new(640,490));await Task.Delay(480);
+        visit(DashboardPage);await Shot("SmallTrainingResults");
+        visit(TrainingPage);await Shot("SmallTraining");
         mark("Finished media checks");
     }
 }

@@ -30,6 +30,8 @@ public static class Workspaces
         new("Quickstarts", "Workspace", "\uE8BC", "Start a guided task or plan a creative brief.", "templates recipes"),
         new("Create speech", "Speech", "\uE8BD", "Write a script and render narration.", "tts text to speech Bengali"),
         new("Instant Voice Cloning","Voices","\uE720","Preview a personal voice using approved samples on this PC.","clone instant conditioning reference voice",false),
+        new("Voice training","Voices","\uE9D9","Adapt a local decoder using authorized personal recordings.","professional voice cloning fine tune training",false),
+        new("Training dashboard","Voices","\uE9D2","Review held-out metrics and compare saved checkpoints.","voice training reports results",false),
         new("Dataset manager","Voices","\uE8B7","Organize private recordings and voice rights on this PC.","datasets permission consent speaker rights recordings",false),
         new("My voices", "Speech", "\uE77B", "Manage references and training checkpoints.", "clone recording adaptation"),
         new("Regional voices", "Speech", "\uE774", "Plan a Bangladesh language study.", "district variety dialect consent dataset"),

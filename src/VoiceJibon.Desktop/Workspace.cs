@@ -286,7 +286,7 @@ public sealed partial class MainWindow
         }
         return text;
     }
-    async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null)
+    async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
@@ -303,7 +303,8 @@ public sealed partial class MainWindow
         text = Pronounced(text);
         var settings = $"{(voice is "en" or "swara" or "swara_m" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
             (reference == null ? "" : " · Reference " + reference[..8]);
-        var trained = reference != null && db.Get("trained-" + reference) == "yes";
+        var trained = reference != null && (useCheckpoint??(db.Get("trained-" + reference) == "yes"));
+        if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
         i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         db.Items.Add(i); db.Put("take-" + i.Id, settings);

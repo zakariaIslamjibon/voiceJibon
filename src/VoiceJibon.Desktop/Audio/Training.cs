@@ -11,9 +11,9 @@ public sealed partial class MainWindow
     void Training(Item[] profiles)
     {
         if (profiles.Length == 0 || !Has("tone")) return;
-        var selection = Choice("Voice profile", profiles.Select(i => i.Title).ToArray());
+        var selection = Choice("Voice profile", profiles.Select(i => i.Title).ToArray(),Math.Max(0,Array.FindIndex(profiles,i=>i.Id==trainingProfile)));
         var mode = Choice("Adaptation", ["Multi-take training", "Single reference"], profiles.Length >= 3 ? 0 : 1);
-        var epochs = Number("Additional epochs", 3, 1, 100);
+        var epochs = Number("Additional epochs", 1, 1, 100);
         epochs.SmallChange = 1;
         var rate = Choice("Learning rate", ["0.0001", "0.0005", "0.001"]);
         var resume = new CheckBox { Content = "Resume the last completed epoch" };
@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         sample.SelectionChanged += (_, _) => ReadPrompt();
         ReadPrompt();
         var readings = new Expander { Header = "Recording guide", HorizontalAlignment = HorizontalAlignment.Stretch,
-            Content = Col(Label("Read in a quiet room, 15–20 cm from the microphone. Use Record above for each take. Change the words for each recording. Use one speaker only.", 14, false, true), sample, prompt) };
+            Content = Col(Label("Read in a quiet room, 15–20 cm from the microphone. Record each take separately in Voice Lab. Change the words for each recording. Use one speaker only.", 14, false, true), sample, prompt) };
         var checks = new List<CheckBox>();
         var list = Col();
         foreach (var take in profiles)
@@ -75,6 +75,7 @@ public sealed partial class MainWindow
         void SyncTraining(bool selectMode = true)
         {
             var i = Selected();
+            trainingProfile=i.Id;
             var checkpoint = new CheckpointHistory(i, db);
             var exists = File.Exists(checkpoint.Active);
             var saved = checkpoint.Read();
@@ -111,10 +112,15 @@ public sealed partial class MainWindow
             var keys = Keys();
             if (Multi() && (keys.Length is < 3 or > 12)) throw new IOException("Select between 2 and 11 additional recordings.");
             if (inspect && !Multi()) throw new IOException("Switch to multi-take training to inspect a dataset.");
+            if(!inspect && (!double.IsFinite(epochs.Value) || epochs.Value!=Math.Truncate(epochs.Value)))throw new IOException("Use a whole number of epochs.");
             var continuing = resume.IsEnabled && resume.IsChecked == true;
             var summary = Multi() ? $"Use {keys.Length} recordings of the same speaker. Hold out the last take." : "Use one reference.";
-            if (!await Confirm("Confirm permission", $"I have permission to process all selected recordings for this voice. {summary} " +
-                (inspect ? "Analysis does not change weights." : "Starting training switches off trained playback. Each epoch saves a private checkpoint and keeps one previous version. Voice likeness is not guaranteed."), inspect ? "Analyze" : "Train")) return;
+            var permission=new CheckBox{Content=Label(inspect?"I have permission to analyze every selected recording.":"I own or have explicit training permission for every selected voice recording.")};
+            var detail=inspect?"Analysis leaves the model unchanged.":"The app saves private weights on disk without encryption. Each completed epoch retains one previous checkpoint. Training disables checkpoint playback until enabled again.";
+            if(!await Confirm("Confirm permission",Col(Label(summary),Label(detail,14,false,true),permission),inspect?"Analyze":"Train"))return;
+            if(permission.IsChecked!=true) throw new IOException("Confirm permission to continue.");
+            var allowed=ConfirmedReferences().Select(x=>x.Id).ToHashSet();
+            if(!allowed.Contains(i.Id) || keys.Any(x=>!allowed.Contains(x))) throw new IOException("Review the selected references before continuing.");
             var checkpoint = new CheckpointHistory(i, db);
             if (!inspect)
             {
@@ -125,6 +131,9 @@ public sealed partial class MainWindow
             var details = "";
             Metric[] history = [];
             var containerEnabled = dataset.IsHitTestVisible;
+            var before=checks.Select(x=>x.IsEnabled).ToArray();
+            foreach(var box in checks)box.IsEnabled=false;
+            epochs.IsEnabled=rate.IsEnabled=resume.IsEnabled=rollback.IsEnabled=enabled.IsEnabled=false;
             mode.IsEnabled = selection.IsEnabled = dataset.IsHitTestVisible = false;
             try
             {
@@ -145,7 +154,14 @@ public sealed partial class MainWindow
             {
                 mode.IsEnabled = selection.IsEnabled = true;
                 dataset.IsHitTestVisible = containerEnabled;
-                if (!inspect && (history.Length > 0 || File.Exists(checkpoint.Active))) SyncTraining();
+                epochs.IsEnabled=rate.IsEnabled=true;
+                for(int j=0;j<checks.Count;j++)checks[j].IsEnabled=before[j];
+                if(!inspect) SyncTraining();
+                else
+                {
+                    resume.IsEnabled=enabled.IsEnabled=File.Exists(checkpoint.Active);
+                    rollback.IsEnabled=resume.IsEnabled && File.Exists(checkpoint.Previous);
+                }
                 report.Text = details;
             }
             Say(inspect ? "Analysis complete. Check the last take before training." : "Checkpoint saved. Enable it to compare with the reference voice.");
@@ -157,12 +173,21 @@ public sealed partial class MainWindow
         var train = Btn("Start training", () => Safe(() => Start(false)), null, true);
         var export = Btn("Export checkpoint", () => Safe(async () =>
         {
+            if(active!=null)throw new IOException("Wait for the active task before exporting.");
             var weights = new CheckpointHistory(Selected(), db).Active;
             if (!File.Exists(weights)) throw new IOException("Train this voice first.");
             var path = await SaveAs("decoder", "safetensors");
-            if (path != null) File.Copy(weights, path, true);
+            if(path==null)return;
+            if(!Path.GetExtension(path).Equals(".safetensors",StringComparison.OrdinalIgnoreCase) ||
+                Path.GetFullPath(path).StartsWith(Path.GetFullPath(App.Root)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Choose a safetensors file outside the app data folder.");
+            if(!await Confirm("Export private weights?","Confirm that the speaker and model terms allow this external copy. It will be outside the local library.","Export",destructive:true))return;
+            if(active!=null) throw new IOException("Wait for the active task before exporting.");
+            var temp=Path.Combine(Path.GetDirectoryName(path)!,Guid.NewGuid().ToString("N")+".tmp");
+            try{File.Copy(weights,temp,false);File.Move(temp,path,true);}
+            finally{File.Delete(temp);}
         }));
-        Add(Card(Col(Label("Voice training", 18, true), Pair(selection, mode, true), advice, readings, dataset,
-            Pair(epochs, rate, true), resume, Row(train, analyze), report, graph, info, enabled, Row(export, rollback))));
+        Add(Pair(selection,mode,true),advice,readings,dataset,Pair(epochs,rate,true),resume,Row(train,analyze),report,
+            FoldSet("Checkpoint and evaluation",Col(graph,info,enabled,Row(export,rollback))));
     }
 }

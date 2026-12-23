@@ -24,6 +24,12 @@ public sealed partial class MainWindow
     Action? flushCaption;
     CaptionTrack? transcript;
     string? captionSource;
+    string? preserveCaptionSource;
+    void OpenCaptions(string route,Item source)
+    {
+        preserveCaptionSource=source.Id;
+        Go(route);
+    }
     bool englishTrack;
     int cueIndex;
     Item[] LocalAudio()=>db.Items.Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created).ToArray();
@@ -76,7 +82,8 @@ public sealed partial class MainWindow
     {
         var route=page;
         var clips=LocalAudio();
-        var source=clips.FirstOrDefault(x=>x.Id==current?.Id);
+        var source=clips.FirstOrDefault(x=>x.Id==(preserveCaptionSource??current?.Id));
+        preserveCaptionSource=null;
         var detail=route==DubPage?"Assign voices and fit each line to its time range.":route==SubtitlePage?"Correct timing and wording before export.":"Transcribe local recordings or translate speech into English.";
         Add(Pair(Heading(route),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false))));
         if(clips.Length==0)
@@ -96,7 +103,7 @@ public sealed partial class MainWindow
             if(!variant.IsLoaded || source==null || variant.SelectedIndex<0) return;
             Safe(()=>{
                 flushCaption?.Invoke();englishTrack=variant.SelectedIndex==1;cueIndex=0;
-                db.Put("caption-language-"+source.Id,englishTrack?"en":"original");Go(route);return Task.CompletedTask;
+                db.Put("caption-language-"+source.Id,englishTrack?"en":"original");OpenCaptions(route,source);return Task.CompletedTask;
             });
         };
         Add(Pair(picker,variant,true));
@@ -110,7 +117,7 @@ public sealed partial class MainWindow
             flushCaption?.Invoke();
             if(track.Rows.Length>0 && !await Confirm("Replace this track?","This replaces the selected transcript and speaker assignments. The other language track stays unchanged.","Replace",destructive:true)) return;
             await RecognizeTrack(source,track,Language(),englishTrack);
-            if(page==route && current?.Id==source.Id){cueIndex=0;Go(route);}
+            if(page==route && track==transcript){cueIndex=0;OpenCaptions(route,source);}
         }),"\uE768",true);
         var batch=Btn("Batch",()=>Safe(async ()=>{
             var list=new ListView{SelectionMode=ListViewSelectionMode.Multiple,MaxHeight=300};
@@ -147,21 +154,22 @@ public sealed partial class MainWindow
             if(page!=route || transcript!=track) return;
             flushCaption?.Invoke();
             if(track.Rows.Length>0 && !await Confirm("Replace this track?", $"Replace its cues with {next.Length} imported cues? The source audio stays unchanged.","Replace",destructive:true)) return;
-            track.Save(next);cueIndex=0;Go(route);
+            track.Save(next);cueIndex=0;OpenCaptions(route,source);
         }));
         if(empty)
         {
             Add(Rule(),Label("No captions on this track",18,true),Label("Transcribe the recording, import plain UTF-8 subtitles or start with a blank cue.",14,false,true),
                 Row(import,Btn("Add first cue",()=>Safe(()=>{
-                    var duration=reader?.TotalTime.TotalSeconds??3;
-                    track.Save([new(0,Math.Round(Math.Min(3,duration),3),"")]);Go(SubtitlePage);return Task.CompletedTask;
+                    using var wav=new WaveFileReader(source.FileName);
+                    var duration=wav.TotalTime.TotalSeconds;
+                    track.Save([new(0,Math.Round(Math.Min(3,duration),3),"")]);OpenCaptions(SubtitlePage,source);return Task.CompletedTask;
                 }))));
             return;
         }
         var actions=Row();
-        if(route!=SubtitlePage) actions.Children.Add(Btn("Subtitle editor",()=>Go(SubtitlePage),"\uE70F"));
-        if(route!=DubPage) actions.Children.Add(Btn("AI dubbing",()=>Go(DubPage)));
-        if(route!=SpeechText) actions.Children.Add(Btn("Speech to text",()=>Go(SpeechText)));
+        if(route!=SubtitlePage) actions.Children.Add(Btn("Subtitle editor",()=>OpenCaptions(SubtitlePage,source),"\uE70F"));
+        if(route!=DubPage) actions.Children.Add(Btn("AI dubbing",()=>OpenCaptions(DubPage,source)));
+        if(route!=SpeechText) actions.Children.Add(Btn("Speech to text",()=>OpenCaptions(SpeechText,source)));
         actions.Children.Add(import);
         var export=Btn("Export captions",()=>Safe(async ()=>{
             flushCaption?.Invoke();
@@ -203,7 +211,7 @@ public sealed partial class MainWindow
     }
     void DrawCue(StackPanel host,Item source,CaptionTrack track,Action draw)
     {
-        if(track.Rows.Length==0) {Go(page);return;}
+        if(track.Rows.Length==0) {OpenCaptions(page,source);return;}
         int at=cueIndex=Math.Clamp(cueIndex,0,track.Rows.Length-1);
         var original=track.Rows[at];
         var search=new TextBox{VerticalAlignment=VerticalAlignment.Top,PlaceholderText="Find words or a speaker",Header="Search transcript"};
@@ -213,7 +221,7 @@ public sealed partial class MainWindow
         var start=Number("Start (seconds)",original.Start,0,359999.999);
         var end=Number("End (seconds)",original.End,0,359999.999);
         var speaker=new TextBox{Header="Speaker label",Text=original.Speaker??"",MaxLength=100,PlaceholderText="Optional"};
-        var speakers=db.Items.Where(i=>i.Kind=="reference").OrderBy(i=>i.Title).ToArray();
+        var speakers=ConfirmedReferences().OrderBy(i=>i.Title).ToArray();
         int voiceIndex=original.Reference==null?0:Array.FindIndex(speakers,i=>i.Id==original.Reference)+1;
         var choose=Choice("Voice reference",["Source model",..speakers.Select(x=>x.Title)],voiceIndex);
         bool missing=original.Reference!=null && voiceIndex==0;

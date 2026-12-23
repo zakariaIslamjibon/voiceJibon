@@ -30,7 +30,7 @@ public sealed partial class MainWindow
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         File.Delete(checkpoint.Active);File.Delete(checkpoint.Previous);File.Delete(checkpoint.History);
-        foreach(var prefix in new[]{"audio-pcm/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","reference-source-","ref-star-"})
+        foreach(var prefix in new[]{"audio-pcm/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
         if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
             db.Preferences.Remove(preferred);
@@ -182,6 +182,6 @@ public sealed partial class MainWindow
         }
         Add(Label("Voice transfer",17,true),Label("OpenVoice V2 uses up to 25 seconds of a clean reference to transfer tone without training.",14,false,true));
         if(!Has("tone")) Add(Btn("Review OpenVoice V2",()=>BrowseModels("tone")));
-        Training(refs);
+        Add(Row(Btn(TrainingPage,()=>Go(TrainingPage)),Btn(DashboardPage,()=>Go(DashboardPage))));
     }
 }
