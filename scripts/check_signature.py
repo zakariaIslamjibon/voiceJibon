@@ -7,7 +7,6 @@ import xml.etree.ElementTree as ET
 from itertools import product
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "output/ui-final"
 LOGS = PACKAGE / "Validation"
@@ -79,7 +78,7 @@ def captures():
     for group in ("Final", "Voice", "Editors", "Effects", "Timeline", "Video", "Flows", "Support"):
         log = (LOGS / f"{group}-checks.txt").read_text(encoding="utf-8-sig")
         require("Finished " in log.splitlines()[-1], group)
-        require(not re.search("Exception|Capture failed|^Failed |^Overflow ", log, re.M), group)
+        require(not re.search("Exception|Capture failed|^Failed |^Overflow ", log, re.MULTILINE), group)
     print(len(actual), "native PNGs checked against manifest. All eight runs finished.")
 
 
