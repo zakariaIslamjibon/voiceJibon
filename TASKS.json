@@ -78,18 +78,25 @@
     {
       "id": "design-accessibility",
       "workflow": "VJ-12.12",
-      "goal": "Design only. Exercise Caption review with keyboard and Narrator, high contrast, larger text and multiple cues. Review focus, labels, resizing and recovery. Keep new functional work behind owner approval.",
+      "goal": "Check Narrator, contrast themes, larger text and interactive Bengali IME input in Subtitle editor.",
       "after": ["checkpoint-history"],
       "state": "blocked",
-      "reason": "The five-workspace pilot is ready for review. Caption validation remains outside its scope. Await owner approval per docs/NEXT_STEPS.md."
+      "reason": "Keyboard focus passed. Physical display and interactive accessibility checks remain open."
     },
     {
       "id": "bn-caption-export",
       "workflow": "VJ-12.18",
       "goal": "Verify corrected Bengali and mixed captions through SRT and WebVTT export. Preserve text and cue timing across multiline edits and handle empty cues and failed writes safely.",
       "after": ["checkpoint-history"],
-      "state": "blocked",
-      "reason": "Deferred by the native pilot scope. Resume functional export changes after owner approval."
+      "state": "done",
+      "evidence": "ac44c09, tests/VoiceJibon.Tests/CaptionTests.cs and docs/WINDOWS_VALIDATION.md"
+    },
+    {
+      "id": "timeline-split",
+      "workflow": "VJ-19.16",
+      "goal": "Split an unlocked clip at a source sample, preserve offset, gain and source ID and test undo and joined PCM.",
+      "after": [],
+      "state": "ready"
     }
   ]
 }

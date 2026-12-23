@@ -1,4 +1,8 @@
-# V9 owner review
+# Ongoing product work
+
+V9 approved. Earlier routine pauses are superseded. Use [current priorities](../TASKS.json) and [recovery](../SESSION_RESUME.md). Continue the [remaining native tools](WORKSPACE_MIGRATION_PLAN.md) and functional gaps in existing tools. Check [open evidence](KNOWN_LIMITATIONS.md) when hardware, licenses or authorized samples change. Preserve local data and synchronize verified source only to codex/signature-native-pilot.
+
+## Archive · V9 owner review
 
 Open output/pdf/voiceJibon-native-ui-review-v9.pdf. Pages 3–6 cover dataset improvements. Pages 7–17 show the five steps and blocked states. Pages 18–23 cover reuse, withdrawal and compact views. Pages 24–29 contain measurements, limits and the review decision.
 

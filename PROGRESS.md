@@ -1,5 +1,9 @@
 # Milestone log
 
+## Native media tools after V9 approval
+
+ac44c09 added independent tracks, batch speech recognition, timed captions and voice production. eed27d8 added named mixes, audiobooks and scripted episodes. 26f8136 connected local management, usage, settings and version details. 3379732 added training consent, checkpoint comparisons and source retention. Release passed. Desktop 106 passed and one skipped, isolated engine 26 passed, separate speaker suite five passed, development seven passed. [Execution and limits](docs/WINDOWS_VALIDATION.md) · [guide](docs/MEDIA_WORKFLOWS.md) · [next action](NEXT_TASK.md). Prior reviews below are historical.
+
 ## Phase 4C.2 · V9 owner review
 
 V8 approved at 262521c. 44c7c01 added protected reference profiles and the private local worker. c13d34c integrated the guided native flow, V8 refinements, voice selection and post-restart export. Release clean, desktop 94 passed and one skipped, engine 26 passed with six skipped and two deselected, development seven passed. Seven CPU cases and one DirectML case used synthetic speech. See [Windows evidence](docs/WINDOWS_VALIDATION.md), [recovery](SESSION_RESUME.md) and [owner review](docs/NEXT_STEPS.md). No human likeness assessment. Stop before any new phase.

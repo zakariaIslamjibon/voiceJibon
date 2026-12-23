@@ -1,4 +1,8 @@
-# Native pilot status
+# Native product status
+
+The V9 foundation is approved for continued implementation. The [inventory](FEATURE_MATRIX.md) now records 30 of 45 primary workspaces and 39 of 45 supporting views as native. [Local production](MEDIA_WORKFLOWS.md) covers editable tracks through exported captions, trained and conditioned comparisons, books, episodes and mixes. See [observed results](WINDOWS_VALIDATION.md). The [ledger](FEATURE_PARITY_MATRIX.md) retains all 489 original IDs and adds recognition keyterms. Eleven of 490 workflows meet their stated local acceptance scope. Whole-product parity remains open.
+
+## Archive · Native pilot status
 
 V8 approved. [Phase 4C.2](PHASE_4C_2_PROGRESS.md) is at [V9 owner review](NEXT_STEPS.md). The native desktop and local worker generated a Bengali preview from two synthetic references, restored a protected voice and exported a new take. [Validation](WINDOWS_VALIDATION.md) covers execution only. Real-speaker likeness and human preference remain open. The [matrix](FEATURE_MATRIX.md) retains 45 workspaces, 17 native and 28 pending, plus 45 supporting views. No additional workflow reached full verification.
 

@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Native media tools
+
+The changes after bd0fef3 add no packages, model files or external services. Existing pack terms and notices apply. Reviewed the local captures using synthetic material. Keep the fixtures, models, training data, exports, usage reports, logs and screenshots out of Git. Manual caption import cannot select a local speaker ID. The training permission covers the selected recordings only. Reference and checkpoint files in this workflow have no new encryption.
+
+The NuGet check passed. Indexed base Python pins still flagged Pillow 13.0.0. The separate CUDA and DirectML pin checks returned no known findings. The [maintainer fix](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) was unavailable on the checked index. These scans do not verify binary provenance. Check the separate default branch alert with repository security access. No production release.
+
 ## Phase 4C.2 branch check
 
 V9 reuses the existing local packs, Windows DPAPI, FFmpeg, NAudio and SQLite. No additional dependency, license, weight or package is shipped. See [pack terms](VOICE_MODEL_COMPARISON.md), [notices](../THIRD_PARTY_NOTICES.md) and [storage boundaries](VOICE_PRIVACY.md). Only source and technical documentation belong on the branch. Local test profiles, logs, captures, PDF and synthetic speech remain excluded.

@@ -23,8 +23,8 @@ Effects|overview/capabilities/sound-effects|description and duration|sound clip|
 Images|overview/capabilities/image-video|prompt or image|image asset|Create|Undecided|Need safe compatible image pipeline
 Video|overview/capabilities/image-video|prompt or frames|video asset|Create|Undecided|Need video generation backend and memory profile
 Avatars|overview/capabilities/image-video/avatars|authorized identity and speech|animated video|Create|Undecided|Need consent controls and verified animation model
-Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|One arrangement, mono audio only
-Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS, Tiny Swara|One book, plain text and chapter voices
+Studio|eleven-creative/products/studio|local clips|rendered project|Timeline and Studio|NAudio, FFmpeg|Independent local mixes, mono audio only
+Books and podcasts|eleven-creative/products/audiobooks|chapters|continuous narration|Audiobooks|Piper, MMS, Tiny Swara|Named books and scripted episodes. No automated scriptwriting.
 Performance|overview/capabilities/voice-changer|performance recording|converted speech|Studio|OpenVoice V2|No explicit performance controller
 Flows|eleven-creative/products/flows|typed graph|workflow results|Automation|Undecided|Need graph editor, execution isolation and caching
 Producer|eleven-creative/overview|creative brief|project plan|Automation|Undecided|Local planning model and safe tools absent
@@ -99,8 +99,8 @@ partial = {
         38,
     ],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
-    12: [1, 2, 3, 4, 5, 8, 12, 13, 14, 15, 16, 18, 19, 20, 21],
-    13: [1, 6, 7, 9, 10, 11, 15, 16, 18, 19, 20, 22],
+    12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    13: [1, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22],
     19: [
         1,
         2,
@@ -115,6 +115,7 @@ partial = {
         19,
         20,
         21,
+        22,
         23,
         24,
         25,
@@ -132,9 +133,10 @@ partial = {
         42,
         43,
     ],
-    20: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 15, 20, 21],
+    20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22],
     21: [1, 2, 4],
     25: [1, 2, 4, 5, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 22, 23, 24],
+    27: [1, 7, 8, 9],
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
@@ -142,6 +144,10 @@ verified = {
     "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
     "10.22": "Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md",
     "12.03": "Tools on English test clip • docs/screenshots/transcript.jpg and test_real",
+    "12.18": "Local UTF-8 SubRip export from edited cues. Multiline Bengali, timing, cancellation, locked destination and Windows round trip. CaptionTests.cs.",
+    "12.19": "Plain WebVTT export with escaped text, millisecond timing and native round trip. CaptionTests.cs. Styling excluded.",
+    "12.20": "UTF-8 plain text in cue order, multiline Bengali and English, exact output assertion in CaptionTests.cs. No timing in text.",
+    "12.21": "Timed JSON with speaker labels, local IDs excluded. CaptionTests.cs and native round trip. No external schema compatibility.",
     "19.02": "Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset",
     "26.08": "test_security and verify_engine.py • HTTP bearer, session scoped",
     "26.12": "test_real • cancelled long speech, no completed file",
@@ -176,6 +182,43 @@ dataset_paths = {
     "10.15": "Batch rollback on matching normalized PCM in a dataset. No perceptual or cross-dataset speaker matching.",
     "10.16": "Private remove, replace and exact sample recovery with revision retention. No automatic noise removal.",
     "10.17": "Integrity, permission, RMS, quiet windows, near-full samples and optional duration and count checks. No identity or speech certification.",
+}
+production_paths = {
+    "10.18": "Native training configuration selects personal references and requires a separate purpose confirmation. No transfer of dataset grants.",
+    "10.25": "Local worker reports epoch progress. Final state observed in an isolated desktop run.",
+    "10.26": "Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating.",
+    "10.29": "Single-epoch synthetic Bengali checkpoint read back by the desktop. Separate CPU tests exercised resume and previous weights.",
+    "10.34": "Bengali reference and trained outputs on one script from the same conditioning profile. No listening scores.",
+    "10.35": "Generated both comparison clips without changing the trained playback preference. No real speaker evaluation.",
+    "11.01": "Converted a synthetic Bengali recording with an authorized synthetic reference. No identity score.",
+    "11.02": "Separate Voice changer with explicit confirmation. Actual ONNX conversion through the desktop service. No live streaming.",
+    "12.10": "Manual per-cue speaker labels and local assignment. Automatic diarization remains open.",
+    "12.12": "Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending.",
+    "12.13": "Case-insensitive cue and label search. Single local track only.",
+    "12.15": "Editable cue boundaries and global offset. No forced word alignment.",
+    "12.16": "Local replacement and multiline corrections. No language model correction.",
+    "12.17": "Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume.",
+    "12.23": "Public recognition guide documents vocabulary biasing. No verified local decoder integration.",
+    "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
+    "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
+    "13.11": "Two-cue Bengali dub matched source length to one sample. No perceptual sync score or video.",
+    "13.14": "Original audio can be replayed separately. No synchronized comparison.",
+    "13.17": "A single cue can be regenerated as a separate take. Full mixes render all cues again.",
+    "13.21": "Separate original and English tracks survive edits. No additional language versions.",
+    "19.01": "Named local mixes survive reopening independently. No video tracks.",
+    "19.15": "Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs.",
+    "19.22": "Lock protects timeline controls. No multi-user editing.",
+    "20.06": "Independent named books and episodes. Chapter order and existing take links are preserved.",
+    "20.10": "One narrator per script turn or chapter. No inline direction tags.",
+    "20.11": "Lock a rendered chapter or turn. No lock on arbitrary text spans.",
+    "20.13": "Rendered the missing chapter while retaining the first take ID. No sentence cache.",
+    "20.18": "Piper English and Tiny Swara Bengali turns assembled as an episode. No automatic scriptwriting.",
+    "20.19": "Import lines with speaker names from a script. No AI summary or dialogue generation.",
+    "20.22": "Episode saved in the ordinary player. Dedicated podcast distribution and chapter metadata pending.",
+    "27.01": "One local library with a custom name and switchable productions. No multi-user roles.",
+    "27.07": "Aggregate time and storage from WAV headers. Excludes private references. No telemetry.",
+    "27.08": "Current desktop working set and up to 50 recent session jobs. No historic sampling.",
+    "27.09": "Local audio size by category and aggregate JSON. No billing data or GPU history.",
 }
 rows = []
 for i, f in enumerate(families, 8):
@@ -220,6 +263,7 @@ for i, f in enumerate(families, 8):
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
             "26.05": "Speech jobs only. Tested in test_client.py. See Python.md",
             "26.07": "UTF-8 script to WAV only. See Python.md",
+            **production_paths,
         }.get(ident, limit)
         status = (
             "Verified"
@@ -271,6 +315,54 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in production_paths or ident in ("12.18", "12.19", "12.20", "12.21"):
+            item = rows[-1]
+            if i == 12:
+                item["reference"] = base + "eleven-creative/playground/speech-to-text"
+            elif i == 13:
+                item["reference"] = (
+                    base + "eleven-creative/products/dubbing/dubbing-studio"
+                )
+            if ident == "12.23":
+                item.update(
+                    input="Recognition terms and audio",
+                    output="Vocabulary-biased transcript",
+                    models="Unselected",
+                )
+            else:
+                desk = {
+                    10: "Voice training and Training dashboard",
+                    11: "Voice changer",
+                    12: "Speech to text and Subtitle editor",
+                    13: "AI dubbing",
+                    19: "Audio Studio",
+                    20: "Audiobooks and Podcasts",
+                    27: "Local workspace",
+                }[i]
+                item.update(
+                    workflow=desk + " → " + name,
+                    options="See MEDIA_WORKFLOWS.md",
+                    evidence=verified.get(
+                        ident,
+                        "MediaDeskChecks.cs, CaptionTests.cs and ProductionTests.cs. See WINDOWS_VALIDATION.md for tested scope.",
+                    ),
+                    testCoverage="Local subset. See WINDOWS_VALIDATION.md",
+                    limitations=verified.get(ident, row_limit),
+                )
+                if i == 27:
+                    item.update(
+                        input="Local session and ordinary asset headers",
+                        output="Workspace settings or aggregate summary",
+                        models="No model",
+                        weightLicense=["Not applicable"],
+                    )
+                if ident in ("12.18", "12.19", "12.20", "12.21"):
+                    item.update(
+                        input="Corrected local timed cues",
+                        output=name,
+                        models="No model",
+                        weightLicense=["Not applicable"],
+                    )
         if ident in conditioning_paths:
             rows[-1].update(
                 workflow="Instant Voice Cloning and My voices → " + name,

@@ -4,7 +4,7 @@
 
 Use codex/signature-native-pilot. The full product directive supersedes earlier review pauses. At bd0fef3 the inventory had 489 unique workflows and 45 primary plus 45 supporting views, with 17 primary and 32 supporting rows marked native. Do not count menu links as working destinations. Keep local audio, installations and evidence out of Git. No new design review cycle.
 
-Media checks use isolated builds under .local/mediaA and .local/mediaB. Read review/checks.txt in preview-data/voiceJibon. The bilingual caption editor preserves separate original and English tracks. The generated Bengali source returned unrelated English from Whisper Tiny. Keep the quality limitation explicit. Next, preserve independent timelines and book and podcast projects, run the native end-to-end tests and update the functional ledger.
+Completed the first set of post-approval media changes through 3379732. Keep .local/mediaA through mediaF private. The F profile contains the final synthetic run. See output/media-validation/desktop-01 for local screenshots, logs and audio. Use a fresh test profile to rerun. [Evidence](docs/WINDOWS_VALIDATION.md) and [current priorities](TASKS.json). English translation quality failed on Bengali. Keep tracks separate. Check git status and compare the branch head with origin before resuming. No other branch or release is authorized.
 
 ## Archive · V9 owner review
 

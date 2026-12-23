@@ -1,6 +1,6 @@
 # Known limitations
 
-See [V8 limitations](docs/KNOWN_LIMITATIONS.md) for private storage, hardware validation and the unresolved Pillow advisory.
+See [current limitations](docs/KNOWN_LIMITATIONS.md) for private storage, hardware validation and the unresolved Pillow advisory.
 
 * Tiny Swara is CPU-only. It accepts Bengali script with its own independent phoneme mapping. Mixed-language Auto still uses Piper and MMS. Both new voices require listener tests. Book and dubbing selection need separate interactive qualification.
 

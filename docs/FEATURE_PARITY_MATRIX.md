@@ -2,7 +2,7 @@
 
 2026-12-23
 
-489 workflow requirements in 28 categories. 7 verified for the stated local scope (1.43%), 189 partial and 271 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 11 verified for the stated local scope (2.24%), 200 partial and 257 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -88,29 +88,29 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-10.15 | Training | [Duplicate detection](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Batch rollback on matching normalized PCM in a dataset. No perceptual or cross-dataset speaker matching. | D |
 | VJ-10.16 | Training | [Dataset cleaning](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Private remove, replace and exact sample recovery with revision retention. No automatic noise removal. | D |
 | VJ-10.17 | Training | [Dataset validation](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Integrity, permission, RMS, quiet windows, near-full samples and optional duration and count checks. No identity or speech certification. | D |
-| VJ-10.18 | Training | [Training configuration](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
+| VJ-10.18 | Training | [Training configuration](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Native training configuration selects personal references and requires a separate purpose confirmation. No transfer of dataset grants. | D |
 | VJ-10.19 | Training | [Automatic training recommendations](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.20 | Training | [Beginner training mode](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.21 | Training | [Advanced training mode](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.22 | Training | [GPU detection](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Verified | Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md | D |
 | VJ-10.23 | Training | [VRAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart. | D |
 | VJ-10.24 | Training | [RAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
-| VJ-10.25 | Training | [Real training progress](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
-| VJ-10.26 | Training | [Training loss visualization](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
+| VJ-10.25 | Training | [Real training progress](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Local worker reports epoch progress. Final state observed in an isolated desktop run. | D |
+| VJ-10.26 | Training | [Training loss visualization](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating. | D |
 | VJ-10.27 | Training | [Estimated remaining time](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.28 | Training | [Training logs](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
-| VJ-10.29 | Training | [Training checkpoints](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
+| VJ-10.29 | Training | [Training checkpoints](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Single-epoch synthetic Bengali checkpoint read back by the desktop. Separate CPU tests exercised resume and previous weights. | D |
 | VJ-10.30 | Training | [Pause and resume where supported](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.31 | Training | [Training cancellation](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.32 | Training | [Failed training recovery](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.33 | Training | [Model evaluation](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding. | D |
-| VJ-10.34 | Training | [Reference comparison](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
-| VJ-10.35 | Training | [Test sentence generation](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
+| VJ-10.34 | Training | [Reference comparison](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Bengali reference and trained outputs on one script from the same conditioning profile. No listening scores. | D |
+| VJ-10.35 | Training | [Test sentence generation](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Generated both comparison clips without changing the trained playback preference. No real speaker evaluation. | D |
 | VJ-10.36 | Training | [Trained model version management](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md. | D |
 | VJ-10.37 | Training | [Trained model export](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.38 | Training | [Local model backup](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
-| VJ-11.01 | Audio processing | [Speech-to-speech conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | E |
-| VJ-11.02 | Audio processing | [Voice Changer](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | E |
+| VJ-11.01 | Audio processing | [Speech-to-speech conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Converted a synthetic Bengali recording with an authorized synthetic reference. No identity score. | E |
+| VJ-11.02 | Audio processing | [Voice Changer](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Separate Voice changer with explicit confirmation. Actual ONNX conversion through the desktop service. No live streaming. | E |
 | VJ-11.03 | Audio processing | [Voice Isolator](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output | F |
 | VJ-11.04 | Audio processing | [Voice conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | E |
 | VJ-11.05 | Audio processing | [Background noise removal](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | F |
@@ -147,40 +147,41 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-12.07 | Recognition | [Word-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
 | VJ-12.08 | Recognition | [Sentence-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | G |
 | VJ-12.09 | Recognition | [Speaker diarization](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
-| VJ-12.10 | Recognition | [Speaker labeling](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
+| VJ-12.10 | Recognition | [Speaker labeling](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Manual per-cue speaker labels and local assignment. Automatic diarization remains open. | G |
 | VJ-12.11 | Recognition | [Audio event detection where supported](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
-| VJ-12.12 | Recognition | [Transcript editing](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | AE |
-| VJ-12.13 | Recognition | [Transcript search](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | AE |
+| VJ-12.12 | Recognition | [Transcript editing](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending. | AE |
+| VJ-12.13 | Recognition | [Transcript search](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Case-insensitive cue and label search. Single local track only. | AE |
 | VJ-12.14 | Recognition | [Subtitle generation](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | H |
-| VJ-12.15 | Recognition | [Subtitle alignment](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | H |
-| VJ-12.16 | Recognition | [Transcript correction](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | AE |
-| VJ-12.17 | Recognition | [Batch transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
-| VJ-12.18 | Recognition | [SRT export](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | H |
-| VJ-12.19 | Recognition | [VTT export](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | H |
-| VJ-12.20 | Recognition | [TXT export](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | G |
-| VJ-12.21 | Recognition | [JSON export](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | G |
+| VJ-12.15 | Recognition | [Subtitle alignment](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Editable cue boundaries and global offset. No forced word alignment. | H |
+| VJ-12.16 | Recognition | [Transcript correction](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Local replacement and multiline corrections. No language model correction. | AE |
+| VJ-12.17 | Recognition | [Batch transcription](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume. | G |
+| VJ-12.18 | Recognition | [SRT export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | Local UTF-8 SubRip export from edited cues. Multiline Bengali, timing, cancellation, locked destination and Windows round trip. CaptionTests.cs. | H |
+| VJ-12.19 | Recognition | [VTT export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | Plain WebVTT export with escaped text, millisecond timing and native round trip. CaptionTests.cs. Styling excluded. | H |
+| VJ-12.20 | Recognition | [TXT export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | UTF-8 plain text in cue order, multiline Bengali and English, exact output assertion in CaptionTests.cs. No timing in text. | G |
+| VJ-12.21 | Recognition | [JSON export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | Timed JSON with speaker labels, local IDs excluded. CaptionTests.cs and native round trip. No external schema compatibility. | G |
 | VJ-12.22 | Recognition | [Additional supported formats](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
+| VJ-12.23 | Recognition | [Recognition keyterm prompting](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Not started | Public recognition guide documents vocabulary biasing. No verified local decoder integration. | G |
 | VJ-13.01 | Dubbing | [Automatic audio dubbing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.02 | Dubbing | [Automatic video dubbing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.03 | Dubbing | [Professional dubbing studio](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.04 | Dubbing | [Speaker detection](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.05 | Dubbing | [Speaker identification](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
-| VJ-13.06 | Dubbing | [Speaker-specific voice assignment](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
+| VJ-13.06 | Dubbing | [Speaker-specific voice assignment](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Per-cue authorized reference assignment stored locally. No speaker inference. | N |
 | VJ-13.07 | Dubbing | [Multilingual translation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.08 | Dubbing | [Bengali translation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
-| VJ-13.09 | Dubbing | [English translation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
+| VJ-13.09 | Dubbing | [English translation](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original. | N |
 | VJ-13.10 | Dubbing | [Voice identity preservation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.11 | Dubbing | [Timing preservation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
+| VJ-13.11 | Dubbing | [Timing preservation](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Two-cue Bengali dub matched source length to one sample. No perceptual sync score or video. | N |
 | VJ-13.12 | Dubbing | [Emotion preservation where supported](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.13 | Dubbing | [Background audio preservation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
-| VJ-13.14 | Dubbing | [Original audio comparison](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
+| VJ-13.14 | Dubbing | [Original audio comparison](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Original audio can be replayed separately. No synchronized comparison. | N |
 | VJ-13.15 | Dubbing | [Transcript editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.16 | Dubbing | [Translation editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.17 | Dubbing | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
+| VJ-13.17 | Dubbing | [Segment regeneration](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | A single cue can be regenerated as a separate take. Full mixes render all cues again. | N |
 | VJ-13.18 | Dubbing | [Timeline synchronization](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.19 | Dubbing | [Subtitle generation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.20 | Dubbing | [Subtitle editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.21 | Dubbing | [Multiple language versions](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
+| VJ-13.21 | Dubbing | [Multiple language versions](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Separate original and English tracks survive edits. No additional language versions. | N |
 | VJ-13.22 | Dubbing | [Audio export](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.23 | Dubbing | [Video export](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.24 | Dubbing | [Lip synchronization](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
@@ -261,72 +262,72 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-18.08 | Avatars | [Avatar preview](https://elevenlabs.io/docs/overview/capabilities/image-video/avatars) | Not started | Need consent controls and verified animation model | M |
 | VJ-18.09 | Avatars | [Audio synchronization](https://elevenlabs.io/docs/overview/capabilities/image-video/avatars) | Not started | Need consent controls and verified animation model | M |
 | VJ-18.10 | Avatars | [Video export](https://elevenlabs.io/docs/overview/capabilities/image-video/avatars) | Not started | Need consent controls and verified animation model | M |
-| VJ-19.01 | Studio | [Multi-track timeline](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
+| VJ-19.01 | Studio | [Multi-track timeline](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Named local mixes survive reopening independently. No video tracks. | P |
 | VJ-19.02 | Studio | [Audio tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset | P |
-| VJ-19.03 | Studio | [Video tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.04 | Studio | [Image tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.05 | Studio | [Music tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.06 | Studio | [Sound effect tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.07 | Studio | [Caption tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.08 | Studio | [Text overlays](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.09 | Studio | [Waveform visualization](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.10 | Studio | [Timeline zoom](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.11 | Studio | [Timeline navigation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.12 | Studio | [Drag-and-drop media](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.13 | Studio | [Clip selection](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.14 | Studio | [Clip editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.15 | Studio | [Trim](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.16 | Studio | [Split](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.17 | Studio | [Merge](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.18 | Studio | [Crop](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.19 | Studio | [Track volume](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.20 | Studio | [Mute](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.21 | Studio | [Solo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.22 | Studio | [Track locking](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.25 | Studio | [Audio effects](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.26 | Studio | [Video transitions](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.27 | Studio | [Volume automation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.28 | Studio | [Script editor](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.29 | Studio | [Voice assignment](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.30 | Studio | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.31 | Studio | [Caption styling](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.32 | Studio | [Media preview](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.33 | Studio | [Media library](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.34 | Studio | [Project templates](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | S |
-| VJ-19.35 | Studio | [Non-destructive editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.36 | Studio | [Undo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.37 | Studio | [Redo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.38 | Studio | [Autosave](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.39 | Studio | [Crash recovery](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-19.40 | Studio | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.41 | Studio | [Background rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.42 | Studio | [Project rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.43 | Studio | [Audio export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | One arrangement, mono audio only | P |
-| VJ-19.44 | Studio | [Video export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | One arrangement, mono audio only | P |
-| VJ-20.01 | Books and podcasts | [Document import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.02 | Books and podcasts | [TXT import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.03 | Books and podcasts | [PDF import where supported](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.04 | Books and podcasts | [DOCX import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.05 | Books and podcasts | [EPUB import where supported](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.06 | Books and podcasts | [Chapter management](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.07 | Books and podcasts | [Long-form narration](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.08 | Books and podcasts | [Multiple character voices](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.09 | Books and podcasts | [Narrator selection](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.10 | Books and podcasts | [Paragraph-level voice assignment](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.11 | Books and podcasts | [Paragraph locking](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.12 | Books and podcasts | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.13 | Books and podcasts | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.14 | Books and podcasts | [Automatic quality checks](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.15 | Books and podcasts | [Failed segment recovery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.16 | Books and podcasts | [Actor-guided speech delivery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.17 | Books and podcasts | [AI podcast script generation](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.18 | Books and podcasts | [Multi-speaker podcasts](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.19 | Books and podcasts | [Document-to-podcast](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
-| VJ-20.20 | Books and podcasts | [Chapter export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.21 | Books and podcasts | [Complete audiobook export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One book, plain text and chapter voices | O |
-| VJ-20.22 | Books and podcasts | [Complete podcast export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | One book, plain text and chapter voices | O |
+| VJ-19.03 | Studio | [Video tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.04 | Studio | [Image tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.05 | Studio | [Music tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.06 | Studio | [Sound effect tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.07 | Studio | [Caption tracks](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.08 | Studio | [Text overlays](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.09 | Studio | [Waveform visualization](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.10 | Studio | [Timeline zoom](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.11 | Studio | [Timeline navigation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.12 | Studio | [Drag-and-drop media](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.13 | Studio | [Clip selection](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.14 | Studio | [Clip editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.15 | Studio | [Trim](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs. | P |
+| VJ-19.16 | Studio | [Split](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.17 | Studio | [Merge](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.18 | Studio | [Crop](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.19 | Studio | [Track volume](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.20 | Studio | [Mute](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.21 | Studio | [Solo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.22 | Studio | [Track locking](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Lock protects timeline controls. No multi-user editing. | P |
+| VJ-19.23 | Studio | [Fade in](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.24 | Studio | [Fade out](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.25 | Studio | [Audio effects](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.26 | Studio | [Video transitions](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.27 | Studio | [Volume automation](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.28 | Studio | [Script editor](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.29 | Studio | [Voice assignment](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.30 | Studio | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.31 | Studio | [Caption styling](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.32 | Studio | [Media preview](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.33 | Studio | [Media library](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.34 | Studio | [Project templates](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | S |
+| VJ-19.35 | Studio | [Non-destructive editing](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.36 | Studio | [Undo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.37 | Studio | [Redo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.38 | Studio | [Autosave](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.39 | Studio | [Crash recovery](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.40 | Studio | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.41 | Studio | [Background rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.42 | Studio | [Project rendering](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.43 | Studio | [Audio export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
+| VJ-19.44 | Studio | [Video export](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-20.01 | Books and podcasts | [Document import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.02 | Books and podcasts | [TXT import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.03 | Books and podcasts | [PDF import where supported](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.04 | Books and podcasts | [DOCX import](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.05 | Books and podcasts | [EPUB import where supported](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.06 | Books and podcasts | [Chapter management](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Independent named books and episodes. Chapter order and existing take links are preserved. | O |
+| VJ-20.07 | Books and podcasts | [Long-form narration](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.08 | Books and podcasts | [Multiple character voices](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.09 | Books and podcasts | [Narrator selection](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.10 | Books and podcasts | [Paragraph-level voice assignment](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | One narrator per script turn or chapter. No inline direction tags. | O |
+| VJ-20.11 | Books and podcasts | [Paragraph locking](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Lock a rendered chapter or turn. No lock on arbitrary text spans. | O |
+| VJ-20.12 | Books and podcasts | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.13 | Books and podcasts | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Rendered the missing chapter while retaining the first take ID. No sentence cache. | O |
+| VJ-20.14 | Books and podcasts | [Automatic quality checks](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.15 | Books and podcasts | [Failed segment recovery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.16 | Books and podcasts | [Actor-guided speech delivery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.17 | Books and podcasts | [AI podcast script generation](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.18 | Books and podcasts | [Multi-speaker podcasts](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Piper English and Tiny Swara Bengali turns assembled as an episode. No automatic scriptwriting. | O |
+| VJ-20.19 | Books and podcasts | [Document-to-podcast](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Import lines with speaker names from a script. No AI summary or dialogue generation. | O |
+| VJ-20.20 | Books and podcasts | [Chapter export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.21 | Books and podcasts | [Complete audiobook export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.22 | Books and podcasts | [Complete podcast export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Episode saved in the ordinary player. Dedicated podcast distribution and chapter metadata pending. | O |
 | VJ-21.01 | Performance | [Microphone performance recording](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | No explicit performance controller | E |
 | VJ-21.02 | Performance | [Reference performance import](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | No explicit performance controller | E |
 | VJ-21.03 | Performance | [Speech delivery guidance](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | No explicit performance controller | E |
@@ -463,15 +464,15 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-26.16 | Developer | [Optional self-hosted server mode](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only | AF |
 | VJ-26.17 | Developer | [Documented extension interfaces](https://elevenlabs.io/docs/api-reference/introduction) | Not started | Session token and loopback only | AF |
 | VJ-26.18 | Developer | [Versioned API contracts](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |
-| VJ-27.01 | Workspace | [Workspace management](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
+| VJ-27.01 | Workspace | [Workspace management](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Partially supported | One local library with a custom name and switchable productions. No multi-user roles. | V |
 | VJ-27.02 | Workspace | [Shared projects](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.03 | Workspace | [Project comments](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.04 | Workspace | [Version management](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.05 | Workspace | [User permissions](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.06 | Workspace | [Optional self-hosted collaboration](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
-| VJ-27.07 | Workspace | [Usage analytics](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
-| VJ-27.08 | Workspace | [Performance monitoring](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
-| VJ-27.09 | Workspace | [Resource consumption reporting](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
+| VJ-27.07 | Workspace | [Usage analytics](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Partially supported | Aggregate time and storage from WAV headers. Excludes private references. No telemetry. | V |
+| VJ-27.08 | Workspace | [Performance monitoring](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Partially supported | Current desktop working set and up to 50 recent session jobs. No historic sampling. | V |
+| VJ-27.09 | Workspace | [Resource consumption reporting](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Partially supported | Local audio size by category and aggregate JSON. No billing data or GPU history. | V |
 | VJ-27.10 | Workspace | [Audit logs](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.11 | Workspace | [Workspace backup](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |
 | VJ-27.12 | Workspace | [Administrative controls](https://elevenlabs.io/docs/overview/administration/workspaces/overview) | Not started | Single Windows account | V |

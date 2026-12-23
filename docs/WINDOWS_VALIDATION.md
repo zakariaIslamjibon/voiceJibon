@@ -1,4 +1,29 @@
-# Windows validation · Signature V9
+# Windows verification · native media tools
+
+Windows x64 · 23 December 2026 · codex/signature-native-pilot · ac44c09 through 3379732. See [local workflows](MEDIA_WORKFLOWS.md), [inventory](FEATURE_MATRIX.md) and [remaining checks](KNOWN_LIMITATIONS.md).
+
+## Regression
+
+- Release solution build with --no-restore passed with zero warnings and errors. The desktop suite passed 106 with one live feed check skipped. Coverage includes malformed input, locked ranges, missing sources, canceled export, multiline text, mix rendering and local usage. Seven development tests passed. Ruff passed for the audit generator and engine.
+- Isolated Python run without model variables, excluding test_speaker.py and tests matching train, real or swara_worker. 26 passed, six skipped, two deselected. Starlette raised an httpx deprecation warning.
+- Separate CPU run with the local models enabled. Five speaker tests passed in 30.97 s. The model case used synthetic Piper recordings for training, held-out output, changed and matching resume data, a second epoch, backup, cancellation and trained inference.
+
+## Native execution
+
+Six isolated Windows sessions informed corrections. The last media run recorded 35 views, including the light 1314 × 921 and dark 624 × 481 layouts at 100%. Body bounds and horizontal scrolling checks passed. Reviewed the captures. The dashboard count label was subsequently corrected for singular counts and the release build and desktop tests repeated. Startup to the healthy test entry took 6.319 s with a 209.3 MiB idle sample on this machine. These are individual observations.
+
+- Two synthetic Bengali recordings transcribed in 2.566 s via Zipformer. The English translation was unrelated to the morning sentence, with the original retained separately. A keyboard-focused cue accepted programmatic Bengali and English lines, autosaved and survived SRT, WebVTT and timed JSON round trips with Bengali filenames. Plain text export also ran. Checked muted play progress.
+- A corrected two-cue Bengali dub took 1.139 s and matched the source duration within 0.05 ms. Opening the original captions retained the selected dub. OpenVoice V2 conversion changed the PCM and produced non-silent audio.
+- A second chapter rendered while retaining the first take. A scripted Piper and Tiny Swara episode and a trimmed two-track mix with a locked clip rendered locally. Aggregate export excluded personal references.
+- Three synthetic Bengali Tiny Swara recordings exercised a real 22,816-parameter OpenVoice decoder update. One epoch took 15.223 s and saved a held-out report. Tiny Swara M read the same test sentence for reference-only and fine-tuned renders. Both had signal, differed in bytes and left playback disabled for the checkpoint. No human quality conclusion.
+
+## Reproduction
+
+Publish src/VoiceJibon.Desktop with -c Release -r win-x64 --no-restore -p:VoiceJibonUITest=true -p:VoiceJibonDesignReview=true -o followed by a fresh isolated repository-local path. Use approved local pack files for OpenVoice V2, Tiny Swara, Piper English, Bengali Zipformer and Whisper Tiny under preview-data/voiceJibon/models. Supply the synthetic V9 fixtures under fixtures. Copy base1.wav and base2.wav as নদী.wav and সকাল.wav, reference0.wav as reference.wav and keep base1.wav, base3.wav and base5.wav by name.
+
+Set VJ_PILOT_REVIEW and VJ_MEDIA_CHECK to 1 for this preview process only. Run voiceJibonPreview.exe and check preview-data/voiceJibon/review/checks.txt for Finished media checks. See MediaDeskChecks.cs. This harness supplies fixture paths and synthetic grants directly. It exercises native controls and real services without clicking every menu, picker or permission dialog. It must never target a personal profile. Private results are retained under output/media-validation/desktop-01 outside Git.
+
+## Archive · Windows validation · Signature V9
 
 Windows x64 · 23 December 2026 · 44c7c01 and c13d34c on codex/signature-native-pilot, after V8 approval at 262521c. [User guide](INSTANT_VOICE_CLONING.md) · [model comparison](VOICE_MODEL_COMPARISON.md) · [open checks](KNOWN_LIMITATIONS.md)
 

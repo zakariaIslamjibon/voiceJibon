@@ -1,8 +1,8 @@
 # Signature implementation matrix
 
-See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. V9 covers IDs 01–07, 11–13, 33–38 and 44, for 17 native destinations and 28 pending. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
+See the [concept files](design/SCREEN_INVENTORY.md) and [workflow ledger](FEATURE_PARITY_MATRIX.md). IDs 01–45 cover workspaces and 46–90 cover related tools and states. After V9 the native destinations cover IDs 01–08, 11–15, 17–22, 33–38 and 41–45. The 30 native workspaces have varying functional coverage. 15 remain pending. Supporting views are counted independently. See [Windows evidence](WINDOWS_VALIDATION.md). Designed preserves the reference where an older tool exists.
 
-Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to short asset selection and matching WAV samples in V4 through V7. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [V9 validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
+Tested includes a native capture or scoped interaction. Connected to backend indicates an exercised local data or synthesis path. Verified here applies only to the explicitly exercised local operations. Planned means further Signature validation is pending. Blocked records an environment or scope limit. The [Windows validation](WINDOWS_VALIDATION.md) records scoped partial changes separately.
 
 | ID | Signature view | Native scope | Evidence | Boundary |
 |---|---|---|---|---|
@@ -13,21 +13,21 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details, local catalog and conditioned profile selection |
 | 06 | My voices | Native UI implemented | Connected to backend | [Protected preview after restart](VOICE_PRIVACY.md), profile controls and withdrawal |
 | 07 | Instant voice cloning | Native UI implemented | Connected to backend | [Two synthetic Bengali references](INSTANT_VOICE_CLONING.md). Real speaker evaluation open |
-| 08 | Professional voice cloning | Designed | Planned | Limited decoder adaptation only |
+| 08 | Professional voice cloning | Native UI implemented | Connected to backend | Native Voice training. Partial OpenVoice decoder adaptation with synthetic speech. Professional likeness unproven. |
 | 09 | Voice design | Designed | Planned | Existing brief |
 | 10 | Voice remixing | Designed | Planned | No new model |
 | 11 | Regional voices | Native UI implemented | Tested | Offline map and list. No regional pack |
 | 12 | Voice Lab | Native UI implemented | Tested | Capture UI only. No audio recorded |
 | 13 | Dataset management | Native UI implemented | Connected to backend | [Private revisions and consent](DATASET_MANAGER.md), seek and local generation. Hardware capture open |
-| 14 | Voice training dashboard | Designed | Planned | Existing adaptation, no training run |
-| 15 | Voice changer | Designed | Planned | Existing local conversion |
+| 14 | Voice training dashboard | Native UI implemented | Connected to backend | Saved report, checkpoint controls and a generated reference comparison. |
+| 15 | Voice changer | Native UI implemented | Connected to backend | Converted speech on a synthetic reference. No live mode. |
 | 16 | Voice isolator | Designed | Planned | Existing audio tools only |
-| 17 | Speech to text | Designed | Planned | Existing transcription path |
-| 18 | Subtitle editor | Designed | Planned | Existing caption review |
-| 19 | AI dubbing | Designed | Planned | Existing audio dubbing |
-| 20 | Audiobooks | Designed | Planned | Existing chapter tools |
-| 21 | Podcasts | Designed | Planned | No dedicated pilot |
-| 22 | Audio Studio | Designed | Planned | Existing local Studio and timeline |
+| 17 | Speech to text | Native UI implemented | Connected to backend | Two Bengali recordings through Zipformer. Separate Whisper translation has a known quality failure. |
+| 18 | Subtitle editor | Native UI implemented | Connected to backend | Multiline edit, seek, saved speaker labels and timed text export. |
+| 19 | AI dubbing | Native UI implemented | Connected to backend | Two corrected cues fit to the original audio length. No video remux. |
+| 20 | Audiobooks | Native UI implemented | Connected to backend | Two Bengali chapters assembled with first take reuse. |
+| 21 | Podcasts | Native UI implemented | Connected to backend | Bilingual scripted dialogue, per-turn narrator and assembled episode. |
+| 22 | Audio Studio | Native UI implemented | Connected to backend | Studio and named mixes with independent ranges, locks and fades. |
 | 23 | Video Studio | Designed | Planned | No dedicated pilot |
 | 24 | Sound effects | Designed | Planned | Existing planning brief |
 | 25 | Music generation | Designed | Planned | Existing planning brief |
@@ -46,11 +46,11 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 38 | Background tasks | Native UI implemented | Tested | Live operation, cancellation and failure |
 | 39 | Developer API | Designed | Planned | Existing loopback interface |
 | 40 | Integrations | Designed | Planned | Existing integration summary |
-| 41 | Workspace management | Designed | Planned | Local workspace menu exists. The full workspace remains pending and is excluded from the native destination count. |
-| 42 | Usage analytics | Designed | Planned | No analytics added |
-| 43 | Settings | Designed | Planned | Existing preferences |
+| 41 | Workspace management | Native UI implemented | Tested | Local workspace name and production switcher. No shared roles. |
+| 42 | Usage analytics | Native UI implemented | Connected to backend | Local audio size and duration, aggregate JSON, current task and memory snapshot. |
+| 43 | Settings | Native UI implemented | Tested | Hardware, storage, release channel and dictionary in the native shell. Manual release feed skipped. |
 | 44 | First-run setup | Native UI implemented | Tested | Fresh profiles with and without packs |
-| 45 | About voiceJibon | Designed | Planned | Existing credits and Help |
+| 45 | About voiceJibon | Native UI implemented | Tested | Assembly version, credits and license links. Browser links not exercised. |
 | 46 | Empty editor | Native UI implemented | Tested | Empty native script editor |
 | 47 | Bengali script | Native UI implemented | Tested | Bengali text and compatibility hint |
 | 48 | Mixed language script | Native UI implemented | Tested | Mixed input and section guidance |
@@ -73,26 +73,26 @@ Tested includes a native capture or scoped interaction. Connected to backend ind
 | 65 | Tool grid | Designed | Planned | Existing directory only |
 | 66 | Documentary script | Designed | Planned | General script editor |
 | 67 | Evaluation and versions | Native UI implemented | Planned | Guidance and existing tool links |
-| 68 | Audio mixer | Designed | Planned | Existing timeline |
-| 69 | Character casting | Designed | Planned | No new casting surface |
+| 68 | Audio mixer | Native UI implemented | Connected to backend | Two-track local mix. No video lanes. |
+| 69 | Character casting | Native UI implemented | Connected to backend | Per-turn speaker and voice assignment. Group action needs interactive testing. |
 | 70 | Ordered flow steps | Designed | Planned | Existing sequence planner |
 | 71 | Compare takes | Native UI implemented | Tested | Same text at two speeds |
 | 72 | Model terms | Native UI implemented | Tested | Pack review dismissed |
 | 73 | Cancel generation | Native UI implemented | Tested | Dismissal and stale token checks |
 | 74 | Small speech | Native UI implemented | Tested | 624 x 451 with compact player |
 | 75 | Expanded speech | Native UI implemented | Tested | Wide editor |
-| 76 | Translation | Designed | Planned | No new translation service |
-| 77 | Batch processing | Designed | Planned | Existing paragraph command |
+| 76 | Translation | Native UI implemented | Connected to backend | Whisper returns a separate English track. Unreliable Bengali translation. |
+| 77 | Batch processing | Native UI implemented | Connected to backend | Local batch transcription across two files. Saved tracks skipped. |
 | 78 | Speech detection | Designed | Planned | Existing planning brief |
 | 79 | Embedded audio | Designed | Planned | Existing planning brief |
-| 80 | Audio enhancement | Designed | Planned | Existing audio tools |
+| 80 | Audio enhancement | Native UI implemented | Tested | Studio treatment controls and signal findings. No source separation claim. |
 | 81 | Contrast study | Designed | Blocked | Windows contrast session unavailable |
 | 82 | Create menu | Native UI implemented | Planned | Create flyout |
 | 83 | Studio menu | Native UI implemented | Planned | Studio flyout |
 | 84 | Automation menu | Native UI implemented | Planned | Automation flyout |
 | 85 | Library menu | Native UI implemented | Planned | Library flyout implemented. Full traversal untested |
 | 86 | Voices menu | Native UI implemented | Planned | Voice destinations |
-| 87 | Training configuration | Designed | Blocked | No training changes |
-| 88 | Export captions | Designed | Blocked | Caption work deferred |
+| 87 | Training configuration | Native UI implemented | Connected to backend | Native local configuration. Training service tested separately from permission dialogs. |
+| 88 | Export captions | Native UI implemented | Connected to backend | Native command and four file writers. System picker excluded from automated checks. |
 | 89 | Short take selected | Native UI implemented | Verified | Selected short asset retained |
 | 90 | Project context menu | Native UI implemented | Tested | Duplicate invoked, removal hidden for linked asset |

@@ -1,6 +1,6 @@
-# Signature native pilot · owner review
+# Signature native development
 
-See [current status](PROJECT_STATUS.md) and [the decision](NEXT_STEPS.md). The following sections preserve prior checkpoints.
+See [current status](PROJECT_STATUS.md) and [next steps](NEXT_STEPS.md). The following sections preserve prior checkpoints.
 
 ## Archived direction review
 

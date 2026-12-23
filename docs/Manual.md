@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+On the current development branch, see [local media workflows](MEDIA_WORKFLOWS.md) for training, captions, speech conversion, dubbing, named productions and local settings.
+
 See [Dataset manager and voice rights](DATASET_MANAGER.md) and [Instant Voice Cloning](INSTANT_VOICE_CLONING.md) for the V9 Windows feature branch. Review [local protection](VOICE_PRIVACY.md) before recording. No new installer or release was published.
 
 ## Install and launch
