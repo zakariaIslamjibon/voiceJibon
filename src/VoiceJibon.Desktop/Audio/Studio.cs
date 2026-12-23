@@ -181,7 +181,8 @@ public sealed partial class MainWindow
               keep = true;
         }
         finally { if (!keep) File.Delete(item.FileName); }
-        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage ? page : "Studio");
+        if (!reference && page == "Flows") flowSource = item.Id;
+        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" ? page : "Studio");
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();

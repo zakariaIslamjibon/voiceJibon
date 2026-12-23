@@ -13,7 +13,7 @@ internal static class Media
         return exe;
     }
 
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null)
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true)
     {
         var exe = FFmpeg();
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
@@ -35,7 +35,8 @@ internal static class Media
             ct.ThrowIfCancellationRequested();
             if (p.ExitCode != 0 || !File.Exists(temp) || new FileInfo(temp).Length < 100) throw new IOException("Cannot render this audio. Check the format, time range and disk space.");
             beforeCommit?.Invoke();
-            File.Move(temp, target, true);
+            ct.ThrowIfCancellationRequested();
+            File.Move(temp, target, overwrite);
         }
         finally { File.Delete(temp); }
     }

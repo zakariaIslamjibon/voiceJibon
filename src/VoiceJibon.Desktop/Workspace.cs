@@ -115,7 +115,6 @@ public sealed partial class MainWindow
             case "Home": Home(); break;
             case "Create speech": Editor(); break;
             case "Regional voices": Regional(); break;
-            case "Flows": FlowEditor(); break;
             default: BriefEditor(Workspaces.Plans.Single(p => p.Name == name)); break;
         }
     }

@@ -34,6 +34,64 @@ public sealed partial class MainWindow
             Check(Scroll.ScrollableWidth<=1 && left>=-1 && left+Body.ActualWidth<=Root.ActualWidth+1,name+" bounds");
         }
         muted=true;AppWindow.Resize(new(1330,930));await Task.Delay(520);
+        if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="flows")
+        {
+            Button Control(string name) => FindControls<Button>(Body).First(b => AutomationProperties.GetName(b) == name);
+            async Task ClickFlow(string name)
+            {
+                var b = Control(name);
+                Check(b.IsEnabled, name + " available");
+                ((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke();
+                await Task.Delay(430);
+                for (int n = 0; n < 90 && active != null; n++) await Task.Delay(100);
+                await Task.Delay(260);
+            }
+            visit("Flows");
+            await Shot("EmptyFlow");
+            Check(!Control("Run flow").IsEnabled, "Missing input blocked");
+            var fixturePath = Path.Combine(folder, "সকাল.wav");
+            await Task.Run(() => new SoundPatch(3, 4, 60).Render(fixturePath, default));
+            await Import(false, fixturePath);
+            await Task.Delay(450);
+            var input = current!;
+            var originalHash = Media.Scan(input.FileName).PcmHash;
+            Check(page == "Flows" && flowSource == input.Id, "Imported selected recording");
+            await ClickFlow("Down effect 1, Low cut");
+            Check(flowEffects[0] == "Compressor", "Reordered");
+            await ClickFlow("Save steps");
+            await ClickFlow("Remove effect 1, Compressor");
+            Check(flowEffects.Count == 2, "Removed step");
+            await ClickFlow("Load saved");
+            Check(flowEffects.Count == 3 && flowEffects[0] == "Compressor", "Saved steps restored");
+            await ClickFlow("Sequence planner");
+            await ClickFlow("Audio flow");
+            await Shot("AudioFlow");
+            var pending = RunFlow(input.Id);
+            active!.Cancel();
+            try { await pending; throw new IOException("Expected cancellation."); }
+            catch (OperationCanceledException) { }
+            Check(db.Items.Count() == 1 && active == null, "Cancel without output");
+            await Task.Delay(460);
+            await ClickFlow("Run flow");
+            var firstFlow = current!;
+            Check(firstFlow.Id == flowResult && flowSource == input.Id && firstFlow.Id != input.Id, "New output and unchanged selection");
+            var hash = Media.Scan(firstFlow.FileName).PcmHash;
+            Check(hash != originalHash, "Output differs");
+            await Shot("FlowResult");
+            await ClickFlow("Run flow");
+            Check(current!.Id != firstFlow.Id && Media.Scan(current.FileName).PcmHash == hash &&
+                Media.Scan(input.FileName).PcmHash == originalHash && db.Items.Count() == 3, "Replay matches without replacing source");
+            await ExportTake(current, session.ExportContext!, Path.Combine(folder, "flow.wav"));
+            Check(Media.Scan(Path.Combine(folder, "flow.wav")).PcmHash == hash, "Selected export identical");
+            Root.RequestedTheme = ElementTheme.Dark;
+            AppWindow.Resize(new(640,490));
+            await Task.Delay(580);
+            await Shot("CompactFlow");
+            Scroll.ChangeView(null, Scroll.ScrollableHeight, null, true);
+            await Shot("CompactResult");
+            mark("Finished flow checks");
+            return;
+        }
         if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="video")
         {
             var fixtures=Path.Combine(AppContext.BaseDirectory,"fixtures");

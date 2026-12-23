@@ -48,7 +48,7 @@ public static class Workspaces
         new("About voiceJibon","System","\uE946","View version information, licenses and creator credits.","updates source code",false),
         new("Settings", "System", "\uE713", "Manage appearance, hardware and privacy.", "about theme dictionary"),
         new("All tools", "Workspace", "\uE80A", "Browse workspaces and planning tools.", "directory", false),
-        new("Flows", "Planning", "\uE8AB", "Arrange typed steps without execution.", "workflow nodes", false),
+        new("Flows", "Automation", "\uE8AB", "Run audio effects in order or plan a sequence.", "visual workflow nodes effects", false),
         new("AI dubbing", "Production", "\uE8C1", "Translate or render timed speech.", "dubbing captions language",false),
         new("Voice changer", "Production", "\uE8D6", "Apply an authorized reference to a clip.", "tone conversion",false),
         new("Subtitle editor", "Production", "\uE8D2", "Inspect, search and correct timed speech.", "subtitles cue editor transcript", false),

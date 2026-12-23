@@ -32,7 +32,7 @@ public sealed partial class MainWindow
     };
     string ToolStatus(string title)=>title switch
     {
-        "Flows"=>"Plan only","Regional voices"=>"Map only",
+        "Flows"=>"Local audio","Regional voices"=>"Map only",
         "Voice changer" when !Has("tone")=>"Needs OpenVoice",
         "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Needs a speech pack",
         DubPage when !Has("asr")=>"Whisper for translation",
