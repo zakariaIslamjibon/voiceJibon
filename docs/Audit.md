@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## CPU Torch audit · 24 December 2026
+
+The exact development build is torch 2.16.0+cpu. The default PyPI vulnerability lookup skipped that local build identifier. The [version specification](https://packaging.python.org/en/latest/specifications/version-specifiers/#local-version-identifiers) distinguishes the local label from the public version. The [pip-audit](https://github.com/pypa/pip-audit) checks in scripts/Check-Torch.ps1 query OSV for the installed CPU pin and PyPI for the public base version independently. Both returned a versioned dependency with no reported advisory in this run. A skip, mismatched package, missing result or reported advisory fails the supplemental check. It does not prove binary integrity or complete advisory coverage.
+
+Run the script from the Windows checkout after bootstrap. It sends the two public package versions for lookup. It never changes installed dependencies. The reviewed local publication path also runs it in addition to the complete pinned-list and NuGet checks. GitHub Actions continues to use the existing dependency policy. Keep investigating separate alerts. Dependency audits warn that the requirements files lack complete hash pinning.
+
 ## Windows corrections · 24 December 2026
 
 The changes from 66ccf8a contain desktop and review source, local evidence checks, ledger updates and documentation. Native captures and comparisons stay outside Git. No dependency, license, model terms, workflow or Dependabot changes. Reviewed the staged source, reachable history and native screenshots. The redacted scans reported no leaks. Both restored .NET graphs had no reported advisory. The local Python audit returned no known vulnerabilities for audited packages and skipped the CPU-specific Torch build. That gap and any separate repository alerts require independent review. No release or security change.

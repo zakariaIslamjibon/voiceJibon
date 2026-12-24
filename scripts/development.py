@@ -417,9 +417,8 @@ class Runner:
             self.invoke(
                 [TOOLS / "pip-audit.exe", "--no-deps", "--disable-pip", "-r", pins]
             )
-        self.invoke(
-            ["pwsh.exe", "-NoProfile", "-File", ROOT / "scripts/Check-Nuget.ps1"]
-        )
+        for audit in ("Check-Torch.ps1", "Check-Nuget.ps1"):
+            self.invoke(["pwsh.exe", "-NoProfile", "-File", ROOT / "scripts" / audit])
         check(
             git("rev-parse", "HEAD") == sha
             and not git("status", "--porcelain")

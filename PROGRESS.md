@@ -1,5 +1,9 @@
 # Milestone log
 
+## CPU dependency evidence · 24 December 2026
+
+Added [two supplemental Torch checks](docs/Audit.md) after b360e80. The exact installed CPU version matched the pin. OSV returned a versioned result for the CPU package and PyPI returned one for the public build. Neither lookup reported an advisory. Existing full audits, bootstrap pins, CI configuration, notices and Dependabot policy are unchanged. This is maintenance outside the workflow count. VJ-08.34 remains next.
+
 ## Sentence pause placement · 24 December 2026
 
 Main 33df4e0 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51505427273). VJ-08.28 now adds silence only between sentences. The [measurements](docs/SPEECH_EVALUATION.md) include five native takes, three sample-exact exports and an independently decoded long render. The isolated suite passed 59, skipped 10 and deselected one case. Three model-based checks ran separately. Continue with VJ-08.34 and retain the earlier private evidence.
