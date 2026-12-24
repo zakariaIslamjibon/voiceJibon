@@ -1,5 +1,9 @@
 # Milestone log
 
+## Take comparison and recovery · 24 December 2026
+
+Windows CI passed for [b360e80](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51506210577) and [fccca34](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51506334526). VJ-08.34 now preserves a working selection when another file is missing. A [two-voice run](docs/SPEECH_EVALUATION.md) passed 36 native assertions and four sample comparisons. Release passed 142 .NET tests and skipped the live feed. Continue with selected passage retry in VJ-08.31. Physical listening and accessibility checks remain open.
+
 ## CPU dependency evidence · 24 December 2026
 
 Added [two supplemental Torch checks](docs/Audit.md) after b360e80. The exact installed CPU version matched the pin. OSV returned a versioned result for the CPU package and PyPI returned one for the public build. Neither lookup reported an advisory. Existing full audits, bootstrap pins, CI configuration, notices and Dependabot policy are unchanged. This is maintenance outside the workflow count. VJ-08.34 remains next.

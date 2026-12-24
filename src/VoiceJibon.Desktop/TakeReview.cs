@@ -22,7 +22,8 @@ public sealed partial class MainWindow
             title.MaxLines=2;
             title.TextTrimming=TextTrimming.CharacterEllipsis;
             var voice=LocalVoice.Get(take.Voice)?.Title ?? names(take.Voice);
-            var info=(take.Id==preferred ? "Preferred  ·  " : "")+
+            var info=(!File.Exists(take.FileName) ? "Audio unavailable  ·  " : "")+
+                (take.Id==preferred ? "Preferred  ·  " : "")+
                 $"{voice}  ·  {take.Created.ToLocalTime():dd MMM yyyy  HH:mm:ss}";
             var line=Col(title,Label(info,13,false,true));
             line.Spacing=3;
@@ -50,6 +51,8 @@ public sealed partial class MainWindow
         var versions = new CheckBox { Content="Include different scripts" };
         var detail = Label("",15);
         var selected = Label("",15,true);
+        selected.MaxLines=2;
+        selected.TextTrimming=TextTrimming.CharacterEllipsis;
         var dialog = new ContentDialog { Title="Compare takes", CloseButtonText="Close", XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme };
         List<Item> matches = [];
         Item A() => takes[first.SelectedIndex];
@@ -63,21 +66,37 @@ public sealed partial class MainWindow
         void Update()
         {
             var b = B();
-            bool valid = current != null && (A().Id == current.Id || b?.Id == current.Id) && session.ExportContext != null;
-            selected.Text = valid ? $"Selected   ·   {current!.Title}   /   {session.ExportContext!.Duration}" : "Choose A or B to select a take.";
-            playB.IsEnabled = swap.IsEnabled = !loading && b != null;
-            first.IsEnabled = other.IsEnabled = versions.IsEnabled = playA.IsEnabled = !loading;
-            prefer.IsEnabled = export.IsEnabled = draft.IsEnabled = valid && !loading;
+            var a=A();
+            bool hasA=File.Exists(a.FileName);
+            bool hasB=b!=null && File.Exists(b.FileName);
+            var side=current==null ? null : current.Id==a.Id ? "A" : current.Id==b?.Id ? "B" : null;
+            var take=session.ExportContext;
+            bool valid=side!=null && take!=null && take.Id==current?.Id;
+            selected.Text = valid ? $"Selected {side}   ·   {take!.Duration}   /   {current!.Title}" : "Choose A or B to select a take.";
+            playA.IsEnabled = !loading && hasA;
+            playB.IsEnabled = !loading && hasB;
+            swap.IsEnabled = !loading && hasA && hasB;
+            first.IsEnabled = other.IsEnabled = versions.IsEnabled = !loading;
+            draft.IsEnabled = valid && !loading;
+            prefer.IsEnabled = export.IsEnabled = valid && !loading && (side=="A" ? hasA : hasB);
             string Summary(Item i)
             {
                 var voice = LocalVoice.Get(i.Voice);
                 var settings = db.Get("take-"+i.Id,"Settings not recorded").Split(" · Reference ")[0];
                 return $"{voice?.Title ?? names(i.Voice)} · {voice?.Model}   /   {settings}";
             }
-            detail.Text = b == null ? "No other take uses this exact script. Record another take or include different scripts." :
+            string missing = (!hasA, b!=null && !hasB) switch
+            {
+                (true,true) => "A and B",
+                (true,false) => "A",
+                (false,true) => "B",
+                _ => ""
+            };
+            detail.Text = (missing.Length>0 ? $"Audio unavailable for {missing}. Restore the file in Asset library.\n" : "")+
+                (b == null ? "No other take uses this exact script. Record another take or include different scripts." :
                 (SignatureSession.SameScript(A(),b) ? "Same script" : "Different scripts") +
                 "\nA   "+Summary(A())+"\nB   "+Summary(b)+
-                (SignatureSession.SameScript(A(),b) ? "\n"+A().Script : "\nA   "+A().Script+"\nB   "+b.Script);
+                (SignatureSession.SameScript(A(),b) ? "\n"+A().Script : "\nA   "+A().Script+"\nB   "+b.Script));
         }
         async Task Listen(Item? clip,bool playNow)
         {

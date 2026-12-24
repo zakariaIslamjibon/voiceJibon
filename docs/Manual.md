@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+Use Compare takes to audition two readings of the same script. Include different scripts widens the list. Play A or Play B selects the recording. Switch takes carries the playback position over when it fits. Check the selected letter and duration before choosing Prefer selected or Export selected. If a file is unavailable, open Asset library to check recovery options.
+
 Sentence pause adds silence between sentences and explicit line breaks. It skips language switches, model window boundaries and the end of a recording. Zero turns this added silence off. Engine timing can still vary.
 
 For a script containing Bengali and English, install Tiny Swara and Piper in AI models. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper. The shortcut also appears when a single-language voice cannot read a mixed draft. This choice reads each language with a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.

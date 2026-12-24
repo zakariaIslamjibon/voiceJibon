@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Comparing two readings · 24 December 2026
+
+VJ-08.34 previously allowed Play B for an entry whose file was absent. Invoking it cleared the selected A and disabled export. A disposable library with one stale row reproduced this through Windows UI Automation. After the fix the same row disabled Play B and switching. Export selected remained available for A. History flags missing audio. The shared player rejects an absent source before releasing the active take.
+
+In a fresh preview the same calendar announcement produced 204,125 mono frames with Tiny Swara F and 183,427 with Tiny Swara M at 22,050 Hz. Command to selection took 340 and 357 ms. Play B and Switch takes advanced the muted player with the expected IDs. Prefer selected saved the M take. The missing-file path preserved that choice. The exported audio matched M sample for sample and differed from F.
+
+The run passed 36 native assertions. Independent decoding checked six source scripts, four WAV exports, nonzero RMS, no samples at the integer rails and no leftover partial output. The compact dark comparison dialog measured 445 by 598 logical pixels at 100% scale. Larger text, physical audio and listener preference remain untested.
+
 ## Sentence boundaries · 24 December 2026
 
 The same mixed sentence previously had five 3,969-frame silences, including 180 ms at the end. The two-sentence calendar announcement had two. The worker now keeps a stable sentence start across languages and model windows. It inserts the requested gap only when the next sentence produces audio. It recognizes CR, LF and CRLF. Existing recordings and source conversion remain unchanged.

@@ -54,6 +54,7 @@ partial = {
         31,
         32,
         33,
+        34,
         35,
         36,
         37,
@@ -352,6 +353,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.34":
+            rows[-1].update(
+                testCoverage="Native A/B switching with two Swara voices, preferred ID, stale entry and sample-exact export.",
+                evidence="TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Local speech takes. Playback transport tested muted at 100% scale.",
+                blockers="Human listening and accessible hardware validation remain open.",
+            )
         if ident == "08.28":
             rows[-1].update(
                 testCoverage="CR, LF, CRLF, language changes, long model windows and decoded pause counts at three settings.",

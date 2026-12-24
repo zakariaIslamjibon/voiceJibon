@@ -145,6 +145,45 @@ public sealed partial class MainWindow
             Media.Scan(destination).PcmHash==Media.Scan(announcement.FileName).PcmHash,
             "Calendar, time and currency preserved original input and selected PCM");
         await capture("Announcement",null);
+        vm.Voice="swara_m";
+        visit("Home");
+        visit("Create speech");
+        var male=await Render(values,"swara_m");
+        reviewDialog=null;
+        var comparing=Compare();
+        for(int i=0;i<40 && reviewDialog==null && !comparing.IsCompleted;i++) await Task.Delay(100);
+        await Task.Delay(450);
+        if(reviewDialog?.Content is not FrameworkElement comparison) throw new IOException("Expected comparison dialog.");
+        Button Command(string name) =>
+            DescendantsOf<Button>(comparison).First(button=>AutomationProperties.GetName(button)==name);
+        async Task Play(string command,Item expected)
+        {
+            Invoke(Command(command));
+            for(int i=0;i<100 && (session.ExportContext?.Id!=expected.Id || output?.PlaybackState!=PlaybackState.Playing);i++)
+                await Task.Delay(60);
+            await Task.Delay(300);
+            Check(session.ExportContext?.Id==expected.Id && output?.PlaybackState==PlaybackState.Playing &&
+                reader!.CurrentTime.TotalSeconds>0,command+" plays "+expected.Voice);
+        }
+        await Play("Play B",announcement);
+        await Play("Switch takes",male);
+        ToggleAudio();
+        FrameworkElement panel=comparison;
+        while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+            panel=parent;
+        await capture("Compare",panel);
+        Invoke(Command("Prefer selected"));
+        await comparing.WaitAsync(TimeSpan.FromSeconds(12));
+        Check(db.Get("preferred-take")==male.Id && session.ExportContext?.Id==male.Id,"Preferred take after switching");
+        var unavailable=new Item { Script=values, Voice="swara" };
+        bool rejected=false;
+        try { await Preview(unavailable); }
+        catch(IOException) when(!File.Exists(unavailable.FileName)) { rejected=true; }
+        Check(rejected && current?.Id==male.Id && session.ExportContext?.Id==male.Id,"Missing take preserved selection");
+        destination=Path.Combine(folder,"Compared.wav");
+        await ExportTake(current!,session.ExportContext!,destination);
+        Check(Media.Scan(destination).PcmHash==Media.Scan(male.FileName).PcmHash &&
+            Media.Scan(destination).PcmHash!=Media.Scan(announcement.FileName).PcmHash,"Compared take PCM");
         mark("Finished Bengali speech checks");
     }
 }

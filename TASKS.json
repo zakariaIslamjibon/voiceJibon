@@ -224,6 +224,14 @@
       "workflow": "VJ-08.34",
       "goal": "Test A/B switching and selected WAV behavior with actual local readings, including stale history entries.",
       "after": ["speech-sentence-pauses"],
+      "state": "done",
+      "evidence": "Two Swara voices, preferred ID, unavailable audio and selected export in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-passage-retry",
+      "workflow": "VJ-08.31",
+      "goal": "Verify that a selected Bengali passage, including a retry, yields just the selected audio and retains the full draft.",
+      "after": ["speech-comparison-recovery"],
       "state": "ready"
     }
   ]

@@ -82,6 +82,9 @@ public sealed partial class MainWindow
     }
     async Task Preview(Item i)
     {
+        // A stale library entry must not clear the usable recording in the player.
+        if (!File.Exists(i.FileName))
+            throw new IOException("Audio unavailable. Restore the file in Asset library or choose another take.");
         ClearPlayer();
         var request = session.Select(i);
         Media.ScanResult data;
