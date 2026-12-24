@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Saved comparisons · 24 December 2026
+
+Only two original, app-managed recordings belonging to the same named project and script can be saved as a pair. Redisplay checks the identifiers and decoded sample digests. The comparison record contains no audio or script. Removing a project or either take clears the relevant link. Synthetic test data and the native dialog capture stay outside Git. No dependency or license change.
+
 ## Direct workspace readings · 24 December 2026
 
 The two direct actions check local narrator availability, language and existing terms. They pass no reference material or creative notes to the engine. Reviewed synthetic UI captures, isolated project state and exported WAVs locally. No dependency, model term or distribution change. The Windows run for 3088e0d passed.

@@ -42,11 +42,20 @@ public sealed partial class MainWindow
     string Describe(Item item) => $"{item.Title}   /   {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}   /   {item.Created.ToLocalTime():HH:mm:ss}";
     async Task Compare()
     {
+        var owner=Documents.Read(Documents.Active);
+        var pair=owner==null ? null : TakePair.Load(db,owner);
+        var hasSaved=owner!=null && db.Get(TakePair.Key(owner.Id))!="";
+        var route=page;
+        if(pair!=null && !await pair.Verify(db)) pair=null;
+        if(page!=route || (owner?.Id??"")!=Documents.Active) return;
         var takes = await Narrations.Take(100).ToListAsync();
+        if(pair!=null)
+            foreach(var id in new[]{pair.A,pair.B})
+                if(takes.All(t=>t.Id!=id) && db.Items.Find(id) is { } saved) takes.Add(saved);
         if (current is { Kind:"speech" or "cloned speech" } pinned && takes.All(t=>t.Id!=pinned.Id))
             takes.Insert(0,pinned);
         if (takes.Count < 2) { Say("Generate two takes to compare their voices and settings."); return; }
-        var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == current?.Id)));
+        var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == (pair?.A??current?.Id))));
         var other = Choice("Take B",[]);
         var versions = new CheckBox { Content="Include different scripts" };
         var detail = Label("",15);
@@ -63,6 +72,31 @@ public sealed partial class MainWindow
         var export = Btn("Export selected", () => { after = "export"; dialog.Hide(); });
         var draft = Btn("Open as new draft", () => { after = "draft"; dialog.Hide(); });
         bool loading = false;
+        bool closed=false;
+        dialog.Closed+=(_,_)=>closed=true;
+        var restore=Label(pair!=null?"Saved pair restored.":hasSaved?"Saved pair unavailable. Check both recordings.":"",14,false,true);
+        Button remember=null!,forget=null!;
+        remember=Btn("Save pair",()=>Safe(async ()=>{
+            if(loading || owner==null || B() is not { } b) return;
+            loading=true;
+            Update();
+            try
+            {
+                pair=await TakePair.Save(db,owner.Id,A(),b,()=>!closed);
+                hasSaved=true;
+                restore.Text="Pair saved in this project.";
+            }
+            catch(IOException ex) {restore.Text=ex.Message;}
+            finally { loading=false;Update(); }
+        }));
+        forget=Btn("Forget pair",()=>{
+            if(owner==null || loading || owner.Id!=Documents.Active) return;
+            db.Put(TakePair.Key(owner.Id),"");
+            pair=null;
+            hasSaved=false;
+            restore.Text="Pair cleared. Both recordings are still in the library.";
+            Update();
+        });
         void Update()
         {
             var b = B();
@@ -73,6 +107,10 @@ public sealed partial class MainWindow
             var take=session.ExportContext;
             bool valid=side!=null && take!=null && take.Id==current?.Id;
             selected.Text = valid ? $"Selected {side}   ·   {take!.Duration}   /   {current!.Title}" : "Choose A or B to select a take.";
+            remember.IsEnabled=!loading && hasA && hasB && TakePair.Eligible(owner,a,b) &&
+                (pair?.A!=a.Id || pair.B!=b?.Id);
+            forget.IsEnabled=!loading && hasSaved;
+            restore.Visibility=DisplayIf(restore.Text!="");
             playA.IsEnabled = !loading && hasA;
             playB.IsEnabled = !loading && hasB;
             swap.IsEnabled = !loading && hasA && hasB;
@@ -105,7 +143,13 @@ public sealed partial class MainWindow
             loading = true; Update();
             try
             {
-                await Preview(clip);
+                var expected=db.Get(AudioRecovery.Key(clip));
+                using var guard=File.Open(clip.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
+                await PreviewChecked(clip,data=>{
+                    if(closed) throw new OperationCanceledException();
+                    if(expected!="" && (data.SampleRate!=Track.Rate || data.PcmHash!=expected))
+                        throw new IOException("This recording changed. Choose another take.");
+                });
                 if (reader != null && current == clip)
                 {
                     if (time < reader.TotalTime) reader.CurrentTime = time;
@@ -113,6 +157,7 @@ public sealed partial class MainWindow
                     if (playNow) ToggleAudio();
                 }
             }
+            catch(IOException ex) { restore.Text=ex.Message; }
             finally { loading = false; Update(); }
         }
         void Match()
@@ -129,8 +174,17 @@ public sealed partial class MainWindow
         versions.Click += (_,_) => Match();
         other.SelectionChanged += (_,_) => Update();
         Match();
-        dialog.Content = Col(first,versions,other,new ScrollViewer { MaxHeight=130, Content=detail },selected,
+        if(pair!=null) other.SelectedIndex=matches.FindIndex(t=>t.Id==pair.B);
+        var group=Col(first,versions,other,new ScrollViewer { MaxHeight=owner==null?130:84, Content=detail },selected,
             Row(playA, playB, swap), Row(prefer,export,draft));
+        if(owner!=null)
+        {
+            ToolTipService.SetToolTip(remember,"Choose two original readings of the same script saved in this project.");
+            group.Children.Add(Row(remember,forget));
+        }
+        group.Children.Add(restore);
+        Update();
+        dialog.Content=group;
         await ShowDialog(dialog);
         if (current is not { } item) return;
         if (after=="export") await ExportSelected();

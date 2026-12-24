@@ -1,5 +1,9 @@
 # Milestone log
 
+## Comparison persistence · 24 December 2026
+
+[39f452c passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51554769980). Recovered the successful Release build, 199 .NET passes and one skipped live-feed test from compare-final logs. No pending batch manifest was present. The existing book, episode and direct reading suites recorded 10, 16 and 24 successful checks. The 6 savedPair02 assertions, independent WAV comparison and fresh process confirmation cover VJ-08.34. The final launch evidence is in the ignored pair-relaunch.log. See [measurements](docs/SPEECH_EVALUATION.md). Next, add lossless AIFF and Apple Lossless exports under VJ-08.41.
+
 ## Direct workspace readings · 24 December 2026
 
 [3088e0d passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51553737570). Added direct original-voice readings and supported pitch transfer for VJ-28.06. VJ-09.05 still needs a genuine voice design model. The final Windows preview saved a new reading, restored pitch and selected both complete productions. Release passed 197 tests with only the live release feed skipped. All 24 spoken checks passed, followed by independent decoding. See [results](docs/SPEECH_EVALUATION.md). Local diagnostic folders readouts2 and desktop-latest are under the ignored .local/retry-pass directory. The developer preview and synthetic evidence are under output/retry-review. Next, validate retained take pairs in VJ-08.34.

@@ -102,7 +102,7 @@ public sealed class ProjectStore(Library db)
     public void Delete(string id)
     {
         if(Active==id) throw new InvalidOperationException("Open another project before deleting this one.");
-        foreach(var key in new[]{Prefix+id,"star-project/"+id,PassageRetry.Key(id),ParagraphProgress.Key(id)})
+        foreach(var key in new[]{Prefix+id,"star-project/"+id,PassageRetry.Key(id),ParagraphProgress.Key(id),TakePair.Key(id)})
             if(db.Preferences.Find(key) is { } row) db.Preferences.Remove(row);
         db.SaveChanges();
     }

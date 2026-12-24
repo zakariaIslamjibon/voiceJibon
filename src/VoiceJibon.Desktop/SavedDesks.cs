@@ -37,6 +37,8 @@ public sealed partial class MainWindow
                 db.Preferences.Remove(pairing);
         if(item.Kind is "audiobook" or "podcast")
             db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith("assembled/") && p.Value.Contains(item.Id)));
+        if(item.Kind=="speech")
+            db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith("take-pair/") && p.Value.Contains(item.Id)));
         var originalLines="dub-line/"+CaptionTrack.Key(item.Id,false)+"/";
         var translatedLines="dub-line/"+CaptionTrack.Key(item.Id,true)+"/";
         db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith(originalLines) || p.Key.StartsWith(translatedLines)));

@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 28 verified for the stated local scope (5.71%), 223 partial and 217 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 29 verified for the stated local scope (5.92%), 222 partial and 217 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -41,7 +41,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk. | C |
 | VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Scripted turns. Mixed speech uses two distinct local voices. Regeneration replaces a turn in the project. | C |
 | VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Select from 100 recent local takes. Destructive deletion remains untested. | C |
-| VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Local speech takes. Playback transport tested muted at 100% scale. | C |
+| VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg | C |
 | VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring. | C |
 | VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md | C |

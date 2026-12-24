@@ -12,6 +12,73 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyPair(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing) throw new IOException("Use a fresh comparison preview.");
+        void Check(bool ok,string message)
+        {
+            if(!ok) throw new IOException(message);
+            mark(message+" passed");
+        }
+        const string line="আমাদের গ্রামে একটি নদী আছে।";
+        var project=ScriptProject.New("River readings","Speech",line,"swara");
+        await UseProject(project);
+        await Task.Delay(500);
+        var clips=new List<Item>();
+        foreach(var pitch in new[]{-2,0,2})
+        {
+            DescendantsOf<Slider>(Body).Single(c=>AutomationProperties.GetName(c)=="Voice pitch").Value=pitch;
+            await Generate(line);
+            if(current?.Script!=line || FromTake(current).Options.Pitch!=pitch) throw new IOException("Expected a separate take.");
+            clips.Add(current);
+        }
+        Check(Documents.Read(project.Id)!.Takes.Length==3,"Three original readings in the active project");
+        async Task<(Task Run,FrameworkElement Content)> Open()
+        {
+            reviewDialog=null;
+            var run=Compare();
+            for(int n=0;n<50 && reviewDialog==null;n++) await Task.Delay(100);
+            await Task.Delay(400);
+            if(reviewDialog?.Content is not FrameworkElement content) throw new IOException("Missing comparison.");
+            return (run,content);
+        }
+        static T Control<T>(FrameworkElement root,string name) where T:FrameworkElement=>
+            DescendantsOf<T>(root).Single(c=>AutomationProperties.GetName(c)==name);
+        var (run,content)=await Open();
+        var first=Control<ComboBox>(content,"Take A");
+        var second=Control<ComboBox>(content,"Take B");
+        first.SelectedIndex=1;
+        await Task.Delay(200);
+        second.SelectedIndex=1;
+        await Task.Delay(200);
+        var remember=Control<Button>(content,"Save pair");
+        Check(remember.IsEnabled,"Supported pair enabled");
+        ((IInvokeProvider)new ButtonAutomationPeer(remember).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int i=0;i<50 && db.Get(TakePair.Key(project.Id))=="";i++) await Task.Delay(100);
+        var stored=TakePair.Load(db,Documents.Read(project.Id)!);
+        Check(stored?.A==clips[1].Id && stored.B==clips[0].Id && current==clips[2],"Remembered ordered pair without selecting it");
+        reviewDialog!.Hide();
+        await run.WaitAsync(TimeSpan.FromSeconds(10));
+        await UseProject(ScriptProject.New("Other reading","Speech",line,"swara"));
+        Check(TakePair.Load(db,Documents.Read(Documents.Active)!)==null,"Same script in a second project has no pair");
+        await UseProject(Documents.Read(project.Id)!);
+        await Task.Delay(300);
+        (run,content)=await Open();
+        Check(Control<ComboBox>(content,"Take A").SelectedIndex==1 && Control<ComboBox>(content,"Take B").SelectedIndex==1,
+            "Both selections restored after project switch");
+        FrameworkElement panel=content;
+        while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent) panel=parent;
+        await capture("SavedComparison",panel);
+        var play=Control<Button>(content,"Play B");
+        ((IInvokeProvider)new ButtonAutomationPeer(play).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int i=0;i<60 && session.ExportContext?.Id!=clips[0].Id;i++) await Task.Delay(100);
+        Check(session.ExportContext?.Id==clips[0].Id,"Restored B became the selected take");
+        reviewDialog!.Hide();
+        await run.WaitAsync(TimeSpan.FromSeconds(10));
+        await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","ComparisonB.wav"));
+        mark("Finished pair checks");
+    }
+
     async Task VerifyPitch(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing) throw new IOException("Use a fresh pitch preview.");

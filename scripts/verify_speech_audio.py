@@ -45,6 +45,7 @@ def verify(mode, root):
         "spoken": "Finished reading checks",
         "noise": "Finished noise profile checks",
         "book": "Finished book recovery checks",
+        "pair": "Finished pair checks",
         "bengali": "Finished Bengali speech checks",
         "dialogue": "Finished dialogue checks",
     }[mode]
@@ -76,7 +77,14 @@ def verify(mode, root):
             same(audio, take(source), path.name)
             print(f"{path.name}: {len(audio)} exact frames")
 
-    if mode == "book":
+    if mode == "pair":
+        check(len(rows) == 3 and all(r[1] == "speech" and r[2] == rows[0][2] for r in rows), "Three matching scripts")
+        exported = read(folder / "ComparisonB.wav")
+        same(take(0), exported, "Selected B")
+        check(not np.array_equal(take(1), exported), "A differs from B")
+        check(not np.array_equal(take(2), exported), "Unselected take differs from B")
+        print(f"Comparison B: {len(exported)} exact frames")
+    elif mode == "book":
         check([r[1] for r in rows] == ["speech"] * 3 + ["audiobook"] * 2, "Book takes")
         for name, order, saved in (("Book", [0, 1, 2], 3), ("Reordered", [0, 2, 1], 4)):
             parts = [take(i) for i in order]
@@ -175,7 +183,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book")
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair")
     )
     parser.add_argument("preview", type=Path)
     args = parser.parse_args()

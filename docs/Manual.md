@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+In a saved speech project, open **Compare takes**. Select two original readings of the same text from that project and choose **Save pair**. The dialog remembers their order after you change projects or restart. **Play A**, **Play B** and **Switch takes** change which recording you hear and export. Saving the pair alone leaves the player unchanged. **Forget pair** keeps both recordings. Each named project can remember one pair. Other scripts can still be compared without saving a pair.
+
 For **Voice pitch**, choose **Bengali** with an original Tiny Swara F or M voice in Text to speech. Choose up to three steps higher or lower, or reset to Natural. Steps are relative and can sound different across narrators. The draft remembers your setting. Selected passages and paragraph batches use it too. Reference, English, mixed and MMS voices keep their own delivery.
 
 In Voice isolator, select an ordinary mono library recording. Drag across 0.25 to 15 seconds that contain just steady noise. Play selection to check the sample. Set Reduction and choose Reduce steady noise. The filter processes the whole recording into a new copy. Also save removed sound keeps the difference for review. It may still contain speech. Keep it private. Use a lighter setting if words sound dull. Music and other speakers cannot be isolated with this filter.

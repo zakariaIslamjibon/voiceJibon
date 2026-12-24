@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Project comparison recovery · 24 December 2026
+
+Three original Tiny Swara F takes used the same Bengali script. The native dialog saved the middle take as A and the earliest take as B while the latest take remained selected. Six native assertions passed. A second project with identical text had no stored pair. Switching back restored the order. Playing B selected the correct 43,277 frames at 22,050 Hz for WAV export. The independent decoder compared B with the exported file and excluded both other takes.
+
+A fresh process opened a copy of this isolated library. Windows automation read both original selections and exercised Forget pair and Save pair. Separate SQLite and WAV tests checked failed saves, changed and missing samples, unrelated and reference items, malformed data and project deletion. Physical listening and speaker similarity have not been assessed.
+
 ## Direct reading from the voice workspaces · 24 December 2026
 
 Voice design and Voice remixing rendered the same Bengali script with original Tiny Swara F. The first automation attempt checked a disabled button before the text change was processed. The check now waits for the control to become enabled. Both the native review and a separate desktop launch generated a reading. The active speech project, its takes, text, pronunciation dictionary and delivery options survived the native test.

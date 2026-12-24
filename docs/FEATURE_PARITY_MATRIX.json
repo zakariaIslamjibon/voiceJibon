@@ -388,9 +388,9 @@
   "date": "2026-12-24",
   "groups": 28,
   "counts": {
-    "Partially supported": 223,
+    "Partially supported": 222,
     "Not started": 217,
-    "Verified": 28,
+    "Verified": 29,
     "Researching": 22
   },
   "workflows": [
@@ -1395,7 +1395,7 @@
       "output": "narration",
       "workflow": "Create speech → Audio comparison",
       "options": "See Manual.md for currently exposed controls",
-      "strategy": "Extend Create speech with a separately tested audio comparison workflow",
+      "strategy": "Maintain regression coverage",
       "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
@@ -1405,11 +1405,11 @@
         "CC BY-NC 4.0",
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
-      "status": "Partially supported",
-      "testCoverage": "Native A/B switching with two Swara voices, preferred ID, stale entry and sample-exact export.",
-      "evidence": "TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
-      "limitations": "Local speech takes. Playback transport tested muted at 100% scale.",
-      "blockers": "Human listening and accessible hardware validation remain open.",
+      "status": "Verified",
+      "testCoverage": "Native A/B switching, preferred ID, unavailable take, project switch, process restart, forget, restore and sample-exact export.",
+      "evidence": "TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+      "limitations": "Saving is limited to one same-script pair of original readings per named project. Listening quality is ungraded.",
+      "blockers": "None for the tested local comparison scope. Hardware listening is separate.",
       "designRef": "C",
       "acceptance": "Audio comparison • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

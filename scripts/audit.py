@@ -154,6 +154,7 @@ verified = {
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
+    "08.34": "Local A/B switching, project-scoped comparison recovery, preference and exact selected WAV export.",
     "08.16": "Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
     "08.38": "Selected mono MP3. Native picker, full decode, source identity, frame count and correlation.",
@@ -469,10 +470,10 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.34":
             rows[-1].update(
-                testCoverage="Native A/B switching with two Swara voices, preferred ID, stale entry and sample-exact export.",
-                evidence="TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Local speech takes. Playback transport tested muted at 100% scale.",
-                blockers="Human listening and accessible hardware validation remain open.",
+                testCoverage="Native A/B switching, preferred ID, unavailable take, project switch, process restart, forget, restore and sample-exact export.",
+                evidence="TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Saving is limited to one same-script pair of original readings per named project. Listening quality is ungraded.",
+                blockers="None for the tested local comparison scope. Hardware listening is separate.",
             )
         if ident == "08.28":
             rows[-1].update(

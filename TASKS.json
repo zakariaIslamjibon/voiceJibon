@@ -408,6 +408,14 @@
       "workflow": "VJ-08.34",
       "goal": "Remember the two chosen takes across relaunches within a speech project. Reject missing, substituted or unrelated recordings before playing a saved pair.",
       "after": ["remix-adjusted-reading"],
+      "state": "done",
+      "evidence": "VJ-08.34. Three original readings, project switch, Windows restart, clear and save, rejected damaged audio and sample-exact selected B export."
+    },
+    {
+      "id": "lossless-exchange-formats",
+      "workflow": "VJ-08.41",
+      "goal": "Add AIFF and Apple Lossless M4A exports. Check sample identity, staged decode, cancellation, existing-file safety and native Windows selection.",
+      "after": ["saved-comparison-pair"],
       "state": "ready"
     }
   ]
