@@ -59,7 +59,7 @@ public sealed partial class MainWindow
     {
         pendingPreview?.Cancel();
         pendingPreview=null;
-        stopCue=null;
+        cuePlayback=null;
         session.Select(null); analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
         output = null; reader = null; scrub = null; play = null; updateWave = null;
@@ -71,11 +71,6 @@ public sealed partial class MainWindow
     void Sync()
     {
         if (reader == null || scrub == null) return;
-        if(stopCue is double limit && reader.CurrentTime.TotalSeconds>=limit)
-        {
-            stopCue=null;
-            output?.Pause();
-        }
         seeking = true;
         scrub.Value = reader.CurrentTime.TotalSeconds;
         timer!.Text = SignatureSession.PlaybackTime(scrub.Value) + " / " + SignatureSession.PlaybackTime(reader.TotalTime.TotalSeconds);
@@ -161,7 +156,7 @@ public sealed partial class MainWindow
         strip.Data = Peaks();
         scrub = new Slider { Minimum = 0, Maximum = data.seconds, StepFrequency = .01, Margin = new(0, -10, 0, -6) };
         AutomationProperties.SetName(scrub, "Playback position in seconds");
-        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null && current==i) { stopCue=null; reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
+        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null && current==i) { ReleaseCue(); reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
         var played = new Microsoft.UI.Xaml.Shapes.Path { Style=Design("Wave"), StrokeThickness=2, Data=Peaks() };
         var clip = new RectangleGeometry();
         var overlay = new Viewbox { Stretch=Stretch.Fill, Child=played, Clip=clip };
@@ -273,8 +268,8 @@ public sealed partial class MainWindow
     }
     void ToggleAudio()
     {
-        stopCue=null;
         if (reader == null || play == null) return;
+        if(output?.PlaybackState==PlaybackState.Stopped) ReleaseCue();
         if(current?.PrivatePath!=null && privateSelection==null) return;
         CheckPrivate();StopPrivate();
         if (output == null)

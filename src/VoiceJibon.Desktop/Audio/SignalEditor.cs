@@ -151,7 +151,7 @@ public sealed partial class MainWindow
             }
             else if(current?.Id==item.Id && reader!=null)
             {
-                stopCue=null;
+                ReleaseCue();
                 reader.CurrentTime=TimeSpan.FromSeconds(anchor);Sync();Cursor();
             }
             Update();e.Handled=true;

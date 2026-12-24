@@ -59,11 +59,32 @@ public sealed partial class MainWindow
         await Task.Delay(550);
         Check(Narrator().SelectedItem as string=="Tiny Swara F + Piper · Mixed" &&
             new CaptionTrack(db,source.Id).Rows.SequenceEqual(rows),"Narrator and timed script restored");
+        async Task Listen(string name,Item expected)
+        {
+            var button=DescendantsOf<Button>(Body).Single(x=>AutomationProperties.GetName(x)==name);
+            Check(button.IsEnabled,name+" available");
+            ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+            for(int i=0;i<100 && (current?.Id!=expected.Id || output?.PlaybackState!=PlaybackState.Playing);i++)
+                await Task.Delay(30);
+            Check(current?.Id==expected.Id && output?.PlaybackState==PlaybackState.Playing &&
+                session.ExportContext?.Id==expected.Id,name+" selected matching take");
+            for(int i=0;i<150 && output?.PlaybackState==PlaybackState.Playing;i++) await Task.Delay(30);
+            Check(output?.PlaybackState==PlaybackState.Stopped && reader!=null &&
+                reader.Position==Track.Frames(rows[0].End)*reader.WaveFormat.BlockAlign,name+" stopped at exact end frame");
+        }
+        await Listen("Play original cue",source);
+        await Listen("Play dubbed cue",dub);
+        await capture("CueComparison",null);
+        Check(DubComparison.Find(db,track,"swara")==null &&
+            DubComparison.Find(db,new CaptionTrack(db,source.Id,true),"bilingual")==null,
+            "Other narrator and translation could not use the original comparison");
         var beforeHash=Media.Scan(dub.FileName).PcmHash;
         var fresh=new CaptionTrack(db,source.Id);
         var revised=rows.ToArray();
         revised[1]=rows[1] with {Text="এবার final report তৈরি হয়েছে।"};
         fresh.Save(revised);
+        Check(DubComparison.Find(db,fresh,"bilingual")==null && DubComparison.Find(db,track,"bilingual")==null,
+            "Changed transcript rejected a stale dub");
         await RenderDubLine(fresh,source,1,"bilingual");
         var chosen=current!;
         Check(chosen.Script==revised[1].Text && db.Items.Count()==5,"One edited line regenerated");
@@ -95,6 +116,18 @@ public sealed partial class MainWindow
         Check(db.Items.Count()==8 && db.Items.Count(x=>x.Script==revised[1].Text)==2 &&
             db.Items.Count(x=>x.Script==rows[0].Text)==1,"A substituted recording invalidated just one line");
         await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Recovered.wav"));
+        var latest=current!;
+        ClearPlayer();
+        var originalBytes=await File.ReadAllBytesAsync(latest.FileName);
+        try
+        {
+            File.Copy(source.FileName,latest.FileName,true);
+            bool blocked=false;
+            try { await CompareDubCue(fresh,0,"bilingual"); }
+            catch(IOException) { blocked=true; }
+            Check(blocked && current==null,"Substituted dub rejected before playback");
+        }
+        finally { await File.WriteAllBytesAsync(latest.FileName,originalBytes); }
         mark("Finished mixed dubbing checks");
         await VerifyMixedReading(mark,visit,capture);
     }

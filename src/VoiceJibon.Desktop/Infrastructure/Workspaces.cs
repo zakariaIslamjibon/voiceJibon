@@ -55,7 +55,7 @@ public static class Workspaces
         new("Developer API", "System", "\uE943", "Inspect and save the running local API contract.", "OpenAPI schema endpoints status",false),
         new("Integrations", "System", "\uE943", "Prepare an offline speech request for the Python client.", "API SDK MCP automation", false),
         new("Voice remixing","Voices","\uE8D6","Compare voice settings for the same text.","remix delivery",false),
-        new("Voice isolator","Voices","\uE720","Inspect a recording and plan voice separation.","noise isolation",false),
+        new("Voice isolator","Voices","\uE720","Sample and reduce steady background noise in a local recording.","noise isolation",false),
         new("Music generation","Production","\uE8D6","Arrange lyrics, mood and instruments.","composition song",false),
         new("Image generation","Production","\uEB9F","Frame a prompt and a reference image.","image art",false),
         new("Video generation","Production","\uE714","Describe a shot and plan its motion.","motion sequence",false),

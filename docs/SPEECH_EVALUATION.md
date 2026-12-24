@@ -1,5 +1,17 @@
 # Bilingual speech round trip
 
+## Native file picker and noise profiling · 24 December 2026
+
+VJ-08.37–40. The isolated interactive Windows preview generated a three-line Bengali reading, then used the application Export window and native Save As for each format. All four files decoded to 113,779 frames at 22,050 Hz in an independent decoder. WAV and FLAC were identical to the selected source. MP3 and OGG correlations were 0.995427 and 0.996623 respectively. The first WAV used the suggested filename. It was identified by creation time and exact samples and moved to the isolated test output. Separate locked-file and pre-commit cancellation tests preserved existing destinations in all formats and removed staging files. Windows returned an access error for the locked target. The player now gives a specific recovery message. The verified scope is local export from mono 22,050 Hz playback with these encoders. It does not establish universal player compatibility.
+
+VJ-11.05. The noise review adds a repeatable test perturbation to synthetic Swara speech with a one-second pad at each end. The application used the first 0.8 seconds as the noise profile and Balanced reduction. Mean square error relative to the clean source fell by 9.515 dB in the last half second, which was excluded from the profile. Error over the speech interval fell by 5.424 dB. The exported FLAC and removed-sound WAV summed to the exact input across 152,028 frames. Run the isolated noise mode and verify_speech_audio.py noise on that preview directory to check the exports. Isolated tests cover all three strengths, incomplete last blocks, extreme values, exclusion of references, an empty profile, cancellation, source replacement and failed database commit. This local filter assumes steady noise. It does not identify a speaker, isolate voices over music or establish a listening score.
+
+
+## Comparing a source cue to its matching dub · 24 December 2026
+
+VJ-13.14. The original and the matching dub each started at the selected 0.25-second cue and stopped at frame 41,895 (1.90 seconds at 22,050 Hz). The muted native test observed both player selections, active playback and exact stop positions. Bounds are now enforced at the audio provider instead of a 150 ms UI refresh. An isolated reader test verified the returned bytes at 22,050 and 48,000 Hz and the first read after releasing the limit. Changing the transcript, switching the narrator or language track, and substituting an unrelated WAV all blocked stale comparison. No hardware listening score was collected.
+
+
 ## Restart, cue timing and export integrity · 24 December 2026
 
 VJ-08.31. Main 73497f5 reopened the three-line Bengali script after an injected rejection but lost the retry. New isolated Windows processes restored the selected middle sentence with the caret moved. Two projects containing identical text retained separate ownership. The native Retry passage action created one recording with 57,624 frames at 22,050 Hz. The next restart showed no retry. Project deletion, malformed metadata, profile exclusion, an edited draft, a changed voice and the successful database commit have isolated coverage. The worker WAV handoff precedes that transaction.

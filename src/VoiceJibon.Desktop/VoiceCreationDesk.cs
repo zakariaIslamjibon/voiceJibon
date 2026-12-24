@@ -167,6 +167,33 @@ public sealed partial class MainWindow
             Label(SessionNote, 13, false, true));
     }
 
+    async Task CleanRecording(Item source,string expected,double start,double end,int level,bool keepNoise)
+    {
+        if(active!=null || current?.Id!=source.Id) throw new IOException("Select the source and wait for the current job.");
+        using var cancel=new CancellationTokenSource();
+        active=cancel;
+        Stage.Text="Reducing steady noise";
+        Job.Visibility=Visibility.Visible;
+        Progress.IsIndeterminate=true;
+        try
+        {
+            var copies=await TrackWork("Reduce steady noise · "+source.Title,async entry=>{
+                entry.Update(false,null);
+                refreshTasks?.Invoke();
+                return await SteadyNoise.Run(db,source.Id,expected,start,end,level,keepNoise,cancel.Token);
+            });
+            if(page=="Voice isolator" && current?.Id==source.Id) await Preview(copies[0]);
+            Say(keepNoise?"Clean speech and Removed sound saved in Asset library.":"Clean speech saved in Asset library.");
+        }
+        finally
+        {
+            active=null;
+            Job.Visibility=Visibility.Collapsed;
+            Progress.IsIndeterminate=false;
+            if(page=="Voice isolator") Go(page);
+        }
+    }
+
     void VoiceIsolationDesk()
     {
         const string key = "Voice isolator";
@@ -177,9 +204,11 @@ public sealed partial class MainWindow
         choice.IsEnabled = recordings.Length > 0;
         var result = Col();
         var label = Label("", 14, false, true);
+        var controls=Col();
         void Refresh()
         {
             result.Children.Clear();
+            controls.Children.Clear();
             var item = recordings.FirstOrDefault(x => x.Id == current?.Id);
             if (item == null || analysis is not { } scan)
             {
@@ -191,8 +220,33 @@ public sealed partial class MainWindow
             var start = Number("Start (s)", 0, 0, scan.seconds);
             var end = Number("End (s)", scan.seconds, 0, scan.seconds);
             result.Children.Add(SignalEditor(item,scan,start,end));
-            result.Children.Add(Inspector("Selection and signal details",Col(Pair(start,end,true),
-                Label(scan.details, 14, false, true))));
+            foreach(var box in new[]{start,end})
+                box.NumberFormatter=new Windows.Globalization.NumberFormatting.DecimalFormatter
+                {
+                    FractionDigits=3,
+                    NumberRounder=new Windows.Globalization.NumberFormatting.IncrementNumberRounder { Increment=.001 }
+                };
+            AutomationProperties.SetName(start,"Noise sample start");
+            AutomationProperties.SetName(end,"Noise sample end");
+            var strength=Choice("Reduction",["Light","Balanced","Strong"],1);
+            var keep=new CheckBox{Content="Also save removed sound"};
+            AutomationProperties.SetName(keep,"Also save removed sound");
+            ToolTipService.SetToolTip(keep,"The difference may include some speech. Keep it private.");
+            var apply=Btn("Reduce steady noise",()=>Safe(()=>CleanRecording(item,scan.PcmHash,start.Value,end.Value,
+                strength.SelectedIndex,keep.IsChecked==true)),"\uE768",true);
+            var tip=Label("",14,false,true);
+            void CheckSample()
+            {
+                var valid=SteadyNoise.Valid(start.Value,end.Value,scan.seconds);
+                apply.IsEnabled=valid && active==null;
+                tip.Text=valid?"Applies to the entire recording. Your original stays in the library."
+                    :"Select 0.25 to 15 seconds of noise without speech. Leave some audio outside the selection.";
+            }
+            start.ValueChanged+=(_,_)=>CheckSample();
+            end.ValueChanged+=(_,_)=>CheckSample();
+            CheckSample();
+            controls.Children.Add(Col(Pair(start,end,true),strength,keep,tip,apply));
+            result.Children.Add(Inspector("Signal details",Label(scan.details, 14, false, true)));
             if (scan.LongestPause > 0)
                 result.Children.Add(Quiet("Review longest pause", () =>
                 {
@@ -238,9 +292,11 @@ public sealed partial class MainWindow
         result.Loaded += (_, _) => { session.PropertyChanged += SelectionChanged; Refresh(); };
         result.Unloaded += (_, _) => session.PropertyChanged -= SelectionChanged;
         const string missing = "Isolating a voice from music or other speakers requires a separation model.";
-        var settings = Col(SectionTitle("Separation"), PreferenceChoice(key, "Keep", ["Speech", "Background", "Both as separate files"]),
-            Label(missing, 14, false, true), UnavailableVoiceAction("Isolate voice", missing), Rule(),
-            Label("For steady noise, select a recording and try Reduce noise in Audio Studio.", 14, false, true),
+        var settings = Col(SectionTitle("Steady noise"),
+            Label("Sample a fan, hum or hiss on the waveform. Listen for speech in the removed sound before sharing.",14,false,true),
+            controls,Rule(),Inspector("Voice separation",Col(
+                PreferenceChoice(key, "Keep", ["Speech", "Background", "Both as separate files"]),
+                Label(missing,14,false,true),UnavailableVoiceAction("Isolate voice",missing))),
             Btn("Open Audio Studio", () => Go("Studio"), "\uE9D9"));
         label.Visibility=Visibility.Collapsed;
         var source = Col(choice, label, result);

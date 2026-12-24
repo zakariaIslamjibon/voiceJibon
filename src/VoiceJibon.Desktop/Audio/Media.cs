@@ -58,7 +58,11 @@ internal static class Media
             }
             beforeCommit?.Invoke();
             ct.ThrowIfCancellationRequested();
-            File.Move(temp, target, overwrite);
+            try { File.Move(temp,target,overwrite); }
+            catch(Exception ex) when(expectedAudio!=null && ex is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException("Cannot save the export. Close the destination file or choose a writable folder.",ex);
+            }
         }
         finally { File.Delete(temp); }
     }

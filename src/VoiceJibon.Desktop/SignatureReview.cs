@@ -50,6 +50,7 @@ public sealed partial class MainWindow
             mark("Ready for isolated passage restart");
             return;
         }
+        if(mode=="noise"){await VerifyNoiseProfile(mark,visit,capture);return;}
         if(mode=="spoken"){await VerifySpokenDub(mark,visit,capture);return;}
         if(mode=="paragraphs"){await VerifyParagraphs(mark,visit,capture);return;}
         if(mode=="dialogue"){await VerifyDialogue(mark,visit,capture);return;}

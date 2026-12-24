@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Cue playback and cleanup from d815377 · 24 December 2026
+
+Checked the native comparison, noise profile and voice controls using isolated synthetic fixtures. The removed-sound track can contain speech. The UI states this explicitly and requires an opt-in to save it. The filter uses the existing NAudio library. No new dependencies, model, recording, capture or license change enters source control. The previous dependency checks apply to the same pinned files. The Windows job for d815377 also passed its dependency review.
+
 ## Speech and dubbing changes from 73497f5 · 24 December 2026
 
 Source, regression checks, workflow metadata and English documentation only. Reviewed the local synthetic captures and confirmed that the retry stores a range and request fingerprint. Dub reuse stores local identifiers and sample and request digests. No reference audio, transcripts from people, outputs, credentials, model files, packages, screenshots or machine paths are included. No additional dependency, model, workflow permission or license. The existing notices and model terms still apply. The NuGet and Python list checks reported no known advisory for the audited entries. The local Torch suffix was skipped on PyPI and checked separately as described below. Missing package hashes remain an open supply-chain limitation.

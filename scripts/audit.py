@@ -151,6 +151,12 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
+    "08.38": "Selected mono MP3. Native picker, full decode, source identity, frame count and correlation.",
+    "08.39": "Selected mono FLAC. Native picker, staged PCM verification and independent decoder.",
+    "08.40": "Selected mono OGG Vorbis. Native picker, full decode, source identity, frame count and correlation.",
+    "13.14": "Alternating source and dub at identical local cue bounds. No simultaneous playback.",
+    "13.17": "Original-model line replacement retained during local dub assembly and independent PCM verification.",
     "08.07": "Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md.",
     "08.06": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",
     "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
@@ -224,7 +230,7 @@ production_paths = {
     "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
     "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
     "13.11": "Two-cue Bengali and mixed dubs retained all 202,450 frames and silent regions. No perceptual sync score.",
-    "13.14": "Original audio can be replayed separately. No synchronized comparison.",
+    "13.14": "Original and matching dub replay the same sample range on demand. No simultaneous playback or perceptual sync score.",
     "13.17": "Full dubs reuse verified original-voice lines. Manual retakes survive assembly. Reference lines render again.",
     "13.21": "Original and English subtitle streams survived extraction from both local video containers. No additional translated audio versions.",
     "15.01": "Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only.",
@@ -361,12 +367,31 @@ for i, f in enumerate(families, 8):
                 limitations="Bengali phrase segments use sustained pauses. Sentence and word boundaries are approximate.",
                 blockers="Noisy speech, long uninterrupted speech and real speakers need independent assessment.",
             )
+        if ident == "11.05":
+            rows[-1].update(
+                workflow="Voice isolator → Reduce steady noise",
+                models="Local spectrum estimate and overlap-add filter",
+                weightLicense=["No weights required for the filter"],
+                options="Noise selection, three reduction levels and an optional complementary recording",
+                testCoverage="Held-out noise, synthetic Swara narration, exact sample sum, cancellation and rollback.",
+                evidence="SteadyNoise.cs, SteadyNoiseTests.cs, NoiseReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Stationary noise in local mono PCM. No speaker extraction or music separation.",
+                blockers="Nonstationary noise and real recordings need independent listening evaluation.",
+            )
+        if ident == "13.14":
+            rows[-1].update(
+                testCoverage="Two native playback actions stopped at frame 41,895. Stale transcript, alternate narrator, translated track and substituted dub rejected.",
+                evidence="CuePlaybackTests.cs, DubLine.cs, SpeechDubReview.cs and docs/SPEECH_EVALUATION.md",
+                options="Play original cue and Play dubbed cue. Mono source and latest matching dub.",
+                blockers="None for alternating cue playback. Perceptual speech and video sync remain unmeasured.",
+            )
         if ident in ("13.11", "13.17", "13.22"):
             rows[-1].update(
                 testCoverage="Native mixed dub, revised cue, file substitution, independent PCM comparisons, silent spans and four exports.",
                 evidence="DubLine.cs, VoiceProduction.cs, SpeechDubReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md",
-                limitations=row_limit if ident!="13.22" else "Selected local mono dub at 22,050 Hz. WAV, FLAC, MP3 and OGG.",
-                blockers="Manual timings and distinct local voices. Human sync and listening checks remain open.",
+                limitations=row_limit if ident != "13.22" else "Selected local mono dub at 22,050 Hz. WAV, FLAC, MP3 and OGG.",
+                blockers="None for original-model line replacement. Reference lines always regenerate."
+                if ident == "13.17" else "Manual timings and distinct local voices. Human sync and listening checks remain open.",
             )
         if ident in ("10.29","10.36"):
             rows[-1].update(
@@ -410,10 +435,11 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("08.37", "08.38", "08.39", "08.40"):
             rows[-1].update(
-                testCoverage="Selected Bengali passage and revised dub decoded at 22,050 Hz. PCM, frame, correlation and wrong-selection destination checks.",
+                testCoverage="Windows Save As for a complete script, selected Bengali passage and revised dub decodes. Locked, cancelled, corrupted and mismatched exports.",
+                options="22,050 Hz mono local player export using the Windows file picker",
                 evidence="Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md",
                 limitations="22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ.",
-                blockers="Broader inputs, interactive file picker and physical listening remain open.",
+                blockers="None for tested local exports. Other input formats and physical listening are outside this scope.",
             )
         if ident == "08.31":
             rows[-1].update(

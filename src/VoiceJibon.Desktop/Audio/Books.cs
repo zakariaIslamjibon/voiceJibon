@@ -5,7 +5,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    async Task Combine(Segment[] files, string title, string kind)
+    async Task<Item> Combine(Segment[] files, string title, string kind)
     {
         if (files.Length == 0 || active != null) throw new IOException("Choose completed clips and wait for other jobs.");
         var item = new Item { Title = title, Kind = kind, Voice = "Mono" };
@@ -14,6 +14,7 @@ public sealed partial class MainWindow
         {
             await Task.Run(() => Sequence.Assemble(files, item.FileName, ct.Token));
             db.Items.Add(item); db.SaveChanges(); await Preview(item);
+            return item;
         }
         finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }
     }
@@ -21,6 +22,7 @@ public sealed partial class MainWindow
     {
         var cues=track.Rows;
         var version=track.Version;
+        var comparison=DubComparison.RequestFor(track,language);
         var speed=vm.Speed;
         var gap=pause;
         var rules=db.Get("dict");
@@ -58,7 +60,9 @@ public sealed partial class MainWindow
                 tracks.Add(new(path, cue.Start));
             }
             CheckSettings();
-            await Combine(tracks.ToArray(), "Dub · " + DateTime.Now.ToString("HH:mm"), "dub");
+            var saved=await Combine(tracks.ToArray(), "Dub · " + DateTime.Now.ToString("HH:mm"), "dub");
+            CheckSettings();
+            DubComparison.Save(db,track,comparison,saved);
             Say($"Dub saved. Reused {reused} of {cues.Length} lines.");
         }
         finally { foreach (var tmp in temps) File.Delete(tmp); }

@@ -8,19 +8,28 @@ public sealed partial class MainWindow
     static readonly string[] dubModels=["en","swara","swara_m","bn","auto","bilingual"];
     static readonly string[] narratorLabels=["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali",
         "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed"];
-    Action DubControls(StackPanel panel,CaptionTrack track,Item source,int index)
+    Action DubControls(StackPanel panel,CaptionTrack track,Item source,int index,StackPanel script,Button original)
     {
         string key=(englishTrack?"dub-model-en-":"dub-model-")+source.Id;
         int model=Array.IndexOf(dubModels,db.Get(key,englishTrack?"en":source.Voice));
         var target=Choice("Narrator",narratorLabels,Math.Max(0,model));
         var help=Label("",13,false,true);
+        var compare=Btn("Play dubbed cue",()=>Safe(async ()=>{
+            flushCaption?.Invoke();
+            await CompareDubCue(track,index,dubModels[target.SelectedIndex]);
+        }),"\uE768");
+        ToolTipService.SetToolTip(compare,"Render the current transcript to compare the same time range");
+        script.Children.Insert(3,Row(original,compare));
+        Action? refresh=null;
         var render=Btn("Render dub",()=>Safe(async ()=>{
             flushCaption?.Invoke();
             await RenderTrack(track,source,dubModels[target.SelectedIndex]);
+            refresh?.Invoke();
         }),"\uE768",true);
         var line=Btn("Render line",()=>Safe(async ()=>{
             flushCaption?.Invoke();
             var saved=await RenderDubLine(track,source,index,dubModels[target.SelectedIndex]);
+            refresh?.Invoke();
             Say(saved.Reference==null ? "New line saved. Render dub will use this take while the text and voice settings match."
                 : "Reference line saved. Full dubs always regenerate reference voices.");
         }));
@@ -28,6 +37,7 @@ public sealed partial class MainWindow
         {
             if(target.SelectedIndex<0) return;
             var name=dubModels[target.SelectedIndex];
+            compare.IsEnabled=DubComparison.Find(db,track,name)!=null;
             var usesReference=track.Rows.Any(x=>x.Reference!=null);
             render.IsEnabled=Workspaces.CanNarrate(name,usesReference,Noncommercial,Has);
             line.IsEnabled=Workspaces.CanNarrate(name,track.Rows[index].Reference!=null,Noncommercial,Has);
@@ -41,12 +51,24 @@ public sealed partial class MainWindow
             if(target.SelectedIndex<0)return;
             Safe(()=>{db.Put(key,dubModels[target.SelectedIndex]);Availability();return Task.CompletedTask;});
         };
+        refresh=Availability;
         Availability();
         panel.Children.Add(target);
         panel.Children.Add(help);
         panel.Children.Add(Row(render,line,Btn(VideoPage,()=>Go(VideoPage))));
         panel.Children.Add(Row(Btn("Original",()=>Safe(()=>PlayItem(source))),Btn("AI models",()=>Go("AI models"))));
         return Availability;
+    }
+    async Task CompareDubCue(CaptionTrack track,int index,string model)
+    {
+        var take=DubComparison.Find(db,track,model) ??
+            throw new IOException("Render this transcript before comparing the dubbed cue.");
+        using var guard=File.Open(take.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var scan=await Task.Run(()=>Media.Scan(take.FileName));
+        if(scan.SampleRate!=Track.Rate || scan.PcmHash!=db.Get(AudioRecovery.Key(take)) ||
+            DubComparison.Find(db,track,model)?.Id!=take.Id)
+            throw new IOException("The dub changed. Render the current transcript again.");
+        await AuditionCue(take,track.Rows[index]);
     }
     void ValidateDub(Caption[] rows,string model)
     {
@@ -78,7 +100,8 @@ public sealed partial class MainWindow
         {
             var take=await Speak(cue.Text,cue.Reference,null,model,$"Line {index+1} · {source.Title}");
             if(!track.Current(version)) throw new IOException("The transcript changed. The new line is in Asset library.");
-            db.Put(key,DubLine.Save(request,take,db.Get(AudioRecovery.Key(take))));
+            db.PutTogether((key,DubLine.Save(request,take,db.Get(AudioRecovery.Key(take)))),
+                (DubComparison.Key(track.TrackKey),""));
             return cue;
         }
         finally { renderingDub=false; }

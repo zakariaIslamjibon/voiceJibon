@@ -43,6 +43,7 @@ def verify(mode, root):
     folder = lib / "review"
     marker = {
         "spoken": "Finished reading checks",
+        "noise": "Finished noise profile checks",
         "bengali": "Finished Bengali speech checks",
         "dialogue": "Finished dialogue checks",
     }[mode]
@@ -59,7 +60,31 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
-    if mode == "bengali":
+    if mode == "noise":
+        check(
+            [r[1] for r in rows] == ["speech", "import", "edit", "edit"], "Noise copies"
+        )
+        kept = read(folder / "Clean.flac")
+        residual = read(folder / "Residual.wav")
+        same(kept, take(2), "Clean copy")
+        same(residual, take(3), "Removed sound")
+        noisy = take(1)
+        same(kept + residual, noisy, "Noise reconstruction")
+        clean = np.pad(take(0), 22050)
+
+        def reduction(part):
+            return 10 * np.log10(
+                np.sum((noisy[part] - clean[part]) ** 2)
+                / np.sum((kept[part] - clean[part]) ** 2)
+            )
+
+        tail = reduction(slice(-11025, None))
+        words = reduction(slice(22050, -22050))
+        check(tail > 4 and words > 1, "Noise reduction")
+        print(
+            f"Reconstructed {len(noisy)} frames, noise reduction {tail:.3f} dB, speech interval error reduction {words:.3f} dB"
+        )
+    elif mode == "bengali":
         check(rows[-1][2] == "প্রকল্পের অগ্রগতি নিয়ে কথা হবে।", "Selected text")
         exports(folder, "Passage", take(-1))
     elif mode == "dialogue":
@@ -112,7 +137,7 @@ def verify(mode, root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("bengali", "spoken", "dialogue"))
+    parser.add_argument("mode", choices=("bengali", "spoken", "dialogue", "noise"))
     parser.add_argument("preview", type=Path)
     args = parser.parse_args()
     verify(args.mode, args.preview)

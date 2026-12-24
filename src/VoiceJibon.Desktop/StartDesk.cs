@@ -37,9 +37,9 @@ public sealed partial class MainWindow
     };
     string ToolStatus(string title)=>title switch
     {
-        "Voice design" or "Voice remixing" or "Voice isolator" or "Music generation" or "Image generation" or
+        "Voice design" or "Voice remixing" or "Music generation" or "Image generation" or
             "Video generation" or "Avatar creation" or "Lip synchronization" or "AI Producer" or "Conversational AI agents"=>"Plan only",
-        "Speech detection"=>"Manual review","Embedded audio"=>"Preview only",
+        "Voice isolator"=>"Steady noise","Speech detection"=>"Manual review","Embedded audio"=>"Preview only",
         "Flows"=>"Local audio","Regional voices"=>"Map only",
         "Voice changer" when !Has("tone")=>"Needs OpenVoice",
         "Speech to text" when !Has("asr")&&!Has("asr_bn")=>"Needs a speech pack",

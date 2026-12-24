@@ -64,6 +64,28 @@ public sealed class AudioRecoveryTests : IDisposable
         await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,expected,default));
     }
 
+    [Theory]
+    [InlineData(".wav")]
+    [InlineData(".flac")]
+    [InlineData(".mp3")]
+    [InlineData(".ogg")]
+    public async Task LockedOrCancelledExportPreservesExistingFile(string ext)
+    {
+        var source=Wave(512);
+        var target=Path.Combine(folder,"older"+ext);
+        var original=new byte[]{1,5,7,9};
+        await File.WriteAllBytesAsync(target,original);
+        var expected=Media.Scan(source);
+        using(var locked=File.Open(target,FileMode.Open,FileAccess.Read,FileShare.Read))
+            await Assert.ThrowsAnyAsync<IOException>(()=>Media.Render(source,target,default,expectedAudio:expected));
+        Assert.Equal(original,File.ReadAllBytes(target));
+        using var abort=new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>Media.Render(source,target,abort.Token,
+            beforeCommit:abort.Cancel,expectedAudio:expected));
+        Assert.Equal(original,File.ReadAllBytes(target));
+        Assert.Equal(2,Directory.GetFiles(folder).Length);
+    }
+
     [Fact]
     public async Task MatchingSamplesRestoreTheSameIdWithoutChangingBackup()
     {

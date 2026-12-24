@@ -336,6 +336,22 @@
       "workflow": "VJ-13.14",
       "goal": "Audition the original and saved dub at the same selected cue boundaries. Protect against stale renders and play no samples from the following cue.",
       "after": ["dub-selected-line"],
+      "state": "done",
+      "evidence": "VJ-13.14. Native source and dub playback both ended at frame 41895. A different narrator, transcript edit or substituted audio prevented stale comparison."
+    },
+    {
+      "id": "steady-noise-profile",
+      "workflow": "VJ-11.05",
+      "goal": "Use a user-selected noise-only region for local speech cleanup. Verify background reduction, speech preservation, output timing, cancellation and both output copies.",
+      "after": ["dub-cue-comparison"],
+      "state": "done",
+      "evidence": "VJ-11.05. 9.515 dB less held-out noise and 5.424 dB less error over a synthetic speech interval. Exact reconstruction of 152028 samples from both exported files."
+    },
+    {
+      "id": "speech-batch-file-integrity",
+      "workflow": "VJ-08.12",
+      "goal": "Avoid trusting absent, damaged or substituted partial-batch recordings. Verify selective recovery without replacing intact takes.",
+      "after": ["steady-noise-profile"],
       "state": "ready"
     }
   ]

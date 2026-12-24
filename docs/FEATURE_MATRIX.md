@@ -21,7 +21,7 @@ Tested means a scoped capture or interaction. Connected to backend means the nam
 | 13 | Dataset management | Native UI implemented | Connected to backend | [Private revisions and consent](DATASET_MANAGER.md), seek and local generation. Hardware capture open |
 | 14 | Voice training dashboard | Native UI implemented | Connected to backend | Saved report, checkpoint controls and a generated reference comparison. |
 | 15 | Voice changer | Native UI implemented | Connected to backend | Converted speech on a synthetic reference. No live mode. |
-| 16 | Voice isolator | Native UI implemented | Tested | Recording selection, inspection and Studio cleanup handoff. No stem separation. |
+| 16 | Voice isolator | Native UI implemented | Tested | Noise sampling, three reduction strengths, clean and removed-sound outputs. No speaker or music stem separation. |
 | 17 | Speech to text | Native UI implemented | Connected to backend | Two Bengali recordings through Zipformer. Separate Whisper translation has a known quality failure. |
 | 18 | Subtitle editor | Native UI implemented | Connected to backend | Multiline edit, seek, saved speaker labels and timed text export. |
 | 19 | AI dubbing | Native UI implemented | Connected to backend | Two corrected cues fit to the original audio length. Video Studio accepts the selected dub. |

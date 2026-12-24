@@ -234,16 +234,43 @@ public sealed partial class MainWindow
         Add(Rule(),actions);
     }
     StackPanel SectionHint(string title,string detail)=>Col(Label(title,18,true),Label(detail,14,false,true));
-    double? stopCue;
+    CuePlayback? cuePlayback;
+    void ReleaseCue()
+    {
+        cuePlayback?.Release();
+        cuePlayback=null;
+    }
     async Task AuditionCue(Item source,Caption cue)
     {
         if(current?.Id!=source.Id || reader==null) await Preview(source);
         if(current?.Id!=source.Id || reader==null) return;
-        if(cue.Start>=reader.TotalTime.TotalSeconds || cue.End<=cue.Start) throw new IOException("Choose a time range inside the recording.");
-        if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
-        reader.CurrentTime=TimeSpan.FromSeconds(cue.Start);
-        Sync();ToggleAudio();
-        stopCue=cue.End;
+        CheckPrivate();
+        StopPrivate();
+        if(source.PrivatePath!=null || source.Kind=="reference") throw new IOException("Select a library recording.");
+        output?.Stop();
+        output?.Dispose();
+        output=null;
+        cuePlayback=null;
+        clock.Stop();
+        PlayIcon(false);
+        cuePlayback=new CuePlayback(reader,cue.Start,cue.End);
+        Sync();
+        try
+        {
+            output=new();
+            output.Init(cuePlayback);
+            PausePictures();
+            output.Play();
+            PlayIcon(true);
+            clock.Start();
+        }
+        catch
+        {
+            output?.Dispose();
+            output=null;
+            cuePlayback=null;
+            throw new IOException("Select an available audio output device.");
+        }
     }
     void DrawCue(StackPanel host,Item source,CaptionTrack track,Action draw)
     {
@@ -359,7 +386,7 @@ public sealed partial class MainWindow
                 Save();
                 if(current?.Id==source.Id && reader!=null)
                 {
-                    stopCue=null;
+                    ReleaseCue();
                     reader.CurrentTime=TimeSpan.FromSeconds(Math.Clamp(track.Rows[n].Start,0,reader.TotalTime.TotalSeconds));Sync();
                 }
                 Change(n);return Task.CompletedTask;
@@ -370,7 +397,7 @@ public sealed partial class MainWindow
         Button Act(string title,Action action)=>Btn(title,()=>Safe(()=>{Save();action();return Task.CompletedTask;}));
         var prev=Act("Previous",()=>Change(at-1));prev.IsEnabled=at>0;
         var next=Act("Next",()=>Change(at+1));next.IsEnabled=at+1<track.Rows.Length;
-        var listen=Btn("Play cue",()=>Safe(async ()=>{Save();await AuditionCue(source,track.Rows[at]);}),"\uE768");
+        var listen=Btn(page==DubPage?"Play original cue":"Play cue",()=>Safe(async ()=>{Save();await AuditionCue(source,track.Rows[at]);}),"\uE768");
         var append=Act("Add cue",()=>{
             var t=track.Rows[at].End;
             var limit=at+1<track.Rows.Length?track.Rows[at+1].Start:t+3;
@@ -409,7 +436,7 @@ public sealed partial class MainWindow
             if(vm.Draft.Length>0 && !await Confirm("Replace draft?","Saved audio projects are kept.","Use transcript",destructive:true))return;
             vm.Draft=string.Join("\n",track.Rows.Select(c=>c.Text));QueueDraft();Go("Create speech");
         }));
-        var left=Col(text,Pair(info,state),Row(prev,listen,next,undoCue,redoCue));
+        var left=Col(text,Pair(info,state),page==DubPage ? Row(prev,next,undoCue,redoCue) : Row(prev,listen,next,undoCue,redoCue));
         if(page==SubtitlePage)left.Children.Add(Row(append,split,join,remove));
         else left.Children.Add(Inspector("Cue structure",Row(append,split,join,remove)));
         left.Children.Add(bulk);
@@ -426,7 +453,7 @@ public sealed partial class MainWindow
             left.Children.Insert(1,Col(Accent(englishTrack?"Original":"English translation"),otherText));
             right.Children.Insert(0,SectionTitle("Voice and timing"));
             right.Children.Add(choose);
-            refreshDub=DubControls(right,track,source,at);
+            refreshDub=DubControls(right,track,source,at,left,listen);
         }
         else if(page==SubtitlePage)
         {

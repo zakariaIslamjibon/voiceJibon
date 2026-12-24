@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 18 verified for the stated local scope (3.67%), 231 partial and 219 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 24 verified for the stated local scope (4.90%), 225 partial and 219 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -44,10 +44,10 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Local speech takes. Playback transport tested muted at 100% scale. | C |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg | C |
 | VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring. | C |
-| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | 22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ. | C |
-| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | 22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ. | C |
-| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | 22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ. | C |
-| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | 22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ. | C |
+| VJ-08.37 | Speech | [WAV export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md | C |
+| VJ-08.38 | Speech | [MP3 export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md | C |
+| VJ-08.39 | Speech | [FLAC export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md | C |
+| VJ-08.40 | Speech | [OGG export](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.41 | Speech | [Additional appropriate formats](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-09.01 | Voices | [Instant Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | OpenVoice V2 converted Tiny Swara, Piper and mixed speech with two synthetic references. Human speaker match and pronunciation review remain open. | X |
 | VJ-09.02 | Voices | [Professional Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | D |
@@ -113,7 +113,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-11.02 | Audio processing | [Voice Changer](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Separate Voice changer with explicit confirmation. Actual ONNX conversion through the desktop service. No live streaming. | E |
 | VJ-11.03 | Audio processing | [Voice Isolator](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output | F |
 | VJ-11.04 | Audio processing | [Voice conversion](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | E |
-| VJ-11.05 | Audio processing | [Background noise removal](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Mono offline output | F |
+| VJ-11.05 | Audio processing | [Background noise removal](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | Stationary noise in local mono PCM. No speaker extraction or music separation. | F |
 | VJ-11.06 | Audio processing | [Vocal separation](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output | F |
 | VJ-11.07 | Audio processing | [Instrumental separation](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output | F |
 | VJ-11.08 | Audio processing | [Background audio separation](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | Mono offline output | F |
@@ -174,10 +174,10 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-13.11 | Dubbing | [Timing preservation](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Two-cue Bengali and mixed dubs retained all 202,450 frames and silent regions. No perceptual sync score. | N |
 | VJ-13.12 | Dubbing | [Emotion preservation where supported](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.13 | Dubbing | [Background audio preservation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
-| VJ-13.14 | Dubbing | [Original audio comparison](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Original audio can be replayed separately. No synchronized comparison. | N |
+| VJ-13.14 | Dubbing | [Original audio comparison](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Verified | Alternating source and dub at identical local cue bounds. No simultaneous playback. | N |
 | VJ-13.15 | Dubbing | [Transcript editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.16 | Dubbing | [Translation editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
-| VJ-13.17 | Dubbing | [Segment regeneration](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Full dubs reuse verified original-voice lines. Manual retakes survive assembly. Reference lines render again. | N |
+| VJ-13.17 | Dubbing | [Segment regeneration](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Verified | Original-model line replacement retained during local dub assembly and independent PCM verification. | N |
 | VJ-13.18 | Dubbing | [Timeline synchronization](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.19 | Dubbing | [Subtitle generation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.20 | Dubbing | [Subtitle editing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |

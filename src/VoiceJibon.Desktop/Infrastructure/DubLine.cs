@@ -39,3 +39,34 @@ internal sealed record DubLine(string Request,string Take,string Pcm)
         }
     }
 }
+
+// The last complete mix belongs to one local source, transcript version and narrator.
+internal sealed record DubComparison(string Id,string Request,string Pcm)
+{
+    internal static string Key(string track)=>"dub-compare/"+track;
+
+    internal static string RequestFor(CaptionTrack track,string model) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new {track.TrackKey,track.Version,model})));
+
+    internal static void Save(Library db,CaptionTrack track,string request,Item mix)
+    {
+        var pcm=db.Get(AudioRecovery.Key(mix));
+        if(mix.Kind=="dub" && pcm.Length==64)
+            db.Put(Key(track.TrackKey),JsonSerializer.Serialize(new DubComparison(mix.Id,request,pcm)));
+    }
+
+    internal static Item? Find(Library db,CaptionTrack track,string model)
+    {
+        if(db.Get(Key(track.TrackKey)) is not {Length:>0 and <=512} json) return null;
+        try
+        {
+            var entry=JsonSerializer.Deserialize<DubComparison>(json);
+            if(entry?.Pcm?.Length!=64 || !Guid.TryParseExact(entry.Id,"N",out _) ||
+                entry.Request!=RequestFor(track,model) || !track.Current(track.Version) ||
+                db.Items.Find(entry.Id) is not {Kind:"dub",PrivatePath:null} item ||
+                db.Get(AudioRecovery.Key(item))!=entry.Pcm || !File.Exists(item.FileName)) return null;
+            return item;
+        }
+        catch(JsonException) { return null; }
+    }
+}

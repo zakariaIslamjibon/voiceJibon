@@ -79,7 +79,11 @@ public sealed partial class MainWindow
             Verify(Control<TextBox>("Preview script").Text == words && (string)Control<ComboBox>("Tone").SelectedItem=="Warm",
                 "direction restored");
             await Visit("Voice isolator");
+            var separation=Control<Expander>("Voice separation");
+            separation.IsExpanded=true;
+            await Task.Delay(250);
             Verify(!Control<Button>("Isolate voice").IsEnabled, "unavailable separation blocked");
+            separation.IsExpanded=false;
             await Shot("Original");
 
             voiceGrid = false;

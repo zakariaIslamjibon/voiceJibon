@@ -32,6 +32,9 @@ public sealed partial class MainWindow
         if(item.Kind=="reference") checkpoint.DeleteFiles();
         foreach(var prefix in new[]{"audio-pcm/","sound-patch/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
+        foreach(var translated in new[]{false,true})
+            if(db.Preferences.Find(DubComparison.Key(CaptionTrack.Key(item.Id,translated))) is { } pairing)
+                db.Preferences.Remove(pairing);
         var originalLines="dub-line/"+CaptionTrack.Key(item.Id,false)+"/";
         var translatedLines="dub-line/"+CaptionTrack.Key(item.Id,true)+"/";
         db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith(originalLines) || p.Key.StartsWith(translatedLines)));
