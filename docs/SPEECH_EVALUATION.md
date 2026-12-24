@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Word and Studio crops · 24 December 2026
+
+The isolated wordCrop01 native preview passed 15 checks with local Swara and Bangla Zipformer. **Save word clip** selected নদী from 1.160 to 1.560 seconds. **Crop selection** then saved 0.075 to 0.335 seconds from that clip. The independent words check in scripts/verify_speech_audio.py matched both saved versions and exported WAVs to the source frame intervals [25578, 34398) and [1654, 7387) respectively. All 8,820 and 5,733 samples matched. Undo and redo retained the source and transcript. The cuts verify that the selected audio survived, without rating the linguistic accuracy of estimated boundaries.
+
+Release passed 208 tests with one live feed skip, including range validation, single-sample, buffer and rounded-end boundaries, changed input, cancellation and existing target protection. A separate Windows launch of the updated local developer preview reopened both saved masters from its isolated library.
+
 ## Local Bengali word positions · 24 December 2026
 
 The adapter groups subword tokens only when the reconstructed words match the recognized text and observed starts increase within the cue. A missing time or ambiguous token keeps the ordinary cue without word locations.

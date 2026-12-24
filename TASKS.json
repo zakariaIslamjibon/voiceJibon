@@ -432,6 +432,14 @@
       "workflow": "VJ-19.18",
       "goal": "Save a new version from a Studio selection or recognized word range. Preserve source samples, cancellation and history.",
       "after": ["bengali-word-locations"],
+      "state": "done",
+      "evidence": "VJ-19.18. Exact 8820-frame word and 5733-frame nested crop. Source, captions and history retained."
+    },
+    {
+      "id": "passage-audio-insert",
+      "workflow": "VJ-08.31",
+      "goal": "Use a selected original-voice retake to replace an explicitly selected range in a new copy. Preserve both originals, timing outside the selection, cancellation and undo.",
+      "after": ["sample-accurate-crop"],
       "state": "ready"
     }
   ]

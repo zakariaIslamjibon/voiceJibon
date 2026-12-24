@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 31 verified for the stated local scope (6.33%), 222 partial and 215 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 32 verified for the stated local scope (6.53%), 222 partial and 214 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -279,7 +279,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-19.15 | Studio | [Trim](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Non-destructive offsets and trim lengths checked against PCM in ProductionTests.cs. | P |
 | VJ-19.16 | Studio | [Split](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Unlocked mono clip split at the nearest 22,050 Hz sample outside fades. Source, timing, gain and rendered PCM retained through undo, redo and reopen. ProductionTests.cs and Windows timeline run. | P |
 | VJ-19.17 | Studio | [Merge](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Join adjoining sections of the same take with matching settings. Verified identical PCM. Other sources require mix rendering. | P |
-| VJ-19.18 | Studio | [Crop](https://elevenlabs.io/docs/eleven-creative/products/studio) | Not started | Independent local mixes, mono audio only | P |
+| VJ-19.18 | Studio | [Crop](https://elevenlabs.io/docs/eleven-creative/products/studio) | Verified | Sample-accurate crop from a recognized word range or an Audio Studio selection into a new recording. See AudioCrop.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md. | P |
 | VJ-19.19 | Studio | [Track volume](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.20 | Studio | [Mute](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |
 | VJ-19.21 | Studio | [Solo](https://elevenlabs.io/docs/eleven-creative/products/studio) | Partially supported | Independent local mixes, mono audio only | P |

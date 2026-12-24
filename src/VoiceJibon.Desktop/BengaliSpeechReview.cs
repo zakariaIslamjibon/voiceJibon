@@ -56,6 +56,38 @@ public sealed partial class MainWindow
         Check(restored.Rows.Single().Observed==null,"Editing discarded word positions");
         restored.Undo();
         Check(new CaptionTrack(db,source.Id).Rows.Single().Observed?.Length==5,"Undo restored the original word positions");
+        visit("Home");visit(SpeechText);
+        await Task.Delay(450);
+        var wordPicker=DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Word position");
+        wordPicker.SelectedIndex=3;
+        async Task RunCrop(string name,Item prior)
+        {
+            var action=DescendantsOf<Button>(Body).Single(c=>AutomationProperties.GetName(c)==name);
+            ((IInvokeProvider)new ButtonAutomationPeer(action).GetPattern(PatternInterface.Invoke)).Invoke();
+            for(int n=0;n<120 && (active!=null || current?.Id==prior.Id || page!="Studio");n++) await Task.Delay(80);
+            Check(current is {Kind:"edit"} && current.Id!=prior.Id && session.ExportContext?.Id==current.Id &&
+                page=="Studio" && db.Get(AudioRecovery.Key(current))==analysis?.PcmHash,name+" selected a verified new version");
+        }
+        await RunCrop("Save word clip",source);
+        var clip=current!;
+        await ExportTake(clip,session.ExportContext!,Path.Combine(App.Root,"review","Word.wav"));
+        Check(Track.Frames(analysis!.seconds)==Track.Frames(segment.End)-Track.Frames(segment.Start),
+            "Saved word clip matches the observed interval");
+        await Restore(undo,redo);
+        Check(current?.Id==source.Id && new CaptionTrack(db,source.Id).Rows.Single().Observed?.Length==5,
+            "Undo retained source and transcript");
+        await Restore(redo,undo);
+        Check(current?.Id==clip.Id,"Redo restored the word clip");
+        await Task.Delay(450);
+        var boxes=DescendantsOf<NumberBox>(Body).ToArray();
+        boxes.Single(x=>x.Header as string=="Start (s)").Value=.075;
+        boxes.Single(x=>x.Header as string=="End (s)").Value=.335;
+        await Task.Delay(200);
+        await capture("CropSelection",null);
+        await RunCrop("Crop selection",clip);
+        await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Crop.wav"));
+        Check(db.Items.Count()==3 && File.Exists(clip.FileName) && File.Exists(source.FileName),
+            "Nested crop retained source and first version");
         mark("Finished word position checks");
     }
 

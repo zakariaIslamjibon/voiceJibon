@@ -1,5 +1,9 @@
 # Milestone log
 
+## Cropping selected audio · 24 December 2026
+
+[39ddf42 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51594005870). VJ-19.18 passed in the local mono scope. The Release build had zero warnings and errors. 208 tests passed with one live-feed skip, and the native word and crop run passed 15 checks. The updated preview reopened Script dialogue and First book. See [results](docs/SPEECH_EVALUATION.md). Next, use an original-voice retake in an explicitly selected audio range under VJ-08.31.
+
 ## Word positions in Bengali speech · 24 December 2026
 
 [36a3601 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51592790795). VJ-12.07 passed for local Bengali transcription. The wordNative01 review passed nine checks. Release passed 206 tests with the live release feed skipped. Isolated Python passed 82 with 14 optional skips. All eight checks in the separately enabled Bengali suite passed. See [measurements](docs/SPEECH_EVALUATION.md). Next, crop a source selection to a new version under VJ-19.18.

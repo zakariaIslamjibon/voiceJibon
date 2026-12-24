@@ -1,6 +1,7 @@
 """Decode synthetic Windows review exports independently of the native player."""
 
 import argparse
+import json
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -74,6 +75,7 @@ def verify(mode, root):
         "noise": "Finished noise profile checks",
         "book": "Finished book recovery checks",
         "pair": "Finished pair checks",
+        "words": "Finished word position checks",
         "bengali": "Finished Bengali speech checks",
         "dialogue": "Finished dialogue checks",
     }[mode]
@@ -105,7 +107,22 @@ def verify(mode, root):
             same(audio, take(source), path.name)
             print(f"{path.name}: {len(audio)} exact frames")
 
-    if mode == "pair":
+    if mode == "words":
+        check([r[1] for r in rows] == ["speech", "edit", "edit"], "Crop items")
+        cue, = json.loads((folder / "Words.json").read_text(encoding="utf-8-sig"))
+        check(cue["Text"].split()[3] == "নদী", "Selected word")
+        starts = cue["WordStarts"]
+        a, b = (round(starts[i] * 22050) for i in (3, 4))
+        first = read(folder / "Word.wav")
+        same(first, take(0)[a:b], "Word crop from original")
+        same(first, take(1), "Saved word")
+        left, right = (round(t * 22050) for t in (0.075, 0.335))
+        second = read(folder / "Crop.wav")
+        same(second, first[left:right], "Studio selection from saved word")
+        same(second, take(2), "Saved crop")
+        print(f"Word: {a} to {b}, {len(first)} exact frames")
+        print(f"Studio: {left} to {right}, {len(second)} exact frames")
+    elif mode == "pair":
         check(len(rows) == 3 and all(r[1] == "speech" and r[2] == rows[0][2] for r in rows), "Three matching scripts")
         exported = read(folder / "ComparisonB.wav")
         same(take(0), exported, "Selected B")
@@ -211,7 +228,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair")
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words")
     )
     parser.add_argument("preview", type=Path)
     args = parser.parse_args()

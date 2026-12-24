@@ -20,6 +20,52 @@ public sealed class AudioRecoveryTests : IDisposable
         File.Delete(item.FileName);
         Directory.Delete(folder,true);
     }
+
+    [Fact]
+    public void CropPreservesExactSamplesAcrossReadBlocksAndRoundedEnds()
+    {
+        var path=Path.Combine(folder,"long.wav");
+        short[] samples=Enumerable.Range(0,76003).Select(n=>(short)(n%60001-30000)).ToArray();
+        using(var output=new WaveFileWriter(path,new WaveFormat(22050,16,1)))
+            output.WriteSamples(samples,0,samples.Length);
+        var original=Media.Scan(path);
+        foreach(var (left,right) in new[]{(0,1),(32767,65538),(75000,samples.Length),(0,samples.Length)})
+        {
+            var dest=Path.Combine(folder,Guid.NewGuid()+".wav");
+            var start=left/22050d;
+            var stop=right==samples.Length?Math.Round(original.seconds,3):right/22050d;
+            var result=AudioCrop.Write(path,dest,original.PcmHash,start,stop,default);
+            using var wave=new WaveFileReader(dest);
+            var actual=new byte[wave.Length];
+            wave.ReadExactly(actual);
+            var expected=new byte[actual.Length];
+            Buffer.BlockCopy(samples,left*2,expected,0,(right-left)*2);
+            Assert.Equal((right-left)*2,actual.Length);
+            Assert.Equal(expected,actual);
+            Assert.Equal(right-left,Track.Frames(result.seconds));
+        }
+        Assert.Equal(original.PcmHash,Media.Scan(path).PcmHash);
+    }
+
+    [Fact]
+    public void CropRejectsChangedOrInvalidAudioAndLeavesNoPartialFile()
+    {
+        var input=Wave(340);
+        var other=Wave(502);
+        var correct=Media.Scan(input).PcmHash;
+        var target=Path.Combine(folder,"selection.wav");
+        Assert.Throws<IOException>(()=>AudioCrop.Write(other,target,correct,.1,.7,default));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(input,target,correct,double.NaN,.7,default));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(input,target,correct,.8,.7,default));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(input,target,correct,.1,2,default));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(input,target,correct,-1,.2,default));
+        Assert.ThrowsAny<OperationCanceledException>(()=>AudioCrop.Write(input,target,correct,.1,.2,new(true)));
+        Assert.False(File.Exists(target));
+        File.WriteAllText(target,"Previous");
+        Assert.Throws<IOException>(()=>AudioCrop.Write(input,target,correct,.1,.2,default));
+        Assert.Equal("Previous",File.ReadAllText(target));
+        Assert.Empty(Directory.GetFiles(folder,"*.partial"));
+    }
     [Fact]
     public async Task SectionFolderPreservesNamesOrderAndPreviousCopies()
     {

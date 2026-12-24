@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "19.18": "Sample-accurate crop from a recognized word range or an Audio Studio selection into a new recording.",
     "12.07": "Observed Bengali word starts with native navigation, splitting and local JSON export.",
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
@@ -478,6 +479,17 @@ for i, f in enumerate(families, 8):
                 evidence="SpeechDesk.cs, PassageRetryTests.cs, SignatureReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk.",
                 blockers="Seamless replacement inside a longer recording needs timing and transition checks.",
+            )
+        if ident == "19.18":
+            rows[-1].update(
+                workflow="Audio Studio → Crop selection or Speech to text → Save word clip",
+                input="Verified library recording and a time range",
+                output="New WAV in the library",
+                options="New mono version, Undo, Redo and export",
+                testCoverage="Native nested crops, PCM comparisons, transcript retention, stale source, cancellation and existing-file safety.",
+                evidence=verified[ident] + " See AudioCrop.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Mono 22,050 Hz PCM only. Session undo. Word boundaries are estimates.",
+                blockers="None for this local scope",
             )
         if ident == "08.41":
             rows[-1].update(

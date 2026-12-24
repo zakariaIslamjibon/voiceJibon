@@ -492,7 +492,16 @@ public sealed partial class MainWindow
                 await AuditionCue(source,range);
             }),"\uE768");
             listenWord.VerticalAlignment=VerticalAlignment.Bottom;
-            positions=Col(Columns(pickWord,listenWord,GridLength.Auto),
+            var clipWord=Btn("Save word clip",()=>Safe(async ()=>{
+                Save();
+                var row=track.Rows[at];
+                int index=pickWord.SelectedIndex;
+                var range=row.WordRange(index);
+                await CropRecording(source,range.Start,range.End,row.Positions!.Source,
+                    ()=>flushCaption==Save && !dirty && track.Current(track.Version) &&
+                        track.Rows.ElementAtOrDefault(at)==row && index==pickWord.SelectedIndex,range.Text);
+            }));
+            positions=Col(pickWord,Row(listenWord,clipWord),
                 Label("Estimated starts from Bangla Zipformer. Playback ends at the next word or cue boundary.",13,false,true));
             left.Children.Add(positions);
         }

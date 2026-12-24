@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Local audio cropping · 24 December 2026
+
+Crop checks the complete source and selected samples before saving. Private paths and reference items are excluded. The reviewed captures, local models and generated recordings stay outside the repository. No dependency, licensing or distribution changes.
+
 ## Bengali recognition positions · 24 December 2026
 
 The existing local Zipformer supplies the word positions. Timed JSON excludes private source digests and local reference links. Imports ignore local timing associations. Reviewed synthetic captures locally. No new dependencies, model terms or distribution changes.

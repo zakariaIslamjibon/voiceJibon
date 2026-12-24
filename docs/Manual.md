@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+In **Audio Studio**, set a start and end time on a saved mono recording and choose **Crop selection**. From a transcript with **Word position**, preview the word first and choose **Save word clip**. Either action selects a new recording. Export saves the selected version. **Undo** and **Redo** switch versions during this session. The source keeps its captions. Check the cut by ear because word times are estimates.
+
 In **Speech to text**, choose **Bengali** and transcribe with Bangla Zipformer. Select a **Word position** and choose **Play word**. The player uses the estimated start and stops at the next start or the cue end. The selector appears only when the model supplies a consistent set of times. **Split at cursor** uses the recognized time at a word boundary. Editing text or retiming the cue clears its earlier observations. Undo can restore them. **Timed JSON** includes available word starts in seconds. Importing captions does not attach model observations to a different recording.
 
 In a saved speech project, open **Compare takes**. Select two original readings of the same text from that project and choose **Save pair**. The dialog remembers their order after you change projects or restart. **Play A**, **Play B** and **Switch takes** change which recording you hear and export. Saving the pair alone leaves the player unchanged. **Forget pair** keeps both recordings. Each named project can remember one pair. Other scripts can still be compared without saving a pair.

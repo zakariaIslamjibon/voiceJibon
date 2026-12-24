@@ -389,8 +389,8 @@
   "groups": 28,
   "counts": {
     "Partially supported": 222,
-    "Not started": 215,
-    "Verified": 31,
+    "Not started": 214,
+    "Verified": 32,
     "Researching": 22
   },
   "workflows": [
@@ -8162,28 +8162,28 @@
       "category": "Studio",
       "name": "Crop",
       "reference": "https://elevenlabs.io/docs/eleven-creative/products/studio",
-      "verificationDate": "2026-12-23",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Crop within studio",
-      "input": "local clips",
-      "output": "rendered project",
-      "workflow": "Proposed Timeline and Studio → Crop",
-      "options": "Not defined",
-      "strategy": "Extend Timeline and Studio with a separately tested crop workflow",
+      "input": "Verified library recording and a time range",
+      "output": "New WAV in the library",
+      "workflow": "Audio Studio → Crop selection or Speech to text → Save word clip",
+      "options": "New mono version, Undo, Redo and export",
+      "strategy": "Maintain regression coverage",
       "models": "NAudio, FFmpeg",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "Not applicable or not selected"
       ],
-      "status": "Not started",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "Independent local mixes, mono audio only",
-      "blockers": "Independent local mixes, mono audio only • verify crop",
+      "status": "Verified",
+      "testCoverage": "Native nested crops, PCM comparisons, transcript retention, stale source, cancellation and existing-file safety.",
+      "evidence": "Sample-accurate crop from a recognized word range or an Audio Studio selection into a new recording. See AudioCrop.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md.",
+      "limitations": "Mono 22,050 Hz PCM only. Session undo. Word boundaries are estimates.",
+      "blockers": "None for this local scope",
       "designRef": "P",
-      "acceptance": "Crop • Mute one track and compare the recovered mix against its original. Test the named case with local clips, inspect rendered project independently and check invalid input, cancellation and recovery where applicable."
+      "acceptance": "Crop • Mute one track and compare the recovered mix against its original. Test the named case with Verified library recording and a time range, inspect New WAV in the library independently and check invalid input, cancellation and recovery where applicable."
     },
     {
       "id": "VJ-19.19",
