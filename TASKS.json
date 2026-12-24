@@ -192,14 +192,16 @@
       "workflow": "VJ-08.33",
       "goal": "Keep the voice and date readable in recent takes with long Bengali titles. Recheck switching and export.",
       "after": ["bilingual-local-speech"],
-      "state": "ready"
+      "state": "done",
+      "evidence": "Native history showed the voice and local timestamp. Both saved selections exported identical PCM."
     },
     {
       "id": "speech-dictionary-lines",
       "workflow": "VJ-08.22",
       "goal": "Verify native multiline pronunciation rules and preserve original history and draft text.",
       "after": ["bilingual-local-speech"],
-      "state": "ready"
+      "state": "done",
+      "evidence": "Two native rules survived a CR separator. Swara rendered the substituted text with the original in draft and history."
     },
     {
       "id": "speech-bengali-values",

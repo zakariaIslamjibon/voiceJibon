@@ -87,6 +87,15 @@ public sealed partial class MainWindow
         await capture("CompactRetry",null);
         AppWindow.Resize(new(1350,860));
         await Task.Delay(380);
+        async Task AcceptDialog(FrameworkElement content, string button, string? image)
+        {
+            FrameworkElement panel=content;
+            while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+                panel=parent;
+            if(image!=null) await capture(image,panel);
+            var select=DescendantsOf<Button>(panel).First(x=>x.Content as string==button || x.Name=="PrimaryButton");
+            Invoke(select);
+        }
         async Task SelectAndExport(Item expected,int index,string file)
         {
             reviewDialog=null;
@@ -95,12 +104,9 @@ public sealed partial class MainWindow
             await Task.Delay(380);
             if(reviewDialog?.Content is not ListView list) throw new IOException("Expected speech history.");
             list.SelectedIndex=index;
-            FrameworkElement panel=list;
-            while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
-                panel=parent;
-            if(index==2) await capture("SelectEarlier",panel);
-            var select=DescendantsOf<Button>(panel).First(x=>x.Content as string=="Select take" || x.Name=="PrimaryButton");
-            Invoke(select);
+            Check(AutomationProperties.GetName((ListViewItem)list.SelectedItem).Contains(LocalVoice.Get(expected.Voice)!.Title),
+                "History entry identifies the voice "+file);
+            await AcceptDialog(list,"Select take",index==2 ? "SelectEarlier" : null);
             await history.WaitAsync(TimeSpan.FromSeconds(12));
             var take=session.ExportContext;
             Check(current?.Id==expected.Id && take?.Id==expected.Id,"History selection "+file);
@@ -112,6 +118,25 @@ public sealed partial class MainWindow
         await SelectAndExport(a,2,"Bengali");
         await SelectAndExport(b,1,"Mixed");
         Check(scriptBox!.Text==second,"History kept the current draft");
+        const string original="Dr. রায়, VJ প্রকল্পের কাজ শুরু করেছেন।";
+        scriptBox.Text=original;
+        reviewDialog=null;
+        var rules=Pronunciation();
+        await Task.Delay(450);
+        if(reviewDialog?.Content is not FrameworkElement content) throw new IOException("Expected pronunciation dialog.");
+        var field=DescendantsOf<TextBox>(content).Single(t=>t.Header as string=="One rule per line");
+        field.Text="Dr.=ডাক্তার\r\nVJ=জীবন";
+        await Task.Delay(220);
+        await AcceptDialog(content,"Save rules","Dictionary");
+        await rules.WaitAsync(TimeSpan.FromSeconds(12));
+        Check(Pronounced(original)=="ডাক্তার রায়, জীবন প্রকল্পের কাজ শুরু করেছেন।" &&
+            scriptBox.Text==original,"Both native rules applied to the synthesis copy only");
+        vm.Voice="swara";
+        visit("Home");
+        visit("Create speech");
+        Check(scriptBox!.Text==original && vm.Voice=="swara","Rules kept the draft after navigation");
+        await Render(original,"swara");
+        Check(db.Get("draft")==original,"Dictionary render preserved original draft");
         mark("Finished Bengali speech checks");
     }
 }

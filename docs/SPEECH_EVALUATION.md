@@ -1,5 +1,9 @@
 # Bilingual speech round trip
 
+## Pronunciation and history · 24 December 2026
+
+The WinUI multiline control converted an injected CRLF into a single CR. The former LF-only parser read two rules as one. The reader now accepts CR, LF and CRLF. The native speech review entered two rules in the dialog and checked the transformed synthesis string, navigation, database history and original draft. Tiny Swara produced 79,939 mono frames at 22,050 Hz, RMS 0.097805 and zero rail samples. A second native history pass showed separate voice and date metadata for long titles and selected both earlier takes for exact WAV comparison. No private profile or personal recording was used.
+
 ## Windows mixed speech · 24 December 2026
 
 The isolated b1dc19e preview generated 109,104 frames for the Bengali meeting announcement in about 2.65 seconds. With both Swara and Piper installed, a mixed Windows update still demanded MMS. The new ordinary bilingual route uses only the two hash-checked packs. It preserves the distinct consent-gated private route and the original Auto voice with MMS terms. The worker separates attached Latin and Bengali fragments before synthesis and keeps original offsets. A full-scale phrase now receives proportional headroom before PCM conversion. The initial 514-character render had ten samples at the PCM rails. The repeat had zero.

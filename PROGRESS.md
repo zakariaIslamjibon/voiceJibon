@@ -1,5 +1,9 @@
 # Milestone log
 
+## Speech history and rule entry · 24 December 2026
+
+Main 33fce37 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51504151071). VJ-08.33 and VJ-08.22 now have scoped [native evidence](docs/SPEECH_EVALUATION.md). The checks cover the multiline parser, rule preview, draft, history selection and WAV output. Release passed 142 .NET tests with one live-feed skip. Continue with VJ-08.25. Contextual pronunciation and history deletion remain open.
+
 ## Local bilingual speech · 24 December 2026
 
 Starting at main b1dc19e, the owner authorized functional batches independently of visual approval. VJ-08.07 now uses an ordinary two-pack path in WinUI and the Python worker. The [evidence](docs/SPEECH_EVALUATION.md) covers mixed script splitting, full-scale prevention, cancellation, retry, history and selected WAV. Release build passed with 139 .NET tests and one live-feed skip. Python passed 35 isolated tests with ten skips, one deselection and the known client warning. The separate opt-in long render passed. Next address VJ-08.33 history labels and multiline dictionary input. No personal library migration or model training.

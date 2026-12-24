@@ -4,6 +4,21 @@ namespace VoiceJibon;
 
 public class DesignTests
 {
+    [Theory]
+    [InlineData("\r")]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void PronunciationUnderstandsNativeAndImportedLines(string newline)
+    {
+        const string original="Dr. রায়, VJ ২০২৬।";
+        var rules=string.Join(newline,"Dr. = ডাক্তার", "","ignored","=empty", "vj=জীবন", "২০২৬=বছর=২০২৬");
+        var result=PronunciationRules.Apply(original,rules);
+        Assert.Equal("ডাক্তার রায়, জীবন বছর=২০২৬।",result);
+        Assert.Equal(ScriptLanguage.Bengali,SignatureSession.Detect(result));
+        Assert.Equal(ScriptLanguage.Mixed,SignatureSession.Detect(original));
+        Assert.Equal("শেষ",PronunciationRules.Apply("প্রথম","প্রথম=মাঝে\rমাঝে=শেষ"));
+    }
+
     [Fact]
     public void DeveloperRequestsIncludeOnlyPortableFields()
     {

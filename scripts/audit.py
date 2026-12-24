@@ -352,6 +352,19 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("08.22", "08.33"):
+            dictionary = ident == "08.22"
+            scope_limit = (
+                "Ordered, case-insensitive text replacements. No phoneme or contextual rules."
+                if dictionary else "Select from 100 recent local takes. Destructive deletion remains untested."
+            )
+            rows[-1].update(
+                testCoverage="WinUI CR, LF and CRLF input, two replacements and original script retention"
+                if dictionary else "Two native history selections followed by sample-identical WAV export",
+                evidence="BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations=scope_limit,
+                blockers=scope_limit,
+            )
         if ident == "08.07":
             rows[-1].update(
                 models="Tiny Swara, Piper",

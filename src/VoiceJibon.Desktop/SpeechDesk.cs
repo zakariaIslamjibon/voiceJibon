@@ -56,7 +56,20 @@ public sealed partial class MainWindow
     {
         var dict = new TextBox { Header = "One rule per line", PlaceholderText = "Dr.=Doctor",
             Text = db.Get("dict"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 180 };
-        if (await Confirm("Pronunciation", Col(Label("Local rules apply to future speech. The original script stays unchanged."), dict), "Save rules"))
+        var preview=Label("",15);
+        preview.MaxLines=3;
+        preview.TextTrimming=TextTrimming.CharacterEllipsis;
+        void UpdatePreview()
+        {
+            var input=scriptBox?.Text ?? vm.Draft;
+            preview.Text=PronunciationRules.Apply(input,dict.Text);
+            preview.Visibility=DisplayIf(input.Length>0);
+        }
+        dict.TextChanged+=(_,_)=>UpdatePreview();
+        UpdatePreview();
+        var body=Col(Label("Use text=replacement. Rules run in order and leave the saved script unchanged."),
+            dict,Label("Script after replacements",13,true),preview);
+        if (await Confirm("Pronunciation", new ScrollViewer {Content=body,MaxHeight=Math.Max(105,Root.ActualHeight-230)}, "Save rules"))
             { db.Put("dict",dict.Text); refreshNarrator?.Invoke(); }
     }
     async Task CreateDialogue(string script)
@@ -82,11 +95,12 @@ public sealed partial class MainWindow
         new ProductionStore(db, "podcast").CreateWithData(name.Text, JsonSerializer.Serialize(turns));
         Go("Podcasts");
     }
-    SpeechState Readiness(string text) =>
+    SpeechState Readiness(string text) => SpokenStatus(Pronounced(text));
+    SpeechState SpokenStatus(string text) =>
         Personal(profile) && vm.Voice=="swara_mix" ?
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
         Personal(profile) && vm.Voice is "auto" or "bn"?SpeechState.ChooseVoice:
-        SignatureSession.Status(Pronounced(text),vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
+        SignatureSession.Status(text,vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
     async Task Generate(string text)
     {
         if (composing || Readiness(text) != SpeechState.Ready) return;
@@ -326,9 +340,10 @@ public sealed partial class MainWindow
         }
         void Update()
         {
-            var state = Readiness(editor.Text);
-            var detected = SignatureSession.Detect(editor.Text);
-            bool useBengali = detected is ScriptLanguage.Bengali or ScriptLanguage.Mixed;
+            var spoken=Pronounced(editor.Text);
+            var state = SpokenStatus(spoken);
+            var detected = SignatureSession.Detect(spoken);
+            bool useBengali = SignatureSession.Detect(editor.Text) is ScriptLanguage.Bengali or ScriptLanguage.Mixed;
             if (bengali != useBengali || editor.FontSize!=Token(useBengali?"BengaliText":"EditorText"))
             {
                 bengali = useBengali;

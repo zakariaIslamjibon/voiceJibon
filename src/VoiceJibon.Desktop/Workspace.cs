@@ -285,15 +285,7 @@ public sealed partial class MainWindow
     }
     int pause = 180;
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
-    string Pronounced(string text)
-    {
-        foreach (var line in db.Get("dict").Split('\n'))
-        {
-            var pair = line.Split('=', 2, StringSplitOptions.TrimEntries);
-            if (pair.Length == 2 && pair[0].Length > 0) text = text.Replace(pair[0], pair[1], StringComparison.OrdinalIgnoreCase);
-        }
-        return text;
-    }
+    string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");

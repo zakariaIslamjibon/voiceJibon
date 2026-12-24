@@ -14,8 +14,26 @@ public sealed partial class MainWindow
         var takes = await Narrations.Take(100).ToListAsync();
         if (takes.Count == 0) { Say("Generate a take to see it here."); return; }
         var preferred = db.Get("preferred-take");
-        var rows = new ListView { MaxHeight=350, ItemsSource=takes.Select(i => (i.Id == preferred ? "Preferred   ·   " : "") + Describe(i)).ToArray(),
-            SelectedIndex=Math.Max(0,takes.FindIndex(i => i.Id == (current?.Id ?? preferred))) };
+        var rows = new ListView { MaxHeight=Math.Clamp(Root.ActualHeight-230,100,350) };
+        ScrollViewer.SetHorizontalScrollBarVisibility(rows,ScrollBarVisibility.Disabled);
+        foreach(var take in takes)
+        {
+            var title=Label(take.Title,15,true);
+            title.MaxLines=2;
+            title.TextTrimming=TextTrimming.CharacterEllipsis;
+            var voice=LocalVoice.Get(take.Voice)?.Title ?? names(take.Voice);
+            var info=(take.Id==preferred ? "Preferred  ·  " : "")+
+                $"{voice}  ·  {take.Created.ToLocalTime():dd MMM yyyy  HH:mm:ss}";
+            var line=Col(title,Label(info,13,false,true));
+            line.Spacing=3;
+            line.Margin=new(0,6,0,6);
+            var row=new ListViewItem { Content=line, HorizontalContentAlignment=HorizontalAlignment.Stretch };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row,take.Title+" · "+info);
+            ToolTipService.SetToolTip(row,take.Title);
+            rows.Items.Add(row);
+        }
+        rows.SelectedIndex=Math.Max(0,takes.FindIndex(i=>i.Id==(current?.Id ?? preferred)));
+        rows.Loaded+=(_,_)=>rows.ScrollIntoView(rows.SelectedItem);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(rows,"Recent speech takes");
         if (await Confirm("Generation history", rows, "Select take") && rows.SelectedIndex >= 0)
             await Preview(takes[rows.SelectedIndex]);

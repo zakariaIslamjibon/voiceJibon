@@ -6,6 +6,22 @@ namespace VoiceJibon;
 
 public enum ScriptLanguage { Empty, English, Bengali, Mixed, Other }
 public enum SpeechState { Empty, Offline, ChooseVoice, WrongLanguage, MissingPack, Terms, Ready, Working }
+internal static class PronunciationRules
+{
+    // WinUI uses CR for new paragraphs. Imported dictionaries can contain CRLF or LF.
+    internal static string Apply(string script, string rules)
+    {
+        if (script.Length==0 || rules.Length==0) return script;
+        using var lines=new StringReader(rules);
+        while (lines.ReadLine() is { } line)
+        {
+            var pair=line.Split('=',2,StringSplitOptions.TrimEntries);
+            if (pair.Length==2 && pair[0].Length>0)
+                script=script.Replace(pair[0],pair[1],StringComparison.OrdinalIgnoreCase);
+        }
+        return script;
+    }
+}
 public record EditorPosition(int Start, int Length, double Vertical)
 {
     public EditorPosition Within(int count)
