@@ -10,17 +10,29 @@ public sealed partial class MainWindow
     bool filterForScript, filterBengali, voiceGrid;
     string division = "Sylhet", district = "Sylhet", variety = "";
     int labStep;
+    int auditionRequest;
     async Task Audition(string id)
     {
-        var sample = db.Items.AsNoTracking().Where(x => x.Voice == id && x.Kind == "speech")
-            .OrderByDescending(x => x.Created).FirstOrDefault();
+        var request=++auditionRequest;
+        var before=current;
+        var route=page;
+        var database=db.Database.GetDbConnection().DataSource;
+        var (sample,skipped)=await Task.Run(() =>
+        {
+            using var library=new Library(database);
+            return SavedReading.Find(library,id,item=>File.Exists(item.FileName));
+        });
+        if(request!=auditionRequest || page!=route || current!=before) return;
         if (sample == null)
         {
-            Say("No saved sample for this voice. Generate a take to preview it here.");
+            Say(skipped ? "Saved audio is unavailable. Check Asset library for recovery options or generate another take."
+                : "No saved sample for this voice. Generate a take to preview it here.");
             return;
         }
         await Preview(sample);
-        if (current?.Id == sample.Id) ToggleAudio();
+        if (request!=auditionRequest || page!=route || current?.Id!=sample.Id) return;
+        ToggleAudio();
+        if (skipped) Say("Latest sample unavailable. Selected an earlier reading by "+(LocalVoice.Get(id)?.Title ?? names(id))+".");
     }
     Border VoiceMark(LocalVoice voice)
     {

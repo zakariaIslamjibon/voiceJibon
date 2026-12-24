@@ -354,6 +354,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.14":
+            rows[-1].update(
+                testCoverage="Muted Swara playback, unavailable newest WAV, no available recording and active selection retention.",
+                evidence="Library.cs, VoiceDesks.cs, ProductionTests.cs and ParagraphReview.cs",
+                limitations="Existing original recordings of the requested voice. Missing files can be skipped.",
+                blockers="Corrupted media, large libraries and physical audio checks remain open.",
+            )
         if ident == "08.12":
             rows[-1].update(
                 testCoverage="Cancel paragraph two, restart Windows app, retry, verify three takes. Missing file and changed speed tested in isolated copies.",

@@ -51,6 +51,23 @@ public sealed partial class MainWindow
             current?.Id==rendered[2].Id && db.Get("draft")==draft,"Only unfinished paragraphs rendered");
         Check(db.Get(key)=="" && !renderingParagraphs,"Completed batch cleared its checkpoint");
         await capture("Resumed",null);
+        var missing=new Item { Script="পরীক্ষা", Voice="swara", Title="Unavailable sample" };
+        var noFile=new Item { Script="Another reading.", Voice="en", Title="Unavailable English sample" };
+        db.Items.AddRange(missing,noFile);
+        db.SaveChanges();
+        visit("Home");
+        visit("Create speech");
+        await Task.Delay(400);
+        await Audition("swara");
+        await Task.Delay(340);
+        Check(current?.Id==rendered[2].Id && output?.PlaybackState==NAudio.Wave.PlaybackState.Playing &&
+            reader!.CurrentTime.TotalSeconds>0,"Latest available sample played");
+        ToggleAudio();
+        Check(Note.IsOpen && Note.Message.Contains("earlier"),"Earlier sample identified");
+        await capture("EarlierSample",null);
+        await Audition("en");
+        Check(current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id && Note.Message.Contains("Asset library"),
+            "Absent sample kept the active player and offered recovery");
         mark("Finished paragraph checks");
     }
 }

@@ -272,6 +272,14 @@
       "workflow": "VJ-08.14",
       "goal": "Check voice preview when the newest saved sample is absent. Confirm playback selects an available recording and reports missing audio accurately.",
       "after": ["speech-batch-relaunch"],
+      "state": "done",
+      "evidence": "VJ-08.14. Missing latest Swara sample, older reading and no English audio in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-damaged-recording",
+      "workflow": "VJ-08.36",
+      "goal": "Check truncated audio and failed decoding during history selection. Preserve playback and the active export when possible.",
+      "after": ["speech-preview-recovery"],
       "state": "ready"
     }
   ]

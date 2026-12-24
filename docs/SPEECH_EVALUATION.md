@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Missing voice samples · 24 December 2026
+
+VJ-08.14. An absent latest Swara WAV previously stopped voice preview even with an older saved reading. The native paragraphs run appended two stale rows to a fresh test library without deleting audio. Swara preview selected and advanced the latest available reading. An unavailable English sample produced recovery guidance and left the Swara selection exportable. All nine native assertions passed, including the six paragraph checks.
+
+A separate test verifies requested-voice matching, newest-first order and exclusion of reference and cloned audio. The search uses a background database reader and checks file existence. A present but damaged WAV still requires decoder validation. Playback was muted.
+
 ## Interrupted paragraph batch · 24 December 2026
 
 VJ-08.12. A three-paragraph request cancelled while the second WAV was being written. Before the fix, rerunning it created four takes. After the fix a new database handle read the partial progress. The test navigated away and returned with the exact CR-separated draft, including a blank line. Retry reused the original first take and generated only the other two. All six native checks passed. Independent decoding gave 48,216, 1,268,583 and 41,160 frames respectively at 22,050 Hz, all non-silent.

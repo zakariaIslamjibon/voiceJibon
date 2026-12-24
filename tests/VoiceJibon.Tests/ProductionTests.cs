@@ -50,6 +50,32 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void SavedReadingFindsNewestAvailableOriginalForTheRequestedVoice()
+    {
+        using var db=new Library(At("readings.db"));
+        db.Database.Migrate();
+        var time=DateTime.UtcNow;
+        var first=new Item{Voice="swara",Created=time.AddMinutes(-3)};
+        var middle=new Item{Voice="swara",Created=time.AddMinutes(-2)};
+        var newest=new Item{Voice="swara",Created=time.AddMinutes(-1)};
+        db.Items.AddRange(first,middle,newest,new Item{Voice="swara",Kind="reference"},
+            new Item{Voice="swara",Kind="cloned speech"},new Item{Voice="swara_m"});
+        db.SaveChanges();
+        var latest=SavedReading.Find(db,"swara",_=>true);
+        Assert.False(latest.Skipped);
+        Assert.Equal(newest.Id,latest.Sample!.Id);
+        var fallback=SavedReading.Find(db,"swara",item=>item.Id!=newest.Id);
+        Assert.True(fallback.Skipped);
+        Assert.Equal(middle.Id,fallback.Sample!.Id);
+        var unavailable=SavedReading.Find(db,"swara",_=>false);
+        Assert.Null(unavailable.Sample);
+        Assert.True(unavailable.Skipped);
+        var empty=SavedReading.Find(db,"en",_=>true);
+        Assert.Null(empty.Sample);
+        Assert.False(empty.Skipped);
+    }
+
+    [Fact]
     public void NamedMixesKeepLegacyDataAndDependenciesAcrossRestart()
     {
         var id=Guid.NewGuid().ToString("N");

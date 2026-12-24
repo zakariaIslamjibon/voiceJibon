@@ -1,5 +1,9 @@
 # Milestone log
 
+## Voice preview recovery · 24 December 2026
+
+Main cc4c123 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51511220847). VJ-08.14 now looks for the latest available original recording of the requested voice. [Windows checks](docs/SPEECH_EVALUATION.md) include the earlier reading notice and a missing-only voice. Release passed 150 .NET tests with the live feed skipped. Next check invalid audio in VJ-08.36. Physical monitoring remains open.
+
 ## Paragraph recovery · 24 December 2026
 
 Main b6227d3 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51510254443). VJ-08.12 now reuses completed original-voice paragraphs after cancellation. The [evidence](docs/SPEECH_EVALUATION.md) includes full process relaunch, a missing file and a changed speed. Release passed 149 .NET tests and skipped the online feed. Continue with missing sample handling in VJ-08.14. Large jobs and interruption during checkpoint writes remain open.

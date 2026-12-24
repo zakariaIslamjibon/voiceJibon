@@ -16,6 +16,23 @@ public class Item
     internal string? PrivatePath {get;init;}
     public string FileName => PrivatePath??Path.Combine(App.Root, "audio", Guid.ParseExact(Id, "N").ToString("N") + ".wav");
 }
+internal static class SavedReading
+{
+    internal static (Item? Sample,bool Skipped) Find(Library library,string voice,Func<Item,bool> available)
+    {
+        // Stream only this narrator's original readings. Never substitute a reference or a cloned take.
+        var readings=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" && i.Voice==voice)
+            .OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id);
+        bool skipped=false;
+        foreach(var item in readings)
+        {
+            if(Guid.TryParseExact(item.Id,"N",out _) && available(item)) return (item,skipped);
+            skipped=true;
+        }
+        return (null,skipped);
+    }
+}
+
 public record Preference(string Key, string Value);
 [DbContext(typeof(Library)), Migration("20261220000100_Library")]
 public class Initial : Migration

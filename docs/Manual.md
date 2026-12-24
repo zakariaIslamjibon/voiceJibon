@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+Preview plays the latest available original reading for the chosen voice. If the most recent file is missing, the player identifies the earlier reading. With no available recording, check Asset library or generate a new take.
+
 For separate recordings, use Render paragraphs in Script actions. Each nonempty line creates one take. If an original-voice batch stops, run Render paragraphs again with the same project, draft, narrator, speed, pause and pronunciation rules. Completed takes are reused when the files are still available. A completed batch clears its progress. Reference-based speech always renders again.
 
 Use Assign speakers in Podcasts from the script actions menu. Write each turn on its own line with a speaker name, a colon and a space. Newly imported mixed-language turns and chapters select Tiny Swara F + Piper. Install both packs and choose Source model. Bengali and English use distinct voices. Apply to this speaker checks the unlocked turns with the same name. Render turn makes a new take for this turn. Render episode reuses completed audio and assembles the turns in order.

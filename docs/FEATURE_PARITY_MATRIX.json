@@ -788,7 +788,7 @@
       "category": "Speech",
       "name": "Voice preview",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Voice preview within speech",
       "input": "script",
@@ -806,10 +806,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice preview",
+      "testCoverage": "Muted Swara playback, unavailable newest WAV, no available recording and active selection retention.",
+      "evidence": "Library.cs, VoiceDesks.cs, ProductionTests.cs and ParagraphReview.cs",
+      "limitations": "Existing original recordings of the requested voice. Missing files can be skipped.",
+      "blockers": "Corrupted media, large libraries and physical audio checks remain open.",
       "designRef": "C",
       "acceptance": "Voice preview • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },
