@@ -1,5 +1,9 @@
 # Milestone log
 
+## Selected passage retry · 24 December 2026
+
+Main 7c31520 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51507310276). VJ-08.31 now offers a draft-scoped retry after a selection fails. The [native run](docs/SPEECH_EVALUATION.md) passed 44 assertions, including real synthesis following a simulated rejection. Release passed 142 .NET tests with the live feed skipped. Continue by checking selected output across the four export formats. Passage splicing remains outside this result.
+
 ## Take comparison and recovery · 24 December 2026
 
 Windows CI passed for [b360e80](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51506210577) and [fccca34](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51506334526). VJ-08.34 now preserves a working selection when another file is missing. A [two-voice run](docs/SPEECH_EVALUATION.md) passed 36 native assertions and four sample comparisons. Release passed 142 .NET tests and skipped the live feed. Continue with selected passage retry in VJ-08.31. Physical listening and accessibility checks remain open.

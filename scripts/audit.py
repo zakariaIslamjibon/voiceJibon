@@ -353,6 +353,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.31":
+            rows[-1].update(
+                testCoverage="Native passage failure, moved caret, actual Swara retry, retained draft, edit invalidation and WAV comparison.",
+                evidence="SpeechDesk.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Creates a separate take. Retry is limited to the current unedited draft.",
+                blockers="Seamless replacement inside a longer recording needs timing and transition checks.",
+            )
         if ident == "08.34":
             rows[-1].update(
                 testCoverage="Native A/B switching with two Swara voices, preferred ID, stale entry and sample-exact export.",

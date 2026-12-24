@@ -232,6 +232,14 @@
       "workflow": "VJ-08.31",
       "goal": "Verify that a selected Bengali passage, including a retry, yields just the selected audio and retains the full draft.",
       "after": ["speech-comparison-recovery"],
+      "state": "done",
+      "evidence": "Injected failure, real Swara retry, draft and stale retry checks in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-selected-exports",
+      "workflow": "VJ-08.37",
+      "goal": "Check output against the selected take before replacing a WAV destination. Verify all four formats separately.",
+      "after": ["speech-passage-retry"],
       "state": "ready"
     }
   ]

@@ -14,6 +14,8 @@ public sealed partial class MainWindow
     TextBox? scriptBox;
     Button? generateButton;
     string generationFailure = "";
+    // Keep a failed passage only for its unedited draft. A caret move can clear the selection.
+    (string Project, string Draft, string Text)? failedPassage;
     bool composing;
     TextBlock? draftIndicator;
     void QueueDraft()
@@ -49,6 +51,7 @@ public sealed partial class MainWindow
         if (voice != null && LocalVoice.Get(voice) != null) vm.Voice = voice;
         options = options with { Title = title, Position = new(0,0,0) };
         generationFailure = "";
+        failedPassage = null;
         SaveDraft(); Go("Create speech"); return true;
     }
     Task<bool> OpenDraft(Item item) => ReplaceDraft(item.Title, item.Script, item.Voice);
@@ -101,29 +104,41 @@ public sealed partial class MainWindow
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
         Personal(profile) && vm.Voice is "auto" or "bn"?SpeechState.ChooseVoice:
         SignatureSession.Status(text,vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
-    async Task Generate(string text)
+    async Task Generate(string text, bool passageOnly = false)
     {
         if (composing || Readiness(text) != SpeechState.Ready) return;
         SaveDraft();
+        var project = Documents.Active;
+        var draft = vm.Draft;
         generationFailure = "";
+        failedPassage = null;
         try
         {
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             if (rejectReviewRequest) throw new IOException("Isolated test only. The speech request was rejected.");
 #endif
-            await Speak(text, profile, projectId:Documents.Active, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
+            await Speak(text, profile, projectId:project, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
             if (page == "Create speech") refreshNarrator?.Invoke();
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            generationFailure = "Generation failed. Your draft is safe. Review the voice and try again.";
+            if (passageOnly && draft == vm.Draft && project == Documents.Active)
+                failedPassage = (project, draft, text);
+            generationFailure = failedPassage == null
+                ? "Generation failed. Your draft is safe. Review the voice and try again."
+                : "The selected passage failed. Retry it with the current voice.";
             refreshNarrator?.Invoke();
             Report(ex);
         }
     }
     void SpeechDesk()
     {
+        if (failedPassage is { } previous && (previous.Project != Documents.Active || previous.Draft != vm.Draft))
+        {
+            failedPassage = null;
+            generationFailure = "";
+        }
         var title = new TextBox { Text = options.Title, PlaceholderText = "Untitled script", MaxLength = 120,
             FontSize = Token("SectionSize"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new(0) };
         AutomationProperties.SetName(title, "Script title");
@@ -160,11 +175,11 @@ public sealed partial class MainWindow
         var generate = Btn("Generate speech", () => Safe(() => Generate(editor.Text)), "\uE8BD", true);
         generateButton = generate;
         ToolTipService.SetToolTip(generate,"Generate speech (Ctrl + Enter)");
-        var selection = Btn("Render selection", () => Safe(() => Generate(editor.SelectedText)));
+        var selection = Btn("Render selection", () => Safe(() => Generate(editor.SelectedText, passageOnly:true)));
         var batch = Btn("Render paragraphs", () => Safe(Batch));
         var dialogue = Btn("Assign speakers", () => Safe(() => CreateDialogue(editor.Text)), "\uE716");
         ToolTipService.SetToolTip(dialogue,"Copy the script to Podcasts and assign a narrator to each turn");
-        var passage = Quiet("", () => Safe(() => Generate(editor.SelectedText)), "\uE768", "Generate selected text");
+        var passage = Quiet("", () => Safe(() => Generate(editor.SelectedText, passageOnly:true)), "\uE768", "Generate selected text");
         var menu = new MenuFlyout();
         void ScriptAction(string title, Action run, Func<bool> canRun)
         {
@@ -173,7 +188,7 @@ public sealed partial class MainWindow
             menu.Opening += (_,_) => entry.IsEnabled = !composing && canRun();
             menu.Items.Add(entry);
         }
-        ScriptAction("Generate selected text", () => Safe(() => Generate(editor.SelectedText)), () => selection.IsEnabled);
+        ScriptAction("Generate selected text", () => Safe(() => Generate(editor.SelectedText, passageOnly:true)), () => selection.IsEnabled);
         ScriptAction("Render paragraphs", () => Safe(Batch), () => batch.IsEnabled);
         ScriptAction("Assign speakers in Podcasts", () => Safe(() => CreateDialogue(editor.Text)), () => dialogue.IsEnabled);
         ScriptAction("Pronunciation", () => Safe(Pronunciation), () => true);
@@ -244,7 +259,18 @@ public sealed partial class MainWindow
         });
         var guidanceActions = Row(matchVoice,mixedVoice,bengaliPack,Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
             Quiet("Review voice packs", () => Go("AI models"), "\uE950"));
-        var setup = Col(guidance,guidanceActions);
+        var retry = Btn("Retry passage", () =>
+        {
+            if (scriptBox == editor && failedPassage is { } failed &&
+                failed.Project == Documents.Active && failed.Draft == editor.Text)
+                Safe(() => Generate(failed.Text, passageOnly:true));
+        });
+        var excerpt = Label("",14,false,true);
+        excerpt.MaxLines = 1;
+        excerpt.TextTrimming = TextTrimming.CharacterEllipsis;
+        excerpt.VerticalAlignment = VerticalAlignment.Center;
+        var recovery = Columns(excerpt,retry,GridLength.Auto,8);
+        var setup = Col(guidance,recovery,guidanceActions);
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
         ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
@@ -394,6 +420,9 @@ public sealed partial class MainWindow
                 SpeechState.Terms => "Review the noncommercial terms for MMS before generating.",
                 _ => generationFailure
             };
+            recovery.Visibility = DisplayIf(failedPassage != null);
+            excerpt.Text = failedPassage?.Text ?? "";
+            retry.IsEnabled = !composing && failedPassage is { } failed && Readiness(failed.Text) == SpeechState.Ready;
             setup.Visibility = DisplayIf(missing || generationFailure.Length != 0);
             guidanceActions.Visibility = DisplayIf(missing);
             bengaliPack.Visibility=DisplayIf(detected==ScriptLanguage.Bengali && health!=null && !Has("swara") && state!=SpeechState.Ready);
@@ -406,6 +435,7 @@ public sealed partial class MainWindow
             if (scriptBox!=editor) return;
             vm.Draft = editor.Text;
             generationFailure = "";
+            failedPassage = null;
             QueueDraft();
         };
         editor.TextChanged += (_,_) => { if (scriptBox==editor) Update(); };

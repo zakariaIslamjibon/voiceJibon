@@ -184,6 +184,47 @@ public sealed partial class MainWindow
         await ExportTake(current!,session.ExportContext!,destination);
         Check(Media.Scan(destination).PcmHash==Media.Scan(male.FileName).PcmHash &&
             Media.Scan(destination).PcmHash!=Media.Scan(announcement.FileName).PcmHash,"Compared take PCM");
+        const string passage="প্রকল্পের অগ্রগতি নিয়ে কথা হবে।";
+        const string passageDraft=first+"\r"+passage+"\r"+second;
+        scriptBox.Text=passageDraft;
+        await Task.Delay(300);
+        Button ScriptButton(string name) =>
+            DescendantsOf<Button>(Body).First(button=>AutomationProperties.GetName(button)==name);
+        async Task RejectPassage(Item prior)
+        {
+            scriptBox.Select(first.Length+1,passage.Length);
+            await Task.Delay(260);
+            Check(scriptBox.SelectedText==passage,"Selected Bengali passage with conjuncts");
+            rejectReviewRequest=true;
+            try
+            {
+                Invoke(ScriptButton("Generate selected text"));
+                for(int i=0;i<50 && generationFailure.Length==0;i++) await Task.Delay(60);
+            }
+            finally { rejectReviewRequest=false; Note.IsOpen=false; }
+            Check(generationFailure.Length>0 && current?.Id==prior.Id && db.Get("draft")==passageDraft,
+                "Injected selection failure kept the draft and previous take");
+        }
+        await RejectPassage(male);
+        scriptBox.Select(0,0);
+        await Task.Delay(300);
+        await capture("PassageRetry",null);
+        var retry=ScriptButton("Retry passage");
+        Check(retry.IsEnabled && retry.ActualWidth>0,"Passage retry available after moving caret");
+        Invoke(retry);
+        for(int i=0;i<400 && (session.ExportContext==null || current?.Id==male.Id);i++) await Task.Delay(100);
+        Check(current?.Id!=male.Id && current?.Script==passage && session.ExportContext?.Id==current.Id &&
+            scriptBox.Text==passageDraft && db.Get("draft")==passageDraft,"Only selected passage rendered on retry");
+        destination=Path.Combine(folder,"Passage.wav");
+        await ExportTake(current!,session.ExportContext!,destination);
+        Check(Media.Scan(destination).PcmHash==Media.Scan(current!.FileName).PcmHash,"Passage export PCM");
+        await capture("PassageRendered",null);
+        await RejectPassage(current!);
+        scriptBox.Text=passageDraft+" ";
+        await Task.Delay(220);
+        Check(!retry.IsEnabled && generationFailure.Length==0 && failedPassage==null,"Editing cleared stale retry");
+        scriptBox.Text=passageDraft;
+        SaveDraft();
         mark("Finished Bengali speech checks");
     }
 }

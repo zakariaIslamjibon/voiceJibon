@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Retry a selection · 24 December 2026
+
+VJ-08.31 previously lost the scope of a failed selection when the caret moved. Only full generation remained directly available. An isolated native test injected a rejected request for the middle sentence of a three-line Bengali draft. It then collapsed the selection. The recovery action reused only that sentence, with the current Tiny Swara M voice. The full draft remained unchanged in the editor and database. The result was a distinct take of 47,981 mono frames at 22,050 Hz (2.176 s). Independent decoding confirmed the export matched that take. A second injected failure followed by an edit cleared the retry.
+
+The complete pass recorded 44 native assertions, seven scripts and five exact WAV comparisons. A synthetic rejection tests the recovery UI. The following synthesis used the real local worker. Existing recordings were untouched. No timing alignment or replacement inside an existing WAV is implied.
+
 ## Comparing two readings · 24 December 2026
 
 VJ-08.34 previously allowed Play B for an entry whose file was absent. Invoking it cleared the selected A and disabled export. A disposable library with one stale row reproduced this through Windows UI Automation. After the fix the same row disabled Play B and switching. Export selected remained available for A. History flags missing audio. The shared player rejects an absent source before releasing the active take.

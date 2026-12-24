@@ -1298,7 +1298,7 @@
       "category": "Speech",
       "name": "Selective regeneration",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Selective regeneration within speech",
       "input": "script",
@@ -1316,10 +1316,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify selective regeneration",
+      "testCoverage": "Native passage failure, moved caret, actual Swara retry, retained draft, edit invalidation and WAV comparison.",
+      "evidence": "SpeechDesk.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+      "limitations": "Creates a separate take. Retry is limited to the current unedited draft.",
+      "blockers": "Seamless replacement inside a longer recording needs timing and transition checks.",
       "designRef": "C",
       "acceptance": "Selective regeneration • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },
