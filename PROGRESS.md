@@ -1,5 +1,9 @@
 # Milestone log
 
+## Signature corrections · 24 December 2026
+
+Source f6e55e7 builds on main at 66ccf8a. The [20 corrections](docs/design/WINDOWS_POLISH.md) include immediate editor persistence, playback handoff, accessible search and responsive speech controls. Nine review suites produced 267 captures, including the five new stress cases. The previous baseline is preserved. Await owner visual approval.
+
 ## Native Signature owner review · 23 December 2026
 
 Preserved the interrupted audio recipe in b3e6621. Integrated shell, voice, editorial, creative, discovery, collection and supporting surfaces in 96ed22f. Built both the standard app and the isolated interactive preview. The native tests caught and corrected immediate-navigation text loss, a one-frame split error and narrow heading layout. The [review](docs/design/SIGNATURE_WINDOWS.md) covers 45 primary and 45 supporting entries, 262 local images and [checks](docs/WINDOWS_VALIDATION.md). Owner visual approval is the next action. No new inference backend or training.

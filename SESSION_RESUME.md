@@ -1,6 +1,10 @@
 # Windows pilot recovery
 
-## Current checkpoint · 23 December 2026
+## Current checkpoint · 24 December 2026
+
+Hold for owner approval of Signature D. Desktop source f6e55e7 follows 66ccf8a on main. Open output/ui-final/Windows/voiceJibonPreview.exe with its existing development environment. Keep preview-data private. Compare the hashes and synchronization result in output/ui-final/Validation/checkpoint.txt with the remote. [Corrections](docs/design/WINDOWS_POLISH.md) and [tests](docs/WINDOWS_VALIDATION.md) record the completed work. All nine runs are in output/ui-final/Validation. The previous review is in Previous-79abef6. Do not rerun the full review for unchanged code or begin training or feature development without approval.
+
+## Previous checkpoint · 23 December 2026
 
 The pilot was squash-merged into `main` in [PR #12](https://github.com/zakariaIslamjibon/voiceJibon/pull/12) as `b312a99`. Preserve local edits and use the latest `origin/main` as the base for future changes. b3e6621 preserved the interrupted audio flow implementation. 96ed22f is the tested native UI source. All 45 primary destinations and 45 supporting entries have a [view record](docs/FEATURE_MATRIX.md). The latest design instruction overrides older automatic continuation. Await the owner's visual decision. No remaining primary route needs creation. Do not run workers or begin new backend work.
 

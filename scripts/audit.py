@@ -369,8 +369,8 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 workflow="Projects or Asset library → Set collection → Collection filter",
                 options="One editable label per library entry",
-                evidence="LibraryDesk.cs and SupportReview.cs",
-                testCoverage="Bilingual project label saved and filtered after navigation",
+                evidence="LibraryDesk.cs, SupportReview.cs and PolishReview.cs",
+                testCoverage="Bilingual collection saved and filtered after navigation. Separate title lookup among 200 scripts with long Bengali names.",
                 limitations="Flat collections only. No file moves or multiple labels.",
                 blockers="Nested folders and multi-tag organization remain open.",
             )

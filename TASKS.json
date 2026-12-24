@@ -177,7 +177,7 @@
       "goal": "Obtain the owner's visual decision on the Windows build before starting the next functional phase.",
       "after": ["executable-audio-flow"],
       "state": "blocked",
-      "reason": "The latest owner directive requires final design approval. Hold functional expansion and new model work. See docs/design/SIGNATURE_WINDOWS.md."
+      "reason": "Await owner approval of the corrected Windows preview at f6e55e7. Hold functional expansion and new model work. See docs/design/WINDOWS_POLISH.md."
     }
   ]
 }

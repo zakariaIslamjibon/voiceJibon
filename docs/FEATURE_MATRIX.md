@@ -1,22 +1,22 @@
 # Signature implementation matrix
 
-The [Signature Windows review](design/SIGNATURE_WINDOWS.md) and [Windows evidence](WINDOWS_VALIDATION.md) cover the native design. IDs 01–45 are all present in the x64 app and were captured in light, dark and compact views. IDs 46–90 are accounted for by supporting states, menus, dialogs and surfaces. They are not 45 separate pages. Retain the historical [concept index](design/SCREEN_INVENTORY.md). The [workflow ledger](FEATURE_PARITY_MATRIX.md) separately measures functional support.
+The [correction record](design/WINDOWS_POLISH.md), [Signature Windows review](design/SIGNATURE_WINDOWS.md) and [Windows evidence](WINDOWS_VALIDATION.md) cover the native design. IDs 01–45 are all present in the x64 app and were captured in light, dark and compact views. IDs 46–90 are accounted for by supporting states, menus, dialogs and surfaces. They are not 45 separate pages. Retain the historical [concept index](design/SCREEN_INVENTORY.md). The [workflow ledger](FEATURE_PARITY_MATRIX.md) separately measures functional support.
 
 Tested means a scoped capture or interaction. Connected to backend means the named data or processing path has been exercised, sometimes during an earlier documented run. Verified applies only to the recorded local operation. No score for model quality, commercial parity or accessibility is implied.
 
 | ID | Signature view | Native scope | Evidence | Boundary |
 |---|---|---|---|---|
-| 01 | Home | Native UI implemented | Tested | Draft, no packs and bounded Home |
+| 01 | Home | Native UI implemented | Tested | Resume, import, setup and recent readings |
 | 02 | All tools | Native UI implemented | Tested | Voice discovery filter and map-only regional entry |
 | 03 | Quickstarts | Native UI implemented | Tested | Ten single-action rows and separate briefs. Keyboard focus observed |
-| 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, conditioned reuse, selected private export and cancellation |
+| 04 | Text to speech | Native UI implemented | Connected to backend | Piper, Tiny Swara F and M, language recovery, long draft, conditioned reuse, selected private export and cancellation |
 | 05 | Voice library | Native UI implemented | Connected to backend | List, grid, details, local catalog and conditioned profile selection |
 | 06 | My voices | Native UI implemented | Connected to backend | [Protected preview after restart](VOICE_PRIVACY.md), profile controls and withdrawal |
 | 07 | Instant voice cloning | Native UI implemented | Connected to backend | [Two synthetic Bengali references](INSTANT_VOICE_CLONING.md). Real speaker evaluation open |
 | 08 | Professional voice cloning | Native UI implemented | Connected to backend | Native Voice training. Partial OpenVoice decoder adaptation with synthetic speech. Professional likeness unproven. |
 | 09 | Voice design | Native UI implemented | Tested | Tone and delivery brief, Bengali reading and handoff. No new voice synthesis model. |
 | 10 | Voice remixing | Native UI implemented | Tested | Adjust timing and compare a reading. No learned voice remix. |
-| 11 | Regional voices | Native UI implemented | Tested | Offline map and list. No regional pack |
+| 11 | Regional voices | Native UI implemented | Tested | Responsive map and list with shared district selection. No qualified regional pack |
 | 12 | Voice Lab | Native UI implemented | Tested | Capture UI only. No audio recorded |
 | 13 | Dataset management | Native UI implemented | Connected to backend | [Private revisions and consent](DATASET_MANAGER.md), seek and local generation. Hardware capture open |
 | 14 | Voice training dashboard | Native UI implemented | Connected to backend | Saved report, checkpoint controls and a generated reference comparison. |
@@ -48,7 +48,7 @@ Tested means a scoped capture or interaction. Connected to backend means the nam
 | 40 | Integrations | Native UI implemented | Connected to backend | Bounded request file rendered through the local Python client. No external connectors. |
 | 41 | Workspace management | Native UI implemented | Tested | Local workspace name and production switcher. No shared roles. |
 | 42 | Usage analytics | Native UI implemented | Connected to backend | Local audio size and duration, aggregate JSON, current task and memory snapshot. |
-| 43 | Settings | Native UI implemented | Tested | Hardware, storage, release channel and dictionary in the native shell. Manual release feed skipped. |
+| 43 | Settings | Native UI implemented | Tested | In-place appearance, recording links, keyboard help, hardware and storage. Manual release feed skipped. |
 | 44 | First-run setup | Native UI implemented | Tested | Fresh profiles with and without packs |
 | 45 | About voiceJibon | Native UI implemented | Tested | Assembly version, credits and license links. Browser links not exercised. |
 | 46 | Empty editor | Native UI implemented | Tested | Empty native script editor |

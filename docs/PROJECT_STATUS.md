@@ -1,6 +1,6 @@
 # Native product status
 
-The [native delivery](design/SIGNATURE_WINDOWS.md) is awaiting the owner's visual decision. The [inventory](FEATURE_MATRIX.md) accounts for all 45 primary workspaces and 45 supporting entries. The [ledger](FEATURE_PARITY_MATRIX.md) records 17 verified local scopes, 230 partial workflows, 221 unstarted workflows and 22 research items. See [Windows evidence](WINDOWS_VALIDATION.md) and [earlier production work](MEDIA_WORKFLOWS.md). The next functional phase remains on hold.
+The [corrected native delivery](design/WINDOWS_POLISH.md) is awaiting the owner's visual decision. The [inventory](FEATURE_MATRIX.md) accounts for all 45 primary workspaces and 45 supporting entries. The [ledger](FEATURE_PARITY_MATRIX.md) records 17 verified local scopes, 230 partial workflows, 221 unstarted workflows and 22 research items. See [Windows evidence](WINDOWS_VALIDATION.md) and [earlier production work](MEDIA_WORKFLOWS.md). The next functional phase remains on hold.
 
 ## Archive · Native pilot status
 

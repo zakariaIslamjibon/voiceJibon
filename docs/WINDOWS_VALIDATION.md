@@ -1,5 +1,24 @@
 # Windows verification · native media tools
 
+## Signature corrections · 24 December 2026
+
+Source f6e55e7 on main. See the [findings and comparisons](design/WINDOWS_POLISH.md). The Windows x64 Release solution built with zero warnings and errors. The interactive development preview was published separately with UI test isolation enabled and automated review disabled. Opening the executable in place produced a responsive voiceJibon window with a Python child and no review folder. The existing preview library checksum matched immediately before and after replacing the binaries.
+
+| Check | Result and limits |
+|---|---|
+| Regression | 138 .NET passes, 1 skipped live release feed. Isolated Python checks had 32 passes, 9 skips, 1 deselected real-model case and one Starlette deprecation warning. Seven development checks passed |
+| Native runs | Final, Support, Voice, Editors, Effects, Timeline, Video, Flows and Polish finished on clean review profiles. 267 native PNG hashes matched the manifest. The previous 262 remain private beside the comparisons |
+| Layout | Light 1460 × 970, dark 1280 × 720 and compact 640 × 490 covered 45 primary views, 14 related destinations and a tool grid each. 184 scoped samples had no outer overflow or unnamed buttons under the measured heuristic. Minimum speech at 640 × 360 retained the editor and generation action. Maximize, restore and full screen exercised |
+| Scale | Six views × six resolutions from 1280 × 720 to 3840 × 2160 × five divisors from 1 to 2. All 180 outer overflow readings were within one logical unit. The real scale stayed at 100%. The other factors approximate effective sizes only |
+| Color | 40 opaque text and surface pairs. Lowest ratio 4.917 to 1. This excludes imagery, selection, composite backgrounds and disabled states |
+| Local model | Existing Tiny Swara produced a 3.199 s Bengali reading. The first generation finished while the cancellation dialog was open, changing the initially empty selection. The resulting recording matched the script and voice. Other dialogs retained selection. Exported WAV matched the selected take |
+| Editors | Immediate navigation retained final caption, book and podcast changes. Range, trim, fade, exact-frame split, undo, redo, joined PCM, caption transfer and recovery passed. The playback arbitration test used a muted picture. No perceptual quality rating |
+| Video | MP4 and MKV output decoded to identical source picture bytes and exact supplied Bengali and English text and times. Changed selection was blocked and an existing output survived |
+| Stress | A 16,319 UTF-16 unit script and Bengali title survived save and reopen in 720 ms. Opening 200 synthetic scripts returned in 327 ms. The matching search isolated record 117. Twelve page visits and four theme changes took 1,320 ms. Working set samples were 255.4, 264.3 and 320.7 MiB. These include fixture data and captures, with no long-run leak conclusion |
+| Startup | One concurrent instrumented run reached a visible callback at 3,576 ms, interactive callback at 5,955 ms and healthy review entry at 8,761 ms. The idle sample was 217.9 MiB. These are individual observations under load |
+
+Run `scripts/check_signature.py` against the assembled local evidence. Retain physical multi-monitor DPI transitions, Windows text scaling, live high contrast, Narrator, reduced motion, physical Bengali IME, microphone, native picker and complete pointer and keyboard journeys as manual work. Simulated dimensions and text injection cannot establish those results. There is no accessibility certification or new model qualification.
+
 ## Signature Windows review · 23 December 2026
 
 Source b3e6621 and 96ed22f on codex/signature-native-pilot. See the [design record](design/SIGNATURE_WINDOWS.md), [inventory](FEATURE_MATRIX.md) and local output/ui-final/Validation. Review runs used new profiles, synthetic media and existing local packs. No physical microphone input, new training or downloads. The final interactive app was separately published with VoiceJibonUITest enabled for data isolation and VoiceJibonDesignReview disabled. A direct launch in place showed a responsive voiceJibon window, separate library.db, Python child and no review folder. The executable needs the existing development environment.

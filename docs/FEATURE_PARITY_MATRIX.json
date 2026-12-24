@@ -385,7 +385,7 @@
       "designStatus": "Specified, interaction acceptance pending"
     }
   },
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "groups": 28,
   "counts": {
     "Partially supported": 230,
@@ -12323,7 +12323,7 @@
       "category": "Library",
       "name": "Tags",
       "reference": "https://elevenlabs.io/docs/overview/administration/assets",
-      "verificationDate": "2026-12-23",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Tags within library",
       "input": "local files",
@@ -12339,8 +12339,8 @@
         "Not applicable or not selected"
       ],
       "status": "Partially supported",
-      "testCoverage": "Bilingual project label saved and filtered after navigation",
-      "evidence": "LibraryDesk.cs and SupportReview.cs",
+      "testCoverage": "Bilingual collection saved and filtered after navigation. Separate title lookup among 200 scripts with long Bengali names.",
+      "evidence": "LibraryDesk.cs, SupportReview.cs and PolishReview.cs",
       "limitations": "Flat collections only. No file moves or multiple labels.",
       "blockers": "Nested folders and multi-tag organization remain open.",
       "designRef": "T",

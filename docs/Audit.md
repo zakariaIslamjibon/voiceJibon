@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Windows corrections · 24 December 2026
+
+The changes from 66ccf8a contain desktop and review source, local evidence checks, ledger updates and documentation. Native captures and comparisons stay outside Git. No dependency, license, model terms, workflow or Dependabot changes. Reviewed the staged source, reachable history and native screenshots. The redacted scans reported no leaks. Both restored .NET graphs had no reported advisory. The local Python audit returned no known vulnerabilities for audited packages and skipped the CPU-specific Torch build. That gap and any separate repository alerts require independent review. No release or security change.
+
 ## Signature Windows review · 23 December 2026
 
 Only original application source, isolated test code, workflow metadata and documentation are in the branch changes. No new dependency, model, identity asset, installer, recording or screenshot enters Git. The approved local Tiny Swara files matched the three catalog hashes. The desktop preview uses a separate library. Ordinary asset choices exclude private references. Creative briefs export user-entered text and settings, which may themselves be sensitive. Save them in a trusted location.

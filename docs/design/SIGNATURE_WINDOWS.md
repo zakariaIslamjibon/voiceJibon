@@ -4,7 +4,9 @@ Created by Zakaria Islam Jibon
 
 Your Voice. Your Freedom.
 
-## Owner review · 23 December 2026
+## Owner review · 24 December 2026
+
+The [correction record](WINDOWS_POLISH.md) covers 20 problems addressed in f6e55e7, with measurements from the previous and current previews. The private delivery includes 267 native screenshots and 262 comparisons.
 
 The signed-off visual direction is D. The Windows implementation is ready for the owner's visual decision. Functional expansion and new model work remain on hold. The native application is written in C# and WinUI 3. Interface text is English. Scripts, chapter names, subtitles, speaker labels and other user content retain their original language.
 
