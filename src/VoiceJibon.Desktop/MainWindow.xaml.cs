@@ -14,7 +14,7 @@ public sealed partial class MainWindow : Window
     readonly Session vm = new();
     Health? health;
     CancellationTokenSource? active;
-    bool compact, ready, shortRail;
+    bool compact, ready, shortRail, minimalRail;
     Action? refreshNarrator;
     string gpuInfo = "Checking graphics hardware…";
     string page = "Home";
@@ -29,10 +29,11 @@ public sealed partial class MainWindow : Window
         SearchHint.Visibility = DisplayIf(width >= 1060);
         WorkspaceButton.Visibility = DisplayIf(width >= 860);
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        bool previousShort = shortRail;
+        bool previousShort = shortRail, previousMinimal=minimalRail;
+        minimalRail=Root.ActualHeight<423;
         shortRail = Root.ActualHeight < 704;
         var footer = DisplayIf(!shortRail);
-        if (ready && previousShort != shortRail && SystemNav.Visibility == footer) Sidebar();
+        if (ready && (previousShort != shortRail || previousMinimal != minimalRail) && SystemNav.Visibility == footer) Sidebar();
         if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
         SizeWorkspace();
         updateEditorLayout?.Invoke();
@@ -48,6 +49,24 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        void SetMinimum()
+        {
+            if(AppWindow.Presenter is not Microsoft.UI.Windowing.OverlappedPresenter desktop)return;
+            double scale=Root.XamlRoot?.RasterizationScale??1;
+            desktop.PreferredMinimumWidth=(int)Math.Round(640*scale);
+            desktop.PreferredMinimumHeight=(int)Math.Round(360*scale);
+        }
+        Root.Loaded+=(_,_)=>{
+            SetMinimum();
+            AppWindow.Changed+=(_,args)=>{if(args.DidPresenterChange)SetMinimum();};
+            var root=Root.XamlRoot;
+            double previousScale=root.RasterizationScale;
+            root.Changed+=(_,_)=>{
+                if(root.RasterizationScale==previousScale)return;
+                previousScale=root.RasterizationScale;
+                SetMinimum();
+            };
+        };
         Root.KeyDown += WorkspaceKey;
         Root.ActualThemeChanged += (_, _) => RefreshChrome();
         RefreshChrome();
@@ -131,7 +150,16 @@ public sealed partial class MainWindow : Window
     void Report(Exception ex)
     {
         Log.Error("{Kind} at {Stack}", ex.GetType().Name, ex.StackTrace);
-        Say(ex is IOException ? ex.Message : ex is HttpRequestException ? "Engine disconnected. Retry from AI models." : "Could not finish. Check storage and diagnostics in Settings.", true);
+        Say(ex switch
+        {
+            FileNotFoundException or DirectoryNotFoundException => "The file is missing. Check its location or restore it in Asset library.",
+            UnauthorizedAccessException => "Access denied. Choose a file or folder you can use.",
+            IOException io when (io.HResult & 0xffff) is 39 or 112 => "Storage is full. Free up space and try again.",
+            IOException io when (io.HResult & 0xffff) is 32 or 33 => "The file is in use. Close it in other apps and try again.",
+            IOException io when io.Message.Length<=220 && !io.Message.Contains(":\\") => io.Message,
+            HttpRequestException => "Engine disconnected. Retry from AI models.",
+            _ => "Could not finish. Check storage and diagnostics in Settings."
+        }, true);
     }
     void Say(string text, bool error = false)
     {
@@ -162,7 +190,7 @@ public sealed partial class MainWindow : Window
         var b = new Button { Content = title, Style = Design(primary ? "Action" : "Command") };
         if (glyph != null)
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Token("SpaceSmall") };
             row.Children.Add(new FontIcon { Glyph = glyph, FontSize = Token("IconSize") });
             if (title != "") row.Children.Add(new TextBlock { Text = title });
             b.Content = row;
@@ -185,7 +213,11 @@ public sealed partial class MainWindow : Window
         if (page is DatasetPage or ClonePage) LeaveDatasets();
         if (page == "Create speech") SaveDraft();
         int revision = ++viewRevision;
-        if (page != name) viewOffsets[page] = Scroll.VerticalOffset;
+        if (page != name)
+        {
+            viewOffsets[page] = Scroll.VerticalOffset;
+            if(Note.Severity!=InfoBarSeverity.Error)Note.IsOpen=false;
+        }
         bool restore = page != name && name is "Projects" or "Asset library" or "All tools" or "Quickstarts" or "Help" or "Settings" or "Templates" or "AI models";
         RememberTool(name);
         session.Visit(name);
@@ -235,22 +267,29 @@ public sealed partial class MainWindow : Window
         void Filter()
         {
             list.Items.Clear();
+            var term=input.Text.Trim();
             foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)
                 .Concat(DirectoryTools.Where(t=>t.Name.Contains(input.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Select(t=>t.Name))
                 .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech", "First-run setup", "Background tasks", "Generation history" }
-                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase))).Distinct()) list.Items.Add(n);
+                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    .Distinct().DistinctBy(n=>n=="Text to speech"?"Create speech":ToolRoute(n))
+                    .OrderByDescending(n=>n.Equals(term,StringComparison.OrdinalIgnoreCase))
+                    .ThenByDescending(n=>n.StartsWith(term,StringComparison.OrdinalIgnoreCase)))list.Items.Add(n);
             foreach(var project in projects.Where(p=>p.Name.Contains(input.Text,StringComparison.OrdinalIgnoreCase)).Take(10))
                 list.Items.Add(new ListViewItem{Content=project.Name+"   ·   "+project.Type,Tag=project});
             foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title+"   ·   "+MediaType(item), Tag = item });
             empty.Visibility = list.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         d.Opened += (_,_) => input.Focus(FocusState.Keyboard);
-        input.TextChanged += (_, _) => Filter(); Filter();
+        bool enteringText=false;
+        input.TextCompositionStarted+=(_,_)=>enteringText=true;
+        input.TextCompositionEnded+=(_,_)=>{enteringText=false;Filter();};
+        input.TextChanged += (_, _) => {if(!enteringText)Filter();}; Filter();
         object? chosen = null;
         list.ItemClick += (_, e) => { chosen = e.ClickedItem; d.Hide(); };
         input.KeyDown += (_, e) =>
         {
-            if (list.Items.Count == 0) return;
+            if (enteringText || list.Items.Count == 0) return;
             if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; chosen = list.Items[0]; d.Hide(); }
             if (e.Key == Windows.System.VirtualKey.Down) { e.Handled = true; list.SelectedIndex = 0; list.Focus(FocusState.Keyboard); }
         };

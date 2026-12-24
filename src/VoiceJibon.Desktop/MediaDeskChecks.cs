@@ -108,7 +108,11 @@ public sealed partial class MainWindow
             var dubbedTake=current!;
             var take=session.ExportContext!;
             localVideo=picture;
-            visit(VideoPage);await Shot("Video");
+            visit(VideoPage);
+            for(int n=0;n<30 && !picturePlayers.Any(p=>p.PlaybackSession.NaturalDuration.TotalSeconds>0);n++)
+                await Task.Delay(100);
+            await Task.Delay(540);
+            await Shot("Video");
             var output=Path.Combine(folder,"নদী.mkv");
             bool blocked=false;
             try {await ExportVideo(picture,dubbedTake,take,output,false);}
@@ -140,6 +144,20 @@ public sealed partial class MainWindow
             }
             Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);
             await Shot("PictureTiming");
+            if(picturePlayers.SingleOrDefault() is { } picturePlayer)
+            {
+                picturePlayer.IsMuted=true;
+                ToggleAudio();
+                picturePlayer.Play();
+                await Task.Delay(520);
+                Check(picturePlayer.PlaybackSession.PlaybackState==Windows.Media.Playback.MediaPlaybackState.Playing &&
+                    this.output?.PlaybackState==PlaybackState.Paused,"Picture pauses selected audio");
+                ToggleAudio();
+                await Task.Delay(430);
+                Check(picturePlayer.PlaybackSession.PlaybackState==Windows.Media.Playback.MediaPlaybackState.Paused &&
+                    this.output?.PlaybackState==PlaybackState.Playing && session.ExportContext==take,"Audio pauses picture and keeps export target");
+                ToggleAudio();
+            }
             Scroll.ChangeView(null,0,null,true);
             VideoSubtitles[] both=[new(false,originalText.Rows),new(true,translation.Rows)];
             foreach(var ext in new[]{".mkv",".mp4"})

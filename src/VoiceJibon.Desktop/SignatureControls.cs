@@ -113,6 +113,7 @@ public sealed partial class MainWindow
             ("Open Projects","Ctrl + O"),("Create a project","Ctrl + N"),
             ("Save in the speech editor","Ctrl + S"),("Generate in the speech editor","Ctrl + Enter"),
             ("Undo or redo typing","Ctrl + Z  /  Ctrl + Y"),("Previous workspace","Alt + Left"),
+            ("Split at the timeline cursor","Ctrl + B"),("Undo or redo a timeline edit","Ctrl + Z  /  Ctrl + Y"),
             ("Toggle full screen","F11"),("Close a menu or dialog","Esc") })
             keys.Children.Add(Columns(Label(command),Accent(key),GridLength.Auto));
         Add(Heading("Help"),Split(keys,Col(SectionTitle("Working locally"),

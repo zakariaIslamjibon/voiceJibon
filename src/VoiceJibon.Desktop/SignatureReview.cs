@@ -17,6 +17,7 @@ public sealed partial class MainWindow
     {
         muted=true;
         var mode=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        if(mode=="polish"){await VerifyPolish(mark,visit,capture);return;}
         if(mode=="voice"){await VerifyVoiceDesk(mark,capture,modal);return;}
         if(mode=="editors"){await VerifyEditorDesk(mark,capture);mark("Finished editor review"); return;}
         if(mode=="creative"){await VerifyCreativeDesk(mark);mark("Finished creative review");return;}

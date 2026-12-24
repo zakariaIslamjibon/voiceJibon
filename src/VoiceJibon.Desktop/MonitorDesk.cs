@@ -130,6 +130,7 @@ public sealed partial class MainWindow
                     if(!Current())return;
                     source=MediaSource.CreateFromStorageFile(original);
                     transport=new MediaPlayer{AutoPlay=false};
+                    FollowPicture(transport);
                     transport.MediaFailed+=(_,_)=>DispatcherQueue.TryEnqueue(()=>{if(Current())Fail();});
                     transport.MediaOpened+=(_,_)=>DispatcherQueue.TryEnqueue(()=>{
                         if(!Current()||transport==null)return;
@@ -140,7 +141,6 @@ public sealed partial class MainWindow
                     transport.PlaybackSession.PlaybackStateChanged+=(_,_)=>DispatcherQueue.TryEnqueue(()=>{
                         if(!Current()||transport?.PlaybackSession.PlaybackState!=MediaPlaybackState.Playing)return;
                         display.PosterSource=null;
-                        if(output?.PlaybackState==NAudio.Wave.PlaybackState.Playing) ToggleAudio();
                     });
                     display.SetMediaPlayer(transport);
                     transport.Source=source;
@@ -159,6 +159,7 @@ public sealed partial class MainWindow
                 revision++;
                 onReady?.Invoke(null);
                 if(transport==null)return;
+                picturePlayers.Remove(transport);
                 display.SetMediaPlayer(null);
                 transport.Dispose();transport=null;
                 source?.Dispose();source=null;

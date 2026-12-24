@@ -19,6 +19,30 @@ public sealed partial class MainWindow
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(150) };
     bool seeking, muted, collapsedAudio;
     Action? updateWave;
+    // Windows picture monitors and the NAudio transport share one listening session.
+    readonly HashSet<Windows.Media.Playback.MediaPlayer> picturePlayers = [];
+    void PausePictures(Windows.Media.Playback.MediaPlayer? except = null)
+    {
+        foreach (var player in picturePlayers)
+            if (player != except && player.PlaybackSession.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Playing)
+                player.Pause();
+    }
+    void FollowPicture(Windows.Media.Playback.MediaPlayer player)
+    {
+        picturePlayers.Add(player);
+        player.PlaybackSession.PlaybackStateChanged += (_,_) => DispatcherQueue.TryEnqueue(() =>
+        {
+            if(!picturePlayers.Contains(player) ||
+                player.PlaybackSession.PlaybackState!=Windows.Media.Playback.MediaPlaybackState.Playing)return;
+            PausePictures(player);
+            StopPrivate();
+            if(output?.PlaybackState==PlaybackState.Playing)
+            {
+                output.Pause();
+                Sync();
+            }
+        });
+    }
     void PlayIcon(bool running)
     {
         if (play == null) return;
@@ -74,7 +98,7 @@ public sealed partial class MainWindow
         reader.Volume = muted ? 0 : (float)volume;
         play = Btn("Play", ToggleAudio, null, true);
         play.Content = new FontIcon {FontSize=17};
-        play.Padding = new(13);
+        play.Padding = new(10);
         play.CornerRadius = new(24);
         PlayIcon(false);
         var level = new Slider { Minimum = 0, Maximum = 1, StepFrequency = .01, Value = volume, Width = 78 };
@@ -93,7 +117,7 @@ public sealed partial class MainWindow
         level.ValueChanged += (_,e) => { volume = e.NewValue; muted = false; Gain(); };
         Gain();
         timer = Label("", 13, false, true);
-        var strip = new Microsoft.UI.Xaml.Shapes.Path { Style = Design("Wave"), StrokeThickness = 2, Opacity = .36 };
+        var strip = new Microsoft.UI.Xaml.Shapes.Path { Style = Design("Wave"), StrokeThickness = 2, Opacity = .58 };
         PathGeometry Peaks()
         {
             var geo = new PathGeometry();
@@ -109,7 +133,7 @@ public sealed partial class MainWindow
         strip.Data = Peaks();
         scrub = new Slider { Minimum = 0, Maximum = data.seconds, StepFrequency = .01, Margin = new(0, -10, 0, -6) };
         AutomationProperties.SetName(scrub, "Playback position in seconds");
-        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null) { reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
+        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null && current==i) { stopCue=null; reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
         var played = new Microsoft.UI.Xaml.Shapes.Path { Style=Design("Wave"), StrokeThickness=2, Data=Peaks() };
         var clip = new RectangleGeometry();
         var overlay = new Viewbox { Stretch=Stretch.Fill, Child=played, Clip=clip };
@@ -126,12 +150,13 @@ public sealed partial class MainWindow
         wave.SizeChanged += (_,_) => { if (current == i && scrub != null) Track(); };
         wave.Tapped += (_,e) =>
         {
-            if (scrub != null && wave.ActualWidth>0)
+            if (scrub != null && current==i && wave.ActualWidth>0)
                 scrub.Value = Math.Clamp(e.GetPosition(wave).X/wave.ActualWidth,0,1)*data.seconds;
         };
         var chart = Col(wave,scrub);
         chart.Spacing = 0;
-        var title = Label("Selected   ·   "+i.Title,15,true);
+        var title = Label(i.Title,14,true);
+        AutomationProperties.SetName(title,"Selected audio · "+i.Title);
         title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(title,i.Title);
         var speaker = Label(i.PrivatePath!=null?"OpenVoice V2":LocalVoice.Get(i.Voice)?.Title ?? ClipType(i),13,false,true);
@@ -156,18 +181,22 @@ public sealed partial class MainWindow
         void Fold()
         {
             var folded=collapsedAudio || autoFold;
-            chart.Visibility=DisplayIf(!folded);
+            wave.Visibility=DisplayIf(!folded);
+            scrub.Margin=folded?new(0,-8,0,-8):new(0,-10,0,-6);
             var label = folded ? "Show waveform" : "Hide waveform";
-            fold.Content = new FontIcon {Glyph=collapsedAudio ? "\uE70E" : "\uE70D",FontSize=15};
+            fold.Content = new FontIcon {Glyph=folded ? "\uE70E" : "\uE70D",FontSize=15};
             AutomationProperties.SetName(fold,label); ToolTipService.SetToolTip(fold,label);
         }
         fold = Quiet("",()=> { collapsedAudio=!(collapsedAudio || autoFold); autoFold=false; Fold(); },"\uE70D","Hide waveform");
         Fold();
         var tools = Group(Orientation.Horizontal,[mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player")]);
         tools.Spacing = 4;
-        var heading = Columns(title,Row(speaker,timer),GridLength.Auto);
-        var center = Col(heading,chart); center.Spacing=5;
-        var rack = new Grid { ColumnSpacing=12, RowSpacing=4, MaxWidth=Token("WritingWidth") };
+        speaker.MaxLines=1;
+        speaker.MaxWidth=144;
+        speaker.TextTrimming=TextTrimming.CharacterEllipsis;
+        var heading = Columns(title,Row(speaker,timer),GridLength.Auto,8);
+        var center = Col(heading,chart); center.Spacing=0;
+        var rack = new Grid { ColumnSpacing=12, RowSpacing=0, MaxWidth=Token("WritingWidth") };
         rack.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
         rack.ColumnDefinitions.Add(new());
         rack.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
@@ -176,9 +205,11 @@ public sealed partial class MainWindow
         rack.Children.Add(transport); rack.Children.Add(center); rack.Children.Add(tools);
         Grid.SetColumn(tools,2); Grid.SetColumn(center,1);
         transport.VerticalAlignment=tools.VerticalAlignment=VerticalAlignment.Center;
+        var dock=new Border {Style=Design("Dock"), Child=rack};
         void FitHeight(object sender,SizeChangedEventArgs args)
         {
-            bool compactHeight=Root.ActualHeight<520 && rack.ActualWidth<920;
+            bool compactHeight=Root.ActualHeight<540;
+            dock.Padding=(Thickness)Application.Current.Resources[compactHeight?"ShortDockPadding":"DockPadding"];
             if(compactHeight==shortWindow) return;
             shortWindow=autoFold=compactHeight;
             Fold();
@@ -190,14 +221,15 @@ public sealed partial class MainWindow
             bool small = e.NewSize.Width<920;
             Grid.SetColumn(center,small?0:1); Grid.SetColumnSpan(center,small?3:1);
             Grid.SetRow(tools,small?1:0); Grid.SetRow(transport,small?1:0);
-            level.Visibility = DisplayIf(e.NewSize.Width>=475);
+            level.Visibility = DisplayIf(e.NewSize.Width>=500);
+            level.Width=e.NewSize.Width<580?58:78;
             previous.Visibility = next.Visibility = DisplayIf(e.NewSize.Width>=415);
-            if(e.NewSize.Width<460) { export.Content=new FontIcon { Glyph="\uE896", FontSize=17 }; }
+            if(e.NewSize.Width<500) { export.Content=new FontIcon { Glyph="\uE896", FontSize=17 }; }
             else export.Content="Export";
-            speaker.Visibility = DisplayIf(e.NewSize.Width>=475);
+            speaker.Visibility = DisplayIf(small ? e.NewSize.Width>=520 : e.NewSize.Width>=1020);
             FitHeight(rack,e);
         };
-        Player.Children.Add(new Border {Style=Design("Dock"), Child=rack});
+        Player.Children.Add(dock);
         Sync();
     }
     void ToggleAudio()
@@ -215,7 +247,7 @@ public sealed partial class MainWindow
         else
         {
             if (reader.CurrentTime.TotalSeconds >= reader.TotalTime.TotalSeconds - .01) reader.Position = 0;
-            output.Play(); PlayIcon(true); clock.Start();
+            PausePictures(); output.Play(); PlayIcon(true); clock.Start();
         }
     }
     async Task<string?> Pick(params string[] types)

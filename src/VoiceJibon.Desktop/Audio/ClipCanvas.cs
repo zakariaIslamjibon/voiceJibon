@@ -64,6 +64,8 @@ public sealed partial class MainWindow
         var title=Label($"{index+1}   {item.Title}   ·   {clip.Db:+0.#;-0.#;0} dB"+
             (clip.Locked?"   ·   Locked":"")+(clip.Muted?"   ·   Muted":clip.Solo?"   ·   Solo":""),13,true);
         title.MaxLines=1;title.TextTrimming=TextTrimming.CharacterEllipsis;title.Width=Math.Max(0,span-24);
+        ToolTipService.SetToolTip(lane,title.Text);
+        AutomationProperties.SetName(lane,title.Text);
         PlaceEditor(card,title,12,5);
         if(index==mixFocus) PlaceEditor(card,BeatMark(2,span),0,0);
         if(clip.Muted||(!clip.Solo&&tracks.Any(t=>t.Solo)))lane.Opacity=.52;

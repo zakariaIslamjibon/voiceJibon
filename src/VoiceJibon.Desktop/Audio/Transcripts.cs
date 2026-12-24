@@ -301,7 +301,8 @@ public sealed partial class MainWindow
             if(flushCaption!=Save)return;
             dirty=true;state.Text="Saving…";Measure();saveEdit.Stop();saveEdit.Start();
         }
-        text.TextChanged+=(_,_)=>Changed();speaker.TextChanged+=(_,_)=>Changed();
+        // The navigation flush may run before the deferred TextChanged event.
+        text.TextChanging+=(_,_)=>Changed();speaker.TextChanging+=(_,_)=>Changed();
         start.ValueChanged+=(_,_)=>Changed();end.ValueChanged+=(_,_)=>Changed();choose.SelectionChanged+=(_,_)=>Changed();
         undoCue.IsEnabled=track.CanUndo;redoCue.IsEnabled=track.CanRedo;Measure();
         void Filter()

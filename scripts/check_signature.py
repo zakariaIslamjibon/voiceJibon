@@ -75,11 +75,22 @@ def captures():
             prefix = ("" if n <= 45 else "Extra-") + f"{mode}-{n:02}-"
             require(sum(f.startswith(prefix) for f in files) == 1, prefix)
         require(f"{mode}-ToolGrid.png" in files, "Missing grid")
-    for group in ("Final", "Voice", "Editors", "Effects", "Timeline", "Video", "Flows", "Support"):
+    cases = {"LongScript", "MatchingVoice", "Minimum", "Projects", "Search"}
+    for case in cases:
+        require(Path("Screenshots", "Polish", f"Polish-{case}.png") in actual, case)
+    groups = ("Final", "Voice", "Editors", "Effects", "Timeline", "Video", "Flows", "Support", "Polish")
+    for group in groups:
         log = (LOGS / f"{group}-checks.txt").read_text(encoding="utf-8-sig")
         require("Finished " in log.splitlines()[-1], group)
         require(not re.search("Exception|Capture failed|^Failed |^Overflow ", log, re.MULTILINE), group)
-    print(len(actual), "native PNGs checked against manifest. All eight runs finished.")
+        if group == "Polish":
+            require("Repeated navigation preserves draft and export target True" in log, group)
+        if group == "Video":
+            require("Audio pauses picture and keeps export target True" in log, group)
+        if group == "Editors":
+            for item in ("caption", "book", "podcast"):
+                require(f"Last {item} edit survives immediate navigation True" in log, item)
+    print(len(actual), "native PNGs checked against manifest.", len(groups), "runs finished.")
 
 
 def sizes():

@@ -53,7 +53,7 @@ public sealed partial class MainWindow
             Label(status.Device+"   ·   Installed packs work offline. Downloads require your approval and a network connection.",14,false,true)));
         var filter=CompactChoice("Availability",["All packs","Installed","Available to download"],packFilter);
         var language=CompactChoice("Language",["All languages","Bengali","English","Multilingual","Voice conversion"],languageFilter);
-        var rows=Col();
+        var rows=Col();rows.Spacing=Token("SpaceSmall");
         void Draw()
         {
             rows.Children.Clear(); packFilter=filter.SelectedIndex; languageFilter=language.SelectedIndex;
@@ -84,7 +84,9 @@ public sealed partial class MainWindow
                     ConsentState(); line.Children.Add(terms);
                 }
                 actions.Children.Add(manage);
-                rows.Children.Add(Split(line,actions,316)); rows.Children.Add(Rule());
+                actions.VerticalAlignment=VerticalAlignment.Center;
+                rows.Children.Add(Split(line,actions,306,true));
+                var divider=Rule();divider.Margin=new(0,4,0,4);rows.Children.Add(divider);
             }
             if(rows.Children.Count==0) rows.Children.Add(Label("No packs match these filters. Try All packs or All languages.",16));
         }
@@ -95,10 +97,15 @@ public sealed partial class MainWindow
     }
     void Welcome()
     {
-        void Finish(string route) {db.Put("setup","seen");Go(route);}
+        void Finish(string route)
+        {
+            if(route=="Create speech" && vm.Draft.Length==0 && profile==null && db.Get("voice")=="" &&
+                !Has("en") && Has("swara"))vm.Voice="swara";
+            db.Put("setup","seen");Go(route);
+        }
         Add(Pair(Heading("Welcome to voiceJibon"),Quiet("Skip setup",()=>Finish("Home"),"\uE72A")),
-            Label("Write and create speech on this PC. No account is required.",18),
-            Rule(),Label("Choose a local voice",19,true),
+            Label("Create speech on this PC without an account.",15,false,true),
+            Rule(),SectionTitle("Choose a local voice"),
             Label("You can write now and install a pack later. Downloads come from Hugging Face after you review the terms.",15,false,true));
         foreach(var id in new[]{"swara","en"})
         {
@@ -108,6 +115,7 @@ public sealed partial class MainWindow
                 if(!pack.Installed) {Safe(()=>ManagePack(pack));return;}
                 voiceQuery="";voiceFilter=id=="en"?5:6;Finish("Voice library");
             });
+            AutomationProperties.SetName(use,(string)use.Content+" · "+pack.Name);
             Add(Pair(Col(Label(id=="en"?"English (US) · LJ Speech":"Bengali · Tiny Swara",17,true),
                 Label($"{pack.Mb} MB   ·   CPU   ·   "+(pack.Installed?"Installed":"Available"),14,false,true)),use));
         }

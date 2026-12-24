@@ -86,6 +86,7 @@ public sealed partial class MainWindow
         var bed=new Border{Style=Design("Panel"),Padding=new(0),Child=map};
         var lanes=new ScrollViewer {HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
             HorizontalScrollMode=ScrollMode.Enabled,Content=bed,MaxHeight=330};
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(lanes,"Timeline tracks. Select a track below to move, trim or split it.");
         var feedback=Label("Drag clips to move, side bars to trim and circles to fade.",13,false,true);
         var cursor=BeatMark(1,2);
         var position=Number("Edit cursor (s)",mixCursor,0,97000);

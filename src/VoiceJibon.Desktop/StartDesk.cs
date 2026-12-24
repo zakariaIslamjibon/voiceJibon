@@ -22,7 +22,9 @@ public sealed partial class MainWindow
         ..Workspaces.Pages.Where(t=>t.Name is not ("All tools" or "Home" or "Create speech" or "My voices" or "Regional voices" or SpeechText or DubPage or ChangePage))
             .Select(t=>t with {Group=t.Name switch {
                 "Studio" or "Timeline" or SoundPage=>"Audio editing",SubtitlePage=>"Transcription",
-                "Integrations" or DeveloperPage or "Settings" or AboutPage or WorkspacePage or UsagePage=>"Developer tools","AI models"=>"AI models",
+                "Integrations" or DeveloperPage=>"Developer tools",
+                "Settings" or AboutPage or "AI models" or "First-run setup" or "Help"=>"Settings and help",
+                WorkspacePage or UsagePage or "Projects" or "Templates" or "Asset library" or "Background tasks"=>"Workspace",
                 "Flows" or "AI Producer" or "Conversational AI agents"=>"Automation",
                 "Voice remixing" or "Voice isolator"=>"Voice transformation",
                 "Music" or "Video" or "Images" or "Producer" or "Conversation" or "Avatar and sync" or "Sound effects brief"=>"Creative briefs",
@@ -69,10 +71,11 @@ public sealed partial class MainWindow
             rows.Children.Clear();first=null;
             toolsView.Query=search.Text;toolsView.Type=(string)group.SelectedItem;toolsView.Order=filter.SelectedIndex;
             var recent=db.Get("recent-tools").Split('|');
+            var stars=db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith("tool/") && p.Value=="yes").Select(p=>p.Key).ToHashSet();
             var entries=DirectoryTools.OrderBy(t=>t.Group=="Research and experiments"?2:t.Group=="Automation"?1:0).Where(t=>(group.SelectedIndex==0||t.Group==toolsView.Type) &&
                 $"{t.Name} {t.Purpose} {t.Group} {t.Keywords}".Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase));
             entries=toolsView.Order switch {
-                1=>entries.Where(t=>db.Get("tool/"+t.Name)=="yes"),
+                1=>entries.Where(t=>stars.Contains("tool/"+t.Name)),
                 2=>entries.Where(t=>recent.Contains(ToolRoute(t.Name))).DistinctBy(t=>ToolRoute(t.Name)).OrderBy(t=>Array.IndexOf(recent,ToolRoute(t.Name))),
                 3=>entries.Where(t=>ToolStatus(t.Name) is "Brief only" or "Plan only"),_=>entries};
             foreach(var area in entries.GroupBy(t=>toolsView.Order==2?"Recently used":t.Group))
@@ -92,7 +95,7 @@ public sealed partial class MainWindow
                     link.Style=Design("ToolLink");
                     link.Content=content;
                     AutomationProperties.SetHelpText(link,tool.Purpose+" "+status);
-                    var cell=Columns(link,Star("tool/"+tool.Name,tool.Name,Draw),GridLength.Auto,Token("SpaceTiny"));
+                    var cell=Columns(link,Star("tool/"+tool.Name,tool.Name,Draw, stars.Contains("tool/"+tool.Name)),GridLength.Auto,Token("SpaceTiny"));
                     cells.Add(cell);
                 }
                 for(int i=0;i<cells.Count;i++)
@@ -105,7 +108,10 @@ public sealed partial class MainWindow
             }
             if(first==null) rows.Children.Add(Label("No tools found. Try all categories or clear the search.",15));
         }
-        search.KeyDown+=(_,e)=>{if(e.Key==Windows.System.VirtualKey.Enter && first!=null){e.Handled=true;Go(ToolRoute(first.Name));}};
+        bool composingSearch=false;
+        search.TextCompositionStarted+=(_,_)=>composingSearch=true;
+        search.TextCompositionEnded+=(_,_)=>composingSearch=false;
+        search.KeyDown+=(_,e)=>{if(!composingSearch && e.Key==Windows.System.VirtualKey.Enter && first!=null){e.Handled=true;Go(ToolRoute(first.Name));}};
         search.TextChanged+=(_,_)=>Draw();group.SelectionChanged+=(_,_)=>Draw();filter.SelectionChanged+=(_,_)=>Draw();Draw();
     }
     void QuickstartDesk()
@@ -193,16 +199,18 @@ public sealed partial class MainWindow
             var tile=Quiet(r.Title,()=>{if(r.Document is { } p) Safe(()=>UseProject(p));else Open(r.Media!);},
                 r.Type switch {"Story"=>"\uE736","Voiceover"=>"\uE720",_=>r.Document==null?"\uE8D6":"\uE70F"});
             var name=((StackPanel)tile.Content).Children[1] as TextBlock;
-            name!.MaxWidth=250;name.TextTrimming=TextTrimming.CharacterEllipsis;
+            name!.MaxWidth=250;name.MaxLines=1;name.TextTrimming=TextTrimming.CharacterEllipsis;
             recent.Children.Add(Pair(tile,Label(r.Type+"   ·   "+Modified(r.Date),13,false,true)));
         }
         if(recent.Children.Count==1) recent.Children.Add(Quiet("Start with a template",()=>Go("Templates"),"\uE8A5"));
-        var favorites=Col(Pair(Label("Favorite tools",18,true),Quiet("Manage",()=>Go("All tools"),"\uE713")));
+        var favorites=Col(Columns(SectionTitle("Favorite tools"),Quiet("Manage",()=>Go("All tools"),"\uE713"),GridLength.Auto));
         var pin=db.Get("pin");
         if(routes.ContainsKey(pin)) favorites.Children.Add(Quiet(pin,()=>Go(pin),"\uE735"));
-        foreach(var t in DirectoryTools.Where(t=>db.Get("tool/"+t.Name)=="yes" && t.Name!=pin).Take(5))
+        var shortcuts=db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith("tool/")&&p.Value=="yes").Select(p=>p.Key).ToHashSet();
+        foreach(var t in DirectoryTools.Where(t=>shortcuts.Contains("tool/"+t.Name) && t.Name!=pin).Take(5))
             favorites.Children.Add(Quiet(t.Name,()=>Go(ToolRoute(t.Name)),t.Glyph));
         if(favorites.Children.Count==1) favorites.Children.Add(Label("Select a star in All tools to pin a shortcut here.",14,false,true));
-        Add(Split(recent,favorites,340));
+        recent.Spacing=favorites.Spacing=Token("SpaceTiny");
+        Add(Split(recent,favorites,320));
     }
 }

@@ -100,10 +100,13 @@ public sealed partial class MainWindow
     void VoiceBrowser()
     {
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
-        Add(Pair(Heading("Voice library"), Row(Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD"), back)),
-            Row(Quiet("My voices", () => Go("My voices"), "\uE77B"), Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
-                Quiet("Voice design", () => Go("Voice design"), "\uE70F"), Quiet("Voice remixing", () => Go("Voice remixing"), "\uE9D9"),
-                Quiet(ClonePage, () => Go(ClonePage), "\uE720")));
+        Button create=null!;
+        create=Quiet("Create voice",()=>Menu(create,(ClonePage,ClonePage),("Voice design","Voice design"),
+            ("Voice remixing","Voice remixing"),("Voice Lab","Voice Lab")),"\uE710");
+        Add(Pair(Heading("Voice library"), Row(create,back),stackBelow:600),
+            Row(Quiet("My voices", () => Go("My voices"), "\uE77B"),
+                Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
+                Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD")));
         ProfileRows(true);
         if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; voiceStyle=0; }
         var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
@@ -128,6 +131,8 @@ public sealed partial class MainWindow
             AutomationProperties.SetName(layout,label);
             ToolTipService.SetToolTip(layout,label);
             var grid = new Grid { RowSpacing=16, ColumnSpacing=16 };
+            var favorites=db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith("star-") && p.Value=="yes")
+                .Select(p=>p.Key).ToHashSet();
 
             voiceQuery=query.Text;
             voiceSort=order.SelectedIndex;
@@ -143,7 +148,7 @@ public sealed partial class MainWindow
             foreach (var v in LocalVoice.Catalog.OrderBy(Rank).ThenBy(v=>voiceSort==1?v.Title:""))
             {
                 bool installed = v.Installed(Has);
-                bool favorite = db.Get("star-"+v.Id) == "yes";
+                bool favorite = favorites.Contains("star-"+v.Id);
                 var compatible = v.Accepts(scriptLanguage);
                 if (voiceStyle switch { 1 => v.Id!="swara", 2 => v.Id!="swara_m", 3 => v.Id!="auto", _ => false }) continue;
                 if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
@@ -163,7 +168,7 @@ public sealed partial class MainWindow
                 var name = Label(v.Title,17,true);
                 var identity = Col(name,Label(v.Language+"   /   "+v.Model,14,false,true));
                 identity.Spacing = 3;
-                identity.Children.Add(Label(v.Id switch { "swara" or "swara_m" => "Apache-2.0 · Data CC BY 4.0", "en"=>"MIT repository · Public domain data", _=>"CC BY-NC 4.0 · Noncommercial only" },13,false,true));
+                if(v.Id is "auto" or "bn")identity.Children.Add(Label("Noncommercial only",13,false,true));
                 var details = Columns(VoiceMark(v),identity,new GridLength(1,GridUnitType.Star),14);
                 details.ColumnDefinitions[0].Width=GridLength.Auto;
                 var status = v.Id==vm.Voice ? "Selected   ·   "+state : state;
@@ -171,6 +176,11 @@ public sealed partial class MainWindow
                 var more = Quiet("",()=>Safe(()=>VoiceDetail(v)),"\uE946","Details for "+v.Title);
                 var audition = Quiet("", () => Safe(() => Audition(v.Id)), "\uE768", "Play latest saved sample for "+v.Title);
                 audition.IsEnabled = samples.Contains(v.Id);
+                if(!audition.IsEnabled)
+                {
+                    ToolTipService.SetToolTip(audition,"Generate a reading to enable preview.");
+                    AutomationProperties.SetHelpText(audition,"No saved reading for this voice.");
+                }
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
                 var action = installed && state!="Review terms" ? use : Btn("Review packs", () => BrowseModels(v.Pack));
@@ -182,7 +192,10 @@ public sealed partial class MainWindow
                 else
                 {
                     identity.Children.Add(badge);
-                    rows.Children.Add(Split(details,buttons,284)); rows.Children.Add(Rule());
+                    buttons.VerticalAlignment=VerticalAlignment.Center;
+                    rows.Children.Add(Split(details,buttons,264,true));
+                    var separator=Rule();separator.Margin=new(0,4,0,4);
+                    rows.Children.Add(separator);
                 }
             }
             if (grid.Children.Count > 0)
@@ -213,12 +226,13 @@ public sealed partial class MainWindow
                 })));
         }
         layout = Quiet("", () => { voiceGrid = !voiceGrid; RenderList(); }, "\uE80A", "Change voice layout");
-        Add(Split(query,Columns(Columns(filters,styles,new(152),8),Columns(order,layout,GridLength.Auto,8),new(212),8),564), Rule());
+        rows.Spacing=Token("SpaceSmall");
+        Add(SearchBar(query,Pair(Columns(filters,styles,new(138),8),Columns(order,layout,GridLength.Auto,8),stackBelow:490),564));
         order.SelectionChanged += (_,_) => RenderList();
         styles.SelectionChanged += (_,_) => RenderList();
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
-        Add(rows, Label("Preview uses a saved take from this device. Personal references stay in My voices.",14,false,true));
+        Add(rows, Label("Preview plays your latest saved reading. Open voice details for license terms.",13,false,true));
         RenderList();
     }
     // Only reviewed regional releases belong here. A general language pack is not a regional release.

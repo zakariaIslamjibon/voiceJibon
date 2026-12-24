@@ -194,7 +194,7 @@ public sealed partial class MainWindow
             Count();
         }
         void Update()=>Safe(()=>{Save();return Task.CompletedTask;});
-        title.TextChanged+=(_,_)=>Update();text.TextChanged+=(_,_)=>Update();
+        title.TextChanging+=(_,_)=>Update();text.TextChanging+=(_,_)=>Update();
         text.LostFocus+=(_,_)=>{if(podcast&&text.IsLoaded)Outline();};
         lang.SelectionChanged+=(_,_)=>Update();voice.SelectionChanged+=(_,_)=>Update();
         select.SelectionChanged+=(_,_)=>{if(select.IsLoaded && select.SelectedIndex>=0)Open(select.SelectedIndex);};

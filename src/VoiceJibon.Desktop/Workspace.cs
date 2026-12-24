@@ -175,7 +175,11 @@ public sealed partial class MainWindow
     void Settings()
     {
         var theme = Choice("Appearance", ["System", "Light", "Dark"], (int)Root.RequestedTheme);
-        theme.SelectionChanged += (_, _) => { Root.RequestedTheme = (ElementTheme)theme.SelectedIndex; db.Put("theme", Root.RequestedTheme.ToString()); Go(page); };
+        theme.SelectionChanged += (_, _) => {
+            if(theme.SelectedIndex<0)return;
+            Root.RequestedTheme = (ElementTheme)theme.SelectedIndex;
+            db.Put("theme", Root.RequestedTheme.ToString());
+        };
         var options = new[] { "None", "Create speech", "My voices", "AI models", "Projects", SpeechText, SubtitlePage, DubPage, ChangePage, "Timeline", "Podcasts", "Audiobooks", UsagePage };
         var pin = Choice("Pin to Home", options, Math.Max(0, Array.IndexOf(options, db.Get("pin"))));
         pin.SelectionChanged += (_, _) => db.Put("pin", pin.SelectedIndex == 0 ? "" : (string)pin.SelectedItem);
@@ -203,17 +207,23 @@ public sealed partial class MainWindow
             db.Put("compute", useGpu ? "gpu" : "cpu");
             Say(useGpu ? "GPU preference applied. Check hardware status for availability." : "CPU mode selected.");
         }));
-        Add(Pair(theme, pin, true), FoldSet("Hardware and processing",Col( Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
-            device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply)),
-            FoldSet("Privacy and storage",Col( Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics))))),
-            Label("Pronunciation dictionary", 17, true));
+        Add(SectionTitle("General"),Pair(theme,pin,true),
+            Row(Quiet("Display and contrast",()=>Go("Display and contrast"),"\uE7F4"),
+                Quiet("Keyboard shortcuts",()=>Go("Help"),"\uE765")),
+            Rule(),SectionTitle("Speech and audio"),
+            Pair(Quiet("Microphone and recording",()=>Go("Voice Lab"),"\uE720"),
+                Quiet("Voice packs",()=>Go("AI models"),"\uE950")),
+            Label("Playback uses the Windows default output. Adjust volume in the player.",13,false,true));
+        var hardware=FoldSet("Hardware and processing",Col( Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
+            device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply));
+        var storage=FoldSet("Privacy and storage",Col( Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics)))));
         var dict = new TextBox { Header = "Replacement rules", AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
         dict.LostFocus += (_, _) => db.Put("dict", dict.Text);
         var previews=new CheckBox{Content="Include preview releases",IsChecked=db.Get("preview-feed","yes")=="yes"};
         previews.Click+=(_,_)=>db.Put("preview-feed",previews.IsChecked==true?"yes":"no");
         var check=Btn("Check GitHub releases",()=>Safe(ReviewReleases));
-        Add(dict,FoldSet("Updates",Col(Label("Only connects to GitHub when you check. Review release notes before updating.",14,false,true),Row(previews,check))),
-            Row(Btn("Display and contrast",()=>Go("Display and contrast")),Btn(UsagePage,()=>Go(UsagePage)),Btn("AI models",()=>Go("AI models"))));
+        Add(FoldSet("Pronunciation dictionary",dict),Rule(),
+            Pair(SectionTitle("System"),Quiet(UsagePage,()=>Go(UsagePage),"\uE9D2")),hardware,storage,FoldSet("Updates",Col(Label("Only connects to GitHub when you check. Review release notes before updating.",14,false,true),Row(previews,check))));
 
     }
     void Editor()

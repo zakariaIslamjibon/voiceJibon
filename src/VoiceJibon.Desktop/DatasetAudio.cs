@@ -224,7 +224,7 @@ public sealed partial class MainWindow
             sets.Store.CheckAccess(d);
             if(privateOutput.PlaybackState==PlaybackState.Playing)
             {privateOutput.Pause();button.Content="Play";}
-            else {privateOutput.Play();button.Content="Pause";}
+            else {PausePictures();privateOutput.Play();button.Content="Pause";}
             return;
         }
         StopPrivate();
@@ -242,7 +242,8 @@ public sealed partial class MainWindow
             privateOutput.Volume=(float)(muted?0:volume);
             var controls=((Slider Slider,Action<double> Update))button.CommandParameter;
             wave.CurrentTime=TimeSpan.FromSeconds(controls.Slider.Value);
-            privateOutput.Play();
+            if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
+            PausePictures();privateOutput.Play();
             button.Tag=clip.Id;button.Content="Pause";
             resetPrivate=()=>{button.Tag=null;button.Content="Play";controls.Update(0);};
             privateClock=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(350)};

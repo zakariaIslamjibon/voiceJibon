@@ -50,7 +50,7 @@ public sealed partial class MainWindow
                 results.Children.Add(Label(entry.Variety,17,true));
                 if (!entry.Available(Has))
                 {
-                    results.Children.Add(Label(entry.InResearch ? "Research in progress" : "Model unavailable"));
+                    results.Children.Add(Label(entry.InResearch ? "Experimental · Research only" : !entry.Validated ? "Unverified · No preview" : "Model unavailable"));
                     continue;
                 }
                 var id = entry.Narrator!;
@@ -111,7 +111,11 @@ public sealed partial class MainWindow
             b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             list.Children.Add(b); labels.Add(name,b);
         }
-        var mapView = new Viewbox {Child=map,Height=345,Stretch=Stretch.Uniform};
+        var mapView = new Viewbox {Child=map,Height=300,Stretch=Stretch.Uniform};
+        void FitMap()=>mapView.Height=Math.Clamp(Scroll.ActualHeight-232,172,410);
+        void Changed(object sender,SizeChangedEventArgs args)=>FitMap();
+        mapView.Loaded+=(_,_)=>{Scroll.SizeChanged+=Changed;FitMap();};
+        mapView.Unloaded+=(_,_)=>Scroll.SizeChanged-=Changed;
         Button mapButton=null!,listButton=null!;
         mapButton = Btn("Map",()=>ChangeView(true),"\uE909");
         listButton = Btn("List",()=>ChangeView(false),"\uE8FD");
@@ -144,13 +148,14 @@ public sealed partial class MainWindow
             if(match.region!=null) { Choose(match.region,match.area); search.Text=""; }
             else Say("Select a division or district from the search results.");
         };
-        var left=Card(Col(Columns(chosen,Row(mapButton,listButton),GridLength.Auto),mapView,list,
+        var left=Card(Col(Pair(chosen,Row(mapButton,listButton),stackBelow:370),mapView,list,
             Label("8 divisions    /    64 districts     ·     geoBoundaries, 2015",13,false,true)));
         AutomationProperties.SetLiveSetting(placeTitle,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var reset=Quiet("Reset to Sylhet",()=>{search.Text="";speech.Text="";Choose("Sylhet","Sylhet");},"\uE777");
-        var right=Col(Columns(placeTitle,reset,GridLength.Auto),search,Pair(div,place,true),speech,status,results,
+        var right=Col(Pair(placeTitle,reset,stackBelow:400),search,Pair(div,place,true),speech,status,results,
             Quiet("Return to editor",()=>Go("Create speech"),"\uE72B"));
+        right.Spacing=Token("SpaceSmall");
         Add(Pair(Heading("Regional voices"),Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE9D9")),
-            Label("Explore Bangladesh by location. A speech variety can span several districts.",16,false,true),Split(left,right,468));
+            Label("A speech variety can span several districts.",14,false,true),Split(left,right,444));
     }
 }

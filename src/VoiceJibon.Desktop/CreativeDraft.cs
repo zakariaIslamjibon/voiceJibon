@@ -65,7 +65,7 @@ public sealed partial class MainWindow
                 window.creativeHistory[key] = history = new();
             Dictionary<string,string> Snapshot()=>fields.ToDictionary(k=>k.Key,v=>v.Value());
             var restore = new MenuFlyout();
-            var versions = window.Btn("Versions",()=>{},"\uE81C");
+            var versions = window.Quiet("Versions",()=>{},"\uE81C");
             versions.Flyout = restore;
             void Refresh()
             {
@@ -103,6 +103,7 @@ public sealed partial class MainWindow
             ToolTipService.SetToolTip(export,"Save readable JSON text and settings without media files");
             var heading=window.Heading(title);
             var actions=Row(save,versions,export);
+            ToolTipService.SetToolTip(save,"Keep text and settings until you close this window");
             window.Add(window.Pair(heading,actions,stackBelow:Token("HeaderBreakpoint")));
         }
 
@@ -111,7 +112,9 @@ public sealed partial class MainWindow
             var disabled=window.Btn(action,()=>{});
             disabled.IsEnabled=false;
             AutomationProperties.SetHelpText(disabled,reason);
-            return window.Pair(Col(window.Label(reason),window.Label(SessionNote,13,false,true)),disabled);
+            var note=Col(window.Label(reason,14,true),window.Label(SessionNote,13,false,true));
+            note.Spacing=Token("SpaceTiny");
+            return window.Pair(note,disabled);
         }
     }
 
@@ -191,7 +194,8 @@ public sealed partial class MainWindow
                         if(StillHere(version)) detail.Text="Preview unavailable. Try a supported local MP4 file.";
                     });
                     player.SetMediaPlayer(transport);
-                    player.Unloaded+=(_,_)=>{transport.Pause();player.SetMediaPlayer(null);transport.Dispose();source.Dispose();};
+                    FollowPicture(transport);
+                    player.Unloaded+=(_,_)=>{picturePlayers.Remove(transport);transport.Pause();player.SetMediaPlayer(null);transport.Dispose();source.Dispose();};
                     transport.Source=source;
                     content=player;
                 }

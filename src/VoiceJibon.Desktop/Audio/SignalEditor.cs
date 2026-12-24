@@ -23,14 +23,18 @@ public sealed partial class MainWindow
 
     void DrawRuler(Canvas canvas,double seconds,double width)
     {
-        int divisions=Math.Clamp((int)(width/100),1,80);
+        // A right-aligned last timestamp needs room for the preceding label too.
+        double labelWidth=seconds>=6000 ? 88 : 76;
+        int divisions=Math.Clamp((int)(width/(labelWidth+20)),1,80);
         for(int tick=0;tick<=divisions;tick++)
         {
             var point=tick*width/divisions;
             var label=Label(SignatureSession.PlaybackTime(seconds*tick/divisions),12,false,true);
             label.IsHitTestVisible=false;
-            if(tick==divisions) {label.Width=80;label.TextAlignment=TextAlignment.Right;}
-            PlaceEditor(canvas,label,tick==divisions?Math.Max(0,point-80):point,0);
+            if(tick==divisions) {label.Width=labelWidth;label.TextAlignment=TextAlignment.Right;}
+            if(tick==0 || tick==divisions && width>=2*labelWidth ||
+                tick<divisions && point+2*labelWidth<width)
+                PlaceEditor(canvas,label,tick==divisions?point-labelWidth:point,0);
             var mark=BeatMark(8);mark.Opacity=.55;
             PlaceEditor(canvas,mark,Math.Max(0,point-1),20);
             if(tick==divisions)continue;
@@ -77,14 +81,14 @@ public sealed partial class MainWindow
     {
         double duration=scan.seconds;
         double height=captions?88:168;
-        var chart=new Canvas{Height=height+32};
+        var chart=new Canvas{Height=height+32,Background=new SolidColorBrush(Microsoft.UI.Colors.Transparent)};
         var bed=new Border{Style=Design("Workbench"),Padding=new(0),Child=chart};
         var scroll=new ScrollViewer {Content=bed, HorizontalScrollMode=ScrollMode.Enabled,
             HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollMode=ScrollMode.Disabled,
             VerticalScrollBarVisibility=ScrollBarVisibility.Disabled};
         var zoomBox=new Slider{Minimum=1,Maximum=8,Value=captions?1:signalZoom,StepFrequency=.5,Width=132};
         AutomationProperties.SetName(zoomBox,"Waveform zoom");
-        var range=new Border{Style=Design("Identity"),CornerRadius=new(2),Height=height,IsHitTestVisible=false};
+        var range=new Border{Style=Design("TimeSelection"),Height=height,IsHitTestVisible=false};
         var left=BeatMark(height,2);var right=BeatMark(height,2);var cursor=BeatMark(height+32,2);
         double width=1;
         double Pixel(double seconds)=>double.IsFinite(seconds)?Math.Clamp(seconds/duration,0,1)*width:0;

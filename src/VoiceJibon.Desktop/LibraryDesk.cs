@@ -84,9 +84,9 @@ public sealed partial class MainWindow
     {
         db.Put(key,db.Get(key)=="yes"?"":"yes");redraw();
     }
-    Button Star(string key,string name,Action redraw)
+    Button Star(string key,string name,Action redraw,bool? selected=null)
     {
-        bool on=db.Get(key)=="yes";
+        bool on=selected ?? (db.Get(key)=="yes");
         return Quiet("",()=>ToggleStar(key,redraw),on?"\uE735":"\uE734",(on?"Remove favorite ":"Favorite ")+name);
     }
     Button MoreActions(FrameworkElement host,string name,params (string Title,Action Action)[] choices)
@@ -283,13 +283,14 @@ public sealed partial class MainWindow
             Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
                 assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
+        HashSet<string> favorites=[];
         FrameworkElement Build(LibraryRow row)
         {
-            var title=Label(row.Title,17,true); title.MaxLines=1;title.TextTrimming=TextTrimming.CharacterEllipsis;
+            var title=Label(row.Title,Token("ComponentSize"),true); title.MaxLines=2;title.TextTrimming=TextTrimming.CharacterEllipsis;
             ToolTipService.SetToolTip(title,row.Title);
             var info=Col(title); info.Spacing=4;
             if(Tag(row).Length>0)info.Children.Add(Accent(Tag(row),13));
-            var commands=Row();
+            var commands=Row();commands.VerticalAlignment=VerticalAlignment.Center;
             var host=state.Grid?Card(Col(info,commands)):new Border{Child=Split(info,commands,assets?330:266,listRow:true),Padding=new(0,8,0,8)};
             if(row.Document is { } p)
             {
@@ -298,7 +299,7 @@ public sealed partial class MainWindow
                 info.Children.Add(Label($"{Modified(p.Modified)}   ·   {p.Script.Length:N0} characters   ·   {p.Takes.Length} linked",13,false,true));
                 if(p.Takes.Any(id=>!File.Exists(new Item{Id=id}.FileName))) info.Children.Add(Label("Missing audio · See project info",13));
                 commands.Children.Add(Btn("Open script",()=>Safe(()=>UseProject(p)),"\uE8B7"));
-                commands.Children.Add(Star(Favorite(row),p.Name,Draw));
+                commands.Children.Add(Star(Favorite(row),p.Name,Draw,favorites.Contains(Favorite(row))));
                 commands.Children.Add(MoreActions(host,p.Name,("Project info and takes",()=>Safe(()=>ProjectDetails(p))),("Set collection",()=>Safe(()=>SetCollection(row))),
                     ("Rename",()=>Safe(()=>RenameProject(p))),("Duplicate",()=>{Documents.Store(p.Duplicate());Go(key);}),
                     ("Open audio folder",()=>Folder("audio")),("Delete project",()=>Safe(()=>RemoveProject(p)))));
@@ -324,7 +325,7 @@ public sealed partial class MainWindow
                     {
                         commands.Children.Add(generated?Btn("Play audio",()=>Safe(()=>PlayItem(item)),"\uE768"):
                             Btn("Open audio",()=>Safe(async ()=>{await UseAsset(item);if(current?.Id==item.Id) Go("Studio");}),"\uE8D6"));
-                        commands.Children.Add(Star(Favorite(row),item.Title,Draw));
+                        commands.Children.Add(Star(Favorite(row),item.Title,Draw,favorites.Contains(Favorite(row))));
                     }
                 }
                 else
@@ -339,7 +340,7 @@ public sealed partial class MainWindow
                         Label("Mono PCM WAV   ·   22,050 Hz   ·   16 bit",13,false,true),
                         Quiet("Open audio folder",()=>Folder("audio"),"\uE8B7"))});
                 }
-                if(assets) commands.Children.Add(Star(Favorite(row),item.Title,Draw));
+                if(assets) commands.Children.Add(Star(Favorite(row),item.Title,Draw,favorites.Contains(Favorite(row))));
                 var actions=new List<(string,Action)>{("Set collection",()=>Safe(()=>SetCollection(row))),("Rename",()=>Safe(()=>RenameLocal(item))),("Change type",()=>Safe(()=>Classify(item)))};
                 if(exists && !assets && item.Script.Length>0) actions.Add(("Open script",()=>Open(item)));
                 if(exists) actions.Add(("Reveal in Explorer",()=>Reveal(item)));
@@ -352,14 +353,17 @@ public sealed partial class MainWindow
         }
         void Draw()
         {
+            favorites=db.Preferences.AsNoTracking().Where(x=>(x.Key.StartsWith("star-project/") ||
+                x.Key.StartsWith("star-audio/")) && x.Value=="yes").Select(x=>x.Key).ToHashSet();
             rows.Children.Clear();state.Query=search.Text;state.Order=order.SelectedIndex;
             state.Type=kind.SelectedIndex>0?(string)kind.SelectedItem:"";
             IEnumerable<LibraryRow> found=all.Where(x=>(state.Type==""||x.Type==state.Type) &&
-                (x.Title+" "+(x.Document?.Script??x.Media?.Script)).Contains(state.Query.Trim(),StringComparison.OrdinalIgnoreCase));
+                (string.IsNullOrWhiteSpace(state.Query) || x.Title.Contains(state.Query.Trim(),StringComparison.OrdinalIgnoreCase) ||
+                    (x.Document?.Script??x.Media?.Script)?.Contains(state.Query.Trim(),StringComparison.OrdinalIgnoreCase)==true));
             state.Collection=collection.SelectedIndex>0 ? collections[collection.SelectedIndex-1] : "";
             if(state.Collection.Length>0)found=found.Where(x=>Tag(x).Equals(state.Collection,StringComparison.OrdinalIgnoreCase));
-            if(assets && state.Order==4)found=found.Where(x=>db.Get(Favorite(x))=="yes");
-            if(state.Order==3) found=found.Where(x=>assets?!File.Exists(x.Media!.FileName):db.Get(Favorite(x))=="yes");
+            if(assets && state.Order==4)found=found.Where(x=>favorites.Contains(Favorite(x)));
+            if(state.Order==3) found=found.Where(x=>assets?!File.Exists(x.Media!.FileName):favorites.Contains(Favorite(x)));
             var visible=(state.Order switch {1=>found.OrderBy(x=>x.Title),2=>found.OrderBy(x=>x.Date),_=>found.OrderByDescending(x=>x.Date)}).Take(limit+1).ToArray();
             if(visible.Length==0) rows.Children.Add(Label(all.Count==0?(assets?"Import a recording or generate speech to see it here.":"Create your first project or choose a template."):"No matches. Try another name or filter.",16));
             if(!assets && all.Count==0) rows.Children.Add(Quiet("Browse templates",()=>Go("Templates"),"\uE8A5"));

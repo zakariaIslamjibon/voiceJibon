@@ -37,7 +37,7 @@ public sealed partial class MainWindow
     Button Quiet(string text, Action click, string glyph, string? tip = null)
     {
         var button = Btn(text, click, glyph);
-        button.Style = Design("SubtleButtonStyle");
+        button.Style = Design("QuietCommand");
         AutomationProperties.SetName(button, tip ?? text);
         ToolTipService.SetToolTip(button, tip ?? text);
         return button;
@@ -54,6 +54,11 @@ public sealed partial class MainWindow
         foreach (var (title, route) in routes)
         {
             var item = new MenuFlyoutItem { Text = title };
+            if(route==page)
+            {
+                item.Icon=new FontIcon{Glyph="\uE73E"};
+                AutomationProperties.SetItemStatus(item,"Current page");
+            }
             item.Click += (_, _) => Go(route);
             menu.Items.Add(item);
         }
@@ -72,7 +77,7 @@ public sealed partial class MainWindow
     {
         var from = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
         var origin = page;
-        dialog.CornerRadius = new(12);
+        dialog.CornerRadius = (CornerRadius)Application.Current.Resources["DialogCorners"];
         dialog.PrimaryButtonStyle = Design(dialog.DefaultButton==ContentDialogButton.Close?"DialogClose":"DialogAction");
         dialog.CloseButtonStyle = Design("DialogClose");
         if (dialog.Content is StackPanel body) body.Spacing = 16;
@@ -95,10 +100,13 @@ public sealed partial class MainWindow
         Brand.Visibility = State.Visibility = DisplayIf(!compact);
         void Link(string name, string route, string glyph, bool footer = false, params (string, string)[] more)
         {
-            bool selected = page == route || more.Any(r => r.Item2 == page);
+            bool selected = page == route || more.Any(r => r.Item2 == page) ||
+                (route=="All tools" && page is "Speech detection" or "Embedded audio" or "Documentary script" or
+                    "Music" or "Images" or "Video" or "Avatar and sync" or "Conversation" or "Producer" or "Sound effects brief") ||
+                (route=="Settings" && page is "Display and contrast" or WorkspacePage or AboutPage or UsagePage or "First-run setup");
             var b = Btn(compact ? "" : name, () => Go(route), glyph);
             b.Style = Design(selected ? "Current" : "Destination");
-            b.MinHeight = 38;
+            b.MinHeight = Token("ControlHeight");
             if (compact) { b.HorizontalContentAlignment = HorizontalAlignment.Center; b.Padding = new(4); }
             AutomationProperties.SetName(b, name);
             AutomationProperties.SetItemStatus(b, selected ? "Current page" : "");
@@ -116,13 +124,21 @@ public sealed partial class MainWindow
                 b.ContextFlyout = flyout;
                 ToolTipService.SetToolTip(b, name + " · Right-click for tools");
             }
-            if (more.Length == 0 || compact) panel.Children.Add(b);
+            FrameworkElement entry=b;
+            if (selected)
+            {
+                var currentRow=new Grid();
+                currentRow.Children.Add(b);
+                currentRow.Children.Add(new Border {Style=Design("SelectionLine")});
+                entry=currentRow;
+            }
+            if (more.Length == 0 || compact) panel.Children.Add(entry);
             else
             {
                 Button arrow = null!;
                 arrow = Quiet("", () => Menu(arrow, more), "\uE76C", name + " tools");
-                arrow.Padding = new(3); arrow.Width = 30;
-                var g = Columns(b, arrow, GridLength.Auto, 0);
+                arrow.Padding = new(3); arrow.Width = 32;
+                var g = Columns(entry, arrow, GridLength.Auto, 0);
                 panel.Children.Add(g);
             }
         }
@@ -131,12 +147,14 @@ public sealed partial class MainWindow
         {
             Link("Create", "Create speech", "\uE710");
             Link("Voices", "Voice library", "\uE720");
-            Link("Regional voices", "Regional voices", "\uE774");
-            Link("Voice Lab", "Voice Lab", "\uE9D9");
+            if(!minimalRail)Link("Regional voices", "Regional voices", "\uE774");
+            Link("Studio", "Studio", "\uE9E9", false, ("Audio Studio","Studio"),("Timeline","Timeline"),(VideoPage,VideoPage),(SubtitlePage,SubtitlePage));
+            if(!minimalRail)Link("Projects","Projects","\uE8B7");
+            if(!minimalRail)Link("Voice Lab", "Voice Lab", "\uE9D9");
             Button extra=null!;
             extra=Quiet(compact ? "" : "More",()=>Menu(extra,
                 ("My voices","My voices"),(ClonePage,ClonePage),("Dataset manager","Dataset manager"),("Generation history","Generation history"),("Set up this PC","First-run setup"),
-                ("All tools","All tools"),("Quickstarts","Quickstarts"),("Studio","Studio"),
+                ("All tools","All tools"),("Quickstarts","Quickstarts"),("Regional voices","Regional voices"),("Voice Lab","Voice Lab"),
                 ("Automation","Flows"),("Projects","Projects"),("Asset library","Asset library"),("Templates","Templates"),("AI models","AI models"),("Help","Help"),("Settings","Settings")),"\uE712","More destinations");
             extra.HorizontalAlignment=HorizontalAlignment.Stretch;
             Nav.Children.Add(extra);
@@ -239,67 +257,51 @@ public sealed partial class MainWindow
     }
     void SignatureHome()
     {
-        Add(Pair(Heading("Home"), Btn("Create speech", () => Go("Create speech"), "\uE8BD", true)), Label("Quick actions",18,true));
-        var actions = new Grid { ColumnSpacing = 8, RowSpacing = 8 };
-        var tiles = new[] {
-            ("Create voice","Record or import","Voice Lab","\uE720"),
-            ("Open Studio","Arrange audio","Studio","\uE9D9"),
-            ("Regional voices","Explore Bangladesh","Regional voices","\uE774"),
-            ("Quickstarts","Choose a task","Quickstarts","\uE8BC") };
-        foreach (var (title,detail,target,glyph) in tiles)
+        bool draft=!string.IsNullOrWhiteSpace(vm.Draft);
+        bool installed=LocalVoice.Catalog.Any(v=>v.Installed(Has));
+        var start=Btn(draft?"New script":"Create speech",()=>{
+            if(draft) Safe(()=>NewProject());
+            else Go("Create speech");
+        },"\uE710",true);
+        Add(Pair(Heading("Home"),Row(Quiet("Import audio",()=>Safe(()=>Import(false)),"\uE8E5"),start)));
+        var title=SectionTitle(draft ? (string.IsNullOrWhiteSpace(options.Title)?"Saved script":options.Title)
+            : health==null ? vm.Status : installed ? "Write your first script" : "Choose your first voice");
+        title.MaxLines=2;
+        title.TextTrimming=TextTrimming.CharacterEllipsis;
+        var excerpt=Label(draft ? vm.Draft[..Math.Min(400,vm.Draft.Length)] :
+            installed ? "Open Create speech, enter your text and choose a voice. Your script saves on this PC." :
+            "Start writing now or install a local voice to turn your script into audio.",draft?16:14,false,true);
+        excerpt.MaxLines=2;
+        excerpt.TextTrimming=TextTrimming.CharacterEllipsis;
+        var lead=Col(Accent(draft?"Continue working":"Get started",13),title,excerpt);
+        lead.Spacing=Token("SpaceSmall");
+        var resume=Row();
+        if(draft)resume.Children.Add(Btn("Resume script",()=>Go("Create speech"),"\uE70F"));
+        else resume.Children.Add(Quiet("Set up this PC",()=>Go("First-run setup"),"\uE713"));
+        resume.Children.Add(Quiet(installed?"Browse voices":"Review voice packs",
+            ()=>Go(installed?"Voice library":"AI models"),"\uE720"));
+        if(health==null && vm.Status.Contains("Checking"))
+            resume.Children.Add(new ProgressRing{IsActive=true,Width=20,Height=20});
+        lead.Children.Add(resume);
+        var frequent=Col(SectionTitle("Quick actions"));
+        frequent.Spacing=Token("SpaceTiny");
+        foreach(var (label,route,glyph) in new[]{
+            ("Create a voice","Voice Lab","\uE720"),("Open Audio Studio","Studio","\uE9D9"),
+            ("Explore regional voices","Regional voices","\uE774"),("Quickstarts","Quickstarts","\uE8BC")})
         {
-            var tile = Btn(title, () => Go(target));
-            tile.Style = Design("Destination");
-            var icon = new Border { Style = Design("Workbench"), Padding = new(12),
-                Child = new FontIcon { Glyph = glyph, FontSize = 23 } };
-            var labels = Col(Label(title,16,true), Label(detail,14,false,true)); labels.Spacing = 3;
-            tile.Content = Group(Orientation.Horizontal,[icon,labels]);
-            actions.Children.Add(tile);
+            var action=Quiet(label,()=>Go(route),glyph);
+            action.Style=Design("Destination");
+            frequent.Children.Add(action);
         }
-        int last = 0;
-        void Arrange(double w)
-        {
-            int cols = w >= 962 ? 4 : w >= 480 ? 2 : 1;
-            if (cols == last) return;
-            last = cols;
-            actions.ColumnDefinitions.Clear(); actions.RowDefinitions.Clear();
-            for (int j=0;j<cols;j++) actions.ColumnDefinitions.Add(new());
-            for (int j=0;j<4/cols;j++) actions.RowDefinitions.Add(new(){ Height = GridLength.Auto });
-            for (int j=0;j<4;j++) { Grid.SetColumn((FrameworkElement)actions.Children[j],j%cols); Grid.SetRow((FrameworkElement)actions.Children[j],j/cols); }
-        }
-        Arrange(Root.ActualWidth - Side.Width - 72);
-        actions.SizeChanged += (_,e) => Arrange(e.NewSize.Width);
-        Add(actions, Rule());
-        bool draft = !string.IsNullOrWhiteSpace(vm.Draft);
-        bool installed = LocalVoice.Catalog.Any(v => v.Installed(Has));
-        var resumeTitle = draft ? (options.Title.Length > 0 ? options.Title : "Saved script") :
-            health == null ? vm.Status : installed ? "Write your first script" : "Add a local voice";
-        var description = Label(draft ? vm.Draft[..Math.Min(220,vm.Draft.Length)] :
-            installed ? "Choose Create speech to write or import a script. Your draft saves on this PC." :
-            "You can start writing now. Review a voice pack before generating audio.",16,false,true);
-        description.MaxLines = 2; description.TextTrimming = TextTrimming.CharacterEllipsis;
-        var resume = Col(Label(resumeTitle,22,true),description);
-        var optionsRow = Row();
-        if (draft) optionsRow.Children.Add(Quiet("Resume script", () => Go("Create speech"), "\uE70F"));
-        optionsRow.Children.Add(Quiet(installed ? "Browse voices" : "Review voice packs",
-            () => Go(installed ? "Voice library" : "AI models"), "\uE720"));
-        if (!draft) optionsRow.Children.Add(Quiet("Set up this PC", () => Go("First-run setup"), "\uE713"));
-        else optionsRow.Children.Add(Quiet("New project", () => Safe(()=>NewProject()), "\uE710"));
-        resume.Children.Add(optionsRow);
-        if (health == null) resume.Children.Add(new ProgressRing { IsActive = vm.Status.Contains("Checking"), Width = 24, Height = 24 });
-        var lead = new Grid { ColumnSpacing = 24 };
-        var art = new ContentControl { ContentTemplate = (DataTemplate)Application.Current.Resources["RiverCover"],
-            Content = "Draft", IsTabStop = false, VerticalAlignment = VerticalAlignment.Center };
-        lead.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        lead.ColumnDefinitions.Add(new());
-        Grid.SetColumn(resume,1); lead.Children.Add(art); lead.Children.Add(resume);
-        void AdaptCover()
-        {
-            bool show = lead.ActualWidth >= 740;
-            art.Visibility = DisplayIf(show); lead.ColumnSpacing = show ? 24 : 0;
-        }
-        lead.SizeChanged += (_,_) => AdaptCover();
-        Add(Accent(draft ? "Continue working" : "Get started",16), lead, Rule());
+        Add(Split(lead,frequent,320),Rule());
         HomeLists();
+        var voices=db.Items.AsNoTracking().Where(i=>i.Kind=="speech")
+            .OrderByDescending(i=>i.Created).Select(i=>i.Voice).Take(64).AsEnumerable()
+            .Distinct().Select(LocalVoice.Get).OfType<LocalVoice>().Take(3).ToList();
+        if(voices.Count==0)return;
+        var choices=Row();
+        foreach(var v in voices)
+            choices.Children.Add(Quiet(v.Title,()=>Safe(()=>Audition(v.Id)),"\uE768","Play latest reading by "+v.Title));
+        Add(Pair(SectionTitle("Recently used voices"),Quiet("Voice library",()=>Go("Voice library"),"\uE72A")),choices);
     }
 }

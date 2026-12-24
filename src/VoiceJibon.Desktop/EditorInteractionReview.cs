@@ -92,15 +92,25 @@ public sealed partial class MainWindow
         text.Text="নদীর ধারে\r\nBy the river";await Task.Delay(810);
         Check(new CaptionTrack(db,tone.Id).Rows[0].Text=="নদীর ধারে\nBy the river","Mixed subtitle draft saved");
         await Shot("Subtitles");
-        await Visit(DubPage);await Shot("Dialogue");
+        text.Text="নদীর ধারে ১২৩।\r\nBy the river";
+        Go(DubPage);
+        Check(new CaptionTrack(db,tone.Id).Rows[0].Text=="নদীর ধারে ১২৩।\nBy the river","Last caption edit survives immediate navigation");
+        await Task.Delay(430);
+        await Shot("Dialogue");
         var books=new ProductionStore(db,"book");
         books.CreateWithData("River stories",JsonSerializer.Serialize(new Chapter[]{
             new("First light","নদীর ধারে দাঁড়িয়ে আছি।","swara"),new("On the ferry","We waited for the next boat.")}));
         await Visit("Audiobooks");await Shot("Book");
+        DescendantsOf<TextBox>(Body).First(b=>b.Header as string=="Manuscript").Text="শ্রাবণের বৃষ্টি ১২৩।";
+        Go("Home");
+        Check(books.Read(books.Active.Key)[0].Text=="শ্রাবণের বৃষ্টি ১২৩।","Last book edit survives immediate navigation");
         var shows=new ProductionStore(db,"podcast");
         shows.CreateWithData("River notes",JsonSerializer.Serialize(
             Chapter.Import("Script","Host: Welcome to the studio.\nGuest: শুভ সকাল।\nHost: Can you describe the river?",true)));
         await Visit("Podcasts");await Shot("Episode");
+        DescendantsOf<TextBox>(Body).First(b=>b.Header as string=="Dialogue").Text="Hello again, বাংলাদেশ।";
+        Go("Home");
+        Check(shows.Read(shows.Active.Key)[0].Text=="Hello again, বাংলাদেশ।","Last podcast edit survives immediate navigation");
         Check(Media.Scan(tone.FileName).PcmHash==hash,"Synthetic source unchanged");
     }
 }
