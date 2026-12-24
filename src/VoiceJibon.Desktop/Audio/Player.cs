@@ -306,10 +306,13 @@ public sealed partial class MainWindow
     {
         if(current!=item || session.ExportContext!=take) throw new IOException("Select this take before exporting.");
         CheckPrivateExport(item);
-        await ProcessAudio(take.Source,target,generated:item.PrivatePath!=null || item.Kind is "speech" or "cloned speech" or "conversion" or "effect"?"yes":null,
+        // Comparing raw samples is only valid for a lossless export without resampling.
+        var expectedWavHash = System.IO.Path.GetExtension(target).Equals(".wav",StringComparison.OrdinalIgnoreCase)
+            && analysis is { SampleRate:22050 } selected ? selected.PcmHash : null;
+        await ProcessAudio(take.Source,target,expectedWavHash:expectedWavHash,generated:item.PrivatePath!=null || item.Kind is "speech" or "cloned speech" or "conversion" or "effect"?"yes":null,
             beforeCommit:()=>{if(session.ExportContext!=take) throw new IOException("Selection changed. Export cancelled.");CheckPrivateExport(item);});
     }
-    async Task ProcessAudio(string from, string to, string filter = "", string? mix = null, string? generated = null,Action? beforeCommit=null)
+    async Task ProcessAudio(string from, string to, string filter = "", string? mix = null, string? generated = null,Action? beforeCommit=null,string? expectedWavHash=null)
     {
         if (active != null) throw new IOException("A job is already in progress.");
         using var ct = new CancellationTokenSource(); active = ct; Stage.Text = "Processing audio"; Job.Visibility = Visibility.Visible; Progress.IsIndeterminate = true;
@@ -321,7 +324,7 @@ public sealed partial class MainWindow
             await TrackWork(operation,async entry=>
             {
                 entry.Update(false,null); refreshTasks?.Invoke();
-                await Media.Render(from,to,ct.Token,filter,mix,generated,beforeCommit:beforeCommit);
+                await Media.Render(from,to,ct.Token,filter,mix,generated,beforeCommit:beforeCommit,expectedWavHash:expectedWavHash);
                 return true;
             });
         }

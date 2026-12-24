@@ -225,6 +225,27 @@ public sealed partial class MainWindow
         Check(!retry.IsEnabled && generationFailure.Length==0 && failedPassage==null,"Editing cleared stale retry");
         scriptBox.Text=passageDraft;
         SaveDraft();
+        foreach(var format in new[]{"flac","mp3","ogg"})
+        {
+            var encoded=Path.Combine(folder,"Passage."+format);
+            await ExportTake(current!,session.ExportContext!,encoded);
+            Check(File.Exists(encoded) && new FileInfo(encoded).Length>100,"Selected passage encoded "+format);
+        }
+        // Simulate a mismatch between the selected analysis and the file read by the encoder.
+        var protectedFile=Path.Combine(folder,"Mismatch.wav");
+        File.Copy(announcement.FileName,protectedFile);
+        var expected=analysis;
+        bool mismatchRejected=false;
+        try
+        {
+            analysis=Media.Scan(announcement.FileName);
+            await ExportTake(current!,session.ExportContext!,protectedFile);
+        }
+        catch(IOException) { mismatchRejected=true; }
+        finally { analysis=expected; }
+        Check(mismatchRejected && Media.Scan(protectedFile).PcmHash==Media.Scan(announcement.FileName).PcmHash,
+            "Mismatched WAV kept existing destination");
+        File.Delete(protectedFile);
         mark("Finished Bengali speech checks");
     }
 }

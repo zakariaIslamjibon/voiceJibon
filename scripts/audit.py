@@ -353,6 +353,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("08.37", "08.38", "08.39", "08.40"):
+            rows[-1].update(
+                testCoverage="Selected Bengali passage decoded at 22,050 Hz. WAV and FLAC sample checks. MP3 and OGG frame counts and correlation.",
+                evidence="Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Mono 22,050 Hz. Automatic staged sample verification applies to matching-rate WAV only.",
+                blockers="Broader inputs, interactive file picker and physical listening remain open.",
+            )
         if ident == "08.31":
             rows[-1].update(
                 testCoverage="Native passage failure, moved caret, actual Swara retry, retained draft, edit invalidation and WAV comparison.",

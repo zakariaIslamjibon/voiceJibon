@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+For an exact copy of speech samples, export WAV. For a 22,050 Hz mono take the player checks the staged WAV against the selected samples before replacing a file. If this check fails, select the recording again and retry. FLAC is lossless. MP3 and OGG use lossy compression.
+
 Select text in the script editor and choose Generate selected text to make a separate take. If it fails, Retry passage uses the excerpt shown and the current voice, even after moving the caret. Editing the script clears this retry. Generate speech still reads the full draft.
 
 Use Compare takes to audition two readings of the same script. Include different scripts widens the list. Play A or Play B selects the recording. Switch takes carries the playback position over when it fits. Check the selected letter and duration before choosing Prefer selected or Export selected. If a file is unavailable, open Asset library to check recovery options.

@@ -21,6 +21,25 @@ public sealed class AudioRecoveryTests : IDisposable
         Directory.Delete(folder,true);
     }
     [Fact]
+    public async Task ExportVerifiesSamplesBeforeReplacingDestination()
+    {
+        var original=Wave(126);
+        var other=Wave(64);
+        var target=Wave(22);
+        var previous=File.ReadAllBytes(target);
+        var expected=Media.Scan(original).PcmHash;
+        var committed=false;
+        await Assert.ThrowsAsync<IOException>(()=>Media.Render(other,target,default,
+            beforeCommit:()=>committed=true,expectedWavHash:expected));
+        Assert.False(committed);
+        Assert.Equal(previous,File.ReadAllBytes(target));
+        Assert.Equal(3,Directory.GetFiles(folder).Length);
+        await Media.Render(original,target,default,generated:"yes",expectedWavHash:expected);
+        var result=Media.Scan(target);
+        Assert.Equal(22050,result.SampleRate);
+        Assert.Equal(expected,result.PcmHash);
+    }
+    [Fact]
     public async Task MatchingSamplesRestoreTheSameIdWithoutChangingBackup()
     {
         item.Kind="speech";

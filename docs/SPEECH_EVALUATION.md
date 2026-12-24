@@ -1,5 +1,20 @@
 # Bilingual speech round trip
 
+## Selected passage exports · 24 December 2026
+
+VJ-08.37 through VJ-08.40. A deliberately mismatched player analysis reproduced replacement of an existing test WAV with unintended audio. Matching-rate WAV exports now check the temporary file against the selected PCM hash before the existing selection, rights, cancellation and final move checks. A mismatch preserved the previous file. The isolated regression also confirmed cleanup and a successful overwrite with matching samples.
+
+The native run passed 48 assertions. Independent decoding of seven local speech takes confirmed the original text, non-silent output and no samples at the integer rails. Five WAV exports matched their source recordings. The selected Bengali sentence was 47,981 mono samples at 22,050 Hz (2.176 s).
+
+| File | Decoded samples | Sample identity | Correlation with source |
+|---|---:|---|---:|
+| WAV | 47,981 | Exact | 1.000000 |
+| FLAC | 47,981 | Exact | 1.000000 |
+| MP3 | 47,981 | Lossy | 0.996546 |
+| OGG Vorbis | 47,981 | Lossy | 0.998225 |
+
+These figures describe one input with the installed codecs. Other rates may require resampling. Only WAV at the matching rate has automatic staged comparison. The native test used the player export routine with private destinations and bypassed the interactive picker. Correlation does not measure listener preference.
+
 ## Retry a selection · 24 December 2026
 
 VJ-08.31 previously lost the scope of a failed selection when the caret moved. Only full generation remained directly available. An isolated native test injected a rejected request for the middle sentence of a three-line Bengali draft. It then collapsed the selection. The recovery action reused only that sentence, with the current Tiny Swara M voice. The full draft remained unchanged in the editor and database. The result was a distinct take of 47,981 mono frames at 22,050 Hz (2.176 s). Independent decoding confirmed the export matched that take. A second injected failure followed by an edit cleared the retry.

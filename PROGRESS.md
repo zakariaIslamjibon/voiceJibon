@@ -1,5 +1,9 @@
 # Milestone log
 
+## Four speech formats · 24 December 2026
+
+Main 453377b passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51507952527). VJ-08.37 to VJ-08.40 gained [decoded output evidence](docs/SPEECH_EVALUATION.md) and staged WAV protection. Release passed 143 .NET tests with one live-feed skip, plus 48 native assertions. The picker and physical listening remain open. Next check mixed-language dialogue and speaker assignment in VJ-08.10.
+
 ## Selected passage retry · 24 December 2026
 
 Main 7c31520 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51507310276). VJ-08.31 now offers a draft-scoped retry after a selection fails. The [native run](docs/SPEECH_EVALUATION.md) passed 44 assertions, including real synthesis following a simulated rejection. Release passed 142 .NET tests with the live feed skipped. Continue by checking selected output across the four export formats. Passage splicing remains outside this result.

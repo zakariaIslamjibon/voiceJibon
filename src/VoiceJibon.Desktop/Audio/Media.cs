@@ -13,7 +13,7 @@ internal static class Media
         return exe;
     }
 
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true)
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true, string? expectedWavHash = null)
     {
         var exe = FFmpeg();
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
@@ -34,6 +34,13 @@ internal static class Media
             await p.WaitForExitAsync();
             ct.ThrowIfCancellationRequested();
             if (p.ExitCode != 0 || !File.Exists(temp) || new FileInfo(temp).Length < 100) throw new IOException("Cannot render this audio. Check the format, time range and disk space.");
+            if (expectedWavHash != null)
+            {
+                // Verify the staged samples before touching an existing destination.
+                var staged = await Task.Run(() => Scan(temp, ct), ct);
+                if (staged.SampleRate != 22050 || staged.PcmHash != expectedWavHash)
+                    throw new IOException("The WAV does not match the selected audio. Select the recording again and retry.");
+            }
             beforeCommit?.Invoke();
             ct.ThrowIfCancellationRequested();
             File.Move(temp, target, overwrite);
@@ -41,7 +48,7 @@ internal static class Media
         finally { File.Delete(temp); }
     }
     internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
-        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "", double QuietFraction = 0)
+        double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "", double QuietFraction = 0, int SampleRate = 0)
     {
         static string Db(double level)
         {
@@ -115,7 +122,7 @@ internal static class Media
         if (window > 0) CheckWindow();
         EndRun(n);
         return new(peaks, (double)n / rate, Math.Sqrt(energy / n), clipped, first,
-            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()), (double)lowSamples / n);
+            (double)longest / rate, (double)pauseStart / rate, (double)quiet / rate, Convert.ToHexString(hash.GetHashAndReset()), (double)lowSamples / n, rate);
     }
     public static string Sec(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
 }

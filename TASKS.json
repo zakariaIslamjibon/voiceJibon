@@ -240,6 +240,14 @@
       "workflow": "VJ-08.37",
       "goal": "Check output against the selected take before replacing a WAV destination. Verify all four formats separately.",
       "after": ["speech-passage-retry"],
+      "state": "done",
+      "evidence": "VJ-08.37 to VJ-08.40. Staged WAV guard and decoding results in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-mixed-dialogue",
+      "workflow": "VJ-08.10",
+      "goal": "Carry mixed Bengali and English turns to Podcasts with both local packs. Verify assignment, reuse, saved turns and combined audio.",
+      "after": ["speech-selected-exports"],
       "state": "ready"
     }
   ]
