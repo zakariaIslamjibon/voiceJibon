@@ -1,5 +1,9 @@
 # voiceJibon user guide
 
+In **Projects**, open a script's **More actions** menu and choose **Back up script**. Select a private folder. The new .vjb file contains the text, draft settings, linked original readings, passage revisions, saved comparison and selected take. This file is unencrypted. Keep it private. Open only your own trusted backups.
+
+Use **Restore script** in **Projects** to choose a .vjb file. Open the new project with **Restored** in its title. This makes separate recordings and leaves the original project available. Local voice models are still needed for new speech. This backup excludes models, private voices, reference audio, captions and other projects. Each file supports 200 takes, 4 MiB of project details and 2 GiB of mono PCM.
+
 In a named **Text to speech** project, generate the full script with an original voice. Select a shorter passage, keep the same narrator and choose **Render selection**. With that take selected, open **Audio Studio**, choose the full reading and press **Open full reading**. In **Replace a passage**, check the take. Set **Start** and **End** around the spoken passage and use **Play selection** to check your timing. The app shows any extra silence and rejects a take that is too long. Leave **Blend edges** on for a short transition or turn it off for an exact insert. **Replace passage** selects a new full-length version and keeps both originals in the project. Reopen the script to return to your last selection.
 
 In **Audio Studio**, set a start and end time on a saved mono recording and choose **Crop selection**. From a transcript with **Word position**, preview the word first and choose **Save word clip**. Either action selects a new recording. Export saves the selected version. **Undo** and **Redo** switch versions during this session. The source keeps its captions. Check the cut by ear because word times are estimates.

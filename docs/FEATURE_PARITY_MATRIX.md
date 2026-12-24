@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 33 verified for the stated local scope (6.73%), 221 partial and 214 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 35 verified for the stated local scope (7.14%), 221 partial and 212 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -438,8 +438,8 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.15 | Library | [Templates](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Eleven original editable script starters. Bengali announcement applied through native UI. No project template marketplace. | S |
 | VJ-25.16 | Library | [Import](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V7 imported a long Bengali and English WAV name. Other media formats not requalified. | T |
 | VJ-25.17 | Library | [Export](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 selected audio export matched 210342 PCM frames through Windows Save As. | T |
-| VJ-25.18 | Library | [Backup](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
-| VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
+| VJ-25.18 | Library | [Backup](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Windows folder picker created a verified local script backup with original speech and a passage revision. See ScriptBackupTests.cs and SPEECH_EVALUATION.md. | T |
+| VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Windows file picker restored an independent script and three recordings. Selection reopened in a new process. See ScriptBackupTests.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, Bengali search, clock, speed and selection. No shared library. | T |

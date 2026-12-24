@@ -284,7 +284,9 @@ public sealed partial class MainWindow
             SearchBar(search,Columns(kind,order,new GridLength(1,GridUnitType.Star),10)),
             collection,
             Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
-                assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):Quiet("Asset library",()=>Go("Asset library"),"\uE8B9")),rows);
+                assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):
+                    Row(Quiet("Restore script",()=>Safe(()=>RestoreScript()),"\uE8E5"),
+                        Quiet("Asset library",()=>Go("Asset library"),"\uE8B9"))),rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
         HashSet<string> favorites=[];
         FrameworkElement Build(LibraryRow row)
@@ -304,6 +306,7 @@ public sealed partial class MainWindow
                 commands.Children.Add(Btn("Open script",()=>Safe(()=>UseProject(p)),"\uE8B7"));
                 commands.Children.Add(Star(Favorite(row),p.Name,Draw,favorites.Contains(Favorite(row))));
                 commands.Children.Add(MoreActions(host,p.Name,("Project info and takes",()=>Safe(()=>ProjectDetails(p))),("Set collection",()=>Safe(()=>SetCollection(row))),
+                    ("Back up script",()=>Safe(()=>BackUpScript(p))),
                     ("Rename",()=>Safe(()=>RenameProject(p))),("Duplicate",()=>{Documents.Store(p.Duplicate());Go(key);}),
                     ("Open audio folder",()=>Folder("audio")),("Delete project",()=>Safe(()=>RemoveProject(p)))));
             }

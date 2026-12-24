@@ -151,6 +151,8 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "25.18": "Windows folder picker created a verified local script backup with original speech and a passage revision.",
+    "25.19": "Windows file picker restored an independent script and three recordings. Selection reopened in a new process.",
     "08.31": "Original-voice selection, persistent retry, timed replacement and saved revision. See SPEECH_EVALUATION.md.",
     "19.18": "Sample-accurate crop from a recognized word range or an Audio Studio selection into a new recording.",
     "12.07": "Observed Bengali word starts with native navigation, splitting and local JSON export.",
@@ -558,6 +560,17 @@ for i, f in enumerate(families, 8):
                 testCoverage="Validation, ordering, cancellation, source preservation and replay. Pointer and accessibility checks remain.",
                 limitations=flow_limit,
                 blockers=flow_limit + " Verify " + name.lower() + " independently.",
+            )
+        if ident in ("25.18", "25.19"):
+            rows[-1].update(
+                workflow="Projects → Back up script or Restore script",
+                input="Single saved original-voice project or local VJB file",
+                output="Local backup file or separate restored project",
+                options="Text, draft settings, takes, comparison pair and selected revision",
+                testCoverage="Native Windows pickers, reopening, PCM comparisons, rollback, corrupt files, cancellation, reference rejection and empty draft.",
+                evidence=verified[ident] + " See ScriptBackupTests.cs and SPEECH_EVALUATION.md.",
+                limitations="One local script, up to 200 takes, 4 MiB of metadata and 2 GiB of PCM. Unencrypted. Excludes private profiles and models.",
+                blockers="No full library snapshot or cloud synchronization.",
             )
         if ident == "25.06":
             rows[-1].update(

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Independent script backups · 24 December 2026
+
+[c0a3c24 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51597407263). VJ-25.18 and VJ-25.19 passed in the single-script scope. Both Windows pickers, a new process and an independent parser verified the round trip. Release passed 220 tests with the live feed skipped. See [measurements](docs/SPEECH_EVALUATION.md). Next, extend transfer to books and episodes with order checks under VJ-25.23.
+
 ## Original-voice retakes in a full recording · 24 December 2026
 
 [caefd74 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51595523723). VJ-08.31 now includes timed insertion, unchanged source recordings, optional blended edges and a project-linked version. Release passed 215 tests with one skip. Four local native runs passed 52 checks. Two new processes confirmed selected revision recovery. See [measurements](docs/SPEECH_EVALUATION.md). Next, handle backup and restoration of an individual local script project without relying on raw SQLite file copies.

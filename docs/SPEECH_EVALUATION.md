@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Script backup and restoration · 24 December 2026
+
+The Windows preview used Back up script and the native folder chooser to save River revision to a 696,105-byte file. The Restore script file picker created River revision · Restored with three new audio IDs. The original stayed open. After closing and restarting the application, Open script selected the restored 6.89-second edit with Export enabled.
+
+The backup mode of scripts/verify_speech_audio.py independently read the file and both projects from SQLite. Settings, Bengali text, selected index and all 151,881 original, 43,277 retake and 151,881 edited samples matched both sets of WAVs. Five isolated tests covered a second database, ordered comparison, an empty draft, private and changed recordings, refused overwrites, truncation, extra data, cancellation and a failed database write. Release passed 220 tests with one optional feed skip. The combined preview also reopened the revision, the saved episode and the book.
+
 ## Selected passage replacement · 24 December 2026
 
 The insert02 native run passed 11 checks. Tiny Swara rendered a Bengali sentence three times in one reading and rendered the middle sentence again at pitch +2. The time range was chosen explicitly. The independent insert check decoded 151,881 frames. The replacement occupied the interval [50,627, 101,254), using a 43,277-frame take, a 7,350-frame allowance for silence and linear edge transitions of 110 frames. Every sample matched the independent calculation, including the unchanged prefix and suffix. The selected WAV matched the saved revision. This does not establish perceptual quality or automatic alignment.

@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Script transfer · 24 December 2026
+
+The .vjb format is local and unencrypted. Header and PCM digests detect accidental changes. They provide no authentication. The writer stores numeric indexes and PCM, excludes private profiles, and never copies the live database. Import bounds sizes, creates fresh IDs, refuses additional bytes and commits the project and recordings together. Canceled and rejected imports remove staged WAVs on ordinary exception paths. A process crash during import could leave unlinked files. No changes to dependencies or licenses. Backup files and synthetic fixtures stay outside Git.
+
 ## Passage replacement · 24 December 2026
 
 Only original voices in the same active script project qualify. The process validates both full PCM streams and checks the staged output, selection and project before saving. A failed source check preserves the current player and undo entry. The synthetic book, episode and replacement screens were reviewed locally. No dependencies or model terms changed. No generated test material is published.

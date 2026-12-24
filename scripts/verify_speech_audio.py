@@ -1,8 +1,10 @@
 """Decode synthetic Windows review exports independently of the native player."""
 
 import argparse
+import hashlib
 import json
 import sqlite3
+import struct
 import subprocess
 from pathlib import Path
 
@@ -65,6 +67,47 @@ def exports(folder, base, source):
             print(f"{path.name}: {len(audio)} frames, correlation {correlation:.6f}")
     if any((folder / (base + ext)).exists() for ext in (".aiff", ".m4a")):
         exchange(folder, base, source)
+
+
+def verify_script_backup(lib, path):
+    """Compare the synthetic River revision project with the archive and a native restore."""
+    with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+        projects = [json.loads(r[0]) for r in db.execute(
+            "SELECT Value FROM Preferences WHERE Key LIKE 'project/%'"
+        )]
+        original, = [p for p in projects if p["Options"]["Title"] == "River revision"]
+        restored, = [p for p in projects if p["Options"]["Title"] == "River revision · Restored"]
+        active, = db.execute("SELECT Value FROM Preferences WHERE Key='active-project'").fetchone()
+        check(active == restored["Id"] != original["Id"], "Reopened restored project")
+        check(len(set(original["Takes"] + restored["Takes"])) == 6, "Six independent recordings")
+        with path.open("rb") as stream:
+            magic, size, digest = struct.unpack("<8sI32s", stream.read(44))
+            check(magic == b"VJB01PCM" and 0 < size <= 4194304, "Script header")
+            header = stream.read(size)
+            check(hashlib.sha256(header).digest() == digest, "Header checksum")
+            data = json.loads(header)
+            for field in ("Script", "Voice", "Type"):
+                check(data[field] == original[field] == restored[field], field)
+            options = original["Options"]
+            check(options == data["Options"] == dict(restored["Options"], Title=options["Title"]), "Settings")
+            check(data["Selected"] == 2 and all(
+                p["Selected"] == p["Takes"][2] for p in (original, restored)
+            ), "Revision selected")
+            for index, (a, b, clip) in enumerate(zip(
+                original["Takes"], restored["Takes"], data["Clips"], strict=True
+            )):
+                length, = struct.unpack("<q", stream.read(8))
+                check(0 < length < 1000000 and length % 2 == 0, "Expected short fixture")
+                pcm = stream.read(length)
+                check(hashlib.sha256(pcm).hexdigest().upper() == clip["Hash"], "Sample checksum")
+                for key in (a, b):
+                    check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Local ID")
+                    file = lib / "audio" / (key + ".wav")
+                    same(read(file), np.frombuffer(pcm, dtype="<i2") / 32768.0, "Independent restored audio")
+                    check(db.execute("SELECT Value FROM Preferences WHERE Key=?", ("take-" + key,)).fetchone()
+                          == (clip["Settings"],), "Take settings")
+                print(f"Script backup take {index + 1}: {length // 2} exact frames")
+            check(not stream.read(1), "Archive end")
 
 
 def verify(mode, root):
@@ -252,8 +295,14 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert")
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup")
     )
     parser.add_argument("preview", type=Path)
+    parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
-    verify(args.mode, args.preview)
+    if args.mode == "backup":
+        if args.archive is None:
+            parser.error("backup requires --archive")
+        verify_script_backup(args.preview / "preview-data" / "voiceJibon", args.archive)
+    else:
+        verify(args.mode, args.preview)

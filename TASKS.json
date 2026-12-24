@@ -448,6 +448,14 @@
       "workflow": "VJ-25.18",
       "goal": "Back up one original-voice script, settings, selected take and verified audio. Restore a separate project with independent recordings under VJ-25.19. Reject corrupt or incomplete backups.",
       "after": ["passage-audio-insert"],
+      "state": "done",
+      "evidence": "VJ-25.18 and VJ-25.19. Actual Windows pickers, verified original and restored PCM, independent project and reopened revision."
+    },
+    {
+      "id": "production-archive",
+      "workflow": "VJ-25.23",
+      "goal": "Extend the local transfer format to original-voice books and podcasts. Preserve section order, partial chapters, locks and the matching master across restoration.",
+      "after": ["script-project-archive"],
       "state": "ready"
     }
   ]

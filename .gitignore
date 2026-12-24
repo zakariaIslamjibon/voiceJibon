@@ -41,6 +41,7 @@ output/
 secrets/
 
 *.pending
+*.vjb
 *.part
 *.partial
 *.mkv
