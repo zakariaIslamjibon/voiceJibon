@@ -62,6 +62,33 @@ public sealed partial class MainWindow
         visit("Audiobooks");
         await Task.Delay(550);
         await capture("BookRecovery",null);
+        var assembled=current!.Id;
+        ClearPlayer();
+        await OpenProductionAudio(books,project.Key,result,false);
+        Check(current?.Id==assembled && session.ExportContext?.Id==assembled,"Reopened reordered book in player");
+        using(var reloaded=new Library())
+        {
+            var persisted=new ProductionStore(reloaded,"book");
+            Check(ProductionAudio.Find(reloaded,project.Key,persisted.Read(project.Key),false)?.Id==assembled &&
+                ProductionAudio.Find(reloaded,project.Key,complete,false)==null &&
+                ProductionAudio.Find(reloaded,other.Key,result,false)==null,"Order and project scope persisted after reopen");
+        }
+        var bookFile=current!.FileName;
+        var chapter=db.Items.Find(result[0].Clip!)!;
+        await Preview(chapter);
+        var good=await File.ReadAllBytesAsync(bookFile);
+        try
+        {
+            File.Copy(chapter.FileName,bookFile,true);
+            bool refused=false;
+            try { await OpenProductionAudio(books,project.Key,result,false); }
+            catch(IOException ex) when(ex.Message.StartsWith("The saved audio changed")) { refused=true; }
+            Check(refused && current?.Id==chapter.Id && session.ExportContext?.Id==chapter.Id,
+                "Substituted book rejected without changing the selected chapter");
+        }
+        finally { await File.WriteAllBytesAsync(bookFile,good); }
+        await OpenProductionAudio(books,project.Key,result,false);
+        Check(session.ExportContext?.Id==assembled,"Restored book accepted after repair");
         mark("Finished book recovery checks");
     }
 
@@ -151,6 +178,16 @@ public sealed partial class MainWindow
             await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Recovered.wav"));
         }
         finally { await File.WriteAllBytesAsync(guest.FileName,previous); }
+        var episode=current!.Id;
+        visit("Home");
+        visit("Podcasts");
+        await Task.Delay(350);
+        var savedEpisode=DescendantsOf<Button>(Body).Single(x=>AutomationProperties.GetName(x)=="Open saved episode");
+        ClearPlayer();
+        ((IInvokeProvider)new ButtonAutomationPeer(savedEpisode).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int i=0;i<80 && current?.Id!=episode;i++) await Task.Delay(80);
+        Check(current?.Id==episode && session.ExportContext?.Id==episode,"Saved episode action restored the correct export selection");
+        await capture("SavedEpisode",null);
         mark("Finished dialogue checks");
     }
 }

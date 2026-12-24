@@ -89,10 +89,26 @@ public sealed partial class MainWindow
             if(!store.Read(project.Key).SequenceEqual(chapters))
                 throw new IOException("The project changed. Reopen it before assembling audio.");
             var files=chapters.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName)).ToArray();
-            await Combine(files,project.Name,podcast?"podcast":"audiobook");
+            await Combine(files,project.Name,podcast?"podcast":"audiobook",(store,project.Key,chapters));
         }
         return chapters;
     }
+    async Task OpenProductionAudio(ProductionStore store,string key,Chapter[] rows,bool podcast)
+    {
+        if(active!=null) throw new IOException("Wait for the current job.");
+        var mix=ProductionAudio.Find(db,key,rows,podcast) ??
+            throw new IOException("Render the complete project to update its saved recording.");
+        var route=page;
+        using var guard=File.Open(mix.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
+        await PreviewChecked(mix,scan=>
+        {
+            if(page!=route || store.Active.Key!=key || ProductionAudio.Find(db,key,store.Read(key),podcast)?.Id!=mix.Id)
+                throw new IOException("The production changed. Reopen the current recording.");
+            if(scan.SampleRate!=Track.Rate || scan.PcmHash!=db.Get(AudioRecovery.Key(mix)))
+                throw new IOException("The saved audio changed. Render the project again to make a new copy.");
+        });
+    }
+
     void NarrationDesk(bool podcast)
     {
         var kind=podcast?"Episode":"Book";
@@ -153,7 +169,19 @@ public sealed partial class MainWindow
                 podcast?"Write one turn per line in TXT, DOCX or EPUB. Use a speaker name followed by a colon and a space to identify each turn.":"Import a TXT, DOCX or EPUB file as a chapter, or enter a passage here."));
             return;
         }
-        var refs=db.Items.Where(i=>i.Kind=="reference").ToArray();
+        var master=Btn(podcast?"Open saved episode":"Open saved book",
+            ()=>Safe(()=>OpenProductionAudio(store,key,chapters,podcast)),"\uE8E5");
+        var signal=Label("",14,false,true);
+        var summary=Pair(master,signal);
+        void SavedAudio()
+        {
+            var mix=ProductionAudio.Find(db,key,chapters,podcast);
+            summary.Visibility=DisplayIf(mix!=null);
+            signal.Text=mix==null?"":db.Get("take-"+mix.Id);
+        }
+        SavedAudio();
+        Add(summary);
+        var refs=ConfirmedReferences();
         var entry=chapters[at];
         var title=new TextBox{Header=podcast?"Speaker name":"Chapter name",Text=entry.Title};
         var text=new TextBox{Header=podcast?"Dialogue":"Manuscript",Text=entry.Text,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,
@@ -194,7 +222,6 @@ public sealed partial class MainWindow
         }
         Count();
         var select=Choice(unit,chapters.Select((c,i)=>$"{i+1}   {c.Title}"+(c.Locked?"   ·   Locked":"")).ToArray(),at);
-        // Narration can use two local packs. Dubbing keeps its existing model list.
         var narrators=dubModels;
         var lang=Choice("Narrator",narratorLabels,Array.IndexOf(narrators,entry.Voice));
         var voice=Choice("Voice reference",["Source model",..refs.Select(x=>x.Title)],entry.Profile==null?0:Array.FindIndex(refs,i=>i.Id==entry.Profile)+1);
@@ -225,6 +252,7 @@ public sealed partial class MainWindow
             progress.Value=finished;
             status.Text=$"{finished} of {chapters.Length} rendered   ·   Saved on this PC";
             if(titleChanged||changedStatus)Outline();
+            if(c.Clip!=changed.Clip) SavedAudio();
             Count();
         }
         void Update()=>Safe(()=>{Save();return Task.CompletedTask;});

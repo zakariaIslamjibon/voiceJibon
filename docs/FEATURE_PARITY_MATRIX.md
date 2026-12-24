@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 24 verified for the stated local scope (4.90%), 225 partial and 219 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 26 verified for the stated local scope (5.31%), 224 partial and 218 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -319,15 +319,15 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-20.11 | Books and podcasts | [Paragraph locking](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
 | VJ-20.12 | Books and podcasts | [Pronunciation management](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
 | VJ-20.13 | Books and podcasts | [Selective regeneration](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
-| VJ-20.14 | Books and podcasts | [Automatic quality checks](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
+| VJ-20.14 | Books and podcasts | [Automatic quality checks](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Signal checks only. No transcript alignment or pronunciation score. | O |
 | VJ-20.15 | Books and podcasts | [Failed segment recovery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
 | VJ-20.16 | Books and podcasts | [Actor-guided speech delivery](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
 | VJ-20.17 | Books and podcasts | [AI podcast script generation](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Not started | Named books and scripted episodes. No automated scriptwriting. | O |
 | VJ-20.18 | Books and podcasts | [Multi-speaker podcasts](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
 | VJ-20.19 | Books and podcasts | [Document-to-podcast](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Import lines with speaker names from a script. No AI summary or dialogue generation. | O |
 | VJ-20.20 | Books and podcasts | [Chapter export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Named books and scripted episodes. No automated scriptwriting. | O |
-| VJ-20.21 | Books and podcasts | [Complete audiobook export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
-| VJ-20.22 | Books and podcasts | [Complete podcast export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Partially supported | Local chapter and turn assembly. No distribution service or embedded chapter markers. | O |
+| VJ-20.21 | Books and podcasts | [Complete audiobook export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Verified | Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples. See SPEECH_EVALUATION.md and DialogueReview.cs. | O |
+| VJ-20.22 | Books and podcasts | [Complete podcast export](https://elevenlabs.io/docs/eleven-creative/products/audiobooks) | Verified | Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples. See SPEECH_EVALUATION.md and DialogueReview.cs. | O |
 | VJ-21.01 | Performance | [Microphone performance recording](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | No explicit performance controller | E |
 | VJ-21.02 | Performance | [Reference performance import](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Partially supported | No explicit performance controller | E |
 | VJ-21.03 | Performance | [Speech delivery guidance](https://elevenlabs.io/docs/overview/capabilities/voice-changer) | Not started | No explicit performance controller | E |

@@ -376,6 +376,14 @@
       "workflow": "VJ-20.21",
       "goal": "Preserve and reopen matching completed book and episode audio across process restarts. Detect stale links, provide measured signal warnings and verify exports.",
       "after": ["book-section-recovery"],
+      "state": "done",
+      "evidence": "VJ-20.21 and VJ-20.22. Windows restart and picker exports matched all 279741 book and 184689 episode samples. Substituted book refused before playback."
+    },
+    {
+      "id": "production-chapter-export",
+      "workflow": "VJ-20.20",
+      "goal": "Export ordered chapters to a new folder. Verify names, recording identity, cancellation, project changes and conflict protection.",
+      "after": ["production-master-reopen"],
       "state": "ready"
     }
   ]

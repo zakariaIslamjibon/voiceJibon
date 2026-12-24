@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Local production recovery · 24 December 2026
+
+Only app-managed book and podcast audio may be linked. The link stores the item identifier and digests of the ordered clips and decoded samples. Opening a saved mix checks the project and samples before changing the selection. Review used independent synthetic libraries and the existing local model packs. Captures, recordings, weights and preview binaries remain outside source control. The dependency set and model terms are unchanged. The Windows run for d264160 passed.
+
 ## Cue playback and cleanup from d815377 · 24 December 2026
 
 Checked the native comparison, noise profile and voice controls using isolated synthetic fixtures. The removed-sound track can contain speech. The UI states this explicitly and requires an opt-in to save it. The filter uses the existing NAudio library. No new dependencies, model, recording, capture or license change enters source control. The previous dependency checks apply to the same pinned files. The Windows job for d815377 also passed its dependency review.

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Saved book and episode selection · 24 December 2026
+
+[d264160 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51549211894). No distinct pending 14-command manifest was available. Recovered the completed build and native check logs before extending the tests. VJ-20.21 and VJ-20.22 passed fresh-process selection and independent sample comparisons through Windows Save As. The saved mix reuses the cancellable player scan and rejects replacement before changing the player. VJ-20.14 now measures signal issues. Release built without warnings. 188 .NET tests passed, with only the live release feed skipped. Seven book and twelve episode checks passed in separate local test libraries. See [speech measurements](docs/SPEECH_EVALUATION.md). Next, implement production-chapter-export.
+
 ## Paragraph and production integrity · 24 December 2026
 
 [eabd05a passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51546770799). VJ-08.12 now commits the sample digest and checks interrupted batches. VJ-08.10 and VJ-08.32 protect locked chapters and retakes. See the [measured local results](docs/SPEECH_EVALUATION.md). The native suites passed 21 paragraph, 11 episode and 22 dubbing and reading assertions. All three episode exports matched the expected samples. A later interrupted book and episode check committed section links before preview, verified 277,437 frames in both chapter orders and independently verified all 186,737 samples in each final episode variant. VJ-20.06 and VJ-20.15 have local evidence. Release passed 187 .NET tests with only the live release feed skipped. The local ledger preserves all 490 IDs. Continue from production-master-reopen in TASKS.json. Keep personal material and generated output out of the repository.

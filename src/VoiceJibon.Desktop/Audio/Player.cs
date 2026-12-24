@@ -78,7 +78,8 @@ public sealed partial class MainWindow
         updateWave?.Invoke();
         seeking = false;
     }
-    async Task Preview(Item i)
+    Task Preview(Item i)=>PreviewChecked(i,null);
+    async Task PreviewChecked(Item i,Action<Media.ScanResult>? validate)
     {
         // Keep the current player usable until the proposed replacement opens successfully.
         pendingPreview?.Cancel();
@@ -106,6 +107,7 @@ public sealed partial class MainWindow
         }
         try
         {
+            validate?.Invoke(data);
             if(i.Kind!="reference" && db.Get(AudioRecovery.Key(i))=="" && db.Items.Find(i.Id)!=null)
                 db.Put(AudioRecovery.Key(i),data.PcmHash);
             if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)

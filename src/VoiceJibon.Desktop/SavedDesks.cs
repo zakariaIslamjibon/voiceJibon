@@ -35,6 +35,8 @@ public sealed partial class MainWindow
         foreach(var translated in new[]{false,true})
             if(db.Preferences.Find(DubComparison.Key(CaptionTrack.Key(item.Id,translated))) is { } pairing)
                 db.Preferences.Remove(pairing);
+        if(item.Kind is "audiobook" or "podcast")
+            db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith("assembled/") && p.Value.Contains(item.Id)));
         var originalLines="dub-line/"+CaptionTrack.Key(item.Id,false)+"/";
         var translatedLines="dub-line/"+CaptionTrack.Key(item.Id,true)+"/";
         db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith(originalLines) || p.Key.StartsWith(translatedLines)));

@@ -38,6 +38,39 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void SavedProductionHasSignalWarningsAndRejectsSilentOrStaleAudio()
+    {
+        using var db=new Library(At("audio.db"));
+        db.Database.Migrate();
+        var store=new ProductionStore(db,"book");
+        var key=store.Active.Key;
+        Chapter[] sections=[new("A","First",Clip:Guid.NewGuid().ToString("N")),
+            new("B","Second",Clip:Guid.NewGuid().ToString("N"))];
+        store.Save(key,[],sections);
+        var mix=new Item{Kind="audiobook"};
+        var normal=new Media.ScanResult([.7f],4,.1,0,null,0,0,.25,new string('a',64),.1,22050);
+        var concern=normal with {LongestPause=3.5,NearFullSamples=10,Rms=.009};
+        Assert.Equal("Signal checked",ProductionAudio.Report(normal));
+        var report=ProductionAudio.Report(concern);
+        Assert.Contains("long pause",report);
+        Assert.Contains("low level",report);
+        Assert.Contains("near-full",report);
+        Assert.Throws<IOException>(()=>ProductionAudio.Save(db,store,key,sections,mix,normal with {Rms=0}));
+        Assert.Throws<IOException>(()=>ProductionAudio.Save(db,store,key,sections.Reverse().ToArray(),mix,normal));
+        Assert.Empty(db.Items);
+        Assert.Empty(db.Get(ProductionAudio.Key(key)));
+        Assert.Equal(ProductionAudio.Order(sections),ProductionAudio.Order([sections[0] with {Locked=true},sections[1]]));
+        Assert.NotEqual(ProductionAudio.Order(sections),ProductionAudio.Order([sections[1],sections[0]]));
+        Assert.Empty(ProductionAudio.Order([new Chapter("Unfinished","Later")]));
+        ProductionAudio.Save(db,store,key,sections,mix,concern);
+        Assert.Equal(report,db.Get("take-"+mix.Id));
+        Assert.DoesNotContain("Second",db.Get(ProductionAudio.Key(key)));
+        Assert.Null(ProductionAudio.Find(db,key,sections,false));
+        db.Put(ProductionAudio.Key(key),"{");
+        Assert.Null(ProductionAudio.Find(db,key,sections,false));
+    }
+
+    [Fact]
     public void MixedDialogueUsesBothLocalPacksWithoutChangingStoredAssignments()
     {
         const string words="আজকের project update Windows 11-এ save করেছি।";

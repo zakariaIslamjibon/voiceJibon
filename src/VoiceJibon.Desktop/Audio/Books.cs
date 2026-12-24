@@ -5,7 +5,8 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    async Task<Item> Combine(Segment[] files, string title, string kind)
+    async Task<Item> Combine(Segment[] files, string title, string kind,
+        (ProductionStore Store,string Key,Chapter[] Chapters)? production=null)
     {
         if (files.Length == 0 || active != null) throw new IOException("Choose completed clips and wait for other jobs.");
         var item = new Item { Title = title, Kind = kind, Voice = "Mono" };
@@ -13,7 +14,29 @@ public sealed partial class MainWindow
         try
         {
             await Task.Run(() => Sequence.Assemble(files, item.FileName, ct.Token));
-            db.Items.Add(item); db.SaveChanges(); await Preview(item);
+            try
+            {
+                ct.Token.ThrowIfCancellationRequested();
+                if(production is { } snapshot)
+                {
+                    var data=await Task.Run(()=>Media.Scan(item.FileName,ct.Token),ct.Token);
+                    ct.Token.ThrowIfCancellationRequested();
+                    ProductionAudio.Save(db,snapshot.Store,snapshot.Key,snapshot.Chapters,item,data);
+                }
+                else
+                {
+                    db.Items.Add(item);
+                    db.SaveChanges();
+                }
+            }
+            catch
+            {
+                db.Entry(item).State=Microsoft.EntityFrameworkCore.EntityState.Detached;
+                File.Delete(item.FileName);
+                throw;
+            }
+            if(production==null || production.Value.Store.Active.Key==production.Value.Key)
+                await Preview(item);
             return item;
         }
         finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }

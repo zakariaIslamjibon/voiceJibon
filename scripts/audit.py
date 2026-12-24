@@ -143,7 +143,7 @@ partial = {
         43,
         44,
     ],
-    20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20, 21, 22],
+    20: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22],
     21: [1, 2, 4],
     22: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 18, 19, 20, 21, 32],
     25: [1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 22, 23, 24],
@@ -151,6 +151,8 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
+    "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
     "08.38": "Selected mono MP3. Native picker, full decode, source identity, frame count and correlation.",
     "08.39": "Selected mono FLAC. Native picker, staged PCM verification and independent decoder.",
@@ -605,6 +607,23 @@ for i, f in enumerate(families, 8):
                 evidence="DialogueReview.cs, ProductionTests.cs, scripts/verify_speech_audio.py and SPEECH_EVALUATION.md",
                 limitations="Local chapter and turn assembly. No distribution service or embedded chapter markers.",
                 blockers="Long books and perceptual quality need independent evaluation.",
+            )
+        if ident in ("20.21", "20.22"):
+            rows[-1].update(
+                options="Render, open saved audio, select the player export format and save",
+                testCoverage=verified[ident],
+                evidence=verified[ident] + " See SPEECH_EVALUATION.md and DialogueReview.cs.",
+                limitations="Local assembled audio only. No embedded chapter markers or distribution.",
+                blockers="None for the tested scope",
+            )
+        if ident == "20.14":
+            rows[-1].update(
+                workflow="Audiobooks and Podcasts → Render → Signal summary",
+                options="Review levels and long pauses before exporting",
+                testCoverage="Silent mix rejection, long pauses, low RMS and near-full samples",
+                evidence="ProductionAudio.cs, ProductionTests.cs and SPEECH_EVALUATION.md",
+                limitations="Signal checks only. No transcript alignment or pronunciation score.",
+                blockers="Independent listening and speech alignment pending.",
             )
         if ident in dataset_paths:
             rows[-1].update(

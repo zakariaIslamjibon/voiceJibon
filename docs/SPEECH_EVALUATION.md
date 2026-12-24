@@ -1,5 +1,18 @@
 # Bilingual speech round trip
 
+## Completed productions across process restarts · 24 December 2026
+
+Separate Windows previews reopened copies of synthetic libraries after the rendering processes exited. The saved book action disappeared in the empty second book and returned in the original. Both previews used the normal player and Windows Save As. An independent libsndfile decode confirmed mono 22,050 Hz samples in the chosen order.
+
+| Selection | Saved format | Samples identical to the assembled PCM |
+| --- | --- | ---: |
+| Three reordered chapters after switching books | FLAC | 279,741 |
+| Recovered episode with three turns | WAV | 184,689 |
+
+After consolidating the open checks into one cancellable scan, a fresh local inference run matched all 279,485 samples in both book orders and 188,529 samples in each of three episode versions. A substituted whole book was rejected while its previously selected chapter remained exportable. Restoring the file allowed selection again. Different local generations can have different durations. Each comparison used its own source takes.
+
+Signal checks reject a silent mix and flag near-full samples, pauses of at least three seconds or RMS below 0.01. The flags are advisory. These tests do not measure narration accuracy, long-form listening comfort or publication loudness.
+
 ## Book switch and interrupted section commits · 24 December 2026
 
 VJ-20.06/07/11/13/15/18/21/22. The isolated book check interrupted rendering after committing the first chapter, before player startup. A separate SQLite context recovered its recording. Switching to an empty book and back retained the locked opening. Only the remaining English and mixed chapters generated new speech. The original order produced 110,045 + 93,825 + 73,567 frames. Reordering the last two chapters reused all three clips. Both 277,437-frame WAV files matched the corresponding sample sequences exactly. The separate episode run after the same transaction change produced three exact assemblies of 107,070 + 54,067 + 25,600 frames each. Compare individual takes within a run. Repeated inference may produce different lengths.
