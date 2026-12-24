@@ -68,6 +68,27 @@ public sealed partial class MainWindow
         await Audition("en");
         Check(current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id && Note.Message.Contains("Asset library"),
             "Absent sample kept the active player and offered recovery");
+        var damaged=new Item{ Title="Invalid test file", Voice="swara" };
+        await File.WriteAllBytesAsync(damaged.FileName,"RIFF"u8.ToArray());
+        var previousReader=reader;
+        bool failed=false;
+        try { await Preview(damaged); }
+        catch(Exception ex) when(ex is IOException or FormatException or ArgumentException) { failed=true; }
+        finally { File.Delete(damaged.FileName); }
+        Check(failed && current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id &&
+            reader!=null && reader==previousReader,"Truncated WAV preserved current reader and selection");
+        var target=Path.Combine(App.Root,"review","Retained.wav");
+        await ExportTake(current!,session.ExportContext!,target);
+        Check(Media.Scan(target).PcmHash==Media.Scan(rendered[2].FileName).PcmHash,
+            "Previous recording still exported after invalid WAV");
+        var older=Preview(rendered[0]);
+        var latest=Preview(rendered[1]);
+        await Task.WhenAll(older,latest);
+        Check(current?.Id==rendered[1].Id && session.ExportContext?.Id==current.Id,"Newest pending selection won");
+        var closed=Preview(rendered[0]);
+        ClearPlayer();
+        await closed;
+        Check(current==null && session.ExportContext==null && reader==null,"Closing invalidated pending selection");
         mark("Finished paragraph checks");
     }
 }

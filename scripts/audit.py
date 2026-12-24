@@ -354,6 +354,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.36":
+            rows[-1].update(
+                testCoverage="Truncated RIFF input preserved active playback and export. Concurrent selection and close checks.",
+                evidence="Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring.",
+                blockers="Wider file corruption coverage and listening tests remain open.",
+            )
         if ident == "08.14":
             rows[-1].update(
                 testCoverage="Muted Swara playback, unavailable newest WAV, no available recording and active selection retention.",

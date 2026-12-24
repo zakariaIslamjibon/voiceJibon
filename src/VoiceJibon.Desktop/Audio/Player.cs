@@ -54,8 +54,11 @@ public sealed partial class MainWindow
     Slider? scrub;
     Button? play;
     TextBlock? timer;
+    CancellationTokenSource? pendingPreview;
     void ClearPlayer()
     {
+        pendingPreview?.Cancel();
+        pendingPreview=null;
         stopCue=null;
         session.Select(null); analysis = null; clock.Stop();
         output?.Stop(); output?.Dispose(); reader?.Dispose();
@@ -82,22 +85,44 @@ public sealed partial class MainWindow
     }
     async Task Preview(Item i)
     {
-        // A stale library entry must not clear the usable recording in the player.
-        if (!File.Exists(i.FileName))
-            throw new IOException("Audio unavailable. Restore the file in Asset library or choose another take.");
-        ClearPlayer();
-        var request = session.Select(i);
+        // Keep the current player usable until the proposed replacement opens successfully.
+        pendingPreview?.Cancel();
+        using var scan=new CancellationTokenSource();
+        pendingPreview=scan;
         Media.ScanResult data;
-        try { data = await Task.Run(() => Media.Scan(i.FileName)); }
-        catch { session.RejectSelection(request); throw; }
-        if(i.Kind!="reference" && db.Get(AudioRecovery.Key(i))=="" && db.Items.Find(i.Id)!=null)
-            db.Put(AudioRecovery.Key(i),data.PcmHash);
-        if (!session.CompleteSelection(request, data.seconds, db.Get("take-" + i.Id, "Settings not recorded"))) return;
-        if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
-            Documents.Store(open with {Selected=i.Id});
-        analysis = data;
-        try { reader = new AudioFileReader(i.FileName); }
-        catch { ClearPlayer(); throw; }
+        AudioFileReader candidateReader;
+        try
+        {
+            if(!File.Exists(i.FileName))
+                throw new FileNotFoundException();
+            data=await Task.Run(()=>Media.Scan(i.FileName,scan.Token),scan.Token);
+            if(scan.IsCancellationRequested) return;
+            candidateReader=new AudioFileReader(i.FileName);
+        }
+        catch(OperationCanceledException) when(scan.IsCancellationRequested) { return; }
+        catch(Exception ex) when(ex is IOException or FormatException or ArgumentException or InvalidDataException)
+        {
+            if(scan.IsCancellationRequested) return;
+            throw new IOException("Cannot read this recording. Check the file in Asset library or choose another take.",ex);
+        }
+        finally
+        {
+            if(pendingPreview==scan) pendingPreview=null;
+        }
+        try
+        {
+            if(i.Kind!="reference" && db.Get(AudioRecovery.Key(i))=="" && db.Items.Find(i.Id)!=null)
+                db.Put(AudioRecovery.Key(i),data.PcmHash);
+            if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
+                Documents.Store(open with {Selected=i.Id});
+            var settings=db.Get("take-" + i.Id, "Settings not recorded");
+            ClearPlayer();
+            var request=session.Select(i);
+            if(!session.CompleteSelection(request,data.seconds,settings)) { candidateReader.Dispose(); return; }
+            analysis=data;
+            reader=candidateReader;
+        }
+        catch { candidateReader.Dispose(); throw; }
         reader.Volume = muted ? 0 : (float)volume;
         play = Btn("Play", ToggleAudio, null, true);
         play.Content = new FontIcon {FontSize=17};

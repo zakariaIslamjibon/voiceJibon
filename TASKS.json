@@ -280,6 +280,14 @@
       "workflow": "VJ-08.36",
       "goal": "Check truncated audio and failed decoding during history selection. Preserve playback and the active export when possible.",
       "after": ["speech-preview-recovery"],
+      "state": "done",
+      "evidence": "VJ-08.36. Truncated WAV retained reader and exact export. Changing or closing a pending preview passed."
+    },
+    {
+      "id": "speech-adjacent-recovery",
+      "workflow": "VJ-08.33",
+      "goal": "Check Previous take and Next take navigation with unavailable entries between recordings. Verify both directions and selected export.",
+      "after": ["speech-damaged-recording"],
       "state": "ready"
     }
   ]

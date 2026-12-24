@@ -1,5 +1,9 @@
 # Milestone log
 
+## Playback continuity · 24 December 2026
+
+Main 6af750d passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51511715950). VJ-08.36 preserves the existing recording while opening another, cancels outdated scans and protects export after a decoder failure. Release passed 150 .NET tests with one live-feed skip. Three [native suites](docs/SPEECH_EVALUATION.md) passed 70 assertions with the two existing speech packs. The workflow ledger retains 18 locally verified scopes, 231 partial, 219 unstarted and 22 research items. Continue with VJ-08.33 adjacent-take navigation. Wider media coverage and physical accessibility remain open.
+
 ## Voice preview recovery · 24 December 2026
 
 Main cc4c123 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51511220847). VJ-08.14 now looks for the latest available original recording of the requested voice. [Windows checks](docs/SPEECH_EVALUATION.md) include the earlier reading notice and a missing-only voice. Release passed 150 .NET tests with the live feed skipped. Next check invalid audio in VJ-08.36. Physical monitoring remains open.

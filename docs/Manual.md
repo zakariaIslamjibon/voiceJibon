@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+If a selected recording cannot be opened, the current player and export remain available. Check the selected recording title before exporting. To recover a missing source, open Asset library.
+
 Preview plays the latest available original reading for the chosen voice. If the most recent file is missing, the player identifies the earlier reading. With no available recording, check Asset library or generate a new take.
 
 For separate recordings, use Render paragraphs in Script actions. Each nonempty line creates one take. If an original-voice batch stops, run Render paragraphs again with the same project, draft, narrator, speed, pause and pronunciation rules. Completed takes are reused when the files are still available. A completed batch clears its progress. Reference-based speech always renders again.

@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Retain playback across failed selection · 24 December 2026
+
+VJ-08.36. Loading a four-byte truncated RIFF previously dropped the current recording before the decoder failed. The player now prepares a replacement first. The invalid file left the previous reader and selection intact. A WAV export then matched all 41,160 source frames. Overlapping selections ended on the latest request. Closing the player invalidated a pending scan.
+
+Three fresh isolated profiles of the same instrumented Windows build passed 48 Bengali speech checks, 13 paragraph and player checks, and nine dialogue checks. The last speech run measured 1,402 ms for the first Bengali command and 2,001 ms for the mixed command. All seven source scripts matched. Five WAV exports were exact. The 47,981-frame passage was sample-identical in WAV and FLAC. MP3 and OGG correlations were 0.996110 and 0.998202. The episode and revised episode each matched the source sequence of 181,617 frames. Encoder timing can vary between runs. Playback was muted.
+
+For reproduction, use fresh isolated design review builds with VJ_PILOT_REVIEW set to 1. Run VJ_MEDIA_CHECK separately with bengali, paragraphs and dialogue. Use the two local speech packs only. The paragraphs test inserts unavailable sample metadata and invalid test audio in its own fresh profile. Keep private outputs out of source control.
+
 ## Missing voice samples · 24 December 2026
 
 VJ-08.14. An absent latest Swara WAV previously stopped voice preview even with an older saved reading. The native paragraphs run appended two stale rows to a fresh test library without deleting audio. Swara preview selected and advanced the latest available reading. An unavailable English sample produced recovery guidance and left the Swara selection exportable. All nine native assertions passed, including the six paragraph checks.
