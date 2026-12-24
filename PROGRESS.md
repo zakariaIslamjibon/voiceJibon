@@ -1,5 +1,9 @@
 # Milestone log
 
+## Long bilingual retry · 24 December 2026
+
+Main ab4b06c passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51513018106). VJ-08.09 has a separate opt-in [late failure and retry test](docs/SPEECH_EVALUATION.md). The 431.694-second recording passed a complete decode after a simulated late write error. Isolated Python passed 59 with 11 skips, one deselection and the existing Starlette warning. Release remains at 151 .NET passes and one live-feed skip. The next data integrity check is the paragraph checkpoint transaction in VJ-08.12. Follow TASKS.json and preserve the isolated evidence.
+
 ## Previous and next recording recovery · 24 December 2026
 
 Main 3b281b9 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51512359606). VJ-08.33 gained [two-way navigation checks](docs/SPEECH_EVALUATION.md), a missing-only endpoint and an exact export. Release passed 151 .NET tests with the live feed skipped. The paragraph and player suite passed 17 native assertions. Continue with late failure recovery for long narration in VJ-08.09. The active task order remains in TASKS.json.

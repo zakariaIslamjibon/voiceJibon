@@ -296,6 +296,14 @@
       "workflow": "VJ-08.09",
       "goal": "Exercise a multi-page mixed narration with a failure late in generation. Inspect job cleanup, memory and recovery without overwriting a completed take.",
       "after": ["speech-adjacent-recovery"],
+      "state": "done",
+      "evidence": "VJ-08.09. Real 4,574-character narration, injected late error, preserved prior take and decoded 431.694-second retry."
+    },
+    {
+      "id": "speech-batch-commit",
+      "workflow": "VJ-08.12",
+      "goal": "Verify a stopped process between saving a take and saving paragraph progress. Close any duplicate-render window in an isolated test library.",
+      "after": ["speech-long-text-recovery"],
       "state": "ready"
     }
   ]

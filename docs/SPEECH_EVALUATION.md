@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Late interruption in long narration · 24 December 2026
+
+VJ-08.09. With VJ_MODELS pointing at the approved local Tiny Swara and Piper packs, set VJ_LONG_RETRY to 1 to opt into test_late_failure_preserves_previous_take_and_retries in ai-engine/test_bilingual.py. It runs the worker in a temporary library. The progress callback raises a synthetic write error at 85 percent. The model, partial audio and retry are real. This test does not exhaust the drive or interrupt the operating system.
+
+A 4,574-character mixed text reached 16,364,568 staged bytes before interruption. The worker removed the partial file and kept the preceding WAV byte-identical. A new job synthesized the full input in 19.750 seconds. Blockwise decoding measured 9,518,843 mono frames at 22,050 Hz (431.694 seconds), RMS 0.111973 and no samples at the integer rails. Peak worker process RSS sampled at progress callbacks was 293,101,568 bytes. A separate exploratory run measured 321,982,464 bytes. Neither measurement is a memory bound. Retry starts at the beginning of the long job. Paragraph batches have separate progress records.
+
 ## Navigation past missing recordings · 24 December 2026
 
 VJ-08.33. Previous take previously stopped at an entry without a WAV. The player now searches in the requested direction for a stored speech recording that exists. An isolated Windows run inserted a missing entry between two generated recordings. Previous take and Next take reached the correct earlier and later recordings. With only missing entries ahead, Next take retained the playing context and reported that no recording was available in that direction.

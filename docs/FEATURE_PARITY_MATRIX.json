@@ -638,7 +638,7 @@
       "category": "Speech",
       "name": "Long-form narration",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-21",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Long-form narration within speech",
       "input": "script",
@@ -656,10 +656,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
-      "blockers": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending. • verify long-form narration",
+      "testCoverage": "Cancel and recover. Inject an error at 85 percent during local bilingual inference. Check prior WAV, cleanup, memory and complete retry.",
+      "evidence": "test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
+      "limitations": "Incremental text preparation, original offsets and a seven-minute bilingual retry. Full book qualification pending.",
+      "blockers": "Full books, prolonged operation and actual storage failures remain unqualified.",
       "designRef": "C",
       "acceptance": "Long-form narration • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

@@ -286,7 +286,7 @@ for i, f in enumerate(families, 8):
             "25.22": "Local generation history, Bengali search, clock, speed and selection. No shared library.",
             "25.23": "V7 restored a matching WAV via the Windows picker. Shared and generated audio need a saved sample match. No reconstruction or private reference relink.",
             "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
-            "08.09": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
+            "08.09": "Incremental text preparation, original offsets and a seven-minute bilingual retry. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md.",
             "08.26": "Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review.",
@@ -354,6 +354,12 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.09":
+            rows[-1].update(
+                testCoverage="Cancel and recover. Inject an error at 85 percent during local bilingual inference. Check prior WAV, cleanup, memory and complete retry.",
+                evidence="test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
+                blockers="Full books, prolonged operation and actual storage failures remain unqualified.",
+            )
         if ident == "08.36":
             rows[-1].update(
                 testCoverage="Truncated RIFF input preserved active playback and export. Concurrent selection and close checks.",

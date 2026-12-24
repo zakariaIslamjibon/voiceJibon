@@ -104,3 +104,61 @@ def test_local_narration_and_retry(tmp_path):
         frames = int(rate * (pause or 150) / 1000)
         assert (spans >= frames).sum() == gaps
         assert wave[-frames:].any()
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_LONG_RETRY") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Piper packs and a long retry run",
+)
+def test_late_failure_preserves_previous_take_and_retries(tmp_path, monkeypatch):
+    models = Path(os.environ["VJ_MODELS"])
+    assert installed(models, "en") and installed(models, "swara")
+    worker = Worker(tmp_path, models)
+    sentence = "বাংলাদেশের আটটি বিভাগের মানুষের কথার ধরনে বৈচিত্র্য আছে। " + SCRIPT
+    initial = Job(id="a" * 32)
+    worker.run(initial, Order(voice="bilingual", text=sentence))
+    original = worker.audio / (initial.id + ".wav")
+    previous = original.read_bytes()
+    source = "\r\r".join([sentence] * 44)
+    order = Order(voice="bilingual", text=source)
+    render = worker.studio.render
+    process = psutil.Process()
+    memory = []
+    failed = Job(id="b" * 32)
+
+    def observed_render(request, path, tick):
+        def observe(progress):
+            tick(progress)
+            memory.append(process.memory_info().rss)
+            if path.stem == failed.id and progress >= 85:
+                size = path.stat().st_size
+                assert size > 100_000
+                print("Injected failure at", progress, "percent after", size, "bytes")
+                raise OSError("Synthetic late write failure")
+
+        render(request, path, observe)
+
+    monkeypatch.setattr(worker.studio, "render", observed_render)
+    with pytest.raises(OSError, match="Synthetic late write failure"):
+        worker.run(failed, order)
+    assert list(worker.audio.iterdir()) == [original]
+    assert original.read_bytes() == previous
+
+    retry = Job(id="c" * 32)
+    start = time.monotonic()
+    worker.run(retry, order)
+    seconds = time.monotonic() - start
+    assert retry.state == "done" and retry.progress == 100
+    assert original.read_bytes() == previous and order.text == source
+    output = worker.audio / (retry.id + ".wav")
+    assert set(worker.audio.iterdir()) == {original, output}
+    info = sf.info(output)
+    assert info.samplerate == 22050 and info.channels == 1 and info.duration > 300
+    energy, frames = 0.0, 0
+    for block in sf.blocks(output, blocksize=65536):
+        assert np.isfinite(block).all() and np.max(np.abs(block)) < 32767 / 32768
+        frames += len(block)
+        energy += np.sum(block**2)
+    rms = np.sqrt(energy / frames)
+    assert frames == info.frames and rms > 0.001
+    print(len(source), seconds, max(memory), frames, info.duration, rms)
