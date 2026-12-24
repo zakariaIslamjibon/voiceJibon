@@ -79,6 +79,7 @@ public static class Workspaces
             "en" => installed("en"),
             "bn" => noncommercial && installed("bn"),
             "auto" => noncommercial && installed("bn") && installed("en"),
+            "bilingual" => !reference && installed("swara") && installed("en"),
             "swara" or "swara_m" => installed("swara"),
             _ => false
         };

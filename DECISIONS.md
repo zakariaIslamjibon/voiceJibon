@@ -1,6 +1,6 @@
 # Engineering decisions
 
-- Keep the native interface inventory separate from the workflow ledger. Preserve the original editor, ordinary library and private data boundaries. Use a separate approval build profile and exclude the automated capture entry point from that build. The current Signature instruction defers functional expansion until the owner's visual decision.
+- Keep the native interface inventory separate from the workflow ledger. Preserve the original editor, ordinary library and private data boundaries. Use a separate approval build profile and exclude the automated capture entry point from that build. The later development mandate permits functional work without changing the visual approval record.
 
 - Use the installed Codex CLI for optional development only. Keep PowerShell entry points and one Python standard-library dispatcher. Read a small priority overlay over the existing ledger. Store checkpoints outside the repository. Preserve work in detached worktrees and require independent review of a specific commit before the publication checks. Run bounded batches without changes to account trust or sandbox permissions.
 

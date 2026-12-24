@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 17 verified for the stated local scope (3.47%), 230 partial and 221 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 18 verified for the stated local scope (3.67%), 229 partial and 221 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -14,7 +14,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.04 | Speech | [Multilingual speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.05 | Speech | [Bengali speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims. | C |
 | VJ-08.06 | Speech | [English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real | C |
-| VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.07 | Speech | [Mixed Bengali-English speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md. | C |
 | VJ-08.08 | Speech | [Context-aware speech generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.09 | Speech | [Long-form narration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending. | C |
 | VJ-08.10 | Speech | [Multi-speaker dialogue](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |

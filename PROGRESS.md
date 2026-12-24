@@ -1,5 +1,9 @@
 # Milestone log
 
+## Local bilingual speech · 24 December 2026
+
+Starting at main b1dc19e, the owner authorized functional batches independently of visual approval. VJ-08.07 now uses an ordinary two-pack path in WinUI and the Python worker. The [evidence](docs/SPEECH_EVALUATION.md) covers mixed script splitting, full-scale prevention, cancellation, retry, history and selected WAV. Release build passed with 139 .NET tests and one live-feed skip. Python passed 35 isolated tests with ten skips, one deselection and the known client warning. The separate opt-in long render passed. Next address VJ-08.33 history labels and multiline dictionary input. No personal library migration or model training.
+
 ## Signature corrections · 24 December 2026
 
 Source f6e55e7 builds on main at 66ccf8a. The [20 corrections](docs/design/WINDOWS_POLISH.md) include immediate editor persistence, playback handoff, accessible search and responsive speech controls. Nine review suites produced 267 captures, including the five new stress cases. The previous baseline is preserved. Await owner visual approval.

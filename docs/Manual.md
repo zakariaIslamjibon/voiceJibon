@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+For a script containing Bengali and English, install Tiny Swara and Piper in AI models. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper. The shortcut also appears when a single-language voice cannot read a mixed draft. This choice reads each language with a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.
+
 On the current development branch, see [local media workflows](MEDIA_WORKFLOWS.md) for training, captions, speech conversion, dubbing, named productions and local settings.
 
 See [Dataset manager and voice rights](DATASET_MANAGER.md) and [Instant Voice Cloning](INSTANT_VOICE_CLONING.md) for the V9 Windows feature branch. Review [local protection](VOICE_PRIVACY.md) before recording. No new installer or release was published.

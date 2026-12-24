@@ -190,7 +190,8 @@ public sealed partial class MainWindow
         void Bind()
         {
             binding = true;
-            candidates = LocalVoice.Catalog.Where(v => v.Language == language.SelectedItem as string).ToArray();
+            candidates = LocalVoice.Catalog.Where(v => v.Language == language.SelectedItem as string &&
+                (profile == null || v.Id != "bilingual")).ToArray();
             if(Personal(profile) && language.SelectedIndex==2)
                 candidates=[new("swara_mix","English + Bengali","Mixed","Tiny Swara + Piper","swara")];
             model.ItemsSource = candidates.Select(v => v.Title.StartsWith(v.Model,StringComparison.Ordinal) ? v.Title : v.Title+" · "+v.Model).ToArray();
@@ -206,6 +207,8 @@ public sealed partial class MainWindow
                 await ManagePack(pack);
             else BrowseModels("swara");
         }));
+        string? MixedChoice(ScriptLanguage language) => SignatureSession.MixedChoice(language,
+            vm.Voice, active!=null, Noncommercial, Has, profile!=null);
         var mixedVoice=Btn("Switch to Mixed",()=>{
             if(Personal(profile))
             {
@@ -213,9 +216,9 @@ public sealed partial class MainWindow
                 language.SelectedIndex=2;model.SelectedIndex=0;
                 return;
             }
-            if(!SignatureSession.CanSwitchToMixed(SignatureSession.Detect(editor.Text),vm.Voice,active!=null,Noncommercial,Has)) return;
+            if(MixedChoice(SignatureSession.Detect(Pronounced(editor.Text))) is not { } choice) return;
             language.SelectedIndex=2;
-            model.SelectedIndex=Array.FindIndex(candidates,x=>x.Id=="auto");
+            model.SelectedIndex=Array.FindIndex(candidates,x=>x.Id==choice);
         });
         string matchId="";
         var matchVoice=Btn("Use Bengali voice",()=>{
@@ -339,13 +342,17 @@ public sealed partial class MainWindow
             dialogue.IsEnabled = !composing && active == null && !string.IsNullOrWhiteSpace(editor.Text);
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
-            rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m");
+            rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m" or "bilingual");
             count.Text = $"{System.Globalization.StringInfo.ParseCombiningCharacters(editor.Text).Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             privateNotice.Visibility=DisplayIf(Personal(profile));
             details.Text = Personal(profile)?(reference.SelectedItem+" · Private take"):
                 voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
+            var choice=MixedChoice(detected);
             var switchable=Personal(profile)?detected==ScriptLanguage.Mixed && vm.Voice!="swara_mix" && active==null && SupportsPreview("swara_mix"):
-                SignatureSession.CanSwitchToMixed(detected,vm.Voice,active!=null,Noncommercial,Has);
+                choice!=null;
+            var mixedLabel=!Personal(profile) && switchable && choice=="bilingual" ? "Use Tiny Swara + Piper" : "Switch to Mixed";
+            mixedVoice.Content=mixedLabel;
+            AutomationProperties.SetName(mixedVoice,mixedLabel);
             mixedVoice.Visibility=DisplayIf(switchable);
             matchId=detected switch {ScriptLanguage.Bengali=>"swara",ScriptLanguage.English=>"en",_=>""};
             var fallback=LocalVoice.Get(matchId);
@@ -360,11 +367,14 @@ public sealed partial class MainWindow
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Mixed => switchable ?
                     "Bengali and English detected. Switch voices to read both languages." :
                     Personal(profile)?"Mixed private speech needs Tiny Swara, Piper and OpenVoice V2.":
-                    "Mixed speech needs Piper, MMS and accepted MMS terms. You can also render a matching selection.",
+                    profile!=null ? "Use the original voice with Tiny Swara and Piper, or review the MMS terms for this reference." :
+                    "Install Tiny Swara and Piper for mixed speech, or review the MMS option.",
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Other => "This script needs a supported language. Your text is preserved.",
                 SpeechState.WrongLanguage => $"{detected} detected   ·   Selected voice is {voice?.Language}. Choose a matching voice.",
                 SpeechState.ChooseVoice when Personal(profile)=>"Choose Tiny Swara or Piper for this profile.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",
+                SpeechState.MissingPack when vm.Voice=="bilingual" => !Has("swara") && !Has("en") ?
+                    "Install Tiny Swara and Piper in AI models." : !Has("en") ? "Install Piper in AI models." : "Install Tiny Swara in AI models.",
                 SpeechState.MissingPack => profile != null && !Has("tone") ? "Your reference requires OpenVoice." : "The selected voice needs a local pack.",
                 SpeechState.Terms => "Review the noncommercial terms for MMS before generating.",
                 _ => generationFailure
@@ -415,7 +425,8 @@ public sealed partial class MainWindow
                     vm.Voice=selected.Card.Voice;
                 }
             }
-            else if(vm.Voice=="swara_mix") vm.Voice="auto";
+            else if(vm.Voice=="swara_mix") vm.Voice=profile==null && Has("swara") && Has("en") ? "bilingual" : "auto";
+            else if(profile!=null && vm.Voice=="bilingual") vm.Voice="";
             Bind();
             QueueDraft(); Update();
         };

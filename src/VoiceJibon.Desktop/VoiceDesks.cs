@@ -49,7 +49,7 @@ public sealed partial class MainWindow
         info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
         if (!use) { Go("AI models"); return; }
-        if(Personal(profile)) profile=null;
+        if(Personal(profile) || voice.Id=="bilingual") profile=null;
         vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
     }
     string voiceQuery = "";
@@ -95,7 +95,9 @@ public sealed partial class MainWindow
         await ShowDialog(new ContentDialog { XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme,
             Title="Compare voices", Content=content, CloseButtonText="Close" });
     }
-    string VoiceTerms(LocalVoice v) => v.Id=="auto" ? "Piper + MMS · Noncommercial only" :
+    string VoiceTerms(LocalVoice v) => v.Id=="bilingual" ?
+        string.Join(" · ", new[]{"swara","en"}.Select(id=>health?.Models.FirstOrDefault(m=>m.Id==id)?.License ?? "Review pack terms in AI models")) :
+        v.Id=="auto" ? "Piper + MMS · Noncommercial only" :
         health?.Models.FirstOrDefault(m=>m.Id==v.Pack)?.License ?? "Check model terms before use";
     void VoiceBrowser()
     {
@@ -150,7 +152,7 @@ public sealed partial class MainWindow
                 bool installed = v.Installed(Has);
                 bool favorite = favorites.Contains("star-"+v.Id);
                 var compatible = v.Accepts(scriptLanguage);
-                if (voiceStyle switch { 1 => v.Id!="swara", 2 => v.Id!="swara_m", 3 => v.Id!="auto", _ => false }) continue;
+                if (voiceStyle switch { 1 => v.Id!="swara", 2 => v.Id!="swara_m", 3 => v.Language!="Mixed", _ => false }) continue;
                 if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
                 if (!(filters.SelectedIndex switch
                 {
@@ -159,7 +161,7 @@ public sealed partial class MainWindow
                 })) continue;
                 var use = Btn("Use voice", () =>
                 {
-                    if(Personal(profile)) profile=null;
+                    if(Personal(profile) || v.Id=="bilingual") profile=null;
                     vm.Voice = v.Id; db.Put("voice",v.Id); Go("Create speech");
                 });
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
@@ -183,7 +185,7 @@ public sealed partial class MainWindow
                 }
                 var star = Quiet("", () => { db.Put("star-"+v.Id, favorite ? "" : "yes"); RenderList(); },
                     favorite ? "\uE735" : "\uE734", (favorite ? "Remove favorite " : "Favorite ")+v.Title);
-                var action = installed && state!="Review terms" ? use : Btn("Review packs", () => BrowseModels(v.Pack));
+                var action = installed && state!="Review terms" ? use : Btn("Review packs", () => BrowseModels(v.PackToReview(Has)));
                 AutomationProperties.SetName(action, action.Content + " for " + v.Title);
                 if (!compatible && installed)
                     ToolTipService.SetToolTip(use,"Choose this voice and edit the current script to match.");

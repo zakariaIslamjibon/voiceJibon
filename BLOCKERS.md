@@ -2,7 +2,7 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
-| Next functional phase | Owner visual review of the corrected Signature D preview at f6e55e7 is pending. The Windows build and private evidence are in output/ui-final. | Explicit owner design approval |
+| Bengali listening quality | Existing speech fixtures measure execution and signal integrity only. Functional work is authorized independently of visual approval. | Authorized listener assessments |
 | Physical display and assistive coverage | Real scale was 1.0. Higher scale was approximated by resize. Review the [limits](docs/WINDOWS_VALIDATION.md). | Suitable hardware and an interactive accessibility session |
 | Bengali to English quality | Whisper Tiny produced unrelated English from the synthetic morning sentence. Keep the original transcript separate. | Test a properly licensed stronger model on bilingual material with independent reviewers. |
 | Personal speech and likeness | Two synthetic speech references exercised real local conversion. No authorized personal speaker or listening panel used. | Agree on permission, retention and a Bengali listening protocol before testing a person. |

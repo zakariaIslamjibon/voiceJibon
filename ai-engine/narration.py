@@ -11,6 +11,8 @@ BENGALI = re.compile("[ঀ-৿]")
 LATIN = re.compile("[a-zA-Z]")
 BOUNDARY = re.compile(r"(?<=[.!?।])(?=\s)|\n")
 WORD = re.compile(rf"\S{{1,{LIMIT}}}")
+SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
+ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[ঀ-৿])")
 DOCTOR = re.compile(r"(?i)\bDr\.$")
 
 
@@ -32,6 +34,23 @@ def sentences(text):
         yield start, len(text)
 
 
+def words(text, start, end, voice):
+    """Separate joined scripts without losing positions in the stored draft."""
+    for match in WORD.finditer(text, start, end):
+        pos = match.start()
+        if voice == "auto":
+            # Windows 11-এ and project-টি have a Bengali suffix on an English stem.
+            stem = ENGLISH_SUFFIX.match(text, pos, match.end())
+            if stem:
+                yield text[pos : stem.end() - 1], pos, stem.end() - 1
+                pos = stem.end()
+            for boundary in SCRIPT_CHANGE.finditer(text, pos, match.end()):
+                if boundary.start() > pos:
+                    yield text[pos : boundary.start()], pos, boundary.start()
+                    pos = boundary.start()
+        yield text[pos : match.end()], pos, match.end()
+
+
 def pieces(text, voice):
     """Yield language, spoken content and source position without splitting a book into lists."""
     if voice == "en" and BENGALI.search(text):
@@ -46,8 +65,7 @@ def pieces(text, voice):
         )
         part = ""
         offset = start
-        for match in WORD.finditer(text, start, end):
-            word = match[0]
+        for word, left, right in words(text, start, end, voice):
             lang = voice
             if voice == "auto":
                 lang = (
@@ -58,9 +76,7 @@ def pieces(text, voice):
                     else last
                 )
             if lang == "bn":
-                continuation = (
-                    match.start() > start and text[match.start() - 1].isdecimal()
-                )
+                continuation = left > start and text[left - 1].isdecimal()
                 leading = re.match(r"\d+", word) if continuation else None
                 if leading:
                     word = digits(leading[0]) + " " + word[leading.end() :]
@@ -79,6 +95,6 @@ def pieces(text, voice):
                         part = ""
                     part = (part + " " if part else "") + token[pos : pos + LIMIT]
                 last = lang
-            offset = match.end()
+            offset = right
         if part and any(c.isalnum() for c in part):
             yield last, part, offset

@@ -36,12 +36,15 @@ public record LocalVoice(string Id, string Title, string Language, string Model,
         new("swara", "Tiny Swara F", "Bengali", "Tiny Swara", "swara"),
         new("swara_m", "Tiny Swara M", "Bengali", "Tiny Swara", "swara"),
         new("bn", "MMS Bengali", "Bengali", "MMS · Noncommercial", "bn"),
-        new("auto", "English + Bengali", "Mixed", "Piper + MMS · Noncommercial", "bn")
+        new("auto", "English + Bengali", "Mixed", "Piper + MMS · Noncommercial", "bn"),
+        new("bilingual", "Tiny Swara F + Piper", "Mixed", "Tiny Swara", "swara")
     ];
     public bool Accepts(ScriptLanguage language) => language == ScriptLanguage.Empty ||
-        (language != ScriptLanguage.Other && (Id == "auto" || language == ScriptLanguage.English && Id == "en" ||
+        (language != ScriptLanguage.Other && (Language == "Mixed" || language == ScriptLanguage.English && Id == "en" ||
             language == ScriptLanguage.Bengali && Id is "swara" or "swara_m" or "bn"));
-    public bool Installed(Func<string, bool> has) => has(Pack) && (Id != "auto" || has("en"));
+    public bool Installed(Func<string, bool> has) => has(Pack) && (Language != "Mixed" || has("en"));
+    public string PackToReview(Func<string, bool> has) =>
+        Language == "Mixed" && has(Pack) && !has("en") ? "en" : Pack;
     public static LocalVoice? Get(string id) => Catalog.FirstOrDefault(v => v.Id == id);
 }
 public record RegionalVoice(string Variety, string Language, string[] Districts, string Accent,
@@ -74,8 +77,15 @@ public record TakeContext(string Id, string Project, string Script, string Voice
 }
 public sealed class SignatureSession : ObservableObject
 {
-    internal static bool CanSwitchToMixed(ScriptLanguage script,string voice,bool busy,bool terms,Func<string,bool> installed)=>
-        script==ScriptLanguage.Mixed && !busy && voice!="auto" && terms && installed("en") && installed("bn");
+    internal static string? MixedChoice(ScriptLanguage script, string voice, bool busy, bool terms,
+        Func<string, bool> installed, bool reference = false)
+    {
+        if (script != ScriptLanguage.Mixed || busy || !installed("en")) return null;
+        bool mms = terms && installed("bn");
+        bool swara = !reference && installed("swara");
+        if (voice == "auto" && mms || voice == "bilingual" && swara) return null;
+        return swara ? "bilingual" : mms ? "auto" : null;
+    }
 
     readonly Stack<string> history = new();
     public string Route { get; private set; } = "Home";
@@ -138,6 +148,7 @@ public sealed class SignatureSession : ObservableObject
         if (!online) return SpeechState.Offline;
         if (LocalVoice.Get(id) is not { } voice) return SpeechState.ChooseVoice;
         if (!voice.Accepts(language)) return SpeechState.WrongLanguage;
+        if (id == "bilingual" && reference) return SpeechState.ChooseVoice;
         if (!voice.Installed(installed) || reference && !installed("tone")) return SpeechState.MissingPack;
         return Workspaces.CanNarrate(id, reference, terms, installed) ? SpeechState.Ready : SpeechState.Terms;
     }

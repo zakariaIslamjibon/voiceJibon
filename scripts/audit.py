@@ -149,6 +149,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.07": "Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md.",
     "08.06": "Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real",
     "08.35": "Waveform of actual generated speech • docs/screenshots/speech-dark.jpg",
     "10.22": "Hardware.Detect, ONNX profile and CUDA training on GTX 1650. See Acceleration.md",
@@ -351,6 +352,14 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.07":
+            rows[-1].update(
+                models="Tiny Swara, Piper",
+                weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
+                options="Mixed language, Tiny Swara F + Piper, speed and sentence pause",
+                testCoverage="BengaliSpeechReview.cs and test_bilingual.py. Windows Generate through exact selected WAV and an independent long render.",
+                limitations="Only two ordinary voices. No shared speaker identity, naturalness or accent qualification.",
+            )
         if i == 22 and present:
             flow_limit = "One ordered audio chain up to eight effects. Bounded canvas, session history, no branching or cache."
             rows[-1].update(

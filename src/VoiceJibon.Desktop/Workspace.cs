@@ -12,7 +12,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     string? profile;
-    string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "en" => "English (US)", _ => voice };
+    string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "bilingual" => "Tiny Swara F + Piper", "en" => "English (US)", _ => voice };
     bool Has(string key) => health?.Models.Any(x => x.Id == key && x.Installed) == true;
     bool Noncommercial => db.Get("nc") == "yes";
     static StackPanel Col(params UIElement[] nodes) => Group(Orientation.Vertical, nodes);
@@ -298,6 +298,8 @@ public sealed partial class MainWindow
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
+        if (voice == "bilingual" && !Workspaces.CanNarrate(voice,reference!=null,Noncommercial,Has))
+            throw new IOException("Choose Original voice and install Tiny Swara and Piper for mixed speech.");
         if(reference!=null && Personal(reference))
         {
             if(source!=null || narrator!=null) throw new IOException("Choose this private voice in Text to speech.");
@@ -309,12 +311,12 @@ public sealed partial class MainWindow
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
         text = Pronounced(text);
-        var settings = $"{(voice is "en" or "swara" or "swara_m" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
+        var settings = $"{(voice is "en" or "swara" or "swara_m" or "bilingual" ? vm.Speed : 1):0.00}× · {pause} ms pause" +
             (reference == null ? "" : " · Reference " + reference[..8]);
         var trained = reference != null && (useCheckpoint??(db.Get("trained-" + reference) == "yes"));
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
-        i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
+        i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" or "bilingual" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         db.Items.Add(i); db.Put("take-" + i.Id, settings);
         if(projectId!=null && Documents.Read(projectId) is { } project) Documents.Store(project.Attach(i.Id));
         await Preview(i);

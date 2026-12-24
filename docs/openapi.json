@@ -294,7 +294,8 @@
               "asr_bn",
               "swara",
               "swara_m",
-              "swara_mix"
+              "swara_mix",
+              "bilingual"
             ],
             "title": "Voice",
             "default": "en"

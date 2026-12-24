@@ -174,10 +174,39 @@
     {
       "id": "signature-visual-review",
       "workflow": "VJ-27.01",
-      "goal": "Obtain the owner's visual decision on the Windows build before starting the next functional phase.",
+      "goal": "Retain the visual review record when resuming from Signature D.",
       "after": ["executable-audio-flow"],
-      "state": "blocked",
-      "reason": "Await owner approval of the corrected Windows preview at f6e55e7. Hold functional expansion and new model work. See docs/design/WINDOWS_POLISH.md."
+      "state": "done",
+      "evidence": "The owner superseded the functional hold without certifying the design. The review at f6e55e7 remains in docs/design/WINDOWS_POLISH.md."
+    },
+    {
+      "id": "bilingual-local-speech",
+      "workflow": "VJ-08.07",
+      "goal": "Generate and export Bengali and English with Tiny Swara and Piper from an isolated Windows preview.",
+      "after": ["signature-visual-review"],
+      "state": "done",
+      "evidence": "VJ-08.07 two-pack Windows speech and WAV checks in docs/SPEECH_EVALUATION.md. No listener assessment."
+    },
+    {
+      "id": "speech-history-readability",
+      "workflow": "VJ-08.33",
+      "goal": "Keep the voice and date readable in recent takes with long Bengali titles. Recheck switching and export.",
+      "after": ["bilingual-local-speech"],
+      "state": "ready"
+    },
+    {
+      "id": "speech-dictionary-lines",
+      "workflow": "VJ-08.22",
+      "goal": "Verify native multiline pronunciation rules and preserve original history and draft text.",
+      "after": ["bilingual-local-speech"],
+      "state": "ready"
+    },
+    {
+      "id": "speech-bengali-values",
+      "workflow": "VJ-08.25",
+      "goal": "Read unambiguous dates, times and taka amounts as spoken Bengali with safe fallback for codes.",
+      "after": ["bilingual-local-speech"],
+      "state": "ready"
     }
   ]
 }

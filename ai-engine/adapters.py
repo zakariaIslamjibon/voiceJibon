@@ -57,6 +57,12 @@ class Bengali:
         yield resample(audio / max(0.01, np.max(np.abs(audio))) * 0.9, 16000)
 
 
+def speech_headroom(wave):
+    """Keep a full-scale phrase away from the PCM16 rails without boosting quiet audio."""
+    peak = np.max(np.abs(wave))
+    return wave * (0.98 / peak) if peak > 0.98 else wave
+
+
 def spectrum(audio):
     wave = np.pad(audio, (384, 384), mode="reflect")
     frames = np.lib.stride_tricks.sliding_window_view(wave, 1024)[::256]
@@ -142,7 +148,7 @@ class Studio:
                         raise Problem("No conditioned signal. Check the voice samples.")
                 if not len(audio) or not np.isfinite(audio).all():
                     raise Problem("Empty or invalid signal.")
-                out.write(audio)
+                out.write(audio if req.source else speech_headroom(audio))
 
             if req.source:
                 with sf.SoundFile(path.parent / (req.source + ".wav")) as f:
@@ -153,14 +159,22 @@ class Studio:
                         if len(block) > 1024:
                             write(block)
             else:
-                route = {"swara": "bn", "swara_m": "bn", "swara_mix": "auto"}.get(
-                    req.voice, req.voice
-                )
+                if req.voice == "bilingual":
+                    for pack in ("swara", "en"):
+                        if pack not in self.cache and not installed(self.root, pack):
+                            raise Problem("Install Tiny Swara and Piper in AI models.")
+                route = {
+                    "swara": "bn",
+                    "swara_m": "bn",
+                    "swara_mix": "auto",
+                    "bilingual": "auto",
+                }.get(req.voice, req.voice)
                 for lang, text, end in pieces(req.text, route):
                     swara = lang == "bn" and req.voice in (
                         "swara",
                         "swara_m",
                         "swara_mix",
+                        "bilingual",
                     )
                     if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(

@@ -1,0 +1,118 @@
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using NAudio.Wave;
+using System.Diagnostics;
+
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    async Task VerifyBengaliSpeech(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
+    {
+        if (!freshReview || !reviewing) throw new IOException("Use a fresh speech preview.");
+        void Check(bool condition, string name)
+        {
+            if (!condition) throw new IOException(name);
+            mark(name+" passed");
+        }
+        static void Invoke(Button button) =>
+            ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+        const string first="আজ ঢাকায় সকাল ১০টা ৩০ মিনিটে আমাদের বৈঠক শুরু হবে।";
+        const string second="বাংলাদেশের আটটি বিভাগের মানুষের কথার ধরনে বৈচিত্র্য আছে।";
+        const string mixed="আজকের project update Windows 11-এ save করেছি।";
+        var folder=Path.Combine(App.Root,"review");
+        Check(Has("swara") && Has("en") && !Has("bn"),"Only the two required speech packs");
+        vm.Voice="swara";
+        visit("Create speech");
+        scriptBox!.Text="  ";
+        await Task.Delay(250);
+        Check(!generateButton!.IsEnabled,"Empty script blocked");
+        async Task<Item> Render(string script,string voice)
+        {
+            scriptBox!.Text=script;
+            await Task.Delay(240);
+            Check(generateButton!.IsEnabled && vm.Voice==voice,"Ready "+voice);
+            var previous=current?.Id;
+            var watch=Stopwatch.StartNew();
+            Invoke(generateButton);
+            for(int i=0;i<600 && (session.ExportContext==null || current?.Id==previous);i++)
+                await Task.Delay(100);
+            if(current==null || current.Id==previous || session.ExportContext?.Id!=current.Id)
+                throw new IOException("Generation did not select a take.");
+            Check(current.Script==script && current.Voice==voice && Narrations.Any(t=>t.Id==current.Id && t.Script==script),
+                "Exact script and selected recording "+voice);
+            mark($"{voice} command to selected take {watch.ElapsedMilliseconds} ms, {session.ExportContext.Seconds:F3} s");
+            return current;
+        }
+        var a=await Render(first,"swara");
+        scriptBox.Text=mixed;
+        await Task.Delay(250);
+        Check(!generateButton.IsEnabled,"Single-language mismatch blocked");
+        await capture("MixedChoice",null);
+        var change=DescendantsOf<Button>(Body).First(b=>AutomationProperties.GetName(b)=="Use Tiny Swara + Piper");
+        Invoke(change);
+        await Task.Delay(250);
+        Check(scriptBox.Text==mixed && vm.Voice=="bilingual","Mixed choice kept exact draft");
+        var b=await Render(mixed,"bilingual");
+        await capture("MixedGenerated",null);
+        ToggleAudio();
+        await Task.Delay(430);
+        Check(output?.PlaybackState==PlaybackState.Playing && reader!.CurrentTime.TotalSeconds>0,"Muted local transport advanced");
+        ToggleAudio();
+        var longText=string.Join(" ",Enumerable.Repeat(second,40));
+        scriptBox.Text=longText;
+        await Task.Delay(200);
+        var pending=Generate(longText);
+        var audio=Path.Combine(App.Root,"audio");
+        for(int i=0;i<180 && !pending.IsCompleted && !Directory.EnumerateFiles(audio,"*.partial").Any();i++)
+            await Task.Delay(75);
+        Check(!pending.IsCompleted && SignatureSession.ConfirmCancellation(active,active,true),"Cancel running job");
+        try { await pending; throw new IOException("Cancelled job finished."); }
+        catch(OperationCanceledException) { }
+        Check(current?.Id==b.Id && session.ExportContext?.Id==b.Id && Narrations.Count()==2 &&
+            !Directory.EnumerateFiles(audio,"*.partial").Any() && Directory.EnumerateFiles(audio,"*.wav").Count()==2,
+            "Cancellation kept the prior selection and removed partial output");
+        visit("Home");
+        Root.RequestedTheme=ElementTheme.Dark;
+        AppWindow.Resize(new(720,520));
+        visit("Create speech");
+        await Task.Delay(380);
+        Check(scriptBox!.Text==longText && vm.Voice=="bilingual","Navigation and theme kept long draft");
+        await Render(second,"bilingual");
+        await capture("CompactRetry",null);
+        AppWindow.Resize(new(1350,860));
+        await Task.Delay(380);
+        async Task SelectAndExport(Item expected,int index,string file)
+        {
+            reviewDialog=null;
+            var history=History();
+            for(int i=0;i<40 && reviewDialog==null && !history.IsCompleted;i++) await Task.Delay(100);
+            await Task.Delay(380);
+            if(reviewDialog?.Content is not ListView list) throw new IOException("Expected speech history.");
+            list.SelectedIndex=index;
+            FrameworkElement panel=list;
+            while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+                panel=parent;
+            if(index==2) await capture("SelectEarlier",panel);
+            var select=DescendantsOf<Button>(panel).First(x=>x.Content as string=="Select take" || x.Name=="PrimaryButton");
+            Invoke(select);
+            await history.WaitAsync(TimeSpan.FromSeconds(12));
+            var take=session.ExportContext;
+            Check(current?.Id==expected.Id && take?.Id==expected.Id,"History selection "+file);
+            var path=Path.Combine(folder,file+".wav");
+            // History loads a fresh database instance. Export the active item as the player does.
+            await ExportTake(current!,take!,path);
+            Check(Media.Scan(expected.FileName).PcmHash==Media.Scan(path).PcmHash,"Selected WAV PCM "+file);
+        }
+        await SelectAndExport(a,2,"Bengali");
+        await SelectAndExport(b,1,"Mixed");
+        Check(scriptBox!.Text==second,"History kept the current draft");
+        mark("Finished Bengali speech checks");
+    }
+}
+#endif

@@ -204,14 +204,36 @@ public sealed class DatasetTests : IDisposable
         Assert.True(File.Exists(Db));
     }
     [Fact]
-    public void MixedShortcutRequiresBothPacksAndTerms()
+    public void MixedShortcutChecksTheChosenPacksAndKeepsMmsTerms()
     {
-        var mixed=SignatureSession.Detect("নদী River");
-        Assert.True(SignatureSession.CanSwitchToMixed(mixed,"en",false,true,_=>true));
-        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"en",false,false,_=>true));
-        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"en",false,true,key=>key=="en"));
-        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"auto",false,true,_=>true));
-        Assert.False(SignatureSession.CanSwitchToMixed(mixed,"bn",true,true,_=>true));
+        var mixed = SignatureSession.Detect("নদী River");
+        static bool Pair(string key) => key is "swara" or "en";
+        static bool Mms(string key) => key is "bn" or "en";
+        Assert.Equal("bilingual", SignatureSession.MixedChoice(mixed,"en",false,false,Pair));
+        Assert.Equal("bilingual", SignatureSession.MixedChoice(mixed,"auto",false,false,_=>true));
+        Assert.Equal("auto", SignatureSession.MixedChoice(mixed,"en",false,true,Mms));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"en",false,false,Mms));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"en",false,true,key=>key=="en"));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"auto",false,true,_=>true));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"bn",true,true,_=>true));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"en",false,true,Pair,true));
+        Assert.Null(SignatureSession.MixedChoice(mixed,"bilingual",false,false,Pair));
+        Assert.Null(SignatureSession.MixedChoice(ScriptLanguage.Other,"en",false,true,Pair));
+    }
+    [Fact]
+    public void LocalMixedNarrationNeedsBothPacksAndAnOriginalVoice()
+    {
+        const string text="আজকের project update Windows 11-এ save করেছি।";
+        SpeechState State(Func<string,bool> has, bool reference=false) =>
+            SignatureSession.Status(text,"bilingual",true,false,reference,has,false);
+        Assert.Equal(SpeechState.Ready, State(k=>k is "swara" or "en"));
+        Assert.Equal(SpeechState.MissingPack, State(k=>k=="en"));
+        Assert.Equal(SpeechState.MissingPack, State(k=>k=="swara"));
+        Assert.Equal(SpeechState.ChooseVoice, State(_=>true,true));
+        Assert.Equal(SpeechState.Terms, SignatureSession.Status(text,"auto",true,false,false,_=>true,false));
+        var voice=LocalVoice.Get("bilingual")!;
+        Assert.Equal("en",voice.PackToReview(k=>k=="swara"));
+        Assert.Equal("swara",voice.PackToReview(k=>k=="en"));
     }
     [Fact]
     public async Task LibrarySearchFiltersSortingAndStorage()

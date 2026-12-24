@@ -29,7 +29,16 @@ class Order(BaseModel):
         "speech", "train", "inspect", "transcribe", "install", "remove", "unload"
     ] = "speech"
     voice: Literal[
-        "en", "bn", "auto", "tone", "asr", "asr_bn", "swara", "swara_m", "swara_mix"
+        "en",
+        "bn",
+        "auto",
+        "tone",
+        "asr",
+        "asr_bn",
+        "swara",
+        "swara_m",
+        "swara_mix",
+        "bilingual",
     ] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
@@ -52,6 +61,10 @@ class Order(BaseModel):
     @model_validator(mode="after")
     def check(self):
         if self.voice == "swara_mix" and not self.conditioning:
+            raise ValueError()
+        if self.voice == "bilingual" and (
+            self.action != "speech" or self.profile or self.source or self.conditioning
+        ):
             raise ValueError()
         if (self.conditioning or self.samples) and (
             self.action != "speech"
@@ -86,6 +99,7 @@ class Order(BaseModel):
                 "swara",
                 "swara_m",
                 "swara_mix",
+                "bilingual",
             ) or not (self.text or self.source):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:

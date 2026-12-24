@@ -1,5 +1,20 @@
 # Bilingual speech round trip
 
+## Windows mixed speech · 24 December 2026
+
+The isolated b1dc19e preview generated 109,104 frames for the Bengali meeting announcement in about 2.65 seconds. With both Swara and Piper installed, a mixed Windows update still demanded MMS. The new ordinary bilingual route uses only the two hash-checked packs. It preserves the distinct consent-gated private route and the original Auto voice with MMS terms. The worker separates attached Latin and Bengali fragments before synthesis and keeps original offsets. A full-scale phrase now receives proportional headroom before PCM conversion. The initial 514-character render had ten samples at the PCM rails. The repeat had zero.
+
+| Observation | Result |
+|---|---|
+| Create speech, first Bengali take | 1,088 ms to selection, 4.948 s, 109,104 frames, RMS 0.087206 |
+| Mixed script with Windows 11 and a Bengali suffix | 1,700 ms to selection, 5.756 s, 126,915 frames, RMS 0.114315 |
+| Bengali retry after cancellation | 358 ms to selection, 4.809 s, 106,046 frames, RMS 0.093371 |
+| Separate CPU adapter check | 514 characters, 3.375 s elapsed for 52.628 s of audio. Process RSS after rendering was 296,349,696 bytes |
+
+All three native takes decoded to mono 22,050 Hz with no full-scale samples. History switched back to both earlier takes and their WAV exports matched every PCM sample. An independent decoder compared the SQLite-selected originals and exports. The native test blocks empty input and language mismatches, exercises a muted advancing player, cancels a running job, checks temporary file cleanup and retains the draft through a compact dark view and navigation. Captured UI working sets ranged from 244.0 to 273.4 MiB. The recent history dialog truncated descriptive labels on long titles during this pass. These are single-machine observations. Voices change across script boundaries. No hearing, naturalness, dialect or identity assessment is implied.
+
+For isolated checks run pytest on ai-engine/test_bilingual.py. For its real render set VJ_BILINGUAL to 1 and VJ_MODELS to an authorized Swara and Piper folder. The native review requires a fresh isolated review build with VJ_PILOT_REVIEW set to 1 and VJ_MEDIA_CHECK set to bengali, with the two packs and without MMS. Keep all review output outside Git.
+
 ## Long narration on 2026-12-21
 
 For a mixed 1,650,000-character string already in memory, tracemalloc recorded 13,200,428 bytes of additional peak Python allocation through the first phrase on 1115bd7 and 5,655 bytes after incremental segmentation. Smaller 16,500 and 165,000 character inputs also used 5,655 bytes in the new run. Input storage, native models and full render memory are excluded. The script is still supplied in one request and rendered to a local WAV. Progress comes from completed source words and may pause within an expanded number.

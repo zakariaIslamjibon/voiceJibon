@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 24 December 2026
 
-Hold for owner approval of Signature D. Desktop source f6e55e7 follows 66ccf8a on main. Open output/ui-final/Windows/voiceJibonPreview.exe with its existing development environment. Keep preview-data private. Compare the hashes and synchronization result in output/ui-final/Validation/checkpoint.txt with the remote. [Corrections](docs/design/WINDOWS_POLISH.md) and [tests](docs/WINDOWS_VALIDATION.md) record the completed work. All nine runs are in output/ui-final/Validation. The previous review is in Previous-79abef6. Do not rerun the full review for unchanged code or begin training or feature development without approval.
+The new development mandate supersedes the earlier visual hold. No personal approval is implied. Resume the first eligible entry in [TASKS.json](TASKS.json) using [progress](PROGRESS.md) and [speech evidence](docs/SPEECH_EVALUATION.md). Check for changed files, active jobs and remote movement before editing. Preserve the Windows review under output/ui-final and the original main baseline b1dc19e. Use a separate preview profile for all ongoing checks.
 
 ## Previous checkpoint · 23 December 2026
 
