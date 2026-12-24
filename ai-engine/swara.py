@@ -1,6 +1,7 @@
 """Tiny Swara adapter for Bengali narration using the existing eSpeak runtime."""
 
 import json
+import math
 import re
 import unicodedata
 
@@ -61,7 +62,7 @@ class Swara:
                 raise Problem("Use shorter Bengali phrases for Tiny Swara.")
             yield ids, stress
 
-    def render(self, text, speed, speaker):
+    def render(self, text, speed, speaker, pitch=0):
         for ids, stress in self.encode(text):
             wave = self.voice.run(
                 ["audio"],
@@ -70,7 +71,8 @@ class Swara:
                     "stress": np.array([stress], np.int64),
                     "voice": np.array([speaker], np.int64),
                     "speed": np.array([speed], np.float32),
-                    "pitch_shift": np.array([0], np.float32),
+                    # The model adds a natural-log offset to the predicted F0.
+                    "pitch_shift": np.array([pitch * math.log(2) / 12], np.float32),
                     "pitch_range": np.array([1], np.float32),
                 },
             )[0][0]

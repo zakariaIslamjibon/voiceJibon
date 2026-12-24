@@ -160,7 +160,7 @@ public sealed partial class MainWindow
             if (rejectReviewRequest) throw new IOException("Isolated test only. The speech request was rejected.");
 #endif
             await Speak(text,source,projectId:project,customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title,
-                passageSaved:original ? () => saved=true : null);
+                passageSaved:original ? () => saved=true : null,pitch:options.PitchFor(voice,source));
             if (page == "Create speech") refreshNarrator?.Invoke();
         }
         catch (OperationCanceledException) { Failed(true); throw; }
@@ -243,6 +243,18 @@ public sealed partial class MainWindow
         var reset = Quiet("", () => speed.Value = 1, "\uE777", "Reset speed to 1.00x");
         var rate = Col(Columns(Label("Speaking speed",14,true),Row(factor,reset),GridLength.Auto),speed);
         rate.Spacing = 0;
+        var pitch=new Slider{Minimum=-3,Maximum=3,StepFrequency=1,TickFrequency=1,
+            Value=Math.Clamp(options.Pitch,-3,3),IsThumbToolTipEnabled=false};
+        AutomationProperties.SetName(pitch,"Voice pitch");
+        var pitchValue=Accent(DraftOptions.PitchLabel((int)pitch.Value));
+        var natural=Quiet("",()=>pitch.Value=0,"\uE777","Reset pitch to natural");
+        var pitchPanel=Col(Columns(Label("Voice pitch",14,true),Row(pitchValue,natural),GridLength.Auto),pitch);
+        pitchPanel.Spacing=0;
+        pitch.ValueChanged+=(_,e)=>{
+            options=options with {Pitch=(int)e.NewValue};
+            pitchValue.Text=DraftOptions.PitchLabel(options.Pitch);
+            QueueDraft();
+        };
         speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
         gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; QueueDraft(); };
         var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
@@ -322,7 +334,7 @@ public sealed partial class MainWindow
         var voiceActions=Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"),preview);
         var voiceBlock=Col(language,model,details);
         voiceBlock.Spacing=Token("SpaceSmall");
-        var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,
+        var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
             Inspector("Advanced settings", Col(gap,reference,Row(selection,batch),dialogue,
@@ -427,6 +439,7 @@ public sealed partial class MainWindow
             dialogue.IsEnabled = !composing && active == null && !string.IsNullOrWhiteSpace(editor.Text);
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
+            pitchPanel.Visibility=DisplayIf(DraftOptions.HasPitch(vm.Voice,profile));
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m" or "bilingual");
             count.Text = $"{System.Globalization.StringInfo.ParseCombiningCharacters(editor.Text).Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             privateNotice.Visibility=DisplayIf(Personal(profile));

@@ -50,6 +50,7 @@ class Order(BaseModel):
     rate: float = Field(default=0.0005, ge=0.00001, le=0.005)
     speed: float = Field(default=1, ge=0.6, le=1.6)
     pause: int = Field(default=180, ge=0, le=3000)
+    pitch: int = Field(default=0, ge=-3, le=3, strict=True)
     profile: Id | None = None
     source: Id | None = None
     # Only the desktop can prepare a short-lived private staging directory.
@@ -60,6 +61,14 @@ class Order(BaseModel):
 
     @model_validator(mode="after")
     def check(self):
+        if self.pitch and (
+            self.action != "speech"
+            or self.voice not in ("swara", "swara_m")
+            or self.profile
+            or self.source
+            or self.conditioning
+        ):
+            raise ValueError("Pitch requires an original Tiny Swara voice.")
         if self.voice == "swara_mix" and not self.conditioning:
             raise ValueError()
         if self.voice == "bilingual" and (

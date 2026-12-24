@@ -1,5 +1,9 @@
 # Milestone log
 
+## Original Bengali pitch · 24 December 2026
+
+[96197cf passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51552309449). VJ-08.16 now has a bounded original Swara control, per-project storage and pitch-aware batch recovery. Natural-pitch batch identifiers are unchanged. The generated local API schema is current. Six native pitch checks passed and the second process reopened the draft and both productions. Release passed 196 .NET tests with one live feed skip. Isolated Python passed 81 with 14 optional skips and the existing Starlette test client warning. All 14 selected Bengali, Swara and bilingual checks passed separately. See [speech measurements](docs/SPEECH_EVALUATION.md). Next, add a direct adjusted reading to Voice remixing.
+
 ## Numbered chapters and turns · 24 December 2026
 
 [13b1a85 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51550483395). VJ-20.20 passed native folder selection, order and exact audio checks. Section playback and locking now reject changed speech. VJ-20.11, VJ-20.15 and VJ-20.18 have additional evidence. [Results](docs/SPEECH_EVALUATION.md) include 26 native assertions and independent sample comparisons. Release built without warnings. 195 .NET tests passed and the network release check was skipped. The next local task is swara-pitch-control.

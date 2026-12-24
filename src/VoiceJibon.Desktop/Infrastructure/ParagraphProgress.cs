@@ -9,10 +9,12 @@ internal sealed record ParagraphProgress(string Request, string?[] Takes)
     internal static string Key(string project) => "paragraph-retry/"+project;
 
     internal static ParagraphProgress Open(string saved, string draft, string[] lines, string voice,
-        double speed, int pause, string rules, Func<string,Item?> find)
+        double speed, int pause, string rules, Func<string,Item?> find, int pitch=0)
     {
-        var hash=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
-            new {draft,voice,speed,pause,rules})));
+        // Retain the exact request identity for existing natural-pitch batches.
+        var request=pitch==0 ? JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules}) :
+            JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules,pitch});
+        var hash=Convert.ToHexString(SHA256.HashData(request));
         var result=new ParagraphProgress(hash,new string?[lines.Length]);
         if(string.IsNullOrEmpty(saved)) return result;
         ParagraphProgress? previous;

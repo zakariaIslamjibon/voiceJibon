@@ -154,6 +154,7 @@ verified = {
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
+    "08.16": "Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
     "08.38": "Selected mono MP3. Native picker, full decode, source identity, frame count and correlation.",
     "08.39": "Selected mono FLAC. Native picker, staged PCM verification and independent decoder.",
@@ -414,6 +415,15 @@ for i, f in enumerate(families, 8):
                 evidence="Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring.",
                 blockers="Wider file corruption coverage and listening tests remain open.",
+            )
+        if ident == "08.16":
+            rows[-1].update(
+                workflow="Text to speech → Bengali → Original Tiny Swara voice → Voice pitch",
+                options="Lower 3 through Natural to Higher 3. Reset and restore from draft.",
+                testCoverage="Measured F0 and sample length on both voices, desktop selection, retry, settings and restart.",
+                evidence=verified[ident] + " See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md.",
+                limitations="Relative original-voice settings. No precise tuning, reference, MMS, English or mixed pitch.",
+                blockers="None for the tested scope",
             )
         if ident == "08.14":
             rows[-1].update(

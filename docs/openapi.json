@@ -367,6 +367,13 @@
             "title": "Pause",
             "default": 180
           },
+          "pitch": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": -3.0,
+            "title": "Pitch",
+            "default": 0
+          },
           "profile": {
             "anyOf": [
               {

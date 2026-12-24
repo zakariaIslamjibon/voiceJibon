@@ -184,7 +184,7 @@ class Studio:
                         )
                     if swara:
                         audio = self.load("swara").render(
-                            text, req.speed, int(req.voice == "swara_m")
+                            text, req.speed, int(req.voice == "swara_m"), req.pitch
                         )
                     else:
                         audio = self.load(lang).render(text, req.speed)

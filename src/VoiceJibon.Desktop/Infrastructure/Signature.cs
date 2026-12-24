@@ -33,12 +33,19 @@ public record EditorPosition(int Start, int Length, double Vertical)
 public record DraftOptions(string Title, double Speed, int Pause, string? Profile, EditorPosition Position)
 {
     public string? Language { get; init; }
+    public int Pitch { get; init; }
+    internal static bool HasPitch(string voice,string? reference)=>reference==null && voice is "swara" or "swara_m";
+    internal int PitchFor(string voice,string? reference)=>HasPitch(voice,reference)?Math.Clamp(Pitch,-3,3):0;
+    internal static string PitchLabel(int pitch)=>pitch switch
+    {
+        0=>"Natural",<0=>$"Lower {-pitch}",_=>$"Higher {pitch}"
+    };
     public static DraftOptions Load(string json)
     {
         try
         {
             if (JsonSerializer.Deserialize<DraftOptions>(json) is { Title: not null, Position: not null } saved)
-                return saved with { Speed = Math.Clamp(saved.Speed, .6, 1.6), Pause = Math.Clamp(saved.Pause, 0, 2000) };
+                return saved with { Pitch = Math.Clamp(saved.Pitch,-3,3), Speed = Math.Clamp(saved.Speed, .6, 1.6), Pause = Math.Clamp(saved.Pause, 0, 2000) };
         }
         catch (JsonException) { }
         return new("", 1, 180, null, new(0, 0, 0));

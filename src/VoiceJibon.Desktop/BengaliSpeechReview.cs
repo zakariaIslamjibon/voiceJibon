@@ -12,6 +12,53 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyPitch(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing) throw new IOException("Use a fresh pitch preview.");
+        void Check(bool condition,string message)
+        {
+            if(!condition) throw new IOException(message);
+            mark(message+" passed");
+        }
+        Slider Pitch()=>DescendantsOf<Slider>(Body).Single(c=>AutomationProperties.GetName(c)=="Voice pitch");
+        const string script="আমাদের গ্রামে একটি নদী আছে। ভোরে সেখানে নৌকা চলতে শুরু করে।";
+        vm.Voice="swara";
+        visit("Create speech");
+        scriptBox!.Text=script;
+        await Task.Delay(350);
+        foreach(var pitch in new[]{-3,0,3})
+        {
+            Pitch().Value=pitch;
+            await Task.Delay(150);
+            var prior=current?.Id;
+            await Generate(script);
+            Check(current!=null && current.Id!=prior && current.Script==script && current.Voice=="swara" &&
+                current.Id==session.ExportContext?.Id && FromTake(current).Options.Pitch==pitch,
+                $"Pitch {pitch} selected with original text and settings");
+            await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review",$"Pitch{pitch}.wav"));
+        }
+        await capture("Pitch",null);
+        const string passage="ভোরে সেখানে নৌকা চলতে শুরু করে।";
+        scriptBox.Select(script.IndexOf(passage,StringComparison.Ordinal),passage.Length);
+        rejectReviewRequest=true;
+        try { await Generate(scriptBox.SelectedText,true); }
+        finally { rejectReviewRequest=false; Note.IsOpen=false; }
+        SaveDraft();
+        Check(DraftOptions.Load(db.Get("signature-draft")).Pitch==3 && failedPassage?.Text==passage,
+            "Pitch and passage retained after interruption");
+        visit("Home");
+        failedPassage=null;
+        visit("Create speech");
+        await Task.Delay(500);
+        Check(Pitch().Value==3 && failedPassage?.Text==passage,"Retry reopened with selected pitch");
+        var retry=DescendantsOf<Button>(Body).Single(c=>AutomationProperties.GetName(c)=="Retry passage");
+        ((IInvokeProvider)new ButtonAutomationPeer(retry).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int i=0;i<200 && current?.Script!=passage;i++) await Task.Delay(100);
+        Check(current?.Script==passage && FromTake(current).Options.Pitch==3 && db.Get("draft")==script,
+            "Retry kept pitch and generated only selected passage");
+        mark("Finished pitch checks");
+    }
+
     async Task VerifyBengaliSpeech(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh speech preview.");

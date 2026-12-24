@@ -1,5 +1,19 @@
 # Bilingual speech round trip
 
+## Tiny Swara pitch · 24 December 2026
+
+VJ-08.16 uses the existing graph input described by the [Tiny Swara model card](https://huggingface.co/Xeven7/tiny-swara). The original Bengali narrators offer relative steps from −3 to +3. The measured change depends on the speaker and script. An initial check expecting a fixed interval across the whole phrase failed for Swara F. A separate seven-step sweep for each narrator showed ordered changes with unchanged duration. The control therefore describes relative pitch. A regression test now checks a measurable shift in both directions and independently checks duration.
+
+| Local test with one Bengali script | Lower 3 | Natural | Higher 3 | Frames per version |
+| --- | ---: | ---: | ---: | ---: |
+| Tiny Swara F, zero sentence gap | 250.6 Hz | 290.1 Hz | 324.3 Hz | 106,076 |
+| Tiny Swara M, zero sentence gap | 132.0 Hz | 154.2 Hz | 182.2 Hz | 87,966 |
+| Windows player WAV, F, 180 ms gap | 250.6 Hz | 290.1 Hz | 319.6 Hz | 110,045 |
+
+The measurements estimate median fundamental frequency from autocorrelation peaks in 50 ms windows with 10 ms hops. They do not certify naturalness or dialect fidelity. The native preview checked six assertions including interruption, retry of just the Bengali passage and restoration of the pitch setting. The developer build opened the sample library in another process with the slider at +3 and reopened both saved productions.
+
+Separate local suites passed all 14 selected checks across three invocations, including an opt-in MMS caption test and a long bilingual retry. A controlled write failure after 16,363,032 bytes at 85% left the earlier take untouched. Retrying produced 9,520,379 frames (431.76 seconds) in 19.09 seconds on this machine. These measurements are specific to this run.
+
 ## Numbered section exports · 24 December 2026
 
 A combined isolated library with two books and two episode entries exposed both native actions. Cancelling the Windows folder picker left the selected book intact. Reopening the picker and choosing a folder saved three chapter WAVs. The same process switched to the episode and saved three turn WAVs. Numbering distinguished both Host turns. The Bengali guest filename remained intact. The concatenated 22,050 Hz samples matched the corresponding reordered book (276,413 frames) and repaired episode (185,457 frames) exactly.

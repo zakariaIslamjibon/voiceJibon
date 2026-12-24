@@ -392,6 +392,14 @@
       "workflow": "VJ-08.16",
       "goal": "Expose bounded native pitch for supported Tiny Swara voices. Preserve drafts and retries. Measure pitch separately from speech duration with the local ONNX pack.",
       "after": ["production-chapter-export"],
+      "state": "done",
+      "evidence": "VJ-08.16. Original Tiny Swara F and M pitch measured separately. Native pitch settings, retry and restart confirmed. Long bilingual retry and MMS regression passed."
+    },
+    {
+      "id": "remix-adjusted-reading",
+      "workflow": "VJ-28.06",
+      "goal": "Generate an adjusted local reading from Voice remixing without replacing the active speech draft. Transfer supported pitch into the new project.",
+      "after": ["swara-pitch-control"],
       "state": "ready"
     }
   ]

@@ -62,6 +62,9 @@ public sealed partial class MainWindow
         var parts=db.Get("take-"+item.Id).Split(" · ");
         if(parts.Length>1 && double.TryParse(parts[0].TrimEnd('×'),out var rate) && int.TryParse(parts[1].Split(' ')[0],out int ms))
             copy=copy with {Options=copy.Options with {Speed=Math.Clamp(rate,.6,1.6),Pause=Math.Clamp(ms,0,2000)}};
+        var pitch=parts.FirstOrDefault(p=>p.StartsWith("Pitch ",StringComparison.Ordinal));
+        if(pitch!=null && DraftOptions.HasPitch(item.Voice,null) && int.TryParse(pitch[6..],out int level) && level is >=-3 and <=3)
+            copy=copy with {Options=copy.Options with {Pitch=level}};
         return copy;
     }
     async Task RenameProject(ScriptProject p)

@@ -145,3 +145,70 @@ def test_bengali_cue_silence_with_swara(tmp_path):
         assert cue["start"] < cue["end"] <= end + 0.23
         assert "নদী" in cue["text"]
     print("Bengali pause cues", cues)
+
+
+def test_pitch_only_for_original_bengali_narrators():
+    from pydantic import ValidationError
+
+    defaults = {"text": "সকাল", "voice": "swara"}
+    assert Order(**defaults).pitch == 0
+    for pitch in (-3, 0, 3):
+        assert Order(**defaults, pitch=pitch).pitch == pitch
+    for invalid in (-4, 4, 1.2, True, "2"):
+        with pytest.raises(ValidationError):
+            Order(**defaults, pitch=invalid)
+    for voice in ("en", "auto", "bn", "bilingual"):
+        with pytest.raises(ValidationError):
+            Order(voice=voice, text="Hello", pitch=2, noncommercial=True)
+    with pytest.raises(ValidationError):
+        Order(**defaults, pitch=1, profile="a" * 32, consent=True)
+
+
+def measured_f0(samples, rate):
+    """Median of strong local autocorrelation peaks on voiced frames."""
+    values = []
+    step = rate // 100
+    for start in range(0, len(samples) - 5 * step, step):
+        x = samples[start : start + 5 * step].astype(np.float64)
+        x -= x.mean()
+        if x.std() < 0.01:
+            continue
+        corr = np.correlate(x, x, "full")[len(x) - 1 :]
+        corr /= corr[0]
+        region = corr[rate // 440 : rate // 70]
+        peaks = np.flatnonzero(
+            (region[1:-1] >= region[:-2]) & (region[1:-1] > region[2:])
+        ) + 1
+        peaks = peaks[region[peaks] >= max(0.48, region.max() * 0.9)]
+        if len(peaks):
+            values.append(rate / (rate // 440 + peaks[0]))
+    assert len(values) > 25
+    return float(np.median(values))
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires the installed Tiny Swara model",
+)
+def test_measured_pitch_for_both_bengali_narrators(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for voice in ("swara", "swara_m"):
+        f0 = []
+        lengths = []
+        for pitch in (-3, 0, 3):
+            path = tmp_path / f"{voice}-{pitch}.wav"
+            studio.render(
+                Order(text="আমাদের গ্রামে একটি নদী আছে। ভোরে সেখানে নৌকা চলতে শুরু করে।",
+                      voice=voice, pitch=pitch, pause=0),
+                path,
+                lambda _: None,
+            )
+            samples, rate = sf.read(path)
+            assert rate == 22050 and np.isfinite(samples).all()
+            lengths.append(len(samples))
+            f0.append(measured_f0(samples, rate))
+        print(voice, "median F0", f0, "frames", lengths)
+        assert max(lengths) / min(lengths) < 1.04
+        # Relative controls. Median changes vary by speaker and prosody.
+        assert 1.06 < f0[1] / f0[0] < 1.35
+        assert 1.06 < f0[2] / f0[1] < 1.35

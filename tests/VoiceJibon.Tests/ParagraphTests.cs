@@ -6,6 +6,22 @@ namespace VoiceJibon;
 public class ParagraphTests
 {
     [Fact]
+    public void PitchStaysInTheDraftAndAppliesToOriginalSwaraOnly()
+    {
+        var legacy=DraftOptions.Load("");
+        Assert.Equal(0,legacy.Pitch);
+        var changed=legacy with {Pitch=2};
+        var saved=DraftOptions.Load(System.Text.Json.JsonSerializer.Serialize(changed));
+        Assert.Equal(2,saved.PitchFor("swara",null));
+        Assert.Equal(2,saved.PitchFor("swara_m",null));
+        Assert.Equal(0,saved.PitchFor("swara","reference"));
+        Assert.Equal(0,saved.PitchFor("bilingual",null));
+        Assert.Equal(0,saved.PitchFor("en",null));
+        Assert.Equal(-3,(saved with{Pitch=-80}).PitchFor("swara",null));
+        Assert.Equal(3,(saved with{Pitch=100}).PitchFor("swara_m",null));
+    }
+
+    [Fact]
     public void ProgressMatchesExactInputsAndOnlyExistingOriginalTakes()
     {
         using var file=new FileStream(Path.GetTempFileName(),FileMode.Open,FileAccess.ReadWrite,
@@ -17,13 +33,15 @@ public class ParagraphTests
         checkpoint.Takes[0]=checkpoint.Takes[1]=first.Id;
         checkpoint.Takes[2]=Guid.NewGuid().ToString("N");
         var saved=checkpoint.Save();
-        ParagraphProgress Read(string? script=null,string voice="swara",double speed=1,int pause=180,string rules="") =>
-            ParagraphProgress.Open(saved,script??draft,lines,voice,speed,pause,rules,id=>id==first.Id?first:null);
+        ParagraphProgress Read(string? script=null,string voice="swara",double speed=1,int pause=180,string rules="",int pitch=0) =>
+            ParagraphProgress.Open(saved,script??draft,lines,voice,speed,pause,rules,id=>id==first.Id?first:null,pitch);
         Assert.Equal(new string?[]{first.Id,null,null},Read().Takes);
         Assert.Null(Read(draft+" ").Takes[0]);
         Assert.Null(Read(voice:"swara_m").Takes[0]);
         Assert.Null(Read(speed:1.1).Takes[0]);
         Assert.Null(Read(pause:350).Takes[0]);
+        Assert.Null(Read(pitch:1).Takes[0]);
+        Assert.NotEqual(Read(pitch:2).Request,Read(pitch:-2).Request);
         Assert.Null(Read(rules:"a=b").Takes[0]);
         Assert.NotEqual(ParagraphProgress.Key("a"),ParagraphProgress.Key("b"));
         first.Kind="reference";

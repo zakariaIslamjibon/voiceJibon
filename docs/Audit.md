@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Original Bengali delivery · 24 December 2026
+
+Reviewed the existing Tiny Swara pack, local model input, API change and synthetic desktop output. New requests validate integer pitch steps at the desktop and engine. The capability is restricted to original Swara speech. No additional weight, package or dependency change. The MMS regression used the existing local pack with the noncommercial flag. All sample libraries and generated audio stay outside Git.
+
 ## Numbered recordings · 24 December 2026
 
 Checked source identity, metadata removal through the existing encoder, Bengali filenames, user-selected destinations, conflict handling and cancellation in isolated libraries. The section exporter excludes reference items and files marked private. No new dependencies or model terms. Local captures and generated audio are excluded from Git.

@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 27 verified for the stated local scope (5.51%), 223 partial and 218 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 28 verified for the stated local scope (5.71%), 223 partial and 217 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -23,7 +23,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.13 | Speech | [Voice selection](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Existing original recordings of the requested voice. Missing files can be skipped. | C |
 | VJ-08.15 | Speech | [Speaking speed](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto. | C |
-| VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.17 | Speech | [Model-supported stability control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.18 | Speech | [Model-supported similarity control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.19 | Speech | [Style control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
