@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Interrupted paragraph batch · 24 December 2026
+
+VJ-08.12. A three-paragraph request cancelled while the second WAV was being written. Before the fix, rerunning it created four takes. After the fix a new database handle read the partial progress. The test navigated away and returned with the exact CR-separated draft, including a blank line. Retry reused the original first take and generated only the other two. All six native checks passed. Independent decoding gave 48,216, 1,268,583 and 41,160 frames respectively at 22,050 Hz, all non-silent.
+
+A project retains one interrupted original-voice batch. Its checkpoint contains a request fingerprint and take IDs. It skips missing, mismatched and repeated IDs. A complete run clears the checkpoint. Unit tests cover damaged state, changed settings, changed input, missing files and ineligible references. A second run exercised full Windows process shutdown and launch. Using Windows UI Automation, the non-instrumented preview cancelled paragraph two after the first file was saved. After launch the same draft at 1.00x generated only two additional takes, with three complete outputs. In separate copies, omitting the finished file or setting the speed slider to 1.20x resulted in three new takes each. At 1.20x these had 39,984, 1,056,903 and 34,340 frames. The exact draft survived all three runs. All three cleared the checkpoint. Large-scale performance and abrupt termination between saving the recording and writing its checkpoint remain untested.
+
 ## Dialogue handoff and regeneration · 24 December 2026
 
 VJ-08.10 and VJ-08.32. Import previously assigned Bengali-only Swara to a mixed-language line. The native review now creates an episode from a three-line speech draft, checks the saved turn text and narrator, and deliberately chooses the wrong narrator. Validation stops before any take is created. Choosing the local pair again saves the assignment. The fixture uses a mixed host line, a Bengali guest and an English host line. Existing production assignments are left alone.

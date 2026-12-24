@@ -354,6 +354,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.12":
+            rows[-1].update(
+                testCoverage="Cancel paragraph two, restart Windows app, retry, verify three takes. Missing file and changed speed tested in isolated copies.",
+                evidence="ParagraphProgress.cs, ParagraphTests.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="One partial original-voice batch per project. Reference recordings are excluded from reuse.",
+                blockers="Large batches and interruption between saving a take and writing its checkpoint remain unqualified.",
+            )
         if ident in ("08.10", "08.32"):
             rows[-1].update(
                 testCoverage="Native three-turn handoff, mixed narrator, assignment checks, single-turn regeneration and two PCM comparisons.",

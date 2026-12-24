@@ -256,6 +256,22 @@
       "workflow": "VJ-08.12",
       "goal": "Prevent unintended repeat work after an interrupted paragraph batch. Preserve completed takes and the exact draft.",
       "after": ["speech-mixed-dialogue"],
+      "state": "done",
+      "evidence": "Six native checks, fresh database handle and three decoded takes in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-batch-relaunch",
+      "workflow": "VJ-08.12",
+      "goal": "Exercise paragraph cancellation and retry after a full process restart. Check missing audio and changed settings with real local inputs.",
+      "after": ["speech-batch-recovery"],
+      "state": "done",
+      "evidence": "Separate Windows process launches with the current draft, missing take and speed at 1.20x in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-preview-recovery",
+      "workflow": "VJ-08.14",
+      "goal": "Check voice preview when the newest saved sample is absent. Confirm playback selects an available recording and reports missing audio accurately.",
+      "after": ["speech-batch-relaunch"],
       "state": "ready"
     }
   ]

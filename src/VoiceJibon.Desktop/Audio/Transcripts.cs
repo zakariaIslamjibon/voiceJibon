@@ -6,19 +6,46 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    bool renderingParagraphs;
     async Task Batch()
     {
-        var lines = vm.Draft.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length == 0) throw new IOException("Enter one paragraph per line.");
-        var reference = profile;
-        var voice = vm.Voice;
+        if(renderingParagraphs || active!=null) throw new IOException("Wait for the current job or cancel it first.");
+        var draft=vm.Draft;
+        var lines=draft.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
+        if(lines.Length==0) throw new IOException("Enter one paragraph per line.");
+        SaveDraft();
         var project=Documents.Active;
-        for (int n = 0; n < lines.Length; n++)
+        var reference=profile;
+        var voice=vm.Voice;
+        var speed=vm.Speed;
+        var gap=pause;
+        var rules=db.Get("dict");
+        var key=ParagraphProgress.Key(project);
+        var progress=reference==null
+            ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,rules,id=>db.Items.Find(id))
+            : null;
+        var reused=progress?.Takes.Count(id=>id!=null)??0;
+        renderingParagraphs=true;
+        try
         {
-            if (vm.Voice != voice) throw new IOException("Batch stopped after changing the narrator. Finished paragraphs are saved.");
-            await Speak(lines[n], reference, projectId:project);
+            for(int n=0;n<lines.Length;n++)
+            {
+                if(progress?.Takes[n]!=null) continue;
+                if(vm.Voice!=voice || vm.Speed!=speed || profile!=reference || gap!=pause || db.Get("dict")!=rules ||
+                    Documents.Active!=project || vm.Draft!=draft)
+                    throw new IOException("Batch stopped after a script or setting changed. Finished paragraphs are saved.");
+                var take=await Speak(lines[n],reference,projectId:project);
+                if(progress!=null)
+                {
+                    progress.Takes[n]=take.Id;
+                    db.Put(key,n+1==lines.Length ? "" : progress.Save());
+                }
+            }
+            if(progress!=null && db.Get(key)!="") db.Put(key,"");
+            Say(reused==0 ? $"Saved {lines.Length} paragraphs in Projects." :
+                $"Batch complete. Reused {reused} of {lines.Length} paragraphs.");
         }
-        Say($"Saved {lines.Length} paragraphs in Projects.");
+        finally { renderingParagraphs=false; }
     }
     const string SpeechText="Speech to text", SubtitlePage="Subtitle editor", DubPage="AI dubbing", ChangePage="Voice changer";
     Action? flushCaption;

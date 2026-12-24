@@ -1,5 +1,9 @@
 # Milestone log
 
+## Paragraph recovery · 24 December 2026
+
+Main b6227d3 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51510254443). VJ-08.12 now reuses completed original-voice paragraphs after cancellation. The [evidence](docs/SPEECH_EVALUATION.md) includes full process relaunch, a missing file and a changed speed. Release passed 149 .NET tests and skipped the online feed. Continue with missing sample handling in VJ-08.14. Large jobs and interruption during checkpoint writes remain open.
+
 ## Scripted mixed dialogue · 24 December 2026
 
 Main 03ad946 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51509490842). VJ-08.10 and VJ-08.32 gained [native dialogue checks](docs/SPEECH_EVALUATION.md) with two exact assembled WAVs. Release passed 145 .NET tests with the live-feed skip. Mixed narration uses two voices. Continue with interrupted paragraph batch recovery in VJ-08.12.
