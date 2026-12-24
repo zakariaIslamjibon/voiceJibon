@@ -248,6 +248,14 @@
       "workflow": "VJ-08.10",
       "goal": "Carry mixed Bengali and English turns to Podcasts with both local packs. Verify assignment, reuse, saved turns and combined audio.",
       "after": ["speech-selected-exports"],
+      "state": "done",
+      "evidence": "VJ-08.10 and VJ-08.32. Two-pack dialogue, guest regeneration and sample checks in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-batch-recovery",
+      "workflow": "VJ-08.12",
+      "goal": "Prevent unintended repeat work after an interrupted paragraph batch. Preserve completed takes and the exact draft.",
+      "after": ["speech-mixed-dialogue"],
       "state": "ready"
     }
   ]

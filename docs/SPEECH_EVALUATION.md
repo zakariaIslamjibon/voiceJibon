@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Dialogue handoff and regeneration · 24 December 2026
+
+VJ-08.10 and VJ-08.32. Import previously assigned Bengali-only Swara to a mixed-language line. The native review now creates an episode from a three-line speech draft, checks the saved turn text and narrator, and deliberately chooses the wrong narrator. Validation stops before any take is created. Choosing the local pair again saves the assignment. The fixture uses a mixed host line, a Bengali guest and an English host line. Existing production assignments are left alone.
+
+With VJ_MEDIA_CHECK set to dialogue in a fresh instrumented preview, nine native checks passed. Regenerating just the guest retained the old recording and the other two IDs. Both exported episodes decoded to 188,017 mono frames at 22,050 Hz (8.527 s) in the final run. Each matched the concatenated samples of the respective three source takes. Another run produced 186,993 frames. The original speech draft and completed turns survived navigation.
+
+ProductionTests covers locked rows, selection scope, pronunciation substitutions and refusal of an incompatible assignment. Mixed narration switches between two models. The fixture makes no claim about a single speaker maintaining character across languages.
+
 ## Selected passage exports · 24 December 2026
 
 VJ-08.37 through VJ-08.40. A deliberately mismatched player analysis reproduced replacement of an existing test WAV with unintended audio. Matching-rate WAV exports now check the temporary file against the selected PCM hash before the existing selection, rights, cancellation and final move checks. A mismatch preserved the previous file. The isolated regression also confirmed cleanup and a successful overwrite with matching samples.

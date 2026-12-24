@@ -41,6 +41,7 @@ partial = {
         6,
         7,
         9,
+        10,
         12,
         13,
         14,
@@ -353,6 +354,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("08.10", "08.32"):
+            rows[-1].update(
+                testCoverage="Native three-turn handoff, mixed narrator, assignment checks, single-turn regeneration and two PCM comparisons.",
+                evidence="Productions.cs, ProductionTests.cs, DialogueReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Scripted turns. Mixed speech uses two distinct local voices. Regeneration replaces a turn in the project.",
+                blockers="Listener assessment of speaker continuity and transitions remains open.",
+            )
         if ident in ("08.37", "08.38", "08.39", "08.40"):
             rows[-1].update(
                 testCoverage="Selected Bengali passage decoded at 22,050 Hz. WAV and FLAC sample checks. MP3 and OGG frame counts and correlation.",

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Scripted mixed dialogue · 24 December 2026
+
+Main 03ad946 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51509490842). VJ-08.10 and VJ-08.32 gained [native dialogue checks](docs/SPEECH_EVALUATION.md) with two exact assembled WAVs. Release passed 145 .NET tests with the live-feed skip. Mixed narration uses two voices. Continue with interrupted paragraph batch recovery in VJ-08.12.
+
 ## Four speech formats · 24 December 2026
 
 Main 453377b passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51507952527). VJ-08.37 to VJ-08.40 gained [decoded output evidence](docs/SPEECH_EVALUATION.md) and staged WAV protection. Release passed 143 .NET tests with one live-feed skip, plus 48 native assertions. The picker and physical listening remain open. Next check mixed-language dialogue and speaker assignment in VJ-08.10.

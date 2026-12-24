@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+Use Assign speakers in Podcasts from the script actions menu. Write each turn on its own line with a speaker name, a colon and a space. Newly imported mixed-language turns and chapters select Tiny Swara F + Piper. Install both packs and choose Source model. Bengali and English use distinct voices. Apply to this speaker checks the unlocked turns with the same name. Render turn makes a new take for this turn. Render episode reuses completed audio and assembles the turns in order.
+
 For an exact copy of speech samples, export WAV. For a 22,050 Hz mono take the player checks the staged WAV against the selected samples before replacing a file. If this check fails, select the recording again and retry. FLAC is lossless. MP3 and OGG use lossy compression.
 
 Select text in the script editor and choose Generate selected text to make a separate take. If it fails, Retry passage uses the excerpt shown and the current voice, even after moving the caret. Editing the script clears this retry. Generate speech still reads the full draft.

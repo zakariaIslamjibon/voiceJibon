@@ -17,6 +17,7 @@ public sealed partial class MainWindow
     {
         muted=true;
         var mode=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        if(mode=="dialogue"){await VerifyDialogue(mark,visit,capture);return;}
         if(mode=="bengali"){await VerifyBengaliSpeech(mark,visit,capture);return;}
         if(mode=="polish"){await VerifyPolish(mark,visit,capture);return;}
         if(mode=="voice"){await VerifyVoiceDesk(mark,capture,modal);return;}

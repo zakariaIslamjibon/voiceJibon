@@ -7,6 +7,40 @@ namespace VoiceJibon;
 
 public sealed class ProductionTests : IDisposable
 {
+    [Fact]
+    public void MixedDialogueUsesBothLocalPacksWithoutChangingStoredAssignments()
+    {
+        const string words="আজকের project update Windows 11-এ save করেছি।";
+        var turns=Chapter.Import("","সঞ্চালক: "+words+"\rঅতিথি: ধন্যবাদ।\r\nHost: Welcome home!",true);
+        Assert.Equal(["bilingual","swara","en"],turns.Select(t=>t.Voice).ToArray());
+        Assert.Equal("সঞ্চালক",turns[0].Title);
+        Assert.Equal(words,turns[0].Text);
+        Assert.Equal("bilingual",Chapter.Import("Notes",words,false).Single().Voice);
+        var previous=new Chapter("Host",words,"auto",Clip:"saved");
+        Assert.Equal(previous,previous.Edit("Host",words,"auto",null));
+    }
+
+    [Fact]
+    public void SpeakerChangesRespectLanguagesLockedTurnsAndPriorClips()
+    {
+        Chapter[] turns=[
+            new("Host","Welcome.","en",Clip:"a"),
+            new("Host","আজকের update।","bilingual",Clip:"b"),
+            new("Host","শেষ।","swara",Clip:"c",Locked:true),
+            new("Guest","Thank you.","en",Clip:"d")];
+        Assert.Throws<IOException>(()=>Chapter.AssignSpeaker(turns,0,""));
+        Assert.Equal("b",turns[1].Clip);
+        var next=Chapter.AssignSpeaker(turns,1,"");
+        Assert.Equal("bilingual",next[0].Voice);
+        Assert.Null(next[0].Clip);
+        Assert.Equal(turns[1..],next[1..]);
+        Assert.Equal("a",turns[0].Clip);
+        var switched=Chapter.AssignSpeaker(turns,0,"আজকের=Today");
+        Assert.Equal("en",switched[1].Voice);
+        Assert.Equal("আজকের update।",switched[1].Text);
+        Assert.Throws<IOException>(()=>Chapter.AssignSpeaker([turns[1] with {Profile="reference"}],0,""));
+    }
+
     readonly string dir=Directory.CreateTempSubdirectory().FullName;
     string At(string name)=>Path.Combine(dir,name);
     public void Dispose()

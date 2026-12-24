@@ -10,6 +10,36 @@ public sealed record Chapter(string Title,string Text,string Voice="en",string? 
         if(Locked) throw new IOException("Unlock this section before making changes.");
         return new(title,text,voice,profile,Text==text && Voice==voice && Profile==profile?Clip:null);
     }
+    internal void CheckLanguage(int index,string rules)
+    {
+        var spoken=PronunciationRules.Apply(Text,rules);
+        if (!spoken.Any(char.IsLetter)) return;
+        var language=SignatureSession.Detect(spoken);
+        if (LocalVoice.Get(Voice)?.Accepts(language)==true) return;
+        var message=language switch
+        {
+            ScriptLanguage.Mixed => "Choose a mixed narrator for Bengali and English.",
+            ScriptLanguage.Other => "This language is unavailable. Check the script and pronunciation rules.",
+            _ => $"Choose a narrator that supports {language}."
+        };
+        throw new IOException($"Section {index+1}. {message}");
+    }
+    internal static Chapter[] AssignSpeaker(Chapter[] turns,int index,string rules)
+    {
+        var source=turns[index];
+        if(string.IsNullOrWhiteSpace(source.Title)) throw new IOException("Enter a speaker name first.");
+        if(source.Voice=="bilingual" && source.Profile!=null)
+            throw new IOException("Choose Source model for Tiny Swara and Piper.");
+        var next=turns.ToArray();
+        for(int i=0;i<turns.Length;i++)
+        {
+            var turn=turns[i];
+            if(turn.Locked || turn.Title.Trim()!=source.Title.Trim()) continue;
+            next[i]=turn.Edit(turn.Title,turn.Text,source.Voice,source.Profile);
+            next[i].CheckLanguage(i,rules);
+        }
+        return next;
+    }
     internal static Chapter[] Import(string title,string text,bool dialogue)
     {
         if(string.IsNullOrWhiteSpace(text)) throw new IOException("The document has no readable text.");
@@ -25,7 +55,12 @@ public sealed record Chapter(string Title,string Text,string Voice="en",string? 
         }
         return result.ToArray();
     }
-    static string DefaultVoice(string s)=>s.Any(c=>c>='\u0980' && c<='\u09ff')?"swara":"en";
+    static string DefaultVoice(string text) => SignatureSession.Detect(text) switch
+    {
+        ScriptLanguage.Mixed => "bilingual",
+        ScriptLanguage.Bengali => "swara",
+        _ => "en"
+    };
 }
 
 internal record Production(string Key,string Name);

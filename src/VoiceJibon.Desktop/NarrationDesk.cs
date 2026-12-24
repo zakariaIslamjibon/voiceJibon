@@ -37,11 +37,15 @@ public sealed partial class MainWindow
     {
         if(chapters.Length==0) throw new IOException("Add a section first.");
         var indexes=Enumerable.Range(0,chapters.Length).Where(i=>only==i || only==null && !HasTake(chapters[i])).ToArray();
+        var rules=db.Get("dict");
         foreach(var i in indexes)
         {
             var c=chapters[i];
             if(c.Locked) throw new IOException($"Unlock section {i+1} before regenerating it.");
             if(string.IsNullOrWhiteSpace(c.Text) || string.IsNullOrWhiteSpace(c.Title)) throw new IOException($"Enter a name and script for section {i+1}.");
+            c.CheckLanguage(i,rules);
+            if (c.Voice=="bilingual" && !Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
+                throw new IOException($"For section {i+1}, choose Source model and install Tiny Swara and Piper in AI models.");
             if(!Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
                 throw new IOException($"Check the voice, installed packs and terms for section {i+1}.");
             if(c.Profile!=null && (db.Items.Find(c.Profile) is not {Kind:"reference"} v || !File.Exists(v.FileName)))
@@ -162,7 +166,11 @@ public sealed partial class MainWindow
         }
         Count();
         var select=Choice(unit,chapters.Select((c,i)=>$"{i+1}   {c.Title}"+(c.Locked?"   ·   Locked":"")).ToArray(),at);
-        var lang=Choice("Narrator",["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali","MMS · Bengali, noncommercial","Auto · Noncommercial"],Array.IndexOf(dubModels,entry.Voice));
+        // Narration can use two local packs. Dubbing keeps its existing model list.
+        string[] narrators=[..dubModels,"bilingual"];
+        var lang=Choice("Narrator",["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali",
+            "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed"],
+            Array.IndexOf(narrators,entry.Voice));
         var voice=Choice("Voice reference",["Source model",..refs.Select(x=>x.Title)],entry.Profile==null?0:Array.FindIndex(refs,i=>i.Id==entry.Profile)+1);
         if(entry.Profile!=null && voice.SelectedIndex==0){voice.SelectedIndex=-1;voice.PlaceholderText="Choose a replacement";}
         var playTake=Btn("Play",()=>Safe(()=>PlayItem(db.Items.Find(chapters[at].Clip!)!)),"\uE768");
@@ -179,7 +187,7 @@ public sealed partial class MainWindow
         {
             if(editing || !text.IsLoaded || chapters[at].Locked || page!=route || store.Active.Key!=key || lang.SelectedIndex<0)return;
             var c=chapters[at];
-            var changed=c.Edit(title.Text,text.Text,dubModels[lang.SelectedIndex],voice.SelectedIndex<0?c.Profile:voice.SelectedIndex==0?null:refs[voice.SelectedIndex-1].Id);
+            var changed=c.Edit(title.Text,text.Text,narrators[lang.SelectedIndex],voice.SelectedIndex<0?c.Profile:voice.SelectedIndex==0?null:refs[voice.SelectedIndex-1].Id);
             if(c==changed)return;
             var next=chapters.ToArray();next[at]=changed;
             store.Save(key,chapters,next);chapters=next;
@@ -220,14 +228,16 @@ public sealed partial class MainWindow
                 Change([..chapters[..at],..chapters[(at+1)..]],Math.Max(0,at-1));
         }));
         remove.IsEnabled=!entry.Locked;
-        var right=Col(SectionTitle(podcast?"Speaker":"Narrator"),lang,voice,locked,Row(renderOne,playTake));
+        var mixedHint=Label("Tiny Swara F reads Bengali. Piper reads English. Use Source model for this pair.",14,false,true);
+        void ShowPair() => mixedHint.Visibility=DisplayIf(lang.SelectedIndex==Array.IndexOf(narrators,"bilingual"));
+        lang.SelectionChanged+=(_,_)=>ShowPair();
+        ShowPair();
+        var right=Col(SectionTitle(podcast?"Speaker":"Narrator"),lang,voice,mixedHint,locked,Row(renderOne,playTake));
         if(podcast)
         {
             right.Children.Add(Btn("Apply to this speaker",()=>Safe(async ()=>{
                 Save();
-                var c=chapters[at];
-                if(string.IsNullOrWhiteSpace(c.Title))throw new IOException("Enter a speaker name first.");
-                var next=chapters.Select(row=>row.Locked || row.Title.Trim()!=c.Title.Trim()?row:row.Edit(row.Title,row.Text,c.Voice,c.Profile)).ToArray();
+                var next=Chapter.AssignSpeaker(chapters,at,db.Get("dict"));
                 var count=next.Where((row,n)=>row!=chapters[n]).Count();
                 if(count==0){Say("All unlocked turns for this speaker already match.");return;}
                 if(await Confirm("Apply narrator?", $"Update {count} unlocked turns for this speaker? Previous audio stays in the library.","Apply"))Change(next,at);
