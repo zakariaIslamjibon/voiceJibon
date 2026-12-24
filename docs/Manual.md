@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+Sentence pause adds silence between sentences and explicit line breaks. It skips language switches, model window boundaries and the end of a recording. Zero turns this added silence off. Engine timing can still vary.
+
 For a script containing Bengali and English, install Tiny Swara and Piper in AI models. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper. The shortcut also appears when a single-language voice cannot read a mixed draft. This choice reads each language with a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.
 
 In Bengali passages, use YYYY-MM-DD for a calendar date, H:MM for a clock time and the taka sign for amounts including up to two fractional digits. Ambiguous slash dates remain sequences of digits. The original script remains editable.

@@ -352,6 +352,13 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "08.28":
+            rows[-1].update(
+                testCoverage="CR, LF, CRLF, language changes, long model windows and decoded pause counts at three settings.",
+                evidence="narration.py, adapters.py, test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
+                limitations="Configurable silence between sentences. Model prosody and perceived rhythm need listening tests.",
+                blockers="Human rhythm and pause evaluation is outstanding.",
+            )
         if ident in ("08.25", "08.26", "08.27"):
             rows[-1].update(
                 testCoverage="Spoken forms and source offsets in test_bangla_text.py. Native announcement with time, date and taka, selected export compared by PCM.",

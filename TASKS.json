@@ -216,6 +216,14 @@
       "workflow": "VJ-08.28",
       "goal": "Keep the selected sentence pause between sentences without inserting it between language fragments or after the final sentence. Verify offsets and cancellation.",
       "after": ["speech-bengali-values"],
+      "state": "done",
+      "evidence": "Sentence group tests and native and independent WAV observations in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-comparison-recovery",
+      "workflow": "VJ-08.34",
+      "goal": "Test A/B switching and selected WAV behavior with actual local readings, including stale history entries.",
+      "after": ["speech-sentence-pauses"],
       "state": "ready"
     }
   ]

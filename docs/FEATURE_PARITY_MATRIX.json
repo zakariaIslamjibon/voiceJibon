@@ -1208,7 +1208,7 @@
       "category": "Speech",
       "name": "Natural pauses",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Natural pauses within speech",
       "input": "script",
@@ -1226,10 +1226,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify natural pauses",
+      "testCoverage": "CR, LF, CRLF, language changes, long model windows and decoded pause counts at three settings.",
+      "evidence": "narration.py, adapters.py, test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
+      "limitations": "Configurable silence between sentences. Model prosody and perceived rhythm need listening tests.",
+      "blockers": "Human rhythm and pause evaluation is outstanding.",
       "designRef": "C",
       "acceptance": "Natural pauses • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

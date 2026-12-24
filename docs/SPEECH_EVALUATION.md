@@ -1,5 +1,21 @@
 # Bilingual speech round trip
 
+## Sentence boundaries · 24 December 2026
+
+The same mixed sentence previously had five 3,969-frame silences, including 180 ms at the end. The two-sentence calendar announcement had two. The worker now keeps a stable sentence start across languages and model windows. It inserts the requested gap only when the next sentence produces audio. It recognizes CR, LF and CRLF. Existing recordings and source conversion remain unchanged.
+
+The new mixed export had no exact-zero stretch above 150 ms. The announcement had one 3,969-frame stretch. Neither ended in padding. Separately, ten sentences produced nine gaps at 180 ms. Two sentences at 350 ms and zero produced one and zero respectively. These checks measure added digital silence. Perceived rhythm needs listener assessment.
+
+| Windows check | Command to selection | Mono frames at 22,050 Hz | Seconds | RMS |
+|---|---:|---:|---:|---:|
+| Bengali meeting | 1,122 ms | 105,135 | 4.768 | 0.089701 |
+| Bengali and English update | 1,930 ms | 107,326 | 4.867 | 0.127256 |
+| Retry after cancellation | 346 ms | 102,077 | 4.629 | 0.093619 |
+| Two pronunciation rules | 337 ms | 75,970 | 3.445 | 0.101086 |
+| Calendar, time and taka | 653 ms | 204,125 | 9.257 | 0.122720 |
+
+Three exported WAV files matched every sample of their respective selections. All five takes retained the original script and had zero rail samples. The opt-in male client test and six Swara speed renders with Zipformer spot checks passed separately. Earlier observations below used the old pause behavior.
+
 ## Spoken dates, amounts and abbreviations · 24 December 2026
 
 Speech preparation interprets valid four-digit ISO calendar years, slash dates when the day exceeds twelve, hours and minutes, common units and a taka prefix with optional space. The source can use Bengali or ASCII digits. Impossible dates, ambiguous slash dates, hash-prefixed identifiers and invalid clock times keep a digit fallback. The front end leaves other locales, contextual abbreviation resolution, exchange rates and arbitrary ranges outside this scope.

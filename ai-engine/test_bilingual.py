@@ -79,10 +79,12 @@ def test_local_narration_and_retry(tmp_path):
     with pytest.raises(Cancelled):
         worker.run(cancelled, order)
     assert not list(worker.audio.iterdir())
-    for i, text in enumerate([order.text, SCRIPT]):
+    pair = "আমি এসেছি। আমি যাচ্ছি।"
+    cases = [(order.text, 180, 9), (SCRIPT, 180, 0), (pair, 350, 1), (pair, 0, 0)]
+    for i, (text, pause, gaps) in enumerate(cases):
         job = Job(id=str(i) * 32)
         start = time.monotonic()
-        worker.run(job, Order(voice="bilingual", text=text))
+        worker.run(job, Order(voice="bilingual", text=text, pause=pause))
         elapsed = time.monotonic() - start
         assert job.state == "done" and job.progress == 100
         assert set(worker.studio.cache) == {"en", "swara"}
@@ -95,3 +97,10 @@ def test_local_narration_and_retry(tmp_path):
         assert rate == 22050 and wave.ndim == 1
         assert len(wave) > rate * (20 if i == 0 else 1)
         assert np.isfinite(wave).all() and rms > 0.001 and clip == 0
+        # Ten sentences need nine inter-sentence gaps. The one mixed sentence
+        # has five language fragments but should have no inserted gap.
+        edges = np.diff(np.r_[0, wave == 0, 0])
+        spans = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+        frames = int(rate * (pause or 150) / 1000)
+        assert (spans >= frames).sum() == gaps
+        assert wave[-frames:].any()

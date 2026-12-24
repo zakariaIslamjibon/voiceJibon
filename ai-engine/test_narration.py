@@ -9,8 +9,24 @@ import psutil
 import pytest
 import soundfile as sf
 from fastapi.testclient import TestClient
-from narration import pieces
+from narration import pieces, sentence_pieces
 from server import create
+
+
+@pytest.mark.parametrize("break_text", ["। ", "! ", "? ", "\r", "\n", "\r\n", "\r\r"])
+def test_pause_groups_follow_sentences_instead_of_model_chunks(break_text):
+    first = "ডা. করিম " + "শব্দ " * 110 + "Windows 11-এ কাজ করেন"
+    second = "Dr. Ray আজ আসবেন।"
+    text = first + break_text + second
+    spans = list(sentence_pieces(text, "auto"))
+    assert len(spans) > 5
+    assert len({segment[3] for segment in spans}) == 2
+    assert spans[-1][2] == len(text)
+    assert all(
+        (end <= len(first) + len(break_text)) == (start == 0)
+        for _, _, end, start in spans
+    )
+    assert list(pieces(text, "auto")) == [s[:3] for s in spans]
 
 
 def test_progress_counts_original_offsets():

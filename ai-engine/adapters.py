@@ -5,7 +5,7 @@ import numpy as np
 import soundfile as sf
 from accelerator import Session
 from catalog import EN, Problem, installed
-from narration import pieces
+from narration import pieces, sentence_pieces
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
 from swara import Swara
 
@@ -169,7 +169,9 @@ class Studio:
                     "swara_mix": "auto",
                     "bilingual": "auto",
                 }.get(req.voice, req.voice)
-                for lang, text, end in pieces(req.text, route):
+                previous_sentence = None
+                gap = np.zeros(int(22050 * req.pause / 1000), np.float32)
+                for lang, text, end, sentence in sentence_pieces(req.text, route):
                     swara = lang == "bn" and req.voice in (
                         "swara",
                         "swara_m",
@@ -188,8 +190,14 @@ class Studio:
                         audio = self.load(lang).render(text, req.speed)
                     for wave in audio:
                         tick(min(98, count * 99 // len(req.text)))
+                        if (
+                            previous_sentence is not None
+                            and sentence != previous_sentence
+                            and len(gap)
+                        ):
+                            out.write(gap)
                         write(resample(wave, 24000) if swara else wave)
-                        out.write(np.zeros(int(22050 * req.pause / 1000), np.float32))
+                        previous_sentence = sentence
                     count = end
                     tick(count * 99 // len(req.text))
             if out.tell() == 0:

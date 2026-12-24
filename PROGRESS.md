@@ -1,5 +1,9 @@
 # Milestone log
 
+## Sentence pause placement · 24 December 2026
+
+Main 33df4e0 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51505427273). VJ-08.28 now adds silence only between sentences. The [measurements](docs/SPEECH_EVALUATION.md) include five native takes, three sample-exact exports and an independently decoded long render. The isolated suite passed 59, skipped 10 and deselected one case. Three model-based checks ran separately. Continue with VJ-08.34 and retain the earlier private evidence.
+
 ## Bengali spoken values · 24 December 2026
 
 Main ff03c19 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51504730408). VJ-08.25, VJ-08.26 and VJ-08.27 have additional [evidence](docs/SPEECH_EVALUATION.md). Release passed 142 .NET tests with one skip. Isolated Python passed 52, skipped 10 and deselected one real-model test with the existing deprecation warning. A separate local bilingual render and five native takes passed. No full quality certification. Continue with VJ-08.28. The historical design review remains untouched.

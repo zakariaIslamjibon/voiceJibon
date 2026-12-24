@@ -9,7 +9,7 @@ from catalog import Problem
 LIMIT = 210
 BENGALI = re.compile("[ঀ-৿]")
 LATIN = re.compile("[a-zA-Z]")
-BOUNDARY = re.compile(r"(?<=[.!?।])(?=\s)|\n")
+BOUNDARY = re.compile(r"\r\n?|\n|(?<=[.!?।])(?=\s)")
 WORD = re.compile(rf"(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}")
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")
@@ -22,7 +22,7 @@ def sentences(text):
         end = match.start()
         if end <= start:
             continue
-        if text[end - 1] == ".":
+        if text[end - 1] == "." and not match[0]:
             tail = text[max(start, end - 24) : end]
             if DOCTOR.search(tail) or any(
                 m.end() == len(tail) for m in SHORT.finditer(tail)
@@ -53,6 +53,12 @@ def words(text, start, end, voice):
 
 def pieces(text, voice):
     """Yield language, spoken content and source position without splitting a book into lists."""
+    for lang, spoken, end, _ in sentence_pieces(text, voice):
+        yield lang, spoken, end
+
+
+def sentence_pieces(text, voice):
+    """Keep the sentence start stable across switches of language or model windows."""
     if voice == "en" and BENGALI.search(text):
         raise Problem("Choose Auto or Bengali for Bengali text.")
     if voice == "bn" and LATIN.search(text):
@@ -86,15 +92,15 @@ def pieces(text, voice):
             for token in word.split():
                 if part and (last != lang or len(part) + len(token) + 1 > LIMIT):
                     if any(c.isalnum() for c in part):
-                        yield last, part, offset
+                        yield last, part, offset, start
                     part = ""
                 # An expanded abbreviation may exceed a single model window.
                 for pos in range(0, len(token), LIMIT):
                     if pos:
-                        yield lang, part, offset
+                        yield lang, part, offset, start
                         part = ""
                     part = (part + " " if part else "") + token[pos : pos + LIMIT]
                 last = lang
             offset = right
         if part and any(c.isalnum() for c in part):
-            yield last, part, offset
+            yield last, part, offset, start
