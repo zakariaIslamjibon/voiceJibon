@@ -1,5 +1,9 @@
 # Milestone log
 
+## Six player formats · 24 December 2026
+
+[0a65b92 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51591874089). VJ-08.41 passed Windows Save As with the saved episode, selected Bengali speech and a revised bilingual dub. No change to the previous four format choices. Release passed 204 .NET tests with one live feed skip. Native runs passed 55 speech and 24 dubbing and reading checks. See [results](docs/SPEECH_EVALUATION.md). Next, check the local Bengali recognizer's token evidence and expose only reliable word locations under VJ-12.07.
+
 ## Comparison persistence · 24 December 2026
 
 [39f452c passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51554769980). Recovered the successful Release build, 199 .NET passes and one skipped live-feed test from compare-final logs. No pending batch manifest was present. The existing book, episode and direct reading suites recorded 10, 16 and 24 successful checks. The 6 savedPair02 assertions, independent WAV comparison and fresh process confirmation cover VJ-08.34. The final launch evidence is in the ignored pair-relaunch.log. See [measurements](docs/SPEECH_EVALUATION.md). Next, add lossless AIFF and Apple Lossless exports under VJ-08.41.

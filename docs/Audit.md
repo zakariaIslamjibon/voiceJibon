@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Exchange audio · 24 December 2026
+
+The existing local FFmpeg runtime supplies AIFF PCM and ALAC. The new paths keep the existing file protocol restriction, metadata removal and staged verification. No new executable, package, dependency or third-party distribution is introduced. Reviewed synthetic captures and exports locally. Test outputs stay outside Git.
+
 ## Saved comparisons · 24 December 2026
 
 Only two original, app-managed recordings belonging to the same named project and script can be saved as a pair. Redisplay checks the identifiers and decoded sample digests. The comparison record contains no audio or script. Removing a project or either take clears the relevant link. Synthetic test data and the native dialog capture stay outside Git. No dependency or license change.

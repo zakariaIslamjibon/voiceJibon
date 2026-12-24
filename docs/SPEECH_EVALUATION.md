@@ -1,5 +1,16 @@
 # Bilingual speech round trip
 
+## Lossless exchange files · 24 December 2026
+
+Both new formats went through the native Windows Save As dialog for the saved synthetic episode. All 185,457 decoded samples matched its source. The additional native speech suite passed 55 checks, including source mismatch protection for six formats. The dubbing and reading suite passed 24 checks. The three mixes each preserved 202,450 frames, including the quiet intervals of 5,512, 8,820 and 105,430 frames. File checks used libsndfile for AIFF and a separate invocation of the existing FFmpeg decoder for ALAC. No second ALAC implementation was tested.
+
+| Source | WAV, FLAC, AIFF and ALAC exact sample counts | MP3 correlation | OGG correlation |
+| --- | ---: | ---: | ---: |
+| Selected Bengali passage | 47,981 | 0.996271 | 0.998219 |
+| Revised bilingual dub | 202,450 | 0.991948 | 0.994197 |
+
+Isolated tests covered truncated data, differing inputs, locked destinations, cancellation before replacement and rejection of unsupported extensions. The player continues to use 22,050 Hz mono.
+
 ## Project comparison recovery · 24 December 2026
 
 Three original Tiny Swara F takes used the same Bengali script. The native dialog saved the middle take as A and the earliest take as B while the latest take remained selected. Six native assertions passed. A second project with identical text had no stored pair. Switching back restored the order. Playing B selected the correct 43,277 frames at 22,050 Hz for WAV export. The independent decoder compared B with the exported file and excluded both other takes.

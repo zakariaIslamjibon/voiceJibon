@@ -6,6 +6,15 @@ namespace VoiceJibon;
 
 internal static class Media
 {
+    internal static readonly string[] ExportFormats=["wav","mp3","flac","ogg","aiff","m4a"];
+    internal static string FormatHint(string extension)=>extension switch
+    {
+        "aiff"=>"Lossless · AIFF 16-bit PCM",
+        "m4a"=>"Lossless · Apple Lossless (ALAC)",
+        "wav" or "flac"=>"Lossless",
+        "mp3" or "ogg"=>"Standard encoder settings",
+        _=>throw new IOException("Choose a supported audio format.")
+    };
     internal static string FFmpeg()
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
@@ -18,6 +27,8 @@ internal static class Media
     {
         var exe = FFmpeg();
         var ext=Path.GetExtension(target).ToLowerInvariant();
+        if(expectedAudio!=null && !ExportFormats.Contains(ext.TrimStart('.')))
+            throw new IOException("Choose a supported audio format.");
         // A lossy output cannot match the source digest. Verify and lock the source instead.
         using var sourceGuard=expectedAudio!=null && (ext is ".mp3" or ".ogg")
             ? File.Open(source,FileMode.Open,FileAccess.Read,FileShare.Read) : null;
@@ -36,7 +47,9 @@ internal static class Media
         else if (filter.Length > 0) Args("-af", filter);
         Args("-vn", "-sn", "-dn", "-map_metadata", "-1", "-ac", "1", "-ar", "22050");
         if (generated != null) Args("-metadata", "comment=Generated with voiceJibon");
-        if (Path.GetExtension(target).Equals(".ogg", StringComparison.OrdinalIgnoreCase)) Args("-c:a", "libvorbis");
+        if(ext==".ogg") Args("-c:a","libvorbis");
+        if(ext==".aiff") Args("-c:a","pcm_s16be","-f","aiff");
+        if(ext==".m4a") Args("-c:a","alac","-sample_fmt","s16p","-f","ipod");
         Args(temp);
         try
         {
@@ -53,7 +66,7 @@ internal static class Media
                     if(staged.SampleRate!=expectedAudio.SampleRate || staged.PcmHash!=expectedAudio.PcmHash)
                         throw new IOException("The WAV does not match the selected audio. Select the recording again and retry.");
                 }
-                else if(ext is ".mp3" or ".ogg" or ".flac")
+                else
                     await VerifyEncoded(temp,expectedAudio,ct);
             }
             beforeCommit?.Invoke();
@@ -71,13 +84,21 @@ internal static class Media
     {
         ct.ThrowIfCancellationRequested();
         var ext=Path.GetExtension(path).ToLowerInvariant();
-        var codec=ext switch { ".flac"=>"flac", ".mp3"=>"mp3", ".ogg"=>"ogg", _=>throw new IOException("Unsupported export format.") };
+        var container=ext switch
+        {
+            ".flac"=>"flac", ".mp3"=>"mp3", ".ogg"=>"ogg", ".aiff"=>"aiff",
+            ".m4a"=>"mov,mp4,m4a,3gp,3g2,mj2",
+            _=>throw new IOException("Unsupported export format.")
+        };
         var info=new ProcessStartInfo(FFmpeg()){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true};
-        foreach(var arg in new[]{"-nostdin","-xerror","-v","error","-protocol_whitelist","file","-format_whitelist",codec,
-            "-i",path,"-map","0:a:0","-f","s16le","pipe:1"}) info.ArgumentList.Add(arg);
+        void Args(params string[] args) { foreach(var arg in args) info.ArgumentList.Add(arg); }
+        Args("-nostdin","-xerror","-v","error","-protocol_whitelist","file","-format_whitelist",container);
+        if(ext==".m4a") Args("-c:a","alac");
+        if(ext==".aiff") Args("-c:a","pcm_s16be");
+        Args("-i",path,"-map","0:a:0","-f","s16le","pipe:1");
         using var process=Process.Start(info) ?? throw new IOException("Cannot verify the staged audio.");
         using var cancel=ct.Register(()=>{try { if(!process.HasExited) process.Kill(true); } catch(InvalidOperationException) { } });
-        using var hash=codec=="flac" ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
+        using var hash=ext is ".flac" or ".aiff" or ".m4a" ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
         long bytes=0;
         var block=new byte[65536];
         try

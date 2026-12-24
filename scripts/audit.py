@@ -154,6 +154,7 @@ verified = {
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
+    "08.41": "Lossless AIFF PCM and ALAC M4A. Native Windows picker and decoded WAV comparisons for both formats.",
     "08.34": "Local A/B switching, project-scoped comparison recovery, preference and exact selected WAV export.",
     "08.16": "Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
@@ -467,6 +468,15 @@ for i, f in enumerate(families, 8):
                 evidence="SpeechDesk.cs, PassageRetryTests.cs, SignatureReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk.",
                 blockers="Seamless replacement inside a longer recording needs timing and transition checks.",
+            )
+        if ident == "08.41":
+            rows[-1].update(
+                workflow="Player → Export → AIFF or M4A → Save As",
+                options="AIFF 16-bit PCM or Apple Lossless M4A at 22,050 Hz mono",
+                testCoverage="Real Windows picker, selected passage, repaired episode and dub. Locked files, truncated output, cancellation and wrong source.",
+                evidence=verified[ident] + " See AudioRecoveryTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Mono local exchange files. Compatibility with third-party editors has not been qualified.",
+                blockers="None for tested exports",
             )
         if ident == "08.34":
             rows[-1].update(

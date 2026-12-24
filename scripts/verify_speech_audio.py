@@ -2,6 +2,7 @@
 
 import argparse
 import sqlite3
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,31 @@ def same(a, b, label):
     check(np.array_equal(a, b), label)
 
 
+def exchange(folder, base, source):
+    # libsndfile reads AIFF. Use the existing FFmpeg decoder for Apple Lossless.
+    import imageio_ffmpeg
+
+    aiff = folder / (base + ".aiff")
+    alac = folder / (base + ".m4a")
+    info = sf.info(aiff)
+    check(info.format == "AIFF" and info.subtype == "PCM_16", "AIFF encoding")
+    same(source, read(aiff), aiff.name + " samples")
+    print(f"{aiff.name}: {len(source)} exact frames")
+    decoded = subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-xerror", "-v", "error",
+            "-protocol_whitelist", "file", "-c:a", "alac", "-i", str(alac),
+            "-map", "0:a:0", "-f", "s16le", "pipe:1",
+        ],
+        stdout=subprocess.PIPE,
+        check=True,
+        timeout=60,
+    )
+    audio = np.frombuffer(decoded.stdout, dtype="<i2") / 32768.0
+    same(source, audio, alac.name + " samples")
+    print(f"{alac.name}: {len(audio)} exact frames")
+
+
 def exports(folder, base, source):
     for ext in ("wav", "flac", "mp3", "ogg"):
         path = folder / (base + "." + ext)
@@ -36,6 +62,8 @@ def exports(folder, base, source):
             correlation = np.corrcoef(source, audio)[0, 1]
             check(correlation > 0.98, path.name + " waveform correlation")
             print(f"{path.name}: {len(audio)} frames, correlation {correlation:.6f}")
+    if any((folder / (base + ext)).exists() for ext in (".aiff", ".m4a")):
+        exchange(folder, base, source)
 
 
 def verify(mode, root):

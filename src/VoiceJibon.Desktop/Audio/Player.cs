@@ -309,13 +309,13 @@ public sealed partial class MainWindow
     {
         if (current is not { } item || session.ExportContext is not { } take) return;
         CheckPrivateExport(item);
-        var format = Choice("Format", ["wav","mp3","flac","ogg"]);
+        var format = Choice("Format", Media.ExportFormats);
         var filename = new TextBox { Header="File name", MaxLength=100, Text=TakeContext.ExportStem(take.Project) };
         var hint = Label("",14,false,true);
         void UpdateFormat()
         {
             hint.Text = $"{filename.Text}.{format.SelectedItem}   ·   22,050 Hz mono\n" +
-                ((string)format.SelectedItem is "wav" or "flac" ? "Lossless" : "Standard encoder settings");
+                Media.FormatHint((string)format.SelectedItem);
         }
         filename.TextChanged += (_,_) => UpdateFormat();
         format.SelectionChanged += (_,_) => UpdateFormat();

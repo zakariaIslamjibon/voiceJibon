@@ -339,14 +339,14 @@ public sealed partial class MainWindow
         Check(!retry.IsEnabled && generationFailure.Length==0 && failedPassage==null,"Editing cleared stale retry");
         scriptBox.Text=passageDraft;
         SaveDraft();
-        foreach(var format in new[]{"flac","mp3","ogg"})
+        foreach(var format in Media.ExportFormats.Where(value=>value!="wav"))
         {
             var encoded=Path.Combine(folder,"Passage."+format);
             await ExportTake(current!,session.ExportContext!,encoded);
             Check(File.Exists(encoded) && new FileInfo(encoded).Length>100,"Selected passage encoded "+format);
         }
         // Simulate a mismatch between the selected analysis and the file read by the encoder.
-        foreach(var format in new[]{"wav","flac","mp3","ogg"})
+        foreach(var format in Media.ExportFormats)
         {
             var protectedFile=Path.Combine(folder,"Mismatch."+format);
             var previous=await File.ReadAllBytesAsync(Path.Combine(folder,"Passage."+format));

@@ -93,6 +93,18 @@ public sealed class AudioRecoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task AVerifiedExportRejectsUnsupportedExtensionsBeforeEncoding()
+    {
+        var source=Wave();
+        var target=Path.Combine(folder,"take.aac");
+        await Assert.ThrowsAsync<IOException>(()=>Media.Render(source,target,default,expectedAudio:Media.Scan(source)));
+        Assert.False(File.Exists(target));
+        Assert.Contains("ALAC",Media.FormatHint("m4a"));
+        Assert.Contains("PCM",Media.FormatHint("aiff"));
+        Assert.All(Media.ExportFormats,ext=>Assert.NotEmpty(Media.FormatHint(ext)));
+    }
+
+    [Fact]
     public async Task ExportVerifiesSamplesBeforeReplacingDestination()
     {
         var original=Wave(126);
@@ -112,6 +124,8 @@ public sealed class AudioRecoveryTests : IDisposable
         Assert.Equal(expected.PcmHash,result.PcmHash);
     }
     [Theory]
+    [InlineData(".aiff")]
+    [InlineData(".m4a")]
     [InlineData(".flac")]
     [InlineData(".mp3")]
     [InlineData(".ogg")]
@@ -127,7 +141,7 @@ public sealed class AudioRecoveryTests : IDisposable
         Assert.Equal(saved,File.ReadAllBytes(target));
         Assert.Equal(3,Directory.GetFiles(folder).Length);
         await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,expected with {seconds=3},default));
-        if(extension==".flac")
+        if(extension is ".flac" or ".aiff" or ".m4a")
             await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,Media.Scan(other),default));
         using var cancelled=new CancellationTokenSource();
         cancelled.Cancel();
@@ -138,6 +152,8 @@ public sealed class AudioRecoveryTests : IDisposable
 
     [Theory]
     [InlineData(".wav")]
+    [InlineData(".aiff")]
+    [InlineData(".m4a")]
     [InlineData(".flac")]
     [InlineData(".mp3")]
     [InlineData(".ogg")]

@@ -100,7 +100,7 @@ public sealed partial class MainWindow
         var assembled=current!;
         Check(assembled.Kind=="dub" && assembled.Id!=dub.Id && db.Items.Count()==6 &&
             Media.Scan(dub.FileName).PcmHash==beforeHash,"Reassembled both saved lines without extra speech or overwriting the old dub");
-        foreach(var format in new[]{"wav","flac","mp3","ogg"})
+        foreach(var format in Media.ExportFormats)
             await ExportTake(assembled,session.ExportContext!,Path.Combine(App.Root,"review","Revised."+format));
         Check(Media.Scan(Path.Combine(App.Root,"review","Revised.wav")).PcmHash==Media.Scan(assembled.FileName).PcmHash,
             "Selected revised dub WAV verified");
