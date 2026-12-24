@@ -464,6 +464,14 @@
       "workflow": "VJ-25.21",
       "goal": "Find exact duplicate audio in Asset library using verified local samples. Preserve all files and links, exclude reference voices, handle changed or missing files and support cancellation.",
       "after": ["production-archive"],
+      "state": "done",
+      "evidence": "VJ-25.21. Eight pairs found in 21 recordings, original WAVs and links unchanged, saved masters protected."
+    },
+    {
+      "id": "project-pronunciation",
+      "workflow": "VJ-08.22",
+      "goal": "Add project-scoped pronunciation rules with a preview. Check identical drafts, switching, restart, backup and actual local generation. Preserve the existing shared dictionary.",
+      "after": ["library-duplicate-audio"],
       "state": "ready"
     }
   ]

@@ -143,11 +143,17 @@ public sealed class ScriptBackupTests : IDisposable
         files.Add(master.FileName);
         Assert.NotEqual(mix.Id,master.Id);
         Assert.Equal(added.Name,master.Title);
+        string label=episode?" (saved episode)":" (saved book)";
+        Assert.Equal(added.Name+label,Assert.Single(new ProjectStore(db).Usage(master.Id)));
+        Assert.Equal(p.Name+label,Assert.Single(new ProjectStore(db).Usage(mix.Id)));
         Assert.Equal(Media.Scan(mix.FileName).PcmHash,Media.Scan(master.FileName).PcmHash);
         Assert.Null(ProductionAudio.Find(db,added.Key,copy.Reverse().ToArray(),episode));
         var reversed=rows.Reverse().ToArray();
         store.Save(p.Key,rows,reversed);
+        Assert.Equal(p.Name+label,Assert.Single(new ProjectStore(db).Usage(mix.Id)));
         Assert.Throws<IOException>(()=>ScriptBackup.CaptureProduction(db,p,kind));
+        db.Put(ProductionAudio.Key(p.Key),"");
+        Assert.Empty(new ProjectStore(db).Usage(mix.Id));
         var stale=new ProductionAudio(mix.Id,ProductionAudio.Order(reversed),Media.Scan(mix.FileName).PcmHash);
         db.Put(ProductionAudio.Key(p.Key),System.Text.Json.JsonSerializer.Serialize(stale));
         var next=Path.Combine(folder,"mismatch.vjb");

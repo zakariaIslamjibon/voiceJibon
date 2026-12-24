@@ -1,5 +1,9 @@
 # Milestone log
 
+## Identical audio and saved master protection · 24 December 2026
+
+[a3bede8 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51600307201). VJ-25.21 passed for exact mono copies. Added missing saved-master usage checks for VJ-25.23. Release passed 226 tests and skipped the optional live feed. See [measurements](docs/SPEECH_EVALUATION.md). Next, test project-scoped pronunciation rules under VJ-08.22 without changing existing dictionary behavior.
+
 ## Book and episode backups · 24 December 2026
 
 [71f0c98 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51599422014). VJ-25.23 passed for restored scripts, books and episodes. Windows pickers saved and restored both productions. Separate application launches reopened the new masters. Release passed 224 tests with the optional live feed skipped. See [results](docs/SPEECH_EVALUATION.md). Next, check for duplicate audio in Asset library under VJ-25.21.

@@ -22,6 +22,46 @@ public sealed class AudioRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void DuplicatesCheckRateAndPcmWithoutTrustingPriorDigests()
+    {
+        var path=Wave(345);
+        var other=Wave(694);
+        var duplicate=Wave(345);
+        var digest=Media.Scan(path).PcmHash;
+        var damaged=Path.Combine(folder,"damaged.wav");
+        File.WriteAllText(damaged,"incomplete");
+        var original=File.ReadAllBytes(path);
+        var check=DuplicateAudio.Scan([
+            new("a",path,digest),new("b",duplicate,""),new("c",other,""),
+            new("d",Wave(345,16000),""),new("e",other,digest),
+            new("f",damaged,""),new("g",Path.Combine(folder,"missing.wav"),""),
+            new("h",Wave(694),"")
+        ],default);
+        Assert.Equal(5,check.Checked);
+        Assert.Equal(3,check.Skipped);
+        Assert.Equal(2,check.Groups);
+        Assert.Equal(4,check.Matches.Count);
+        Assert.Equal(check.Matches["a"],check.Matches["b"]);
+        Assert.Equal(check.Matches["c"],check.Matches["h"]);
+        Assert.NotEqual(check.Matches["a"],check.Matches["h"]);
+        Assert.Equal(original,File.ReadAllBytes(path));
+        Assert.Equal("incomplete",File.ReadAllText(damaged));
+    }
+
+    [Fact]
+    public void DuplicateScanOmitsPrivateAndInvalidEntriesAndRespectsCancellation()
+    {
+        var normal=new Item();
+        var chosen=DuplicateAudio.Collect([normal,normal,new Item{Kind="cloned speech"},new Item{Kind="reference"},
+            new Item{Kind="conversion"},new Item{PrivatePath=Wave()},new Item{Id="invalid"}],
+            new Dictionary<string,string>{{AudioRecovery.Key(normal),"expected"}});
+        Assert.Equal(normal.Id,Assert.Single(chosen).Id);
+        Assert.Equal("expected",chosen[0].Expected);
+        Assert.Empty(DuplicateAudio.Scan([],default).Matches);
+        Assert.ThrowsAny<OperationCanceledException>(()=>DuplicateAudio.Scan(chosen,new(true)));
+    }
+
+    [Fact]
     public void PassageRequiresFullProjectTextOriginalVoiceAndLinkedTakes()
     {
         var a=new Item{Voice="swara",Script="আমাদের গ্রামে একটি নদী আছে।"};

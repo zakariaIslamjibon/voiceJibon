@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Exact audio copies · 24 December 2026
+
+The scanner reads PCM locally with a bounded buffer. Group numbers last only for the current view. It does not persist digests or edit the library. Existing project usage checks now include the latest saved master, including a missing master whose original is needed for recovery. Reviewed the synthetic asset screen and protected actions. No dependencies, permissions, model terms or distribution changes.
+
 ## Production transfer · 24 December 2026
 
 The existing transfer checks now cover original-voice chapters and turns. A master must match the sample digest of the ordered sections. A backup with incompatible workspace, private references, altered sections or stale audio fails. Restore uses new keys and remapped recording IDs. The production index is saved with the new recordings. Test archives, model packs, databases and local captures are excluded. No changes to dependencies, redistributable material or licensing.

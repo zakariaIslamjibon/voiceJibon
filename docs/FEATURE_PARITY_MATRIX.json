@@ -389,8 +389,8 @@
   "groups": 28,
   "counts": {
     "Partially supported": 220,
-    "Not started": 212,
-    "Verified": 36,
+    "Not started": 211,
+    "Verified": 37,
     "Researching": 22
   },
   "workflows": [
@@ -12742,28 +12742,28 @@
       "category": "Library",
       "name": "Duplicate detection",
       "reference": "https://elevenlabs.io/docs/overview/administration/assets",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-24",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Duplicate detection within library",
-      "input": "local files",
-      "output": "saved asset",
-      "workflow": "Proposed Projects → Duplicate detection",
-      "options": "Not defined",
-      "strategy": "Extend Projects with a separately tested duplicate detection workflow",
+      "input": "Ordinary local mono PCM recordings",
+      "output": "Read-only groups by sample rate and PCM digest",
+      "workflow": "Asset library → Find duplicates → Show all audio",
+      "options": "Search within matches, inspect project usage, clear results or rescan",
+      "strategy": "Maintain regression coverage",
       "models": "SQLite",
-      "dependencies": "Selection pending",
-      "hardware": "Not qualified",
+      "dependencies": "WinUI, local engine or media service",
+      "hardware": "x64 CPU evaluation",
       "sourceLicense": "AGPL-3.0-only for original code",
       "weightLicense": [
         "Not applicable or not selected"
       ],
-      "status": "Not started",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "None",
-      "limitations": "Local audio entries only",
-      "blockers": "Local audio entries only • verify duplicate detection",
+      "status": "Verified",
+      "testCoverage": "Windows scan on restored books and episodes, independent decoder, invalid files, changed audio, different rates and cancellation.",
+      "evidence": "Native asset scan found 8 exact groups among 21 recordings. Independent PCM comparison agreed. All 21 WAVs remained unchanged. See DuplicateAudio.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md.",
+      "limitations": "Snapshot of mono 16-bit recordings only. Excludes private paths, references, conversions and cloned speech. No similarity score.",
+      "blockers": "None for the exact local comparison.",
       "designRef": "T",
-      "acceptance": "Duplicate detection • Find a renamed item and confirm destructive actions. Test the named case with local files, inspect saved asset independently and check invalid input, cancellation and recovery where applicable."
+      "acceptance": "Duplicate detection • Find a renamed item and confirm destructive actions. Test the named case with Ordinary local mono PCM recordings, inspect Read-only groups by sample rate and PCM digest independently and check invalid input, cancellation and recovery where applicable."
     },
     {
       "id": "VJ-25.22",

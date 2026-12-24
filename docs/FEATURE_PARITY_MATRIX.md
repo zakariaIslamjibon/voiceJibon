@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 36 verified for the stated local scope (7.35%), 220 partial and 212 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 37 verified for the stated local scope (7.55%), 220 partial and 211 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -441,7 +441,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.18 | Library | [Backup](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Windows folder picker created a verified local script backup with original speech and a passage revision. See ScriptBackupTests.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.19 | Library | [Restore](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Windows file picker restored an independent script and three recordings. Selection reopened in a new process. See ScriptBackupTests.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
-| VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
+| VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Native asset scan found 8 exact groups among 21 recordings. Independent PCM comparison agreed. All 21 WAVs remained unchanged. See DuplicateAudio.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, Bengali search, clock, speed and selection. No shared library. | T |
 | VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Restored independent script, audiobook and episode copies. Verified selected edit, chapter order, locked section, turns and masters after restart. See ProductionBackup.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Home reopens scripts and standalone audio from the local library. | A |

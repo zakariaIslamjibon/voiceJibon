@@ -157,13 +157,20 @@ internal sealed class ProductionStore
     internal static string[] Uses(Library db,string id)
     {
         var links=db.Preferences.AsNoTracking().Where(p=>
-            (p.Key=="book" || p.Key=="podcast" || p.Key=="timeline-1" || p.Key.StartsWith("production/") || p.Key.StartsWith("mix-recovery/")) &&
+            (p.Key=="book" || p.Key=="podcast" || p.Key=="timeline-1" || p.Key.StartsWith("production/") ||
+                p.Key.StartsWith("mix-recovery/") || p.Key.StartsWith("assembled/")) &&
             !p.Key.EndsWith("/index") && !p.Key.EndsWith("/active") && p.Value.Contains(id)).Select(x=>x.Key).ToHashSet();
         if(links.Count==0) return [];
         var names=new List<string>();
         foreach(var kind in new[]{"mix","book","podcast"})
-            foreach(var project in new ProductionStore(db,kind).All().Where(p=>links.Contains(p.Key)))
-                names.Add(project.Key switch {"book"=>"Audiobooks","timeline-1"=>"Timeline",_=>project.Name});
+            foreach(var project in new ProductionStore(db,kind).All())
+            {
+                if(links.Contains(project.Key))
+                    names.Add(project.Key switch {"book"=>"Audiobooks","timeline-1"=>"Timeline",_=>project.Name});
+                // Keep the saved master linked even when the WAV is missing or sections are temporarily reordered.
+                if(kind!="mix" && links.Contains(ProductionAudio.Key(project.Key)))
+                    names.Add(project.Name+" (saved "+(kind=="book"?"book":"episode")+")");
+            }
         foreach(var mix in new ProductionStore(db,"mix").All().Where(p=>links.Contains(MixHistory.BackupKey(p.Key))))
             names.Add(mix.Name+" (previous mix)");
         return names.ToArray();

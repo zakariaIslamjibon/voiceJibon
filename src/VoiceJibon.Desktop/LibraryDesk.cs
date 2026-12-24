@@ -279,16 +279,56 @@ public sealed partial class MainWindow
         collection.HorizontalAlignment=HorizontalAlignment.Left;
         collection.Visibility=DisplayIf(collections.Length>0);
         int limit=18;
+        DuplicateAudio.Result? duplicates=null;
+        var report=Label("",13,false,true);
+        report.Visibility=Visibility.Collapsed;
+        var controls=Col();
+        controls.Visibility=Visibility.Collapsed;
         var view=Quiet(state.Grid?"List":"Grid",()=>{state.Grid=!state.Grid;Go(key);},state.Grid?"\uEA37":"\uE80A");
         Add(Pair(Heading(key),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
             SearchBar(search,Columns(kind,order,new GridLength(1,GridUnitType.Star),10)),
             collection,
             Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
-                assets?Quiet("My voices",()=>Go("My voices"),"\uE77B"):
+                assets?Row(Quiet("Find duplicates",()=>Safe(FindDuplicates),"\uE8C8"),Quiet("My voices",()=>Go("My voices"),"\uE77B")):
                     Row(Quiet("Restore script",()=>Safe(()=>RestoreScript()),"\uE8E5"),
-                        Quiet("Asset library",()=>Go("Asset library"),"\uE8B9"))),rows);
+                        Quiet("Asset library",()=>Go("Asset library"),"\uE8B9"))),controls,rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
         HashSet<string> favorites=[];
+        controls.Children.Add(Pair(report,Quiet("Show all audio",()=>{
+            duplicates=null;controls.Visibility=Visibility.Collapsed;Draw();
+        },"\uE711")));
+        async Task FindDuplicates()
+        {
+            if(active!=null) throw new IOException("Wait for the current task or cancel it first.");
+            int revision=viewRevision;
+            var known=db.Preferences.AsNoTracking().Where(x=>x.Key.StartsWith("audio-pcm/")).ToDictionary(x=>x.Key,x=>x.Value);
+            var candidates=DuplicateAudio.Collect(clips,known);
+            using var ct=new CancellationTokenSource();
+            active=ct;
+            Stage.Text="Checking local audio";
+            Progress.IsIndeterminate=true;
+            Job.Visibility=Visibility.Visible;
+            try
+            {
+                var progress=new Progress<int>(n=>{
+                    if(active==ct) Stage.Text=$"Checking audio · {n} of {candidates.Length}";
+                });
+                var result=await TrackWork("Find duplicates",entry=>Task.Run(()=>
+                    DuplicateAudio.Scan(candidates,ct.Token,progress),ct.Token));
+                ct.Token.ThrowIfCancellationRequested();
+                if(page!=key || revision!=viewRevision) return;
+                duplicates=result;
+                report.Text=$"Identical audio · {result.Groups} groups · {result.Matches.Count} recordings\n"+
+                    $"{result.Checked} checked · {result.Skipped} unavailable or changed · Files kept";
+                report.Visibility=Visibility.Visible;
+                controls.Visibility=Visibility.Visible;
+                search.Text="";
+                kind.SelectedIndex=order.SelectedIndex=collection.SelectedIndex=0;
+                limit=18;
+                Draw();
+            }
+            finally { Job.Visibility=Visibility.Collapsed;Progress.IsIndeterminate=false;active=null; }
+        }
         FrameworkElement Build(LibraryRow row)
         {
             var title=Label(row.Title,Token("ComponentSize"),true); title.MaxLines=2;title.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -312,6 +352,8 @@ public sealed partial class MainWindow
             }
             else if(row.Media is { } item)
             {
+                if(duplicates?.Matches.TryGetValue(item.Id,out var match)==true)
+                    info.Children.Add(Accent($"Group {match.Group}   ·   {match.Count} identical recordings",13));
                 var used=Documents.Usage(item.Id,docs);
                 var exists=File.Exists(item.FileName);
                 var generated=item.Kind is "speech" or "cloned speech" or "conversion";
@@ -370,8 +412,11 @@ public sealed partial class MainWindow
             if(state.Collection.Length>0)found=found.Where(x=>Tag(x).Equals(state.Collection,StringComparison.OrdinalIgnoreCase));
             if(assets && state.Order==4)found=found.Where(x=>favorites.Contains(Favorite(x)));
             if(state.Order==3) found=found.Where(x=>assets?!File.Exists(x.Media!.FileName):favorites.Contains(Favorite(x)));
-            var visible=(state.Order switch {1=>found.OrderBy(x=>x.Title),2=>found.OrderBy(x=>x.Date),_=>found.OrderByDescending(x=>x.Date)}).Take(limit+1).ToArray();
-            if(visible.Length==0) rows.Children.Add(Label(all.Count==0?(assets?"Import a recording or generate speech to see it here.":"Create your first project or choose a template."):"No matches. Try another name or filter.",16));
+            var sorted=state.Order switch {1=>found.OrderBy(x=>x.Title),2=>found.OrderBy(x=>x.Date),_=>found.OrderByDescending(x=>x.Date)};
+            var visible=(duplicates==null?sorted:sorted.Where(x=>duplicates.Matches.ContainsKey(x.Media!.Id))
+                .OrderBy(x=>duplicates.Matches[x.Media!.Id].Group)).Take(limit+1).ToArray();
+            if(visible.Length==0) rows.Children.Add(Label(duplicates?.Matches.Count==0?"No identical recordings found.":
+                all.Count==0?(assets?"Import a recording or generate speech to see it here.":"Create your first project or choose a template."):"No matches. Try another name or filter.",16));
             if(!assets && all.Count==0) rows.Children.Add(Quiet("Browse templates",()=>Go("Templates"),"\uE8A5"));
             for(int n=0;n<Math.Min(limit,visible.Length);n++)
             {

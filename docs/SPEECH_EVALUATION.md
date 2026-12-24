@@ -1,5 +1,9 @@
 # Bilingual speech round trip
 
+## Identical audio and saved master protection · 24 December 2026
+
+The combined isolated book and episode profile had 21 files. Independent WAV decoding and the native Find duplicates action both found eight pairs. The remaining five recordings were unique. Searching within the results, Show all audio and a second scan worked. An initial review exposed missing usage labels on complete masters. After correction the original and restored episode showed their respective project links and the restored master had no Remove local copy command. Rechecking 21 database rows, 57 relevant preferences and 21 WAV files found no changes. Release passed 226 tests with the optional live release feed skipped. Tests cover changed or corrupt inputs, missing files, different sample rates, private records, cancellation and saved book and episode links.
+
 ## Independent book and episode restoration · 24 December 2026
 
 The productionRelease preview used both native menus and Windows folder and file pickers. First book produced a 1,117,407-byte backup and Script dialogue produced 742,818 bytes. Restore opened new projects and Open saved book and Open saved episode selected their independent masters. Both restored projects reopened in a fresh process.

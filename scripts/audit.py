@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "25.21": "Native asset scan found 8 exact groups among 21 recordings. Independent PCM comparison agreed. All 21 WAVs remained unchanged.",
     "25.23": "Restored independent script, audiobook and episode copies. Verified selected edit, chapter order, locked section, turns and masters after restart.",
     "25.18": "Windows folder picker created a verified local script backup with original speech and a passage revision.",
     "25.19": "Windows file picker restored an independent script and three recordings. Selection reopened in a new process.",
@@ -572,6 +573,17 @@ for i, f in enumerate(families, 8):
                 evidence=verified[ident] + " See ScriptBackupTests.cs and SPEECH_EVALUATION.md.",
                 limitations="One script (200 takes), episode or book (500 sections). 4 MiB of metadata and 2 GiB of PCM. Unencrypted. No models or private profiles.",
                 blockers="No full library snapshot or cloud synchronization.",
+            )
+        if ident == "25.21":
+            rows[-1].update(
+                workflow="Asset library → Find duplicates → Show all audio",
+                input="Ordinary local mono PCM recordings",
+                output="Read-only groups by sample rate and PCM digest",
+                options="Search within matches, inspect project usage, clear results or rescan",
+                testCoverage="Windows scan on restored books and episodes, independent decoder, invalid files, changed audio, different rates and cancellation.",
+                evidence=verified[ident] + " See DuplicateAudio.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Snapshot of mono 16-bit recordings only. Excludes private paths, references, conversions and cloned speech. No similarity score.",
+                blockers="None for the exact local comparison.",
             )
         if ident == "25.23":
             rows[-1].update(
