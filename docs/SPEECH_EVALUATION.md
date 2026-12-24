@@ -1,5 +1,17 @@
 # Bilingual speech round trip
 
+## Bengali abbreviations after digits · 24 December 2026
+
+Before correction the joined form ৩কিমি. lost its expansion and incorrectly ended the sentence. Tiny Swara F generated 83,261 samples for ডা. রহমান প্রতিদিন ৩কিমি. হাঁটেন। and local Zipformer returned ডাক্তার রহমান প্রতিদিন তিন কিলোমিটার হাঁটেন. Isolated checks cover joined and separated measurements, closing punctuation, suffixes, English and Bengali source offsets. An MMS trial with the separated form also returned the expected distance but misrecognized other words. These checks cover selected abbreviations only. After both number and unit edits, 84 isolated tests passed with 15 optional skips. The separate model suite passed 12 tests in 30.34 seconds. Both runs retained the Starlette test-client warning.
+
+## Bengali mobile and code readings · 24 December 2026
+
+The Bengali preparation step now retains a grouped mobile number or short labeled code as one span. Normalized digits retain leading zeros and source offsets. The isolated Python run passed 83 tests with 15 optional skips. A separate local model run passed 12 tests in 34.42 seconds. Both runs reported a Starlette test-client deprecation warning.
+
+For synthetic examples the original Tiny Swara F runs produced 45,629 frames for a four-digit code, 111,720 for a grouped eleven-digit number and 60,682 for a leading-zero example. Zipformer returned all the expected digit strings. A separate noncommercial MMS run also preserved the digit sequences, but Zipformer returned কো for কোড and তিন for পিন. This test cannot attribute a label error to the synthesizer or recognizer in isolation.
+
+The Windows app generated the grouped example, kept the original Bengali digits and spacing, and selected the same 5.07 s take after a cold start. This 111,720-frame WAV and a separate worker render had different samples. The selected Windows file was transcribed separately and returned the exact eleven digits. Model output is not assumed to be sample-repeatable. Other groupings and human intelligibility are unqualified.
+
 ## One spelling, two spoken words · 24 December 2026
 
 The rulesNative preview used the same script in two projects, আমাদের গ্রামে একটি VJ আছে। The shared dictionary mapped VJ to স্কুল and the River project mapped VJ to নদী. Tiny Swara F generated both WAVs. Bangla Zipformer returned আমাদের গ্রামে একটি নদী আছে। and আমাদের গ্রামে একটি স্কুল আছে। respectively. The original scripts retained VJ. All eight native checks passed. Independent WAV comparisons matched 43,277 river samples and 43,983 school samples, including an independent restored copy of the river project. A new Windows process opened the restored and shared-rule projects and showed the correct pronunciation preview for each.

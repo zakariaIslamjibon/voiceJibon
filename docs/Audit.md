@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Bengali digit handling · 24 December 2026
+
+The trials used constructed digit sequences. All speech and recognition ran locally. The optional MMS check was limited to the authorized noncommercial installation. No audio, model artifacts, personal data or dependencies were added to the repository.
+
 ## Project pronunciation · 24 December 2026
 
 Script-specific literal rules stay with the script and its unencrypted backup. They are separate from the shared dictionary. The app checks scoped rule length, count and expansion before applying the next replacement. The two synthetic scripts and screenshots were reviewed locally. No model, license, network or package change.

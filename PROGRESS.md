@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali digits in local speech · 24 December 2026
+
+[4523cd9 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51602417135). VJ-08.26 now handles grouped mobile numbers and explicit Bengali code labels. Windows draft recovery, selected audio and independent recognition passed for the eleven-digit example. Isolated Python passed 83 tests with 15 optional skips. The separate model run passed 12 tests. Two MMS round-trip label errors keep the broader requirement partial. See [measurements](docs/SPEECH_EVALUATION.md). VJ-08.27 now handles joined metric units and closing punctuation. The final combined run passed 84 isolated tests with 15 optional skips and 12 separate model tests. Next, measure sentence and paragraph pauses under VJ-08.28.
+
 ## Project-specific pronunciation · 24 December 2026
 
 [e1bc0bd passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51601306379). VJ-08.22 and VJ-08.23 passed for literal text rules with a local Bengali narrator. Release passed 228 tests and skipped the optional live release feed. Native reviews passed eight project checks and 55 speech checks. See [measurements](docs/SPEECH_EVALUATION.md). Next, test Bengali telephone numbers and identifiers under VJ-08.26, including leading zeros and neighboring currency and date cases.

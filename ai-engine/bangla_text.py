@@ -109,6 +109,14 @@ SMALL = [
 
 SCALES = ((10000000, " কোটি"), (100000, " লাখ"), (1000, " হাজার"), (100, "শ"))
 NUMERAL = re.compile(r"(?<!\d)(?:৳[ \t]*)?[+-]?\d+(?:[,.:/-]\d+)*%?")
+# Keep these spans intact before narration splits words. Match explicit code labels
+# and complete local or international mobile forms, never groups across newlines.
+READ_DIGITS = re.compile(
+    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
+    r"(?:(?P<label>কোড|পিন|ওটিপি)(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})(?P<code>\d{3,8})"
+    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d{3}[ \t-]?\d{3}[ \t-]?\d{3}))"
+    r"(?![\wঀ-৿%]|[,.:/-]\d)"
+)
 MONTHS = [
     "জানুয়ারি",
     "ফেব্রুয়ারি",
@@ -147,8 +155,15 @@ UNITS = {
     "মি.লি.": "মিলিলিটার",
     "কিমি/ঘণ্টা": "কিলোমিটার প্রতি ঘণ্টা",
 }
+MEASURES = ("কিমি/ঘণ্টা", "মি.লি.", "কেজি.", "কিমি.", "সেমি.", "মিমি.")
+MEASURE_FORMS = {form: UNITS[unit] for unit in MEASURES for form in (unit, unit.removesuffix("."))}
+UNITS.update(MEASURE_FORMS)
 SHORT = re.compile(
-    r"(?<![\wঀ-৿])(?:" + "|".join(map(re.escape, UNITS)) + r")(?=\s|$|[।,!?])"
+    r"(?:(?<![\wঀ-৿])(?:"
+    + "|".join(map(re.escape, sorted(UNITS, key=len, reverse=True)))
+    + r")|(?<=\d)(?:"
+    + "|".join(map(re.escape, sorted(MEASURE_FORMS, key=len, reverse=True)))
+    + r"))(?=\s|$|[।,!?;:“”‘’'\"()\[\]])"
 )
 
 
@@ -247,6 +262,13 @@ def spoken(match):
 
 
 def normalize(text):
+    def read_digits(match):
+        if match["label"]:
+            return match["label"] + " " + digits(match["code"]) + " "
+        number = match["mobile"]
+        return ("প্লাস " if number.startswith("+") else "") + digits(number) + " "
+
+    text = READ_DIGITS.sub(read_digits, text)
     if ":" in text:
         text = CLOCK.sub(spoken_clock, text)
     return unicodedata.normalize("NFC", " ".join(NUMERAL.sub(spoken, text).split()))

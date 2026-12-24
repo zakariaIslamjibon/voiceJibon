@@ -310,8 +310,8 @@ for i, f in enumerate(families, 8):
             "08.09": "Incremental text preparation, original offsets and a seven-minute bilingual retry. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
             "08.25": "Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md.",
-            "08.26": "Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review.",
-            "08.27": "Selected Bengali names, titles, number marker, metric units and English Dr. No context disambiguation.",
+            "08.26": "Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
+            "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
             **dataset_paths,
@@ -528,6 +528,18 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 testCoverage="Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
                 evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
+            )
+        if ident == "08.26":
+            rows[-1].update(
+                testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, source text, Windows relaunch and independent recognition.",
+                evidence="test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits.",
+                blockers="Other grouping patterns, ambiguous codes and human listening remain open.",
+            )
+        if ident == "08.27":
+            rows[-1].update(
+                testCoverage="Bengali units after integers or decimals, closing punctuation, joined suffix rejection, English sentence and mixed source offsets.",
+                evidence="test_bangla_text.py. Local Swara to Zipformer check of joined Bengali distance and title. See SPEECH_EVALUATION.md.",
+                blockers="Context-sensitive abbreviations, general name reading and listener assessment remain open.",
             )
         if ident in ("08.22", "08.23"):
             rows[-1].update(

@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from bangla_text import CLOCK, SHORT, abbreviations, digits, normalize
+from bangla_text import CLOCK, READ_DIGITS, SHORT, abbreviations, digits, normalize
 from catalog import Problem
 
 LIMIT = 210
@@ -11,7 +11,7 @@ BENGALI = re.compile("[ঀ-৿]")
 LATIN = re.compile("[a-zA-Z]")
 BOUNDARY = re.compile(r"\r\n?|\n|(?<=[.!?।])(?=\s)")
 WORD = re.compile(
-    rf"{CLOCK.pattern}[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
+    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")

@@ -480,6 +480,22 @@
       "workflow": "VJ-08.26",
       "goal": "Exercise Bengali telephone numbers, leading zeros and identifiers using synthetic fixtures. Preserve current date, currency and decimal handling. Check both normalized text and actual speech.",
       "after": ["project-pronunciation"],
+      "state": "done",
+      "evidence": "VJ-08.26. Grouped mobile and short code digit sequences passed. Two label errors recorded. Other number formats remain partial."
+    },
+    {
+      "id": "bengali-abbreviation-boundaries",
+      "workflow": "VJ-08.27",
+      "goal": "Check and extend Bengali abbreviation handling around quotes, punctuation and joined units. Preserve mixed-language offsets and ordinary English sentences. Verify actual local output separately.",
+      "after": ["bengali-digit-readings"],
+      "state": "done",
+      "evidence": "VJ-08.27. Joined measurements keep sentence continuity and source positions. Local Swara to Zipformer returned the expected title and distance."
+    },
+    {
+      "id": "script-pause-intervals",
+      "workflow": "VJ-08.28",
+      "goal": "Check optional paragraph pauses separately from sentence pauses in original Bengali, English and mixed scripts. Preserve zero-gap behavior and batch recovery. Verify silences against the exported audio.",
+      "after": ["bengali-abbreviation-boundaries"],
       "state": "ready"
     }
   ]

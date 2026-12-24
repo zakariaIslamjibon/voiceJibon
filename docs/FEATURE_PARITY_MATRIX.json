@@ -1166,10 +1166,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
-      "evidence": "bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
-      "limitations": "Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review.",
-      "blockers": "Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review. • verify number normalization",
+      "testCoverage": "Grouped numbers, mixed digit scripts, labeled identifiers, offsets, source text, Windows relaunch and independent recognition.",
+      "evidence": "test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits.",
+      "limitations": "Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
+      "blockers": "Other grouping patterns, ambiguous codes and human listening remain open.",
       "designRef": "C",
       "acceptance": "Number normalization • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },
@@ -1196,10 +1196,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
-      "evidence": "bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
-      "limitations": "Selected Bengali names, titles, number marker, metric units and English Dr. No context disambiguation.",
-      "blockers": "Selected Bengali names, titles, number marker, metric units and English Dr. No context disambiguation. • verify abbreviation handling",
+      "testCoverage": "Bengali units after integers or decimals, closing punctuation, joined suffix rejection, English sentence and mixed source offsets.",
+      "evidence": "test_bangla_text.py. Local Swara to Zipformer check of joined Bengali distance and title. See SPEECH_EVALUATION.md.",
+      "limitations": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
+      "blockers": "Context-sensitive abbreviations, general name reading and listener assessment remain open.",
       "designRef": "C",
       "acceptance": "Abbreviation handling • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

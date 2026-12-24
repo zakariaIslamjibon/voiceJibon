@@ -115,6 +115,79 @@ def test_bengali_limits_and_titles():
     )
 
 
+def test_bengali_identifier_offsets_and_grouped_phone_numbers():
+    from narration import pieces
+
+    expected = "শূন্য এক শূন্য শূন্য শূন্য এক দুই তিন চার পাঁচ ছয়"
+    for number in ("০১০০০ ১২৩ ৪৫৬", "01000-123456", "০১০০০১২৩৪৫৬", "01000 ১২৩-456"):
+        assert normalize(number) == unicodedata.normalize("NFC", expected)
+        first = "ফোন " + number + "।"
+        script = first + "\r\nকোড: ২৩০৪।"
+        parts = list(pieces(script, "auto"))
+        assert [end for _, _, end in parts] == [len(first), len(script)]
+        assert parts[0][1] == unicodedata.normalize("NFC", "ফোন " + expected + " ।")
+        assert parts[1][1] == "কোড দুই তিন শূন্য চার ।"
+    assert normalize("+৮৮০ ১০০০ ১২৩ ৪৫৬").startswith("প্লাস আট আট শূন্য এক শূন্য শূন্য শূন্য এক দুই তিন")
+    assert normalize("পিন ১২৩৪") == "পিন এক দুই তিন চার"
+    assert normalize("ওটিপি: ০০১২৩") == "ওটিপি শূন্য শূন্য এক দুই তিন"
+    assert normalize("কোড\n১২৩") == "কোড একশ তেইশ"
+    assert normalize("কোড ২০২৬-১২-২৪") == "কোড চব্বিশ ডিসেম্বর দুই হাজার ছাব্বিশ"
+    assert normalize("মূল্য ৳ ১২৩.৫০") == unicodedata.normalize("NFC", "মূল্য একশ তেইশ টাকা পঞ্চাশ পয়সা")
+    assert normalize("কোড ১২৩.৫০") == "কোড একশ তেইশ দশমিক পাঁচ শূন্য"
+    assert normalize("১২৩ ৪৫৬") == "একশ তেইশ চারশ ছাপ্পান্ন"
+    assert list(chunks("Call 01000 123 456", "auto")) == [("en", "Call 01000 123 456")]
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires the local Tiny Swara and Bangla Zipformer packs",
+)
+def test_bengali_digit_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    examples = [
+        ("আমার কোড ২০৩৪।", "দুই শূন্য তিন চার"),
+        ("ফোন ০১০২৩ ৪৫৬ ৭৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+        ("পিন নম্বর ০০১২৩।", "শূন্য শূন্য এক দুই তিন"),
+        ("ডা. রহমান প্রতিদিন ৩কিমি. হাঁটেন।", "তিন কিলোমিটার"),
+    ]
+    for index, (text, expected) in enumerate(examples):
+        path = tmp_path / f"digits-{index}.wav"
+        studio.render(Order(text=text, voice="swara"), path, lambda _: None)
+        signal, rate = sf.read(path)
+        assert rate == 22050 and len(signal) > rate and np.isfinite(signal).all()
+        result = recognize(
+            studio,
+            path,
+            Order(action="transcribe", source="a" * 32, language="bn"),
+            lambda _: None,
+            lambda: False,
+        )
+        spoken = " ".join(c["text"] for c in result)
+        print(index, len(signal), spoken)
+        assert unicodedata.normalize("NFC", expected) in unicodedata.normalize("NFC", spoken)
+
+
+def test_bengali_measure_boundaries_and_titles():
+    from narration import pieces
+
+    for text, expected in [
+        ("ডা. রায় ৩কিমি. হাঁটেন।", "ডাক্তার রায় তিন কিলোমিটার হাঁটেন।"),
+        ("গতি ৬০কিমি/ঘণ্টা।", "গতি ষাট কিলোমিটার প্রতি ঘণ্টা।"),
+        ("ওজন ২.৫কেজি।", "ওজন দুই দশমিক পাঁচ কিলোগ্রাম।"),
+        ("পরিমাণ ২০মি.লি.।", "পরিমাণ বিশ মিলিলিটার।"),
+        ("“৪সেমি.” এবং (১মিমি.)", "“ চার সেন্টিমিটার” এবং ( এক মিলিমিটার)"),
+        ("ওজন ৫ কেজি; এরপর ৩কেজি।", "ওজন পাঁচ কিলোগ্রাম; এরপর তিন কিলোগ্রাম।"),
+    ]:
+        assert list(pieces(text, "auto")) == [("bn", unicodedata.normalize("NFC", expected), len(text))]
+    text = "Length 5 km.\r\nপথ ৫কিমি. লম্বা।"
+    assert list(pieces(text, "auto")) == [
+        ("en", "Length 5 km.", len("Length 5 km.")),
+        ("bn", "পথ পাঁচ কিলোমিটার লম্বা।", len(text)),
+    ]
+    assert all("কিলোমিটার" not in part for _, part in chunks("রেকর্ড ৩কিমিতেই শেষ।", "bn"))
+    assert all("ডাক্তার" not in part for _, part in chunks("কোড ৩ডা.।", "bn"))
+
+
 def test_spoken_values_keep_source_offsets():
     from narration import pieces
 

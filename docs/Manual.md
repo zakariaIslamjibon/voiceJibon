@@ -1,5 +1,9 @@
 # voiceJibon user guide
 
+Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
+
+For a Bengali reading, use a local mobile number beginning with 01 as a single string or in groups of 5, 3 and 3 digits. The international form uses +880 followed by groups of 4, 3 and 3. Spaces and hyphens are accepted. Short codes of 3 to 8 digits after a Bengali code, PIN or OTP label are read one digit at a time. Review important numbers before using a recording. The saved script keeps its original formatting.
+
 In a named **Text to speech** project, choose **Pronunciation → Use rules from → This project**. Enter one text=replacement rule per line. Check **Script after replacements** and choose **Save rules**. The script itself stays unchanged. Rules apply in order without regard to case. A project list takes the place of the shared dictionary. A blank project list reads the text as written. To remove the project list, select **Shared dictionary** and save.
 
 Each project list supports 128 rules and 8,192 characters with a limit on text expansion. A script backup includes its project list. It leaves the shared dictionary on this PC.
