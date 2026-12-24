@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Numbered recordings · 24 December 2026
+
+Checked source identity, metadata removal through the existing encoder, Bengali filenames, user-selected destinations, conflict handling and cancellation in isolated libraries. The section exporter excludes reference items and files marked private. No new dependencies or model terms. Local captures and generated audio are excluded from Git.
+
 ## Local production recovery · 24 December 2026
 
 Only app-managed book and podcast audio may be linked. The link stores the item identifier and digests of the ordered clips and decoded samples. Opening a saved mix checks the project and samples before changing the selection. Review used independent synthetic libraries and the existing local model packs. Captures, recordings, weights and preview binaries remain outside source control. The dependency set and model terms are unchanged. The Windows run for d264160 passed.

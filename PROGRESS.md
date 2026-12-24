@@ -1,5 +1,9 @@
 # Milestone log
 
+## Numbered chapters and turns · 24 December 2026
+
+[13b1a85 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51550483395). VJ-20.20 passed native folder selection, order and exact audio checks. Section playback and locking now reject changed speech. VJ-20.11, VJ-20.15 and VJ-20.18 have additional evidence. [Results](docs/SPEECH_EVALUATION.md) include 26 native assertions and independent sample comparisons. Release built without warnings. 195 .NET tests passed and the network release check was skipped. The next local task is swara-pitch-control.
+
 ## Saved book and episode selection · 24 December 2026
 
 [d264160 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51549211894). No distinct pending 14-command manifest was available. Recovered the completed build and native check logs before extending the tests. VJ-20.21 and VJ-20.22 passed fresh-process selection and independent sample comparisons through Windows Save As. The saved mix reuses the cancellable player scan and rejects replacement before changing the player. VJ-20.14 now measures signal issues. Release built without warnings. 188 .NET tests passed, with only the live release feed skipped. Seven book and twelve episode checks passed in separate local test libraries. See [speech measurements](docs/SPEECH_EVALUATION.md). Next, implement production-chapter-export.

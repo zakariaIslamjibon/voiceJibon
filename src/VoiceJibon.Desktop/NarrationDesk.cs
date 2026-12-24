@@ -109,6 +109,37 @@ public sealed partial class MainWindow
         });
     }
 
+    async Task PlaySection(ProductionStore store,string key,Chapter[] rows,int index)
+    {
+        var route=page;
+        var row=rows[index];
+        var file=SectionFile.Resolve(db,row,index);
+        var item=db.Items.Find(row.Clip!)!;
+        using var guard=File.Open(file.Source,FileMode.Open,FileAccess.Read,FileShare.Read);
+        void Check(Media.ScanResult data)
+        {
+            if(page!=route || store.Active.Key!=key || !store.Read(key).SequenceEqual(rows))
+                throw new IOException("The project changed. Select the current section.");
+            file.Verify(data,index);
+        }
+        if(current?.Id==item.Id && reader!=null && analysis!=null) Check(analysis);
+        else await PreviewChecked(item,Check);
+        if(current?.Id==item.Id) ToggleAudio();
+    }
+
+    async Task SetSectionLock(ProductionStore store,string key,Chapter[] rows,int index,bool protect)
+    {
+        var route=page;
+        var row=rows[index];
+        if(protect && await row.NeedsRender(db,index,default))
+            throw new IOException("Render this section before locking it. Its recording is missing or changed.");
+        if(page!=route || store.Active.Key!=key)
+            throw new IOException("The project changed. Reopen it before updating the lock.");
+        var next=rows.ToArray();
+        next[index]=row with{Locked=protect};
+        store.Save(key,rows,next);
+    }
+
     void NarrationDesk(bool podcast)
     {
         var kind=podcast?"Episode":"Book";
@@ -172,11 +203,16 @@ public sealed partial class MainWindow
         var master=Btn(podcast?"Open saved episode":"Open saved book",
             ()=>Safe(()=>OpenProductionAudio(store,key,chapters,podcast)),"\uE8E5");
         var signal=Label("",14,false,true);
-        var summary=Pair(master,signal);
+        var separate=Btn(podcast?"Export turns":"Export chapters",
+            ()=>Safe(()=>ExportSections(store,project,chapters,podcast)),"\uE74E");
+        ToolTipService.SetToolTip(separate,"Save each recording as a numbered WAV file in a new folder.");
+        var summary=Pair(Row(master,separate),signal);
         void SavedAudio()
         {
             var mix=ProductionAudio.Find(db,key,chapters,podcast);
-            summary.Visibility=DisplayIf(mix!=null);
+            master.Visibility=DisplayIf(mix!=null);
+            summary.Visibility=DisplayIf(mix!=null || completed.All(value=>value));
+            separate.IsEnabled=completed.All(value=>value);
             signal.Text=mix==null?"":db.Get("take-"+mix.Id);
         }
         SavedAudio();
@@ -226,7 +262,7 @@ public sealed partial class MainWindow
         var lang=Choice("Narrator",narratorLabels,Array.IndexOf(narrators,entry.Voice));
         var voice=Choice("Voice reference",["Source model",..refs.Select(x=>x.Title)],entry.Profile==null?0:Array.FindIndex(refs,i=>i.Id==entry.Profile)+1);
         if(entry.Profile!=null && voice.SelectedIndex==0){voice.SelectedIndex=-1;voice.PlaceholderText="Choose a replacement";}
-        var playTake=Btn("Play",()=>Safe(()=>PlayItem(db.Items.Find(chapters[at].Clip!)!)),"\uE768");
+        var playTake=Btn("Play",()=>Safe(()=>PlaySection(store,key,chapters,at)),"\uE768");
         playTake.IsEnabled=HasTake(entry);
         var renderOne=Btn("Render "+unit.ToLowerInvariant(),()=>Safe(()=>RenderNow(at)));
         var locked=new CheckBox{Content="Lock this "+unit.ToLowerInvariant(),IsChecked=entry.Locked};
@@ -260,14 +296,19 @@ public sealed partial class MainWindow
         text.LostFocus+=(_,_)=>{if(podcast&&text.IsLoaded)Outline();};
         lang.SelectionChanged+=(_,_)=>Update();voice.SelectionChanged+=(_,_)=>Update();
         select.SelectionChanged+=(_,_)=>{if(select.IsLoaded && select.SelectedIndex>=0)Open(select.SelectedIndex);};
-        locked.Click+=(_,_)=>Safe(()=>{
-            var row=chapters[at];
-            if(!HasTake(row) && locked.IsChecked==true)
+        locked.Click+=(_,_)=>Safe(async ()=>{
+            locked.IsEnabled=false;
+            try
             {
-                locked.IsChecked=false;
-                throw new IOException("Render this section before locking it.");
+                await SetSectionLock(store,key,chapters,at,locked.IsChecked==true);
+                Open(at);
             }
-            var next=chapters.ToArray();next[at]=row with{Locked=locked.IsChecked==true};Change(next,at);return Task.CompletedTask;
+            catch
+            {
+                locked.IsChecked=chapters[at].Locked;
+                throw;
+            }
+            finally { locked.IsEnabled=true; }
         });
         Button Move(int delta,string name)
         {

@@ -384,6 +384,14 @@
       "workflow": "VJ-20.20",
       "goal": "Export ordered chapters to a new folder. Verify names, recording identity, cancellation, project changes and conflict protection.",
       "after": ["production-master-reopen"],
+      "state": "done",
+      "evidence": "VJ-20.20. Windows folder picker and sample comparisons passed for reordered chapters and recovered turns. Conflicts, stale samples, cancellation and Bengali names covered."
+    },
+    {
+      "id": "swara-pitch-control",
+      "workflow": "VJ-08.16",
+      "goal": "Expose bounded native pitch for supported Tiny Swara voices. Preserve drafts and retries. Measure pitch separately from speech duration with the local ONNX pack.",
+      "after": ["production-chapter-export"],
       "state": "ready"
     }
   ]

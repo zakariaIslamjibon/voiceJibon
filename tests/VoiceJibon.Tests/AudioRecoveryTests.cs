@@ -21,6 +21,78 @@ public sealed class AudioRecoveryTests : IDisposable
         Directory.Delete(folder,true);
     }
     [Fact]
+    public async Task SectionFolderPreservesNamesOrderAndPreviousCopies()
+    {
+        var first=Wave(121);
+        var second=Wave(76);
+        var a=new SectionFile("বার্তা: ১",first,Media.Scan(first).PcmHash);
+        var b=new SectionFile("বার্তা: ১",second,Media.Scan(second).PcmHash);
+        var counts=new List<int>();
+        int checks=0;
+        var saved=await SectionFile.Export(folder,"../Story",false,[b,a],default,()=>checks++,counts.Add);
+        Assert.Equal(2,checks);
+        Assert.Equal([1,2],counts);
+        Assert.Equal(folder,Path.GetDirectoryName(saved));
+        Assert.Equal(b.Digest,Media.Scan(Path.Combine(saved,"01 - বার্তা- ১.wav")).PcmHash);
+        Assert.Equal(a.Digest,Media.Scan(Path.Combine(saved,"02 - বার্তা- ১.wav")).PcmHash);
+        Assert.Equal("002 - _CON.wav",SectionFile.Name(1,101,"CON"));
+        Assert.Equal("01 - voiceJibon.wav",SectionFile.Name(0,1,"..."));
+        await Assert.ThrowsAsync<IOException>(()=>SectionFile.Export(folder,"../Story",false,[a,b],default,()=>{},_=>{}));
+        Assert.Equal(b.Digest,Media.Scan(Path.Combine(saved,"01 - বার্তা- ১.wav")).PcmHash);
+        Assert.Single(Directory.GetDirectories(folder));
+    }
+
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("switch")]
+    [InlineData("replace")]
+    [InlineData("conflict")]
+    public async Task PartialSectionExportsNeverReplaceAnotherFolder(string cause)
+    {
+        var original=Wave(89);
+        var a=new SectionFile("Host",original,Media.Scan(original).PcmHash);
+        var b=cause=="replace"?a with{Source=Wave(33)}:a;
+        var final=Path.Combine(folder,"Show - Turns");
+        using var cancel=new CancellationTokenSource();
+        int copied=0;
+        void Check()
+        {
+            if(cause=="switch" && copied>0) throw new IOException("Project changed.");
+        }
+        void Report(int n)
+        {
+            copied=n;
+            if(cause=="cancel") cancel.Cancel();
+            if(cause=="conflict" && n==1)
+            {
+                Directory.CreateDirectory(final);
+                File.WriteAllText(Path.Combine(final,"prior.txt"),"Original");
+            }
+        }
+        Task Export()=>SectionFile.Export(folder,"Show",true,[a,b],cancel.Token,Check,Report);
+        if(cause=="cancel") await Assert.ThrowsAnyAsync<OperationCanceledException>(Export);
+        else await Assert.ThrowsAnyAsync<IOException>(Export);
+        Assert.Equal(cause is "cancel" or "replace"?1:2,copied);
+        if(cause=="conflict")
+        {
+            Assert.Equal("Original",File.ReadAllText(Path.Combine(final,"prior.txt")));
+            Assert.Single(Directory.GetFileSystemEntries(final));
+            Assert.Single(Directory.GetDirectories(folder));
+        }
+        else Assert.Empty(Directory.GetDirectories(folder));
+        Assert.Equal(a.Digest,Media.Scan(original).PcmHash);
+    }
+
+    [Fact]
+    public async Task SectionExportRequiresLinkedSpeechOutsideTheLibrary()
+    {
+        var source=Wave();
+        var a=new SectionFile("Host",source,Media.Scan(source).PcmHash);
+        await Assert.ThrowsAsync<IOException>(()=>SectionFile.Export(App.Root,"Episode",true,[a],default,()=>{},_=>{}));
+        await Assert.ThrowsAsync<IOException>(()=>SectionFile.Export(folder,"Episode",true,[],default,()=>{},_=>{}));
+    }
+
+    [Fact]
     public async Task ExportVerifiesSamplesBeforeReplacingDestination()
     {
         var original=Wave(126);

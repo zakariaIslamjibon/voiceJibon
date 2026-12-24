@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
@@ -614,6 +615,22 @@ for i, f in enumerate(families, 8):
                 testCoverage=verified[ident],
                 evidence=verified[ident] + " See SPEECH_EVALUATION.md and DialogueReview.cs.",
                 limitations="Local assembled audio only. No embedded chapter markers or distribution.",
+                blockers="None for the tested scope",
+            )
+        if ident in ("20.11", "20.15", "20.18"):
+            rows[-1].update(
+                testCoverage="Verified section locks, refusal of substituted guest playback, isolated repair and numbered host and guest WAVs.",
+                options="Lock, unlock, render one section, export the recording or numbered sections",
+                evidence="DialogueReview.cs, ProductionTests.cs, AudioRecoveryTests.cs and SPEECH_EVALUATION.md",
+                limitations="Chapters and scripted turns only. No automatic speaker identification or paragraph splitting.",
+            )
+        if ident == "20.20":
+            rows[-1].update(
+                workflow="Audiobooks → Export chapters → Select folder",
+                options="One numbered mono WAV per completed chapter",
+                testCoverage="Windows folder picker, comparison to every source, cancellation, project changes and conflict protection",
+                evidence=verified[ident] + " See SectionFile.cs and SPEECH_EVALUATION.md.",
+                limitations="Local WAV files. Choose a new output folder for each version.",
                 blockers="None for the tested scope",
             )
         if ident == "20.14":

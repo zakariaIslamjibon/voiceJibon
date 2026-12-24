@@ -7,6 +7,20 @@ namespace VoiceJibon;
 
 public sealed class ProductionTests : IDisposable
 {
+    [Fact]
+    public void SectionExportRejectsReferenceAndMissingRecordings()
+    {
+        using var db=new Library(At("test.db"));
+        db.Database.Migrate();
+        var original=new Item{Kind="reference",Voice="en",Script="Test"};
+        db.Items.Add(original);
+        db.SaveChanges();
+        db.Put(AudioRecovery.Key(original),new string('a',64));
+        var row=new Chapter("Host","Test",Clip:original.Id);
+        Assert.Throws<IOException>(()=>SectionFile.Resolve(db,row,0));
+        Assert.Throws<IOException>(()=>SectionFile.Resolve(db,row with{Clip=null},0));
+    }
+
     [Theory]
     [InlineData("book")]
     [InlineData("podcast")]

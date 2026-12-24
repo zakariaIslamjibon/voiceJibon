@@ -39,9 +39,9 @@ public sealed partial class MainWindow
                 !await reopened[0].NeedsRender(fresh,0,default) && fresh.Items.Count()==1,
                 "First chapter and recording recovered before preview");
         }
-        var locked=first.ToArray();
-        locked[0]=locked[0] with {Locked=true};
-        books.Save(project.Key,first,locked);
+        await SetSectionLock(books,project.Key,first,0,true);
+        var locked=books.Read(project.Key);
+        Check(locked[0].Locked && locked[0].Clip==first[0].Clip,"Verified first chapter locked without replacing audio");
         books.Create("Another book");
         var other=books.Active;
         visit("Home");
@@ -89,6 +89,12 @@ public sealed partial class MainWindow
         finally { await File.WriteAllBytesAsync(bookFile,good); }
         await OpenProductionAudio(books,project.Key,result,false);
         Check(session.ExportContext?.Id==assembled,"Restored book accepted after repair");
+        var outputFolder=Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory,"section-check")).FullName;
+        var button=DescendantsOf<Button>(Body).Single(x=>AutomationProperties.GetName(x)=="Export chapters");
+        Check(button.IsEnabled,"Export chapters action available");
+        await ExportSections(books,project,result,false,outputFolder);
+        Check(Directory.GetFiles(outputFolder,"*.wav",SearchOption.AllDirectories).Length==3 &&
+            session.ExportContext?.Id==assembled && active==null,"Numbered chapters exported without changing the player");
         mark("Finished book recovery checks");
     }
 
@@ -162,6 +168,14 @@ public sealed partial class MainWindow
         try
         {
             File.Copy(first.FileName,guest.FileName,true);
+            var previousSelection=session.ExportContext;
+            bool rejectedPlay=false,rejectedLock=false;
+            try { await PlaySection(store,project.Key,final,1); }
+            catch(IOException ex) when(ex.Message.Contains("section 2 changed")) { rejectedPlay=true; }
+            try { await SetSectionLock(store,project.Key,final,1,true); }
+            catch(IOException ex) when(ex.Message.Contains("before locking")) { rejectedLock=true; }
+            Check(rejectedPlay && rejectedLock && session.ExportContext==previousSelection &&
+                store.Read(project.Key).SequenceEqual(final),"Substituted guest refused for listening and locking");
             var locked=final.ToArray();
             locked[1]=final[1] with {Locked=true};
             store.Save(project.Key,final,locked);
@@ -170,7 +184,8 @@ public sealed partial class MainWindow
             catch(IOException ex) when(ex.Message.Contains("locked")) { blocked=true; }
             Check(blocked && db.Items.Count()==before && store.Read(project.Key).SequenceEqual(locked),
                 "Damaged locked turn stopped assembly without generating audio");
-            store.Save(project.Key,locked,final);
+            await SetSectionLock(store,project.Key,locked,1,false);
+            Check(store.Read(project.Key).SequenceEqual(final),"Unlock allowed the damaged turn to be repaired");
             var recovered=await RenderSections(store,project,final,true);
             Check(recovered[0]==final[0] && recovered[2]==final[2] && recovered[1].Clip!=guest.Id &&
                 db.Items.Count()==before+2 && current?.Kind=="podcast" && db.Get("draft")==script,
@@ -188,6 +203,12 @@ public sealed partial class MainWindow
         for(int i=0;i<80 && current?.Id!=episode;i++) await Task.Delay(80);
         Check(current?.Id==episode && session.ExportContext?.Id==episode,"Saved episode action restored the correct export selection");
         await capture("SavedEpisode",null);
+        var outputFolder=Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory,"section-check")).FullName;
+        var button=DescendantsOf<Button>(Body).Single(x=>AutomationProperties.GetName(x)=="Export turns");
+        Check(button.IsEnabled,"Export turns action available");
+        await ExportSections(store,project,store.Read(project.Key),true,outputFolder);
+        Check(Directory.GetFiles(outputFolder,"*.wav",SearchOption.AllDirectories).Length==3 &&
+            session.ExportContext?.Id==episode && active==null,"Numbered turns exported without changing the player");
         mark("Finished dialogue checks");
     }
 }

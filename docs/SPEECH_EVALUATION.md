@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Numbered section exports · 24 December 2026
+
+A combined isolated library with two books and two episode entries exposed both native actions. Cancelling the Windows folder picker left the selected book intact. Reopening the picker and choosing a folder saved three chapter WAVs. The same process switched to the episode and saved three turn WAVs. Numbering distinguished both Host turns. The Bengali guest filename remained intact. The concatenated 22,050 Hz samples matched the corresponding reordered book (276,413 frames) and repaired episode (185,457 frames) exactly.
+
+A second run checked the final listening and lock safeguards. Ten book and sixteen dialogue assertions passed. The first chapter was verified before locking. A substituted guest could neither play nor be locked. A damaged locked turn could be unlocked, regenerated and exported without replacing the other turns. The independent decoder verified 280,509 frames in the book (110,045 + 74,591 + 95,873) and 186,481 in the episode (105,534 + 54,067 + 26,880). Isolated tests covered changes to the order or project, a late folder conflict, mismatched audio and cancellation after the first file.
+
 ## Completed productions across process restarts · 24 December 2026
 
 Separate Windows previews reopened copies of synthetic libraries after the rendering processes exited. The saved book action disappeared in the empty second book and returned in the original. Both previews used the normal player and Windows Save As. An independent libsndfile decode confirmed mono 22,050 Hz samples in the chosen order.

@@ -61,6 +61,21 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
+    def numbered(titles, sources):
+        parent = root / "section-check"
+        if not parent.exists():
+            return  # Historical runs predate separate file export.
+        directories = list(parent.iterdir())
+        check(len(directories) == 1, "One completed folder")
+        paths = sorted(directories[0].iterdir())
+        check([p.name for p in paths] == [
+            f"{i:02} - {title}.wav" for i, title in enumerate(titles, 1)
+        ], "Numbered export order and titles")
+        for path, source in zip(paths, sources, strict=True):
+            audio = read(path)
+            same(audio, take(source), path.name)
+            print(f"{path.name}: {len(audio)} exact frames")
+
     if mode == "book":
         check([r[1] for r in rows] == ["speech"] * 3 + ["audiobook"] * 2, "Book takes")
         for name, order, saved in (("Book", [0, 1, 2], 3), ("Reordered", [0, 2, 1], 4)):
@@ -69,6 +84,7 @@ def verify(mode, root):
             same(np.concatenate(parts), audio, name + " chapter order")
             same(take(saved), audio, name + " selected book")
             print(f"{name}: {list(map(len, parts))} -> {len(audio)} exact frames")
+        numbered(["The crossing", "A message", "The ticket"], [0, 2, 1])
     elif mode == "noise":
         check(
             [r[1] for r in rows] == ["speech", "import", "edit", "edit"], "Noise copies"
@@ -112,6 +128,7 @@ def verify(mode, root):
             same(np.concatenate(parts), audio, name + " turn boundaries")
             same(take(saved), audio, name + " exported take")
             print(f"{name}: {list(map(len, parts))} -> {len(audio)} exact frames")
+        numbered(["Host", "অতিথি", "Host"], [0, episodes[-1][1], 2])
     else:
         check(
             [i for i, r in enumerate(rows) if r[1] == "dub"] == [3, 5, 7],
