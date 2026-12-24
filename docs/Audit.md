@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Bengali recognition positions · 24 December 2026
+
+The existing local Zipformer supplies the word positions. Timed JSON excludes private source digests and local reference links. Imports ignore local timing associations. Reviewed synthetic captures locally. No new dependencies, model terms or distribution changes.
+
 ## Exchange audio · 24 December 2026
 
 The existing local FFmpeg runtime supplies AIFF PCM and ALAC. The new paths keep the existing file protocol restriction, metadata removal and staged verification. No new executable, package, dependency or third-party distribution is introduced. Reviewed synthetic captures and exports locally. Test outputs stay outside Git.

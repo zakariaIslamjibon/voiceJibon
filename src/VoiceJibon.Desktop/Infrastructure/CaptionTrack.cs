@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,9 +12,46 @@ namespace VoiceJibon;
 // descriptive. Only a separately selected, available reference can affect audio.
 internal record Caption(double Start, double End, string Text, string Speaker = "", string? Reference = null)
 {
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public WordTiming? Positions {get;init;}
     internal Cue Speech => new(Start,End,Text);
+    internal string[] Words=>Text.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+    internal double[]? Observed=>Positions?.Matches(this)==true?Positions.Starts:null;
+
+    internal static Caption Recognized(Cue cue,string? sourceHash)
+    {
+        var row=new Caption(Math.Round(cue.Start,3),Math.Round(cue.End,3),cue.Text);
+        return row.WithStarts(cue.WordStarts,sourceHash);
+    }
+    internal Caption WithStarts(double[]? starts,string? sourceHash)
+    {
+        var map=starts!=null && sourceHash?.Length==64
+            ? new WordTiming(starts,sourceHash,WordTiming.Fingerprint(this)) : null;
+        return this with {Positions=map?.Matches(this)==true?map:null};
+    }
+    internal Caption WordRange(int index)
+    {
+        if(Observed is not { } positions || (uint)index>=(uint)positions.Length)
+            throw new IOException("Choose a word from the current transcript.");
+        return new(positions[index],index+1<positions.Length?positions[index+1]:End,Words[index],Speaker);
+    }
     internal string Timing => CaptionFiles.Stamp(Start,true)+"   →   "+CaptionFiles.Stamp(End,true);
 }
+internal sealed record WordTiming(double[] Starts,string Source,string Identity)
+{
+    internal static string Fingerprint(Caption cue)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+        JsonSerializer.SerializeToUtf8Bytes(new {cue.Start,cue.End,cue.Text})));
+    internal bool Matches(Caption cue)
+    {
+        if(Starts is not {Length:>0} || Source?.Length!=64 || Identity!=Fingerprint(cue) ||
+            cue.Words.Length!=Starts.Length) return false;
+        for(int i=0;i<Starts.Length;i++)
+            if(!double.IsFinite(Starts[i]) || Starts[i]<cue.Start || Starts[i]>=cue.End ||
+                i>0 && Starts[i]<=Starts[i-1]) return false;
+        return true;
+    }
+}
+
 internal static class CaptionFiles
 {
     const int Limit = 8_388_608;
@@ -85,7 +123,7 @@ internal static class CaptionFiles
             var list=JsonSerializer.Deserialize<Caption[]>(data,new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??[];
             Check(list);
             // External files may carry labels, never local reference grants.
-            return list.Select(x=>x with {Reference=null,Speaker=x.Speaker??""}).ToArray();
+            return list.Select(x=>x with {Reference=null,Positions=null,Speaker=x.Speaker??""}).ToArray();
         }
         bool web=ext==".vtt";
         if(web && !data.StartsWith("WEBVTT\n",StringComparison.Ordinal) || !web && ext!=".srt")
@@ -110,7 +148,8 @@ internal static class CaptionFiles
     {
         Check(cues);
         string Line(Caption x)=>((labels && !string.IsNullOrWhiteSpace(x.Speaker)?x.Speaker.Trim().ReplaceLineEndings(" ")+": ":"")+x.Text.Trim()).ReplaceLineEndings("\n");
-        if(extension==".json") return JsonSerializer.Serialize(cues.Select(c=>new {c.Start,c.End,c.Text,c.Speaker}),new JsonSerializerOptions{WriteIndented=true});
+        if(extension==".json") return JsonSerializer.Serialize(cues.Select(c=>new {c.Start,c.End,c.Text,c.Speaker,WordStarts=c.Observed}),
+            new JsonSerializerOptions{WriteIndented=true,DefaultIgnoreCondition=JsonIgnoreCondition.WhenWritingNull});
         if(extension==".txt") return string.Join("\n",cues.Select(Line))+"\n";
         var web=extension==".vtt";
         if(!web && extension!=".srt") throw new IOException("Choose SRT, WebVTT, TXT or JSON.");
@@ -162,6 +201,8 @@ internal sealed class CaptionTrack : ObservableObject
     }
     internal void Save(Caption[] next,string? expected=null)
     {
+        if(next.Any(row=>row.Positions!=null && row.Observed==null))
+            next=next.Select(row=>row.Positions!=null && row.Observed==null?row with{Positions=null}:row).ToArray();
         if(Rows.SequenceEqual(next)) return;
         var old=Rows;
         Commit(next,expected??version);
@@ -193,6 +234,19 @@ internal sealed class CaptionTrack : ObservableObject
         int n=Array.IndexOf(parts,position);
         if(n<1 || string.IsNullOrWhiteSpace(c.Text[..position]) || string.IsNullOrWhiteSpace(c.Text[position..]))
             throw new IOException("Place the cursor between two words in this cue.");
+        if(c.Observed is { } starts && (char.IsWhiteSpace(c.Text[position-1]) || char.IsWhiteSpace(c.Text[position])))
+        {
+            var before=c.Text[..position].TrimEnd();
+            var after=c.Text[position..].TrimStart();
+            int count=before.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Length;
+            if(count>0 && count<starts.Length)
+            {
+                var first=(c with {End=starts[count],Text=before}).WithStarts(starts[..count],c.Positions!.Source);
+                var second=(c with {Start=starts[count],Text=after}).WithStarts(starts[count..],c.Positions.Source);
+                Save([..Rows[..at],first,second,..Rows[(at+1)..]]);
+                return;
+            }
+        }
         var mid=Math.Round(c.Start+(c.End-c.Start)*n/parts.Length,3);
         if(mid<=c.Start || mid>=c.End) throw new IOException("Allow more time before splitting this cue.");
         Save([..Rows[..at],c with {End=mid,Text=c.Text[..position].TrimEnd()},c with {Start=mid,Text=c.Text[position..].TrimStart()},..Rows[(at+1)..]]);
@@ -203,7 +257,10 @@ internal sealed class CaptionTrack : ObservableObject
         if(at+1>=Rows.Length || Rows[at+1].Speaker!=c.Speaker || Rows[at+1].Reference!=c.Reference)
             throw new IOException("Choose consecutive cues with the same speaker and reference.");
         var b=Rows[at+1];
-        Save([..Rows[..at],c with {End=Math.Max(c.End,b.End),Text=c.Text.TrimEnd()+"\n"+b.Text.TrimStart()},..Rows[(at+2)..]]);
+        var merged=c with {End=Math.Max(c.End,b.End),Text=c.Text.TrimEnd()+"\n"+b.Text.TrimStart(),Positions=null};
+        if(c.Observed is { } left && b.Observed is { } right && c.End<=b.Start && c.Positions!.Source==b.Positions!.Source)
+            merged=merged.WithStarts([..left,..right],c.Positions.Source);
+        Save([..Rows[..at],merged,..Rows[(at+2)..]]);
     }
     internal void Shift(double seconds)
     {

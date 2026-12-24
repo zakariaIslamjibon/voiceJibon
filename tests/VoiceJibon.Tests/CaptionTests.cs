@@ -13,6 +13,62 @@ public sealed class CaptionTests : IDisposable
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         Directory.Delete(folder,true);
     }
+    [Fact]
+    public void BengaliWordStartsSurviveSpeakerLabelsAndFollowAccurateSplits()
+    {
+        using var db=new Library(FileAt("words.db"));
+        db.Database.Migrate();
+        var track=new CaptionTrack(db,"words");
+        var cue=new Cue(.1,3.2,"আমাদের একটি নদী আছে।"){WordStarts=[.12,.8,1.76,2.48]};
+        var fingerprint=new string('c',64);
+        var first=Caption.Recognized(cue,fingerprint);
+        track.Save([first]);
+        var saved=new CaptionTrack(db,"words");
+        Assert.Equal(4,saved.Rows[0].Observed!.Length);
+        var range=saved.Rows[0].WordRange(2);
+        Assert.Equal("নদী",range.Text);
+        Assert.Equal(1.76,range.Start);
+        Assert.Equal(2.48,range.End);
+        Assert.Equal(3.2,saved.Rows[0].WordRange(3).End);
+        saved.Save([saved.Rows[0] with {Speaker="Guest"}]);
+        saved.Split(0,cue.Text.IndexOf("নদী",StringComparison.Ordinal));
+        Assert.Equal(1.76,saved.Rows[0].End);
+        Assert.Equal(1.76,saved.Rows[1].Start);
+        Assert.Equal(new[]{.12,.8},saved.Rows[0].Observed);
+        Assert.Equal(new[]{1.76,2.48},saved.Rows[1].Observed);
+        saved.Merge(0);
+        Assert.Equal(cue.WordStarts,saved.Rows[0].Observed);
+        saved.Shift(.1);
+        Assert.Null(saved.Rows[0].Positions);
+        saved.Undo();
+        Assert.NotNull(saved.Rows[0].Observed);
+        saved.Save([saved.Rows[0] with{Text="একটি ভিন্ন বাক্য।"}]);
+        Assert.Null(saved.Rows[0].Positions);
+        Assert.Throws<IOException>(()=>saved.Rows[0].WordRange(0));
+        var encoded=CaptionFiles.Encode([first],".json");
+        Assert.Contains("WordStarts",encoded);
+        Assert.DoesNotContain(fingerprint,encoded);
+        Assert.DoesNotContain("WordStarts",CaptionFiles.Encode([new Caption(.1,2,"Plain")],".json"));
+        var path=FileAt("outside.json");
+        File.WriteAllText(path,System.Text.Json.JsonSerializer.Serialize(new[]{first}));
+        Assert.Null(CaptionFiles.Read(path).Single().Positions);
+    }
+
+    [Fact]
+    public void InvalidWordTimesLeaveTheTranscriptUsable()
+    {
+        var hash=new string('f',64);
+        var row=new Caption(.2,2.0,"এক দুই");
+        foreach(double[] times in new double[][]{[],[.2],[.2,.2],[.1,.9],[.5,2],[.8,.4],[double.NaN,.9]})
+            Assert.Null(row.WithStarts(times,hash).Observed);
+        Assert.Null(row.WithStarts([.4,.9],null).Observed);
+        var good=row.WithStarts([.4,.9],hash);
+        Assert.Null((good with {Text="এক তিন"}).Observed);
+        Assert.Null((good with {End=1.9}).Observed);
+        Assert.Throws<IOException>(()=>good.WordRange(2));
+        Assert.Throws<IOException>(()=>good.WordRange(-1));
+    }
+
     static readonly Caption[] lines=[new(.123,2.9999,"আজকে নদী।\r\nRiver & <sky> -->", "বক্তা","private-local-id"),
         new(3601.001,3603.456,"আগামীকাল ৩০°")];
 

@@ -12,6 +12,53 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyWordPositions(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("asr_bn") || !Has("swara"))
+            throw new IOException("Use a fresh review with Tiny Swara and Bangla Zipformer.");
+        void Check(bool ok,string name)
+        {
+            if(!ok) throw new IOException(name);
+            mark(name+" passed");
+        }
+        const string line="আমাদের গ্রামে একটি নদী আছে।";
+        var source=await Speak(line,null,narrator:"swara");
+        var track=new CaptionTrack(db,source.Id);
+        await RecognizeTrack(source,track,"bn",false);
+        var restored=new CaptionTrack(db,source.Id);
+        var row=restored.Rows.Single();
+        Check(row.Observed?.Length==5 && row.Words[3]=="নদী","Five real word positions survived transcript reload");
+        var segment=row.WordRange(3);
+        Check(segment.Start>1 && segment.End<row.End && segment.End>segment.Start,"River word inside the active cue");
+        var path=Path.Combine(App.Root,"review","Words.json");
+        await File.WriteAllTextAsync(path,CaptionFiles.Encode(restored.Rows,".json"));
+        Check(!File.ReadAllText(path).Contains(row.Positions!.Source),"JSON kept positions without source digest");
+        visit(SpeechText);
+        await Task.Delay(600);
+        var picker=DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Word position");
+        picker.SelectedIndex=3;
+        await Task.Delay(180);
+        await capture("WordPosition",null);
+        var play=DescendantsOf<Button>(Body).Single(c=>AutomationProperties.GetName(c)=="Play word");
+        ((IInvokeProvider)new ButtonAutomationPeer(play).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int n=0;n<35 && cuePlayback==null;n++) await Task.Delay(30);
+        Check(cuePlayback!=null && current?.Id==source.Id,"Word playback selected the source");
+        await Task.Delay(800);
+        Check(reader!=null && Math.Abs(reader.CurrentTime.TotalSeconds-segment.End)<.002,"Word playback stopped at the next boundary");
+        var split=row.Text.IndexOf("নদী",StringComparison.Ordinal);
+        restored.Split(0,split);
+        Check(restored.Rows[1].Start==segment.Start && restored.Rows[0].Observed?.Length==3 &&
+            restored.Rows[1].Observed?.Length==2,"Split used the observed word boundary");
+        restored.Merge(0);
+        Check(restored.Rows.Single().Observed?.Length==5,"Merge retained matching observations");
+        restored.Undo();restored.Undo();
+        restored.Save([row with{Text="পরিবর্তিত লেখা।"}]);
+        Check(restored.Rows.Single().Observed==null,"Editing discarded word positions");
+        restored.Undo();
+        Check(new CaptionTrack(db,source.Id).Rows.Single().Observed?.Length==5,"Undo restored the original word positions");
+        mark("Finished word position checks");
+    }
+
     async Task VerifyPair(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing) throw new IOException("Use a fresh comparison preview.");

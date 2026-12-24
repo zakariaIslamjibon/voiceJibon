@@ -42,7 +42,7 @@ internal static class MixCaptions
                 }
                 if(placed.Count>=20000) throw new IOException("Use a shorter mix with at most 20,000 captions per language.");
                 previous[key]=(to,last,placed.Count);
-                placed.Add(cue with{Start=Time(first),End=Time(last),Reference=null});
+                placed.Add(cue with{Start=Time(first),End=Time(last),Reference=null,Positions=null});
             }
         }
         return placed.Where(c=>CaptionFiles.Millis(c.Start)<CaptionFiles.Millis(c.End)).OrderBy(c=>c.Start).ToArray();

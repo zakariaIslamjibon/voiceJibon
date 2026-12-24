@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Local Bengali word positions · 24 December 2026
+
+The adapter groups subword tokens only when the reconstructed words match the recognized text and observed starts increase within the cue. A missing time or ambiguous token keeps the ordinary cue without word locations.
+
+The repeated Tiny Swara sentence produced starts at 0.00, 0.40, 0.88, 1.16 and 1.60 seconds, then 3.76, 4.32, 4.84, 5.12 and 5.52 seconds. A separate Windows run played the fourth word from 1.160 to 1.560 in a 1.963 second recording. The player stopped within two milliseconds of the next observed start. Nine native checks covered persistence, JSON, playback, splitting, merging, editing and undo. Estimated boundaries may include context or miss part of a word. Human alignment accuracy is unmeasured.
+
 ## Lossless exchange files · 24 December 2026
 
 Both new formats went through the native Windows Save As dialog for the saved synthetic episode. All 185,457 decoded samples matched its source. The additional native speech suite passed 55 checks, including source mismatch protection for six formats. The dubbing and reading suite passed 24 checks. The three mixes each preserved 202,450 frames, including the quiet intervals of 5,512, 8,820 and 105,430 frames. File checks used libsndfile for AIFF and a separate invocation of the existing FFmpeg decoder for ALAC. No second ALAC implementation was tested.

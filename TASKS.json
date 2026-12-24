@@ -424,6 +424,14 @@
       "workflow": "VJ-12.07",
       "goal": "Use real Zipformer token observations to locate Bengali words in the source. Preserve cue times and discard unsupported or stale locations.",
       "after": ["lossless-exchange-formats"],
+      "state": "done",
+      "evidence": "VJ-12.07. Five Bengali words. Verified token offsets, source playback, SQLite persistence, timed JSON, split and undo."
+    },
+    {
+      "id": "sample-accurate-crop",
+      "workflow": "VJ-19.18",
+      "goal": "Save a new version from a Studio selection or recognized word range. Preserve source samples, cancellation and history.",
+      "after": ["bengali-word-locations"],
       "state": "ready"
     }
   ]

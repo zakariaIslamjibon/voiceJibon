@@ -97,10 +97,20 @@ public sealed partial class MainWindow
         if(source.PrivatePath!=null || source.Kind=="reference" || !File.Exists(source.FileName)) throw new IOException("Select an available library recording.");
         if(!Has(language=="bn" && !translate?"asr_bn":"asr")) throw new IOException("Install the required speech recognition pack in AI models.");
         var expected=track.Version;
+        using var guard=language=="bn" && !translate?
+            File.Open(source.FileName,FileMode.Open,FileAccess.Read,FileShare.Read):null;
         Cue[] result=[];
         await Run(translate?"Translating":"Transcribing",new{action="transcribe",source=source.Id,language,translate},j=>result=j.Cues??[]);
         if(db.Items.Find(source.Id)==null) throw new IOException("The source is no longer available.");
-        var next=result.Select(c=>new Caption(Math.Round(c.Start,3),Math.Round(c.End,3),c.Text)).ToArray();
+        string? identity=null;
+        if(guard!=null && result.Any(c=>c.WordStarts!=null))
+        {
+            var scan=await Task.Run(()=>Media.Scan(source.FileName));
+            if(scan.SampleRate!=Track.Rate || db.Get(AudioRecovery.Key(source)) is {Length:>0} prior && prior!=scan.PcmHash)
+                throw new IOException("The source recording changed. Restore or import it again.");
+            identity=scan.PcmHash;
+        }
+        var next=result.Select(c=>Caption.Recognized(c,identity)).ToArray();
         CaptionFiles.Check(next);
         flushCaption?.Invoke();
         track.Save(next,expected);
@@ -314,8 +324,12 @@ public sealed partial class MainWindow
         var undoCue=Btn("Undo",()=>Safe(()=>{flushCaption?.Invoke();track.Undo();draw();return Task.CompletedTask;}),"\uE7A7");
         var redoCue=Btn("Redo",()=>Safe(()=>{flushCaption?.Invoke();track.Undo(true);draw();return Task.CompletedTask;}),"\uE7A6");
         var saveEdit=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(550)};
-        Caption Read()=>new(start.Value,end.Value,text.Text.ReplaceLineEndings("\n"),speaker.Text.Trim(),
-            choose.SelectedIndex<0 ? original.Reference : choose.SelectedIndex==0 ? null : speakers[choose.SelectedIndex-1].Id);
+        Caption Read()=>track.Rows[at] with
+        {
+            Start=start.Value,End=end.Value,Text=text.Text.ReplaceLineEndings("\n"),Speaker=speaker.Text.Trim(),
+            Reference=choose.SelectedIndex<0 ? original.Reference : choose.SelectedIndex==0 ? null : speakers[choose.SelectedIndex-1].Id
+        };
+        StackPanel? positions=null;
         Action? refreshDub=null;
         bool dirty=false;
         void Save()
@@ -325,6 +339,7 @@ public sealed partial class MainWindow
             var changed=Read();
             if(!double.IsFinite(changed.Start)||!double.IsFinite(changed.End)) throw new IOException("Enter start and end times in seconds.");
             var next=track.Rows.ToArray();next[at]=changed;track.Save(next);
+            if(positions!=null) positions.Visibility=DisplayIf(track.Rows[at].Observed!=null);
             dirty=false;state.Text="Saved locally";Filter();refreshDub?.Invoke();
             undoCue.IsEnabled=track.CanUndo;redoCue.IsEnabled=track.CanRedo;
         }
@@ -457,6 +472,30 @@ public sealed partial class MainWindow
             vm.Draft=string.Join("\n",track.Rows.Select(c=>c.Text));QueueDraft();Go("Create speech");
         }));
         var left=Col(text,Pair(info,state),page==DubPage ? Row(prev,next,undoCue,redoCue) : Row(prev,listen,next,undoCue,redoCue));
+        if(page!=DubPage && original.Observed is { } starts)
+        {
+            var words=original.Words;
+            var pickWord=Choice("Word position",starts.Select((time,i)=>$"{CaptionFiles.Stamp(time,true)}   ·   {words[i]}").ToArray(),0);
+            var listenWord=Btn("Play word",()=>Safe(async ()=>{
+                Save();
+                var row=track.Rows[at];
+                var range=row.WordRange(pickWord.SelectedIndex);
+                using var guard=File.Open(source.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
+                if(current?.Id!=source.Id || reader==null)
+                    await PreviewChecked(source,data=>{
+                        if(data.PcmHash!=row.Positions!.Source)
+                            throw new IOException("The recording changed. Transcribe the new audio before using word positions.");
+                    });
+                if(current?.Id!=source.Id || analysis?.PcmHash!=row.Positions!.Source ||
+                    track.Rows.ElementAtOrDefault(at)!=row || flushCaption!=Save || !track.Current(track.Version))
+                    throw new IOException("The source or transcript changed. Select this word again.");
+                await AuditionCue(source,range);
+            }),"\uE768");
+            listenWord.VerticalAlignment=VerticalAlignment.Bottom;
+            positions=Col(Columns(pickWord,listenWord,GridLength.Auto),
+                Label("Estimated starts from Bangla Zipformer. Playback ends at the next word or cue boundary.",13,false,true));
+            left.Children.Add(positions);
+        }
         if(page==SubtitlePage)left.Children.Add(Row(append,split,join,remove));
         else left.Children.Add(Inspector("Cue structure",Row(append,split,join,remove)));
         left.Children.Add(bulk);

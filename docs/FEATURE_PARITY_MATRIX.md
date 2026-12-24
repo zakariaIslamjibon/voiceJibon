@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 30 verified for the stated local scope (6.12%), 222 partial and 216 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 31 verified for the stated local scope (6.33%), 222 partial and 215 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -144,7 +144,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-12.04 | Recognition | [Mixed-language transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md | G |
 | VJ-12.05 | Recognition | [Automatic language detection](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | G |
 | VJ-12.06 | Recognition | [Real-time transcription](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
-| VJ-12.07 | Recognition | [Word-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
+| VJ-12.07 | Recognition | [Word-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Verified | Observed Bengali word starts with native navigation, splitting and local JSON export. See recognition.py, CaptionTests.cs and SPEECH_EVALUATION.md. | G |
 | VJ-12.08 | Recognition | [Sentence-level timestamps](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Bengali phrase segments use sustained pauses. Sentence and word boundaries are approximate. | G |
 | VJ-12.09 | Recognition | [Speaker diarization](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
 | VJ-12.10 | Recognition | [Speaker labeling](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Manual per-cue speaker labels and local assignment. Automatic diarization remains open. | G |

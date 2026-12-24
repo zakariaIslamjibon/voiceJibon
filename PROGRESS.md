@@ -1,5 +1,9 @@
 # Milestone log
 
+## Word positions in Bengali speech · 24 December 2026
+
+[36a3601 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51592790795). VJ-12.07 passed for local Bengali transcription. The wordNative01 review passed nine checks. Release passed 206 tests with the live release feed skipped. Isolated Python passed 82 with 14 optional skips. All eight checks in the separately enabled Bengali suite passed. See [measurements](docs/SPEECH_EVALUATION.md). Next, crop a source selection to a new version under VJ-19.18.
+
 ## Six player formats · 24 December 2026
 
 [0a65b92 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51591874089). VJ-08.41 passed Windows Save As with the saved episode, selected Bengali speech and a revised bilingual dub. No change to the previous four format choices. Release passed 204 .NET tests with one live feed skip. Native runs passed 55 speech and 24 dubbing and reading checks. See [results](docs/SPEECH_EVALUATION.md). Next, check the local Bengali recognizer's token evidence and expose only reliable word locations under VJ-12.07.

@@ -140,7 +140,7 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
-            if (Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "bengali" or "pair" or "pitch" or "passage" or "spoken" or "noise" or "book" or "paragraphs" or "dialogue" or "final" or "polish" or "layout" or "interaction" or "editors" or "support" or "voice" or "creative")
+            if (Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "bengali" or "words" or "pair" or "pitch" or "passage" or "spoken" or "noise" or "book" or "paragraphs" or "dialogue" or "final" or "polish" or "layout" or "interaction" or "editors" or "support" or "voice" or "creative")
             {
                 await VerifySignature(Mark, Visit, Capture, Modal);
                 return;

@@ -1,5 +1,8 @@
 """Chunked speech recognition. All timestamps use seconds."""
 
+import math
+import re
+
 import numpy as np
 import soundfile as sf
 from catalog import Problem, installed
@@ -44,6 +47,35 @@ def speech_regions(wave, rate):
         yield first, wave[first:last]
 
 
+def word_starts(text, tokens, times, origin, limit):
+    """Keep observed starts only when token boundaries match the exact words."""
+    if not tokens or len(tokens) != len(times):
+        return None
+    words, starts = [], []
+    separated = True
+    previous = -1.0
+    for token, time in zip(tokens, times, strict=True):
+        if not math.isfinite(time) or time < 0 or time < previous or origin + time >= limit:
+            return None
+        previous = time
+        pieces = re.findall(r"\s+|\S+", token.replace("▁", " "))
+        if sum(not p.isspace() for p in pieces) > 1:
+            return None  # A token cannot locate two words independently.
+        for part in pieces:
+            if part.isspace():
+                separated = True
+            elif separated:
+                location = round(origin + time, 3)
+                if (starts and location <= starts[-1]) or location >= round(limit, 3):
+                    return None
+                starts.append(location)
+                words.append(part)
+                separated = False
+            else:
+                words[-1] += part
+    return starts if starts and words == text.split() else None
+
+
 def bengali(studio, path, tick, aborted):
     import sherpa_onnx
 
@@ -83,14 +115,21 @@ def bengali(studio, path, tick, aborted):
                 model.decode_stream(stream)
                 end = base + offset + len(wave)
                 tick(end * 99 // len(audio))
-                text = stream.result.text.strip()
+                result = stream.result
+                text = result.text.strip()
                 if text:
-                    times = stream.result.timestamps
+                    times = result.timestamps
                     start = (base + offset) / rate
                     first = start + max(0, times[0] - 0.12) if times else start
                     last = end / rate
                     if first < last:
-                        cues.append({"start": first, "end": last, "text": text})
+                        cue = {"start": first, "end": last, "text": text}
+                        starts = word_starts(
+                            text, getattr(result, "tokens", None), times, start, last
+                        )
+                        if starts:
+                            cue["wordStarts"] = starts
+                        cues.append(cue)
             tick(audio.tell() * 99 // len(audio))
     if not cues:
         raise Problem("No Bengali speech detected. Try a clearer recording.")

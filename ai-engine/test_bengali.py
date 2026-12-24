@@ -12,7 +12,7 @@ import soundfile as sf
 from adapters import Studio
 from catalog import Problem
 from fastapi.testclient import TestClient
-from recognition import bengali, phrases, speech_regions
+from recognition import bengali, phrases, speech_regions, word_starts
 from server import Order, create
 
 
@@ -144,7 +144,25 @@ def test_bengali_cue_silence_with_swara(tmp_path):
         assert start - 0.23 <= cue["start"] < end
         assert cue["start"] < cue["end"] <= end + 0.23
         assert "নদী" in cue["text"]
+        starts = cue["wordStarts"]
+        assert len(starts) == len(cue["text"].split())
+        assert cue["start"] <= starts[0] < starts[-1] < cue["end"]
+        assert all(a < b for a, b in itertools.pairwise(starts))
     print("Bengali pause cues", cues)
+
+
+def test_word_starts_use_real_subword_positions_and_reject_ambiguous_matches():
+    text = "আমাদের নদী আছে।"
+    tokens = [" আমাদের", " ন", "দ", "ী", "▁আছে", "।"]
+    times = [0.0, 0.4, 0.52, 0.59, 0.79, 1.04]
+    assert word_starts(text, tokens, times, 3.25, 4.5) == [3.25, 3.65, 4.04]
+    assert word_starts(text, tokens, times[:-1], 0, 2) is None
+    assert word_starts(text, tokens, times, 0, 1) is None
+    assert word_starts(text, tokens, [0] * len(tokens), 0, 2) is None
+    assert word_starts(text, tokens, [-0.1, *times[1:]], 0, 2) is None
+    assert word_starts(text, tokens, [float("nan"), *times[1:]], 0, 2) is None
+    assert word_starts(text, [text], [0.2], 0, 2) is None
+    assert word_starts(text + " আবার", tokens, times, 0, 2) is None
 
 
 def test_pitch_only_for_original_bengali_narrators():

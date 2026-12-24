@@ -5,7 +5,11 @@ using System.Security.Cryptography;
 namespace VoiceJibon;
 
 public record ModelInfo(string Id, string Name, string License, int Mb, bool Installed);
-public record Cue(double Start, double End, string Text);
+public record Cue(double Start, double End, string Text)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double[]? WordStarts { get; init; }
+}
 public record Metric(int Epoch, double Loss, double Validation, double? Peak = null,
     double? NearFullPercent = null, int? QuietWindows = null, int? Windows = null)
 {

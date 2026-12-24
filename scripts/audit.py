@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "12.07": "Observed Bengali word starts with native navigation, splitting and local JSON export.",
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
     "20.21": "Reordered book reopened after restart and book switch. Windows FLAC export matched all 279,741 samples.",
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
@@ -366,6 +367,15 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident == "12.07":
+            rows[-1].update(
+                workflow="Speech to text → Bengali → Word position → Play word",
+                options="Observed starts, bounded playback, word-aware split and timed JSON",
+                testCoverage="Local Zipformer tokens, two separated phrases, SQLite reload, playback, split, merge, edit and undo.",
+                evidence=verified[ident] + " See recognition.py, CaptionTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Estimated starts only on matching Bangla Zipformer tokens. No alignment for English or translations.",
+                blockers="None for the tested scope. Human alignment quality remains ungraded.",
+            )
         if ident in ("12.02", "12.08", "12.15"):
             rows[-1].update(
                 testCoverage="Bangla Zipformer separated a repeated Tiny Swara phrase across two seconds of silence. Chunk offsets, short gaps and cancellation tested.",
