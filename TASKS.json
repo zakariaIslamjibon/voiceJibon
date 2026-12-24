@@ -400,6 +400,14 @@
       "workflow": "VJ-28.06",
       "goal": "Generate an adjusted local reading from Voice remixing without replacing the active speech draft. Transfer supported pitch into the new project.",
       "after": ["swara-pitch-control"],
+      "state": "done",
+      "evidence": "VJ-28.06 delivery subset. Direct natural and adjusted readings preserved the draft. Independent decoding confirmed 110045 and 123716 samples. Identity design remains open."
+    },
+    {
+      "id": "saved-comparison-pair",
+      "workflow": "VJ-08.34",
+      "goal": "Remember the two chosen takes across relaunches within a speech project. Reject missing, substituted or unrelated recordings before playing a saved pair.",
+      "after": ["remix-adjusted-reading"],
       "state": "ready"
     }
   ]

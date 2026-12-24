@@ -163,6 +163,13 @@ def verify(mode, root):
         same(read(folder / "Reading.wav"), take(8), "Remix reading")
         check(rows[8][2] == "আজ সভা।", "Remix source text")
         print(f"Reading: {len(take(8))} exact frames")
+        if len(rows) > 9 or (folder / "Adjusted.wav").exists():
+            check(len(rows) == 11 and rows[9][2] == rows[10][2], "Reading scripts")
+            for index, name in [(9, "Adjusted"), (10, "Natural")]:
+                samples = read(folder / (name + ".wav"))
+                same(samples, take(index), name + " direct reading")
+                print(f"{name}: {len(samples)} exact frames")
+            check(len(take(9)) > len(take(10)), "Slower delivery and longer pause")
 
 
 if __name__ == "__main__":

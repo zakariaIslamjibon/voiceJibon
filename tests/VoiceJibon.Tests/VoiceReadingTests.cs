@@ -72,6 +72,24 @@ public sealed class VoiceReadingTests
     }
 
     [Fact]
+    public void AdjustedReadingCarriesOnlySupportedSettings()
+    {
+        const string line="শুভ সকাল।";
+        var local=new VoiceReading(LocalVoice.Get("swara")!,line,line);
+        var saved=local.CreateProject("Adjusted",.9,320,-3);
+        Assert.Equal(-3,saved.Options.Pitch);
+        Assert.Equal(.9,saved.Options.Speed);
+        Assert.Equal(320,saved.Options.Pause);
+        Assert.Null(saved.Options.Profile);
+        Assert.Equal(0,local.CreateProject("Natural",1,180).Options.Pitch);
+        Assert.Throws<IOException>(()=>local.CreateProject("Invalid",double.NaN,180));
+        Assert.Throws<IOException>(()=>local.CreateProject("Invalid",1,3000));
+        Assert.Throws<IOException>(()=>local.CreateProject("Invalid",1,180,4));
+        var english=new VoiceReading(LocalVoice.Get("en")!,"Morning.","Morning.");
+        Assert.Throws<IOException>(()=>english.CreateProject("English",1,180,2));
+    }
+
+    [Fact]
     public void RemixOnlyOffersRateCapableOriginalVoicesAndFindsBothMixedPacks()
     {
         Assert.Equal(new[]{"en","swara","swara_m","bilingual"}, VoiceReading.RemixVoices.Select(v => v.Id));

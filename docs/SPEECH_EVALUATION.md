@@ -1,5 +1,16 @@
 # Bilingual speech round trip
 
+## Direct reading from the voice workspaces · 24 December 2026
+
+Voice design and Voice remixing rendered the same Bengali script with original Tiny Swara F. The first automation attempt checked a disabled button before the text change was processed. The check now waits for the control to become enabled. Both the native review and a separate desktop launch generated a reading. The active speech project, its takes, text, pronunciation dictionary and delivery options survived the native test.
+
+| Source | Speed | Sentence pause | Pitch | Exact WAV frames |
+| --- | ---: | ---: | --- | ---: |
+| Voice design | 1.00× | 180 ms | Natural | 110,045 |
+| Voice remixing | 0.90× | 320 ms | Lower 3 | 123,716 |
+
+The mixed-language script handoff also exported exactly 33,181 frames. The native suite passed 24 checks. Its three dubbing versions each preserved 202,450 frames and quiet ranges of 5,512, 8,820 and 105,430 frames. WAV and FLAC were sample-exact. MP3 and OGG decoded with correlations of 0.993061 and 0.994883. No new speaker identity or voice similarity is inferred from these results.
+
 ## Tiny Swara pitch · 24 December 2026
 
 VJ-08.16 uses the existing graph input described by the [Tiny Swara model card](https://huggingface.co/Xeven7/tiny-swara). The original Bengali narrators offer relative steps from −3 to +3. The measured change depends on the speaker and script. An initial check expecting a fixed interval across the whole phrase failed for Swara F. A separate seven-step sweep for each narrator showed ordered changes with unchanged duration. The control therefore describes relative pitch. A regression test now checks a measurable shift in both directions and independently checks duration.

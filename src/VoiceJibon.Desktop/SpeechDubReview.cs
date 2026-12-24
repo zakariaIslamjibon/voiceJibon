@@ -172,6 +172,48 @@ public sealed partial class MainWindow
         await ExportTake(current,session.ExportContext!,Path.Combine(App.Root,"review","Reading.wav"));
         await capture("MixedReading",null);
         mark("Remix kept original text and rendered the pronounced bilingual reading passed");
+        var activeProject=Documents.Active;
+        var previousDraft=vm.Draft;
+        var previousSettings=options;
+        const string sample="আমাদের গ্রামে একটি নদী আছে। ভোরে সেখানে নৌকা চলতে শুরু করে।";
+        async Task Reading(string name,double expectedRate,int expectedPause,int expectedPitch)
+        {
+            var prior=current?.Id;
+            var create=Control<Button>("Generate reading");
+            for(int i=0;i<30 && !create.IsEnabled;i++) await Task.Delay(100);
+            if(!create.IsEnabled)
+            {
+                await capture(name+"Unavailable",null);
+                throw new IOException(name+" reading unavailable.");
+            }
+            Click(create);
+            for(int i=0;i<240 && current?.Id==prior;i++) await Task.Delay(100);
+            if(current==null || current.Id==prior || current.Script!=sample || current.Voice!="swara" ||
+                session.ExportContext?.Id!=current.Id || vm.Draft!=previousDraft || db.Get("draft")!=previousDraft ||
+                options!=previousSettings || Documents.Active!=activeProject || db.Get("dict")!="সভা=project meeting" ||
+                Documents.Read(activeProject)?.Takes.Contains(current.Id)!=false)
+                throw new IOException(name+" changed the speech project or failed to select the reading.");
+            var stored=FromTake(current).Options;
+            if(Math.Abs(stored.Speed-expectedRate)>.001 || stored.Pause!=expectedPause || stored.Pitch!=expectedPitch)
+                throw new IOException(name+" lost its delivery settings.");
+            await ExportTake(current,session.ExportContext!,Path.Combine(App.Root,"review",name+".wav"));
+            await capture(name,null);
+            mark(name+" saved a reading with independent settings and untouched speech project passed");
+        }
+        visit("Voice remixing");
+        await Task.Delay(300);
+        Control<ComboBox>("Original narrator").SelectedIndex=Array.FindIndex(VoiceReading.RemixVoices,v=>v.Id=="swara");
+        Control<TextBox>("Reading script").Text=sample;
+        Control<Slider>("Remix reading speed").Value=.9;
+        Control<Slider>("Remix sentence pause in milliseconds").Value=320;
+        Control<Slider>("Remix voice pitch").Value=-3;
+        await Reading("Adjusted",.9,320,-3);
+        visit("Voice design");
+        await Task.Delay(300);
+        Control<ComboBox>("Intended language").SelectedIndex=0;
+        Control<ComboBox>("Existing narrator").SelectedIndex=0;
+        Control<TextBox>("Preview script").Text=sample;
+        await Reading("Natural",1,180,0);
         mark("Finished reading checks");
     }
 }

@@ -53,7 +53,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-09.02 | Voices | [Professional Voice Cloning](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | D |
 | VJ-09.03 | Voices | [Genuine voice model training](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md. | D |
 | VJ-09.04 | Voices | [Model fine-tuning](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Reference timbre only, similarity needs listening tests | D |
-| VJ-09.05 | Voices | [Text-to-voice design](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | Y |
+| VJ-09.05 | Voices | [Text-to-voice design](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Voice design can render a reading with an existing narrator. Character notes cannot generate a new voice. | Y |
 | VJ-09.06 | Voices | [Voice profile creation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Protected reference profile and preview reloaded after a cold restart. No training or identity validation. | B |
 | VJ-09.07 | Voices | [Voice mixing where supported](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
 | VJ-09.08 | Voices | [Voice comparison](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Original and generated audio both advanced on the muted native device. No blind comparison or speaker-similarity rating. | B |
@@ -481,7 +481,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-28.03 | Provenance | [Synthetic speech detector](https://elevenlabs.io/docs/eleven-creative/audio-tools/audio-detector) | Researching | Need a calibrated detector and false-positive evaluation | AB |
 | VJ-28.04 | Music | [Music marketplace](https://elevenlabs.io/docs/overview/capabilities/music/marketplace) | Researching | No rights exchange or hosted catalog | J |
 | VJ-28.05 | Music | [Music fine-tuning](https://elevenlabs.io/docs/api-reference/music/finetunes/get) | Researching | Need cleared music weights and training data | AC |
-| VJ-28.06 | Voices | [Voice remixing](https://elevenlabs.io/docs/overview/capabilities/voice-remixing) | Researching | Delivery controls only. No voice identity transformation from instructions. | Y |
+| VJ-28.06 | Voices | [Voice remixing](https://elevenlabs.io/docs/overview/capabilities/voice-remixing) | Researching | Saved readings use existing voices. No voice identity transformation from instructions. | Y |
 | VJ-28.07 | Recognition | [Forced alignment](https://elevenlabs.io/docs/api-reference/forced-alignment/create) | Researching | Need an alignment model and boundary metrics | AE |
 | VJ-28.08 | Translation | [Live translation](https://elevenlabs.io/docs/api-reference/realtime-translation/v-1-translation-realtime) | Researching | Need streaming translation and latency tests | N |
 | VJ-28.09 | Deployment | [Private infrastructure](https://elevenlabs.io/docs/overview/capabilities/private-deployment) | Researching | No enterprise packaging or policy controls | V |

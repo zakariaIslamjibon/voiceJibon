@@ -16,7 +16,18 @@ public sealed partial class MainWindow
         return button;
     }
 
-    async Task StartVoiceReading(string title, string script, LocalVoice voice, double speed, int pauseMs)
+    async Task RenderVoiceReading(string text,LocalVoice narrator,double speed,int gap,int pitch)
+    {
+        if(active!=null) throw new IOException("Wait for the current task or cancel it first.");
+        if(!Workspaces.CanNarrate(narrator.Id,false,Noncommercial,Has))
+            throw new IOException("Review the voice pack and terms in AI models.");
+        var reading=new VoiceReading(narrator,text,Pronounced(text));
+        var delivery=reading.CreateProject(narrator.Title+" reading",speed,gap,pitch);
+        await Speak(text,null,narrator:narrator.Id,customTitle:delivery.Name,pitch:pitch,reading:delivery.Options);
+        Say("Saved the reading in Generation history.");
+    }
+
+    async Task StartVoiceReading(string title, string script, LocalVoice voice, double speed, int pauseMs,int pitch=0)
     {
         if (string.IsNullOrWhiteSpace(script)) throw new IOException("Enter a reading first.");
         var reading = new VoiceReading(voice, script, Pronounced(script));
@@ -25,10 +36,11 @@ public sealed partial class MainWindow
         var summary = Col(name, Label(voice.Title + "   /   " + voice.Model, 15, true),
             Label($"Speed {speed:0.00}×   ·   Sentence pause {pauseMs} ms"),
             Label("This saves a new script on this PC with an existing voice. Creative notes stay in this window. Your current draft stays in Projects.", 14, false, true));
+        if(pitch!=0) summary.Children.Add(Label("Voice pitch   ·   "+DraftOptions.PitchLabel(pitch)));
         if (reading.Spoken != script)
             summary.Children.Add(Label("Pronunciation rules apply when speaking. The project keeps your original text.", 14, false, true));
         if (!await Confirm("Open in Text to speech", summary, "Create project")) return;
-        await UseProject(reading.CreateProject(name.Text, speed, pauseMs));
+        await UseProject(reading.CreateProject(name.Text, speed, pauseMs,pitch));
     }
 
     void VoiceDesignDesk()
@@ -52,6 +64,8 @@ public sealed partial class MainWindow
         var open = Btn("Use script in editor", () => Safe(() => StartVoiceReading(
             string.IsNullOrWhiteSpace(title.Text) ? "Character reading" : title.Text,
             reading.Text, candidates[voice.SelectedIndex], 1, 180)), "\uE70F", true);
+        var sample=Btn("Generate reading",()=>Safe(()=>RenderVoiceReading(
+            reading.Text,candidates[voice.SelectedIndex],1,180,0)),"\uE768");
         void Update()
         {
             var selected = voice.SelectedIndex >= 0 && voice.SelectedIndex < candidates.Length ? candidates[voice.SelectedIndex] : null;
@@ -59,6 +73,7 @@ public sealed partial class MainWindow
             var valid = selected != null && new VoiceReading(selected, reading.Text, spoken).Matches;
             summary.Text = $"{style.SelectedItem}   /   {delivery.SelectedItem}   /   {language.SelectedItem}";
             open.IsEnabled = valid;
+            sample.IsEnabled=valid && Workspaces.CanNarrate(selected!.Id,false,Noncommercial,Has);
             hint.Text = !valid && spoken != reading.Text ? "Check the intended language and pronunciation rules." :
                 !valid ? "Match the intended language to your preview script." :
                 selected?.Installed(Has) == true ? VoiceTerms(selected) : "Write now. Review the pack in the editor before generating.";
@@ -94,13 +109,13 @@ public sealed partial class MainWindow
         var worksheet = Col(SectionTitle("Character direction"), title, description,
             Pair(delivery, style, true), Pair(language, pacing, true), Rule(), reading);
         var panel = Col(SectionTitle("Reading copy"), Row(designIdentity,narrator),summary,
-            Label("Try your script using an existing voice in Text to speech.", 14, false, true), voice, hint, open,
+            Label("Generate a saved take with an existing narrator. Direction notes stay separate.", 14, false, true), voice, hint, sample, open,
             Rule(), Label(missing, 14, false, true), UnavailableVoiceAction("Create synthetic voice", missing));
         Add(Pair(Heading(key), Quiet("Voice library", () => Go("Voice library"), "\uE720")),
             Split(worksheet, panel, 332), Label(SessionNote, 13, false, true));
     }
 
-    int remixIndex, remixPause = 180;
+    int remixIndex, remixPause = 180, remixPitch;
     double remixSpeed = 1;
 
     void VoiceRemixDesk()
@@ -116,24 +131,36 @@ public sealed partial class MainWindow
         var gaps = new Slider { Minimum = 0, Maximum = 2000, StepFrequency = 10, Value = remixPause };
         AutomationProperties.SetName(rate, "Remix reading speed");
         AutomationProperties.SetName(gaps, "Remix sentence pause in milliseconds");
+        var pitch=new Slider{Minimum=-3,Maximum=3,StepFrequency=1,TickFrequency=1,Value=remixPitch,IsThumbToolTipEnabled=false};
+        AutomationProperties.SetName(pitch,"Remix voice pitch");
+        int Shift()=>DraftOptions.HasPitch(narrators[remixIndex].Id,null)?remixPitch:0;
+        var pitchValue=Accent("");
+        var pitchPanel=Col(Columns(Label("Voice pitch",14,true),pitchValue,GridLength.Auto),pitch);
         var speedValue = Accent("");
         var pauseValue = Accent("");
         var hint = Label("", 14, false, true);
+        var render=Btn("Generate reading",()=>Safe(()=>RenderVoiceReading(
+            text.Text,narrators[remixIndex],remixSpeed,remixPause,Shift())),"\uE768",true);
         var next = Btn("Open adjusted script", () => Safe(() => StartVoiceReading(
-            narrators[remixIndex].Title + " reading", text.Text, narrators[remixIndex], remixSpeed, remixPause)), "\uE70F", true);
+            narrators[remixIndex].Title + " reading", text.Text, narrators[remixIndex], remixSpeed, remixPause,Shift())), "\uE70F");
         void Change()
         {
             remixSpeed = rate.Value;
             remixPause = (int)gaps.Value;
+            remixPitch=(int)pitch.Value;
+            pitchPanel.Visibility=DisplayIf(DraftOptions.HasPitch(narrators[remixIndex].Id,null));
+            pitchValue.Text=DraftOptions.PitchLabel(remixPitch);
             speedValue.Text = $"{remixSpeed:0.00}×";
             pauseValue.Text = remixPause + " ms";
             var v = narrators[remixIndex];
             var reading = new VoiceReading(v, text.Text, Pronounced(text.Text));
             next.IsEnabled = reading.Matches;
+            render.IsEnabled=reading.Matches && v.Installed(Has);
             hint.Text = !next.IsEnabled && reading.Spoken != text.Text ? "Check the narrator and pronunciation rules." :
                 !next.IsEnabled ? "Use " + v.Language + " for this narrator." :
                 v.Id == "bilingual" ? "Tiny Swara reads Bengali and Piper reads English. Both packs are needed to generate speech." :
-                "Only the selected narrator, reading speed and pause will transfer to a new project.";
+                !render.IsEnabled ? "Install this narrator in AI models to generate a reading." :
+                "Generate a saved take or open a new project with these settings.";
         }
         void SelectSource()
         {
@@ -151,13 +178,14 @@ public sealed partial class MainWindow
         source.SelectionChanged += (_, _) => SelectSource();
         rate.ValueChanged += (_, _) => Change();
         gaps.ValueChanged += (_, _) => Change();
+        pitch.ValueChanged += (_, _) => Change();
         text.TextChanged += (_, _) => Change();
         SelectSource();
         var left = Col(SectionTitle("Source voice"), source, identity, Rule(), text,
             Quiet("Compare saved takes", () => Safe(Compare), "\uE8FD"));
-        var right = Col(Pair(SectionTitle("Delivery"), Quiet("", () => { rate.Value = 1; gaps.Value = 180; }, "\uE777", "Reset speed and pause")),
+        var right = Col(Columns(SectionTitle("Delivery"), Quiet("", () => { rate.Value = 1; gaps.Value = 180; pitch.Value=0; }, "\uE777", "Reset delivery settings"),GridLength.Auto),
             Columns(Label("Speaking speed", 14, true), speedValue, GridLength.Auto), rate,
-            Columns(Label("Sentence pause", 14, true), pauseValue, GridLength.Auto), gaps, hint, next);
+            Columns(Label("Sentence pause", 14, true), pauseValue, GridLength.Auto), gaps, pitchPanel, hint, render, next);
         const string unavailable = "Changing vocal identity requires a remix model. Use Voice changer for conversion with an authorized reference.";
         Add(Pair(Heading(key), Quiet("Voice changer", () => Go(ChangePage), "\uE8D6")),
             Label("Adjust how a local narrator reads the script. Identity remixing is unavailable.",15,false,true),

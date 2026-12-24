@@ -416,6 +416,12 @@ for i, f in enumerate(families, 8):
                 limitations="Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring.",
                 blockers="Wider file corruption coverage and listening tests remain open.",
             )
+        if ident == "09.05":
+            rows[-1].update(
+                limitations="Voice design can render a reading with an existing narrator. Character notes cannot generate a new voice.",
+                blockers="A licensed local text-to-voice identity model and evaluation are still required.",
+                evidence="The existing narrator path is tested in SpeechDubReview.cs. Identity generation is unavailable.",
+            )
         if ident == "08.16":
             rows[-1].update(
                 workflow="Text to speech → Bengali → Original Tiny Swara voice → Voice pitch",
@@ -699,10 +705,10 @@ for n, line in enumerate(
     if n == 6:
         assert name == "Voice remixing"
         rows[-1].update(
-            options="Existing narrator, speed, sentence pause and project handoff",
-            testCoverage="Mixed delivery, dictionary substitution, script transfer and local speech export",
+            options="Existing narrator, direct reading, speed, original Bengali pitch, pause and project handoff",
+            testCoverage="Direct natural and adjusted readings, draft preservation, dictionary substitution, script handoff and WAV checks",
             evidence="VoiceReadingTests.cs, SpeechDubReview.cs and docs/SPEECH_EVALUATION.md",
-            limitations="Delivery controls only. No voice identity transformation from instructions.",
+            limitations="Saved readings use existing voices. No voice identity transformation from instructions.",
         )
 assert len({r["id"] for r in rows}) == len(rows)
 for r in rows:

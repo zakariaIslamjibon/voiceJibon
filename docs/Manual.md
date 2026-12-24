@@ -6,7 +6,9 @@ In Voice isolator, select an ordinary mono library recording. Drag across 0.25 t
 
 In AI dubbing, select the original or translated track. For mixed Bengali and English, install Tiny Swara and Piper and choose Source model for every cue. Choose Tiny Swara F + Piper in Narrator. Each language uses its own voice. Render line replaces just that line for the next mix. Render dub reuses matching original voices, fits lines to current cue times and saves another recording. The previous mix stays in the library. Changes to text, pronunciation, narrator, speed or pause can require new speech. Reference voices always render again. Check fast lines by ear and allow more time where needed. After rendering, select a cue and alternate Play original cue and Play dubbed cue. Each plays only the selected time range and selects the corresponding full recording for export. A changed transcript, another narrator or a new line requires a new mix before comparison.
 
-In Voice remixing, choose an original narrator and adjust reading speed and sentence pause. Open adjusted script saves a new project. Pronunciation rules affect the spoken language. The editor keeps the original words. Delivery controls do not change speaker identity.
+In **Voice design**, choose an existing narrator and enter a preview script. **Generate reading** saves a take in Generation history and selects it in the player. Tone, character and delivery notes are for your reference. The app cannot create a new voice from a description.
+
+In **Voice remixing**, choose an original narrator and adjust speed and sentence pause. Tiny Swara F and M also offer relative pitch. Use **Generate reading** to save a take without changing your current speech project. Use **Compare saved takes** to listen to different deliveries of the same script. **Open adjusted script** creates a separate project with the chosen settings. Pronunciation rules affect the audio. The editor keeps your original words.
 
 Previous take and Next take skip missing recordings. If no recording is available in that direction, the player keeps the current selection. Asset library shows file recovery options.
 

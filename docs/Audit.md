@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Direct workspace readings · 24 December 2026
+
+The two direct actions check local narrator availability, language and existing terms. They pass no reference material or creative notes to the engine. Reviewed synthetic UI captures, isolated project state and exported WAVs locally. No dependency, model term or distribution change. The Windows run for 3088e0d passed.
+
 ## Original Bengali delivery · 24 December 2026
 
 Reviewed the existing Tiny Swara pack, local model input, API change and synthetic desktop output. New requests validate integer pitch steps at the desktop and engine. The capability is restricted to original Swara speech. No additional weight, package or dependency change. The MMS regression used the existing local pack with the noncommercial flag. All sample libraries and generated audio stay outside Git.

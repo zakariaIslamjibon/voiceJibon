@@ -1,5 +1,9 @@
 # Milestone log
 
+## Direct workspace readings · 24 December 2026
+
+[3088e0d passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51553737570). Added direct original-voice readings and supported pitch transfer for VJ-28.06. VJ-09.05 still needs a genuine voice design model. The final Windows preview saved a new reading, restored pitch and selected both complete productions. Release passed 197 tests with only the live release feed skipped. All 24 spoken checks passed, followed by independent decoding. See [results](docs/SPEECH_EVALUATION.md). Local diagnostic folders readouts2 and desktop-latest are under the ignored .local/retry-pass directory. The developer preview and synthetic evidence are under output/retry-review. Next, validate retained take pairs in VJ-08.34.
+
 ## Original Bengali pitch · 24 December 2026
 
 [96197cf passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51552309449). VJ-08.16 now has a bounded original Swara control, per-project storage and pitch-aware batch recovery. Natural-pitch batch identifiers are unchanged. The generated local API schema is current. Six native pitch checks passed and the second process reopened the draft and both productions. Release passed 196 .NET tests with one live feed skip. Isolated Python passed 81 with 14 optional skips and the existing Starlette test client warning. All 14 selected Bengali, Swara and bilingual checks passed separately. See [speech measurements](docs/SPEECH_EVALUATION.md). Next, add a direct adjusted reading to Voice remixing.
