@@ -2,7 +2,7 @@
 
 ## Current checkpoint · 24 December 2026
 
-The new development mandate supersedes the earlier visual hold. No personal approval is implied. Resume the first eligible entry in [TASKS.json](TASKS.json) using [progress](PROGRESS.md) and [speech evidence](docs/SPEECH_EVALUATION.md). Check for changed files, active jobs and remote movement before editing. Preserve the Windows review under output/ui-final and the original main baseline b1dc19e. Use a separate preview profile for all ongoing checks.
+The new development mandate supersedes the earlier visual hold. No personal approval is implied. Resume the first eligible entry in [TASKS.json](TASKS.json) using [progress](PROGRESS.md) and [speech evidence](docs/SPEECH_EVALUATION.md). Check for changed files, active jobs and remote movement before editing. Preserve the Windows review under output/ui-final and the original main baseline b1dc19e. Use a separate preview profile for all ongoing checks. The newer isolated speech build and evidence are under output/speech-review. Keep audio, models and captures private. Use the current TASKS.json head and compare the recorded revision with origin/main before editing.
 
 ## Previous checkpoint · 23 December 2026
 

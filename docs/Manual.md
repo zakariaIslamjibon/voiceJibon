@@ -2,6 +2,8 @@
 
 For a script containing Bengali and English, install Tiny Swara and Piper in AI models. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper. The shortcut also appears when a single-language voice cannot read a mixed draft. This choice reads each language with a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.
 
+In Bengali passages, use YYYY-MM-DD for a calendar date, H:MM for a clock time and the taka sign for amounts including up to two fractional digits. Ambiguous slash dates remain sequences of digits. The original script remains editable.
+
 Open Pronunciation and enter one text=replacement rule per line. The preview shows the first lines of the changed script before model-specific preparation. Rules apply in order, ignoring letter case, including matches inside longer words. The draft and history retain the original text. In History, the second line of a take shows its voice and local date and time.
 
 On the current development branch, see [local media workflows](MEDIA_WORKFLOWS.md) for training, captions, speech conversion, dubbing, named productions and local settings.

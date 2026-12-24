@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from datetime import date
 
 SMALL = [
     "শূন্য",
@@ -107,7 +108,24 @@ SMALL = [
 ]
 
 SCALES = ((10000000, " কোটি"), (100000, " লাখ"), (1000, " হাজার"), (100, "শ"))
-NUMERAL = re.compile(r"(?<!\d)(?:[+-])?\d+(?:[,.:/-]\d+)*%?")
+NUMERAL = re.compile(r"(?<!\d)(?:৳[ \t]*)?[+-]?\d+(?:[,.:/-]\d+)*%?")
+MONTHS = [
+    "জানুয়ারি",
+    "ফেব্রুয়ারি",
+    "মার্চ",
+    "এপ্রিল",
+    "মে",
+    "জুন",
+    "জুলাই",
+    "আগস্ট",
+    "সেপ্টেম্বর",
+    "অক্টোবর",
+    "নভেম্বর",
+    "ডিসেম্বর",
+]
+ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+DAY_FIRST = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+CLOCK = re.compile(r"(\d{1,2}):(\d{2})")
 UNITS = {
     "কেজি.": "কিলোগ্রাম",
     "কিমি.": "কিলোমিটার",
@@ -117,6 +135,10 @@ UNITS = {
     "ডাঃ": "ডাক্তার",
     "ড.": "ডক্টর",
     "প্রফে.": "প্রফেসর",
+    "নং": "নম্বর",
+    "মোঃ": "মোহাম্মদ",
+    "মি.লি.": "মিলিলিটার",
+    "কিমি/ঘণ্টা": "কিলোমিটার প্রতি ঘণ্টা",
 }
 SHORT = re.compile(
     r"(?<![\wঀ-৿])(?:" + "|".join(map(re.escape, UNITS)) + r")(?=\s|$|[।,!?])"
@@ -139,8 +161,42 @@ def digits(text):
     return " ".join(SMALL[int(c)] for c in text if c.isdecimal())
 
 
+def calendar_or_clock(raw):
+    if clock := CLOCK.fullmatch(raw):
+        hour, minute = map(int, clock.groups())
+        if hour > 23 or minute > 59:
+            return None
+        hour_text = cardinal(hour) if hour else "রাত বারো"
+        return hour_text + "টা" + (f" {cardinal(minute)} মিনিট" if minute else "")
+    if iso := ISO.fullmatch(raw):
+        year, month, day = map(int, iso.groups())
+    elif local := DAY_FIRST.fullmatch(raw):
+        day, month, year = map(int, local.groups())
+        # A slash date with two possible orders may also be a code.
+        if day <= 12:
+            return None
+    else:
+        return None
+    if year < 1000:
+        return None
+    try:
+        date(year, month, day)
+    except ValueError:
+        return None
+    return f"{cardinal(day)} {MONTHS[month - 1]} {cardinal(year)}"
+
+
 def spoken(match):
     raw = match[0]
+    taka = raw.startswith("৳")
+    if taka:
+        raw = raw[1:].lstrip()
+    prefix = match.string[max(0, match.start() - 1) : match.start()]
+    following = match.string[match.end() : match.end() + 1]
+    if not taka and prefix != "#" and not prefix.isalnum() and not following.isalnum():
+        reading = calendar_or_clock(raw)
+        if reading:
+            return f" {reading} "
     sign = {"-": "ঋণাত্মক ", "+": "প্লাস "}.get(raw[0], "")
     suffix = " শতাংশ" if raw.endswith("%") else ""
     whole, dot, fraction = raw.strip("+-%").partition(".")
@@ -152,14 +208,25 @@ def spoken(match):
         or len(whole) > 9
         or (len(whole) > 1 and int(whole[0]) == 0)
         or (dot and not fraction.isdecimal())
-        or match.string[max(0, match.start() - 1) : match.start()] == "#"
+        or prefix == "#"
     ):
         body = digits(whole)
     else:
         body = cardinal(int(whole))
+        if taka and not suffix and len(fraction) <= 2:
+            coins = int(fraction.ljust(2, "0"))
+            tail = f" {cardinal(coins)} পয়সা" if coins else ""
+            return f" {sign}{body} টাকা{tail} "
+        if (
+            not taka
+            and not dot
+            and not suffix
+            and match.string.startswith(("টা", "টি", "জন"), match.end())
+        ):
+            return " " + sign + body
     if dot:
         body += (" দশমিক " if fraction.isdecimal() else " ") + digits(fraction)
-    return " " + sign + body + suffix + " "
+    return " " + sign + body + suffix + (" টাকা " if taka else " ")
 
 
 def normalize(text):

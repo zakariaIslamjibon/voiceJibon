@@ -208,6 +208,14 @@
       "workflow": "VJ-08.25",
       "goal": "Read unambiguous dates, times and taka amounts as spoken Bengali with safe fallback for codes.",
       "after": ["bilingual-local-speech"],
+      "state": "done",
+      "evidence": "VJ-08.25 through VJ-08.27. 31 focused tests and the 208094-frame announcement in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-sentence-pauses",
+      "workflow": "VJ-08.28",
+      "goal": "Keep the selected sentence pause between sentences without inserting it between language fragments or after the final sentence. Verify offsets and cancellation.",
+      "after": ["speech-bengali-values"],
       "state": "ready"
     }
   ]

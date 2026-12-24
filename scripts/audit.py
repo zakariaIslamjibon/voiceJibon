@@ -286,9 +286,9 @@ for i, f in enumerate(families, 8):
             "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
             "08.09": "Incremental text preparation and original offsets. Mixed narration cancellation and recovery tested in test_narration.py. Full book qualification pending.",
             "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
-            "08.25": "Bengali speech-only normalization. Dates and context remain limited. See SPEECH_EVALUATION.md",
-            "08.26": "Bengali grouped integers up to nine digits, decimals and percent. Phone and code heuristics need review.",
-            "08.27": "Selected Bengali titles and metric abbreviations and English Dr. only. No context disambiguation.",
+            "08.25": "Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md.",
+            "08.26": "Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review.",
+            "08.27": "Selected Bengali names, titles, number marker, metric units and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
             **dataset_paths,
@@ -352,6 +352,11 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("08.25", "08.26", "08.27"):
+            rows[-1].update(
+                testCoverage="Spoken forms and source offsets in test_bangla_text.py. Native announcement with time, date and taka, selected export compared by PCM.",
+                evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
+            )
         if ident in ("08.22", "08.33"):
             dictionary = ident == "08.22"
             scope_limit = (

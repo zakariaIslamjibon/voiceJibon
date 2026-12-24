@@ -10,9 +10,9 @@ LIMIT = 210
 BENGALI = re.compile("[ঀ-৿]")
 LATIN = re.compile("[a-zA-Z]")
 BOUNDARY = re.compile(r"(?<=[.!?।])(?=\s)|\n")
-WORD = re.compile(rf"\S{{1,{LIMIT}}}")
+WORD = re.compile(rf"(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}")
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
-ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[ঀ-৿])")
+ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")
 DOCTOR = re.compile(r"(?i)\bDr\.$")
 
 

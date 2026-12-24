@@ -137,6 +137,14 @@ public sealed partial class MainWindow
         Check(scriptBox!.Text==original && vm.Voice=="swara","Rules kept the draft after navigation");
         await Render(original,"swara");
         Check(db.Get("draft")==original,"Dictionary render preserved original draft");
+        const string values="তারিখ ২০২৬-১২-২৪। সকাল ১০:৩০, মূল্য ৳ ১,২৫০.৫০।";
+        var announcement=await Render(values,"swara");
+        var destination=Path.Combine(folder,"Announcement.wav");
+        await ExportTake(announcement,session.ExportContext!,destination);
+        Check(scriptBox.Text==values && db.Get("draft")==values &&
+            Media.Scan(destination).PcmHash==Media.Scan(announcement.FileName).PcmHash,
+            "Calendar, time and currency preserved original input and selected PCM");
+        await capture("Announcement",null);
         mark("Finished Bengali speech checks");
     }
 }

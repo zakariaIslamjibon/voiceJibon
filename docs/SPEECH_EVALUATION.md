@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Spoken dates, amounts and abbreviations · 24 December 2026
+
+Speech preparation interprets valid four-digit ISO calendar years, slash dates when the day exceeds twelve, hours and minutes, common units and a taka prefix with optional space. The source can use Bengali or ASCII digits. Impossible dates, ambiguous slash dates, hash-prefixed identifiers and invalid clock times keep a digit fallback. The front end leaves other locales, contextual abbreviation resolution, exchange rates and arbitrary ranges outside this scope.
+
+The ordinary Swara review used a December 2026 announcement with a 10:30 time and a 1,250.50 taka amount. It retained the entire original draft and take, selected the result in 333 ms and exported 208,094 matching mono frames at 22,050 Hz. Duration was 9.437 s, RMS 0.114346 and peak 0.91739. A separate non-review preview began with no packs, blocked generation and retained an original mixed script and Bengali title. After the authorized packs were staged offline, two restarts verified recovery, generation, full-page history selection and return to the editor. Input came from Windows UI Automation. Physical IME use and listener accuracy remain untested.
+
 ## Pronunciation and history · 24 December 2026
 
 The WinUI multiline control converted an injected CRLF into a single CR. The former LF-only parser read two rules as one. The reader now accepts CR, LF and CRLF. The native speech review entered two rules in the dialog and checked the transformed synthesis string, navigation, database history and original draft. Tiny Swara produced 79,939 mono frames at 22,050 Hz, RMS 0.097805 and zero rail samples. A second native history pass showed separate voice and date metadata for long titles and selected both earlier takes for exact WAV comparison. No private profile or personal recording was used.

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali spoken values · 24 December 2026
+
+Main ff03c19 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51504730408). VJ-08.25, VJ-08.26 and VJ-08.27 have additional [evidence](docs/SPEECH_EVALUATION.md). Release passed 142 .NET tests with one skip. Isolated Python passed 52, skipped 10 and deselected one real-model test with the existing deprecation warning. A separate local bilingual render and five native takes passed. No full quality certification. Continue with VJ-08.28. The historical design review remains untouched.
+
 ## Speech history and rule entry · 24 December 2026
 
 Main 33fce37 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51504151071). VJ-08.33 and VJ-08.22 now have scoped [native evidence](docs/SPEECH_EVALUATION.md). The checks cover the multiline parser, rule preview, draft, history selection and WAV output. Release passed 142 .NET tests with one live-feed skip. Continue with VJ-08.25. Contextual pronunciation and history deletion remain open.
