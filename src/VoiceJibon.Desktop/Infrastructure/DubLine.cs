@@ -29,8 +29,7 @@ internal sealed record DubLine(string Request,string Take,string Pcm)
                 db.Items.Find(line.Take) is not { Kind:"speech", PrivatePath:null } take ||
                 take.Script!=cue.Text || take.Voice!=model || db.Get(AudioRecovery.Key(take))!=line.Pcm ||
                 !File.Exists(take.FileName)) return null;
-            var data=await Task.Run(()=>Media.Scan(take.FileName));
-            return data.SampleRate==Track.Rate && data.PcmHash==line.Pcm ? take : null;
+            return await AudioRecovery.Matches(take,line.Pcm) ? take : null;
         }
         catch(Exception ex) when(ex is JsonException or IOException or InvalidDataException or FormatException or
             ArgumentException or UnauthorizedAccessException)

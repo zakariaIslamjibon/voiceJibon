@@ -5,6 +5,18 @@ namespace VoiceJibon;
 
 public sealed record Chapter(string Title,string Text,string Voice="en",string? Profile=null,string? Clip=null,bool Locked=false)
 {
+    internal async Task<bool> NeedsRender(Library db,int index,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if(Clip==null) return true;
+        if(Guid.TryParseExact(Clip,"N",out _) && db.Items.Find(Clip) is { } take &&
+            take.Voice==Voice && take.Script==Text &&
+            await AudioRecovery.Matches(take,db.Get(AudioRecovery.Key(take)),token,Profile!=null)) return false;
+        if(Locked) throw new IOException($"Section {index+1} is locked. Restore its recording or unlock it before rendering.");
+        if(Profile!=null)
+            throw new IOException($"Check the voice reference for section {index+1}, then render that section individually.");
+        return true;
+    }
     internal Chapter Edit(string title,string text,string voice,string? profile)
     {
         if(Locked) throw new IOException("Unlock this section before making changes.");
@@ -124,6 +136,22 @@ internal sealed class ProductionStore
         var next=snapshot.ToArray();
         next[index]=snapshot[index] with{Clip=id};
         Save(key,snapshot,next);
+        return next;
+    }
+    internal Chapter[] SaveSection(string key,Chapter[] snapshot,int index,Item take,string settings,string pcm)
+    {
+        if(!Guid.TryParseExact(take.Id,"N",out _) || index<0 || index>=snapshot.Length ||
+            snapshot[index].Locked || snapshot[index].Text!=take.Script || snapshot[index].Voice!=take.Voice)
+            throw new IOException("Check the selected section and voice.");
+        var store=new ProjectStore(db);
+        if(!Read(key).SequenceEqual(snapshot))
+        {
+            store.SaveSpeech(take,settings,"",pcm:pcm);
+            throw new IOException("The project changed. The unattached take is in Asset library.");
+        }
+        var next=snapshot.ToArray();
+        next[index]=next[index] with {Clip=take.Id};
+        store.SaveSpeech(take,settings,"",(key,JsonSerializer.Serialize(next)),pcm);
         return next;
     }
     internal static string[] Uses(Library db,string id)

@@ -10,6 +10,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     bool interruptBeforePreview;
+    int interruptParagraphIndex=-1;
     async Task VerifyParagraphs(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh paragraph preview.");
@@ -139,13 +140,43 @@ public sealed partial class MainWindow
         var savedId=Narrations.Single(i=>i.Script==lead).Id;
         using(var reloaded=new Library())
         {
-            Check(reloaded.Get(key).Contains(savedId) && reloaded.Items.Find(savedId)?.Script==lead,
+            Check(reloaded.Get(key).Contains(savedId) && reloaded.Items.Find(savedId) is { } committed &&
+                committed.Script==lead && reloaded.Get(AudioRecovery.Key(committed))==Media.Scan(committed.FileName).PcmHash,
                 "Take and paragraph checkpoint visible before playback");
         }
         await Batch();
         Check(Narrations.Count()==count+2 && Narrations.Count(i=>i.Script==lead)==1 &&
             current?.Script==tail && db.Get(key)=="" && db.Get("draft")==manuscript,
             "Retry after interrupted playback did not duplicate a saved paragraph");
+        string[] parts=["আজ আকাশ পরিষ্কার।","কাল নদীর ধারে যাব।","সভা বিকেলে শুরু হবে।","সকলকে ধন্যবাদ।"];
+        scriptBox.Text=string.Join("\r",parts);
+        await Task.Delay(250);
+        interruptParagraphIndex=2;
+        try { await Batch(); throw new IOException("Expected interruption after three takes."); }
+        catch(IOException ex) when(ex.Message=="Interrupted before playback.") { }
+        finally { interruptParagraphIndex=-1; }
+        var originals=parts.Take(3).Select(text=>Narrations.Single(i=>i.Script==text)).ToArray();
+        var good=Media.Scan(originals[0].FileName).PcmHash;
+        ClearPlayer();
+        var prior=await File.ReadAllBytesAsync(originals[1].FileName);
+        var third=await File.ReadAllBytesAsync(originals[2].FileName);
+        try
+        {
+            await File.WriteAllBytesAsync(originals[1].FileName,"RIFF"u8.ToArray());
+            File.Copy(originals[0].FileName,originals[2].FileName,true);
+            await Batch();
+            Check(Narrations.Count(i=>i.Script==parts[0])==1 && Media.Scan(originals[0].FileName).PcmHash==good &&
+                Narrations.Count(i=>i.Script==parts[1])==2 && Narrations.Count(i=>i.Script==parts[2])==2 &&
+                Narrations.Count(i=>i.Script==parts[3])==1 && current?.Script==parts[3] && db.Get(key)=="",
+                "Resumed batch reused only the intact paragraph and regenerated both damaged and substituted takes");
+            Check(new FileInfo(originals[1].FileName).Length==4 && Media.Scan(originals[2].FileName).PcmHash==good,
+                "Recovery preserved the previous files");
+        }
+        finally
+        {
+            await File.WriteAllBytesAsync(originals[1].FileName,prior);
+            await File.WriteAllBytesAsync(originals[2].FileName,third);
+        }
         mark("Finished paragraph checks");
     }
 }

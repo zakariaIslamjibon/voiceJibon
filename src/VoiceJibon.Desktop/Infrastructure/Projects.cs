@@ -29,21 +29,28 @@ public sealed class ProjectStore(Library db)
         ?? throw new InvalidDataException("Project data could not be read. Restore a local backup.");
     public ScriptProject[] All() => db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith(Prefix))
         .Select(p=>p.Value).AsEnumerable().Select(Parse).OrderByDescending(p=>p.Modified).ToArray();
-    internal void SaveParagraph(Item take,string settings,string projectId,ParagraphProgress progress,int index)
+    internal void SaveParagraph(Item take,string settings,string projectId,ParagraphProgress progress,int index,string pcm)
     {
         // One SaveChanges transaction keeps recovery in sync even if opening the player fails.
         var updated=progress with { Takes=[..progress.Takes] };
         updated.Takes[index]=take.Id;
         SaveSpeech(take,settings,projectId,(ParagraphProgress.Key(projectId),
-            updated.Takes.All(id=>id!=null) ? "" : updated.Save()));
+            updated.Takes.All(id=>id!=null) ? "" : updated.Save()),pcm,progress.Takes);
         progress.Takes[index]=take.Id;
     }
-    internal void SaveSpeech(Item take,string settings,string projectId,(string Key,string Value)? recovery=null)
+    internal void SaveSpeech(Item take,string settings,string projectId,(string Key,string Value)? recovery=null,
+        string? pcm=null,string?[]? previousParagraphs=null)
     {
         var writes=new List<(string Key,string Value)> { ("take-"+take.Id,settings) };
+        if(pcm!=null) writes.Add((AudioRecovery.Key(take),pcm));
         if(recovery is { } entryToSave) writes.Add(entryToSave);
         if(Read(projectId) is { } project)
+        {
+            // An untitled draft may have acquired a project ID after the interruption.
+            if(previousParagraphs!=null)
+                project=project with {Takes=[..project.Takes.Concat(previousParagraphs.OfType<string>()).Distinct()]};
             writes.Add((Prefix+projectId,JsonSerializer.Serialize(project.Attach(take.Id))));
+        }
         db.Items.Add(take);
         try { db.PutTogether(writes.ToArray()); }
         catch
@@ -75,6 +82,12 @@ public sealed class ProjectStore(Library db)
         {
             var old=ScriptProject.New("","Speech",text,db.Get("voice","en")) with { Options=DraftOptions.Load(db.Get("signature-draft")) };
             writes.Add((Prefix+old.Id,JsonSerializer.Serialize(old)));
+            var batch=ParagraphProgress.Key("");
+            if(db.Get(batch) is { Length:>0 } pending)
+            {
+                writes.Add((ParagraphProgress.Key(old.Id),pending));
+                writes.Add((batch,""));
+            }
             var key=PassageRetry.Key("");
             if(PassageRetry.Load(db.Get(key),"",text,old.Voice,old.Options.Profile) is { } retry)
             {

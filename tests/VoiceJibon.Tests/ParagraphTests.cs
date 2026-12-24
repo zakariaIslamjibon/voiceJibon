@@ -54,7 +54,7 @@ public class ParagraphTests
             var retry=ParagraphProgress.Key(key);
             var progress=new ParagraphProgress("fixture",new string?[2]);
             var first=new Item { Script="First", Voice="en" };
-            store.SaveParagraph(first,"Settings",key,progress,0);
+            store.SaveParagraph(first,"Settings",key,progress,0,new string('a',64));
             var previous=db.Get(retry);
             Assert.Contains(first.Id,previous);
             var last=new Item { Script="Last", Voice="en" };
@@ -63,7 +63,7 @@ public class ParagraphTests
                 WHEN NEW.Key LIKE 'paragraph-retry/%'
                 BEGIN SELECT RAISE(ABORT, 'Simulated checkpoint failure'); END;
                 """);
-            Assert.Throws<DbUpdateException>(()=>store.SaveParagraph(last,"Settings",key,progress,1));
+            Assert.Throws<DbUpdateException>(()=>store.SaveParagraph(last,"Settings",key,progress,1,new string('b',64)));
             Assert.Null(progress.Takes[1]);
             db.Put("draft","Edited after error");
             using(var check=new Library(path))
@@ -71,19 +71,88 @@ public class ParagraphTests
                 Assert.Equal(previous,check.Get(retry));
                 Assert.Null(check.Items.Find(last.Id));
                 Assert.Empty(check.Get("take-"+last.Id));
+                Assert.Empty(check.Get(AudioRecovery.Key(last)));
+                Assert.Equal(new string('a',64),check.Get(AudioRecovery.Key(first)));
                 Assert.Equal(first.Script,check.Items.Find(first.Id)!.Script);
                 if(named) Assert.Equal(first.Id,new ProjectStore(check).Read(key)!.Selected);
             }
             db.Database.ExecuteSqlRaw("DROP TRIGGER fail_progress");
-            store.SaveParagraph(last,"Settings",key,progress,1);
+            store.SaveParagraph(last,"Settings",key,progress,1,new string('b',64));
             using var done=new Library(path);
             Assert.Empty(done.Get(retry));
             Assert.Equal(2,done.Items.Count());
+            Assert.Equal(new string('b',64),done.Get(AudioRecovery.Key(last)));
             Assert.Equal("Settings",done.Get("take-"+last.Id));
             if(named) Assert.Equal(new[]{first.Id,last.Id},new ProjectStore(done).Read(key)!.Takes);
         }
         finally
         {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            folder.Delete(true);
+        }
+    }
+
+    [Fact]
+    public async Task UntitledProgressFollowsItsProjectAndSkipsUnverifiedFiles()
+    {
+        var folder=Directory.CreateTempSubdirectory();
+        var path=Path.Combine(folder.FullName,"batch.db");
+        var first=new Item {Script="Morning",Voice="en"};
+        var second=new Item {Script="Noon",Voice="en"};
+        var items=new[]{first,second};
+        var draft="Morning\rNoon\rNight";
+        string[] lines=["Morning","Noon","Night"];
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(first.FileName)!);
+            foreach(var item in items)
+            {
+                using var writer=new NAudio.Wave.WaveFileWriter(item.FileName,new NAudio.Wave.WaveFormat(Track.Rate,16,1));
+                writer.WriteSamples(new short[]{1,5,7,9,11,13},0,6);
+            }
+            var other=ScriptProject.New("Other","Speech",draft,"en");
+            string owner;
+            using(var db=new Library(path))
+            {
+                db.Database.Migrate();
+                var store=new ProjectStore(db);
+                store.Save(draft,"en",DraftOptions.Load(""));
+                var batch=ParagraphProgress.Open("",draft,lines,"en",1,180,"",_=>null);
+                store.SaveParagraph(first,"Active","",batch,0,Media.Scan(first.FileName).PcmHash);
+                store.SaveParagraph(second,"Legacy","",batch,1,"");
+                store.Activate(other);
+                owner=store.All().Single(p=>p.Id!=other.Id).Id;
+            }
+            using var check=new Library(path);
+            Assert.Empty(check.Get(ParagraphProgress.Key("")));
+            Assert.Empty(check.Get(ParagraphProgress.Key(other.Id)));
+            string saved=check.Get(ParagraphProgress.Key(owner));
+            var resumed=ParagraphProgress.Open(saved,draft,lines,"en",1,180,"",id=>check.Items.Find(id));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>resumed.Verify(check,new CancellationToken(true)));
+            Assert.Equal(saved,check.Get(ParagraphProgress.Key(owner)));
+            Assert.Equal(1,await resumed.Verify(check,default));
+            Assert.Equal(new string?[]{first.Id,null,null},resumed.Takes);
+            var turn=new Chapter("Guest",first.Script,"en",Clip:first.Id);
+            Assert.False(await turn.NeedsRender(check,0,default));
+            Assert.True(await (turn with {Text="Edited"}).NeedsRender(check,0,default));
+            Assert.True(await (turn with {Voice="bilingual"}).NeedsRender(check,0,default));
+            await Assert.ThrowsAsync<IOException>(()=>(turn with {Profile="reference"}).NeedsRender(check,0,default));
+            var storeAfterRestart=new ProjectStore(check);
+            storeAfterRestart.Activate(storeAfterRestart.Read(owner)!);
+            var replacement=new Item {Script=lines[1],Voice="en"};
+            storeAfterRestart.SaveParagraph(replacement,"Retry",owner,resumed,1,new string('a',64));
+            Assert.Equal(new[]{first.Id,replacement.Id},storeAfterRestart.Read(owner)!.Takes);
+            Assert.Empty(storeAfterRestart.Read(other.Id)!.Takes);
+            saved=check.Get(ParagraphProgress.Key(owner));
+            await File.WriteAllBytesAsync(first.FileName,"RIFF"u8.ToArray());
+            Assert.True(await turn.NeedsRender(check,0,default));
+            await Assert.ThrowsAsync<IOException>(()=>(turn with {Locked=true}).NeedsRender(check,0,default));
+            Assert.Equal(0,await resumed.Verify(check,default));
+            Assert.Equal(saved,check.Get(ParagraphProgress.Key(owner)));
+        }
+        finally
+        {
+            foreach(var item in items) File.Delete(item.FileName);
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             folder.Delete(true);
         }

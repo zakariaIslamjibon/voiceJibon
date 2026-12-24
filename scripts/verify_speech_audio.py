@@ -44,6 +44,7 @@ def verify(mode, root):
     marker = {
         "spoken": "Finished reading checks",
         "noise": "Finished noise profile checks",
+        "book": "Finished book recovery checks",
         "bengali": "Finished Bengali speech checks",
         "dialogue": "Finished dialogue checks",
     }[mode]
@@ -60,7 +61,15 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
-    if mode == "noise":
+    if mode == "book":
+        check([r[1] for r in rows] == ["speech"] * 3 + ["audiobook"] * 2, "Book takes")
+        for name, order, saved in (("Book", [0, 1, 2], 3), ("Reordered", [0, 2, 1], 4)):
+            parts = [take(i) for i in order]
+            audio = read(folder / (name + ".wav"))
+            same(np.concatenate(parts), audio, name + " chapter order")
+            same(take(saved), audio, name + " selected book")
+            print(f"{name}: {list(map(len, parts))} -> {len(audio)} exact frames")
+    elif mode == "noise":
         check(
             [r[1] for r in rows] == ["speech", "import", "edit", "edit"], "Noise copies"
         )
@@ -88,12 +97,16 @@ def verify(mode, root):
         check(rows[-1][2] == "প্রকল্পের অগ্রগতি নিয়ে কথা হবে।", "Selected text")
         exports(folder, "Passage", take(-1))
     elif mode == "dialogue":
+        episodes = [("Dialogue", 1, 3), ("Revised", 4, 5)]
+        if (folder / "Recovered.wav").exists():
+            episodes.append(("Recovered", 6, 7))
         check(
-            [r[1] for r in rows] == ["speech"] * 3 + ["podcast", "speech", "podcast"],
+            [r[1] for r in rows]
+            == ["speech"] * 2 + ["speech", "podcast"] * len(episodes),
             "Episode takes",
         )
-        check(rows[1][2] == rows[4][2], "Guest script")
-        for name, guest, saved in (("Dialogue", 1, 3), ("Revised", 4, 5)):
+        for name, guest, saved in episodes:
+            check(rows[1][2] == rows[guest][2], "Guest script")
             parts = [take(i) for i in (0, guest, 2)]
             audio = read(folder / (name + ".wav"))
             same(np.concatenate(parts), audio, name + " turn boundaries")
@@ -137,7 +150,9 @@ def verify(mode, root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("bengali", "spoken", "dialogue", "noise"))
+    parser.add_argument(
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book")
+    )
     parser.add_argument("preview", type=Path)
     args = parser.parse_args()
     verify(args.mode, args.preview)

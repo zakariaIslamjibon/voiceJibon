@@ -403,7 +403,7 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 testCoverage="Cancel and recover. Inject an error at 85 percent during local bilingual inference. Check prior WAV, cleanup, memory and complete retry.",
                 evidence="test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
-                blockers="Full books, prolonged operation and actual storage failures remain unqualified.",
+                blockers="Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified.",
             )
         if ident == "08.36":
             rows[-1].update(
@@ -421,14 +421,14 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.12":
             rows[-1].update(
-                testCoverage="Cancel and restart. Missing file, changed speed, pre-playback failure and transactional rollback for named and unnamed drafts.",
+                testCoverage="Actual interrupted batch with intact, truncated and substituted recordings. Verified only affected and unfinished lines rendered. Project adoption and transaction rollback.",
                 evidence="ParagraphProgress.cs, Projects.cs, ParagraphTests.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="One partial original-voice batch per project. Reference recordings are excluded from reuse.",
                 blockers="Large batches and process loss between worker WAV output and database entry remain unqualified.",
             )
         if ident in ("08.10", "08.32"):
             rows[-1].update(
-                testCoverage="Native three-turn handoff, mixed narrator, assignment checks, single-turn regeneration and two PCM comparisons.",
+                testCoverage="Native three-turn handoff, mixed narrator, locked and substituted guest checks, selective recovery and three PCM comparisons.",
                 evidence="Productions.cs, ProductionTests.cs, DialogueReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="Scripted turns. Mixed speech uses two distinct local voices. Regeneration replaces a turn in the project.",
                 blockers="Listener assessment of speaker continuity and transitions remains open.",
@@ -520,7 +520,9 @@ for i, f in enumerate(families, 8):
                 item["reference"] = (
                     base + "eleven-creative/products/dubbing/dubbing-studio"
                 )
-            if ident == "12.23":
+            if ident in ("10.29", "12.15", "13.11", "13.14", "13.17"):
+                item["workflow"] = {10:"Voice training", 12:"Subtitle editor", 13:"AI dubbing"}[i] + " → " + name
+            elif ident == "12.23":
                 item.update(
                     input="Recognition terms and audio",
                     output="Vocabulary-biased transcript",
@@ -594,6 +596,15 @@ for i, f in enumerate(families, 8):
                 strategy="Preserve revision-bound authorization and evaluate with consenting speakers",
                 evidence="V9 Windows review, DatasetTests.cs and scripts/check_conditioning.py. See WINDOWS_VALIDATION.md.",
                 testCoverage="Functional subset only. Human evaluation pending.",
+            )
+        if ident in ("20.06", "20.07", "20.11", "20.13", "20.15", "20.18", "20.21", "20.22"):
+            rows[-1].update(
+                workflow="Audiobooks and Podcasts → " + name,
+                options="Chapter order, narrator, locks, individual render, assemble and export",
+                testCoverage="Interrupted chapter save, book switch, chapter reorder, locked guest recovery and exact WAV sequences.",
+                evidence="DialogueReview.cs, ProductionTests.cs, scripts/verify_speech_audio.py and SPEECH_EVALUATION.md",
+                limitations="Local chapter and turn assembly. No distribution service or embedded chapter markers.",
+                blockers="Long books and perceptual quality need independent evaluation.",
             )
         if ident in dataset_paths:
             rows[-1].update(

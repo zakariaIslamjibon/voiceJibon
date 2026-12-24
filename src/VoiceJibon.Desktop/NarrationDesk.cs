@@ -36,7 +36,33 @@ public sealed partial class MainWindow
     async Task<Chapter[]> RenderSections(ProductionStore store,Production project,Chapter[] chapters,bool podcast,int? only=null)
     {
         if(chapters.Length==0) throw new IOException("Add a section first.");
-        var indexes=Enumerable.Range(0,chapters.Length).Where(i=>only==i || only==null && !HasTake(chapters[i])).ToArray();
+        if(active!=null) throw new IOException("Wait for the current job or cancel it first.");
+        var indexes=new List<int>();
+        if(only is int section)
+        {
+            if(section<0 || section>=chapters.Length) throw new IOException("Select a section to render.");
+            indexes.Add(section);
+        }
+        else
+        {
+            using var verify=new CancellationTokenSource();
+            active=verify;
+            Stage.Text=podcast?"Checking saved turns":"Checking saved chapters";
+            Progress.IsIndeterminate=true;
+            Job.Visibility=Visibility.Visible;
+            try
+            {
+                for(int i=0;i<chapters.Length;i++)
+                    if(await chapters[i].NeedsRender(db,i,verify.Token)) indexes.Add(i);
+                verify.Token.ThrowIfCancellationRequested();
+            }
+            finally
+            {
+                active=null;
+                Progress.IsIndeterminate=false;
+                Job.Visibility=Visibility.Collapsed;
+            }
+        }
         var rules=db.Get("dict");
         foreach(var i in indexes)
         {
@@ -48,18 +74,20 @@ public sealed partial class MainWindow
                 throw new IOException($"For section {i+1}, choose Source model and install Tiny Swara and Piper in AI models.");
             if(!Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
                 throw new IOException($"Check the voice, installed packs and terms for section {i+1}.");
-            if(c.Profile!=null && (db.Items.Find(c.Profile) is not {Kind:"reference"} v || !File.Exists(v.FileName)))
+            if(c.Profile!=null && (db.Items.Find(c.Profile) is not {Kind:"reference",Voice:"Consent confirmed"} v || !File.Exists(v.FileName)))
                 throw new IOException($"Choose an available voice reference for section {i+1}.");
         }
         foreach(var i in indexes)
         {
             if(!store.Read(project.Key).SequenceEqual(chapters))throw new IOException("The project changed. Finished audio is in the library.");
             var c=chapters[i];
-            var result=await Speak(c.Text,c.Profile,null,c.Voice,c.Title);
-            chapters=store.Attach(project.Key,chapters,i,result.Id);
+            await Speak(c.Text,c.Profile,null,c.Voice,c.Title,saveSection:(take,settings,pcm)=>
+                chapters=store.SaveSection(project.Key,chapters,i,take,settings,pcm));
         }
         if(only==null)
         {
+            if(!store.Read(project.Key).SequenceEqual(chapters))
+                throw new IOException("The project changed. Reopen it before assembling audio.");
             var files=chapters.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName)).ToArray();
             await Combine(files,project.Name,podcast?"podcast":"audiobook");
         }

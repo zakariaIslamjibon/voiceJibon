@@ -1,5 +1,19 @@
 # Bilingual speech round trip
 
+## Book switch and interrupted section commits · 24 December 2026
+
+VJ-20.06/07/11/13/15/18/21/22. The isolated book check interrupted rendering after committing the first chapter, before player startup. A separate SQLite context recovered its recording. Switching to an empty book and back retained the locked opening. Only the remaining English and mixed chapters generated new speech. The original order produced 110,045 + 93,825 + 73,567 frames. Reordering the last two chapters reused all three clips. Both 277,437-frame WAV files matched the corresponding sample sequences exactly. The separate episode run after the same transaction change produced three exact assemblies of 107,070 + 54,067 + 25,600 frames each. Compare individual takes within a run. Repeated inference may produce different lengths.
+
+A forced SQLite failure rolled back the recording, settings, digest and chapter change for both production types. A late result for an edited script stayed in Asset library without overwriting the edit. Use the book or dialogue review mode and scripts/verify_speech_audio.py on the corresponding isolated preview.
+
+
+## Recovery after a local recording changes · 24 December 2026
+
+VJ-08.12. The original-model paragraph transaction now includes the digest of the decoded samples before opening the player. A four-paragraph native test interrupted the request after the third take. The first was intact. The second was truncated to four bytes. A different valid WAV was substituted for the third. The next batch reused the first recording, made replacement takes for two and three and generated the final paragraph. The original paths were untouched by recovery. The isolated test restored the damaged fixtures afterwards. The review passed 21 assertions. Storage tests checked cancellation, rollback, a missing legacy digest, project adoption and the links on the resumed project. A missing digest is insufficient for reuse.
+
+VJ-08.10/32. Three new episode exports each matched their expected concatenated speech samples exactly. The host, guest and closing lines contained 107,582, 54,067 and 26,880 frames. A substituted guest file blocked assembly while locked, with no extra takes. Unlocking and reassembling regenerated only the guest, yielding 188,529 frames. A damaged reference output requires a separate deliberate render with confirmed permission. The native episode suite passed 11 assertions. A separate mixed dubbing run passed 22 assertions, including mismatched file rejection. Its three 202,450-frame dubs retained all silent spans. No voice similarity or long-form listening score is inferred.
+
+
 ## Native file picker and noise profiling · 24 December 2026
 
 VJ-08.37–40. The isolated interactive Windows preview generated a three-line Bengali reading, then used the application Export window and native Save As for each format. All four files decoded to 113,779 frames at 22,050 Hz in an independent decoder. WAV and FLAC were identical to the selected source. MP3 and OGG correlations were 0.995427 and 0.996623 respectively. The first WAV used the suggested filename. It was identified by creation time and exact samples and moved to the isolated test output. Separate locked-file and pre-commit cancellation tests preserved existing destinations in all formats and removed staging files. Windows returned an access error for the locked target. The player now gives a specific recovery message. The verified scope is local export from mono 22,050 Hz playback with these encoders. It does not establish universal player compatibility.

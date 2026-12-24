@@ -9,6 +9,23 @@ internal sealed class AudioRecovery : IDisposable
     readonly Item item;
     internal Media.ScanResult Scan {get;}
     internal static string Key(Item item)=>"audio-pcm/"+item.Id;
+    internal static async Task<bool> Matches(Item item,string expected,CancellationToken token=default,bool referenceOutput=false)
+    {
+        token.ThrowIfCancellationRequested();
+        if(expected.Length!=64 || item.Kind!=(referenceOutput?"cloned speech":"speech") || item.PrivatePath!=null || !File.Exists(item.FileName))
+            return false;
+        try
+        {
+            var verified=await Task.Run(()=>Media.Scan(item.FileName,token),token);
+            return verified.SampleRate==Track.Rate && verified.PcmHash==expected;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or
+            FormatException or ArgumentException or OverflowException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     AudioRecovery(Item item,string staging,Media.ScanResult scan)
     {
         this.item=item;

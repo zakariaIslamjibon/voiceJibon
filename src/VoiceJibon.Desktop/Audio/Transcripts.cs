@@ -24,10 +24,29 @@ public sealed partial class MainWindow
         var progress=reference==null
             ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,rules,id=>db.Items.Find(id))
             : null;
-        var reused=progress?.Takes.Count(id=>id!=null)??0;
+        var reused=0;
         renderingParagraphs=true;
         try
         {
+            if(progress!=null && progress.Takes.Any(id=>id!=null))
+            {
+                using var verify=new CancellationTokenSource();
+                active=verify;
+                Stage.Text="Checking saved paragraphs";
+                Progress.IsIndeterminate=true;
+                Job.Visibility=Visibility.Visible;
+                try
+                {
+                    reused=await progress.Verify(db,verify.Token);
+                    verify.Token.ThrowIfCancellationRequested();
+                }
+                finally
+                {
+                    Job.Visibility=Visibility.Collapsed;
+                    Progress.IsIndeterminate=false;
+                    active=null;
+                }
+            }
             for(int n=0;n<lines.Length;n++)
             {
                 if(progress?.Takes[n]!=null) continue;

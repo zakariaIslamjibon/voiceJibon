@@ -9,6 +9,62 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyBookRecovery(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing) throw new IOException("Use a fresh book review.");
+        void Check(bool passed,string name)
+        {
+            if(!passed) throw new IOException(name);
+            mark(name+" passed");
+        }
+        var books=new ProductionStore(db,"book");
+        var project=books.Active;
+        Chapter[] chapters=[
+            new("The crossing","আমাদের গ্রামে একটি নদী আছে। ভোরে সেখানে নৌকা চলতে শুরু করে।","swara"),
+            new("The ticket","The first boat is almost full. We wait by the water for the next crossing.","en"),
+            new("A message","আজকের project update আমরা বিকেলে পাঠাব।","bilingual")];
+        books.Save(project.Key,[],chapters);
+        visit("Audiobooks");
+        await Task.Delay(400);
+        interruptBeforePreview=true;
+        bool interrupted=false;
+        try { await RenderSections(books,project,chapters,false); }
+        catch(IOException ex) when(ex.Message=="Interrupted before playback.") { interrupted=true; }
+        finally { interruptBeforePreview=false; }
+        var first=books.Read(project.Key);
+        using(var fresh=new Library())
+        {
+            var reopened=new ProductionStore(fresh,"book").Read(project.Key);
+            Check(interrupted && reopened.SequenceEqual(first) && reopened[0].Clip!=null &&
+                !await reopened[0].NeedsRender(fresh,0,default) && fresh.Items.Count()==1,
+                "First chapter and recording recovered before preview");
+        }
+        var locked=first.ToArray();
+        locked[0]=locked[0] with {Locked=true};
+        books.Save(project.Key,first,locked);
+        books.Create("Another book");
+        var other=books.Active;
+        visit("Home");
+        books.Open(project.Key);
+        visit("Audiobooks");
+        await Task.Delay(400);
+        var complete=await RenderSections(books,project,books.Read(project.Key),false);
+        Check(complete[0]==locked[0] && complete.All(HasTake) && db.Items.Count()==4 && current?.Kind=="audiobook" &&
+            books.Read(other.Key).Length==0,"Only pending chapters generated after switching books");
+        await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Book.wav"));
+        var reordered=new[]{complete[0],complete[2],complete[1]};
+        books.Save(project.Key,complete,reordered);
+        var result=await RenderSections(books,project,reordered,false);
+        Check(result.SequenceEqual(reordered) && db.Items.Count()==5 && current?.Kind=="audiobook",
+            "Reordered chapters reused all existing recordings");
+        await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Reordered.wav"));
+        visit("Home");
+        visit("Audiobooks");
+        await Task.Delay(550);
+        await capture("BookRecovery",null);
+        mark("Finished book recovery checks");
+    }
+
     async Task VerifyDialogue(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh dialogue preview.");
@@ -72,6 +128,29 @@ public sealed partial class MainWindow
         var changes=Chapter.AssignSpeaker(final,0,db.Get("dict"));
         Check(changes[0]==final[0] && changes[1]==final[1] && changes[2].Voice=="bilingual" && changes[2].Clip==null,
             "Speaker assignment affected only the matching changed turn");
+        var guest=db.Items.Find(final[1].Clip!)!;
+        var first=db.Items.Find(final[0].Clip!)!;
+        var previous=await File.ReadAllBytesAsync(guest.FileName);
+        var before=db.Items.Count();
+        try
+        {
+            File.Copy(first.FileName,guest.FileName,true);
+            var locked=final.ToArray();
+            locked[1]=final[1] with {Locked=true};
+            store.Save(project.Key,final,locked);
+            bool blocked=false;
+            try { await RenderSections(store,project,locked,true); }
+            catch(IOException ex) when(ex.Message.Contains("locked")) { blocked=true; }
+            Check(blocked && db.Items.Count()==before && store.Read(project.Key).SequenceEqual(locked),
+                "Damaged locked turn stopped assembly without generating audio");
+            store.Save(project.Key,locked,final);
+            var recovered=await RenderSections(store,project,final,true);
+            Check(recovered[0]==final[0] && recovered[2]==final[2] && recovered[1].Clip!=guest.Id &&
+                db.Items.Count()==before+2 && current?.Kind=="podcast" && db.Get("draft")==script,
+                "Assembly replaced only the substituted guest turn");
+            await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Recovered.wav"));
+        }
+        finally { await File.WriteAllBytesAsync(guest.FileName,previous); }
         mark("Finished dialogue checks");
     }
 }

@@ -29,5 +29,18 @@ internal sealed record ParagraphProgress(string Request, string?[] Takes)
         }
         return result;
     }
+    internal async Task<int> Verify(Library db,CancellationToken token)
+    {
+        var reused=0;
+        for(int i=0;i<Takes.Length;i++)
+        {
+            token.ThrowIfCancellationRequested();
+            if(Takes[i] is not string id) continue;
+            if(db.Items.Find(id) is { } take && await AudioRecovery.Matches(take,db.Get(AudioRecovery.Key(take)),token))
+                reused++;
+            else Takes[i]=null;
+        }
+        return reused;
+    }
     internal string Save() => JsonSerializer.Serialize(this);
 }

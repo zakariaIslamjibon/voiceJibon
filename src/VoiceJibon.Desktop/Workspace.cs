@@ -287,7 +287,8 @@ public sealed partial class MainWindow
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
     string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
-        (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null)
+        (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null,
+        Action<Item,string,string>? saveSection=null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
@@ -310,8 +311,16 @@ public sealed partial class MainWindow
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
         i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" or "bilingual" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
-        if(paragraph is { } part && projectId!=null)
-            Documents.SaveParagraph(i,settings,projectId,part.State,part.Index);
+        if(saveSection!=null || paragraph!=null && projectId!=null)
+        {
+            // Commit the sample identity with progress even if the player never opens.
+            using var guard=File.Open(i.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
+            var scan=await Task.Run(()=>Media.Scan(i.FileName));
+            if(scan.SampleRate!=Track.Rate) throw new IOException("Unexpected speech sample rate.");
+            if(saveSection!=null) saveSection(i,settings,scan.PcmHash);
+            else if(paragraph is { } part && projectId!=null)
+                Documents.SaveParagraph(i,settings,projectId,part.State,part.Index,scan.PcmHash);
+        }
         else if(passageSaved!=null && projectId!=null)
         {
             Documents.SaveSpeech(i,settings,projectId,(PassageRetry.Key(projectId),""));
@@ -323,7 +332,7 @@ public sealed partial class MainWindow
             if(projectId!=null && Documents.Read(projectId) is { } project) Documents.Store(project.Attach(i.Id));
         }
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
-        if(interruptBeforePreview) throw new IOException("Interrupted before playback.");
+        if(interruptBeforePreview || paragraph?.Index==interruptParagraphIndex) throw new IOException("Interrupted before playback.");
 #endif
         await Preview(i);
         if (page is "Home" or "Projects" or "Studio" or "Generation history") Go(page);

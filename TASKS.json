@@ -352,6 +352,30 @@
       "workflow": "VJ-08.12",
       "goal": "Avoid trusting absent, damaged or substituted partial-batch recordings. Verify selective recovery without replacing intact takes.",
       "after": ["steady-noise-profile"],
+      "state": "done",
+      "evidence": "VJ-08.12. Four original-voice paragraphs reused the first take, repaired two changed recordings and rendered the pending final line. Atomic digest and adoption tests passed."
+    },
+    {
+      "id": "episode-turn-integrity",
+      "workflow": "VJ-08.32",
+      "goal": "Protect locked sections and verify every saved recording before automatic book or podcast assembly.",
+      "after": ["speech-batch-file-integrity"],
+      "state": "done",
+      "evidence": "VJ-08.32. Substituted guest prevented locked assembly. Unlocked recovery replaced just the guest. All 188529 frames matched each expected sequence."
+    },
+    {
+      "id": "book-section-recovery",
+      "workflow": "VJ-08.09",
+      "goal": "Exercise the separate audiobook workspace on a multi-chapter Bengali and English manuscript. Verify locked chapters, interrupted rendering and exact chapter order after a project switch.",
+      "after": ["episode-turn-integrity"],
+      "state": "done",
+      "evidence": "VJ-20.06 and VJ-20.15. Reopened the first committed chapter before playback. Switched books, kept a locked chapter, completed the remaining two and verified all 277437 frames in both orders."
+    },
+    {
+      "id": "production-master-reopen",
+      "workflow": "VJ-20.21",
+      "goal": "Preserve and reopen matching completed book and episode audio across process restarts. Detect stale links, provide measured signal warnings and verify exports.",
+      "after": ["book-section-recovery"],
       "state": "ready"
     }
   ]

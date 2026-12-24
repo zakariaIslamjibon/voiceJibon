@@ -7,6 +7,36 @@ namespace VoiceJibon;
 
 public sealed class ProductionTests : IDisposable
 {
+    [Theory]
+    [InlineData("book")]
+    [InlineData("podcast")]
+    public void ASectionAndItsSamplesCommitAsOneUnit(string kind)
+    {
+        using var db=new Library(At("history.db"));
+        db.Database.Migrate();
+        var store=new ProductionStore(db,kind);
+        var key=store.Active.Key;
+        Chapter[] rows=[new("A","First"),new("B","Second")];
+        store.Save(key,[],rows);
+        var take=new Item{Voice="en",Script="Second"};
+        var hash=new string('a',64);
+        db.Database.ExecuteSqlRaw("CREATE TRIGGER fail_section BEFORE UPDATE ON Preferences BEGIN SELECT RAISE(ABORT,'interrupted'); END;");
+        Assert.Throws<DbUpdateException>(()=>store.SaveSection(key,rows,1,take,"Settings",hash));
+        db.SaveChanges();
+        Assert.Empty(db.Items);
+        Assert.Empty(db.Get(AudioRecovery.Key(take)));
+        Assert.Equal(rows,store.Read(key));
+        db.Database.ExecuteSqlRaw("DROP TRIGGER fail_section");
+        var saved=store.SaveSection(key,rows,1,take,"Settings",hash);
+        Assert.Equal(take.Id,saved[1].Clip);
+        Assert.Equal(hash,db.Get(AudioRecovery.Key(take)));
+        var late=new Item{Voice="en",Script="First"};
+        Assert.Throws<IOException>(()=>store.SaveSection(key,rows,0,late,"Earlier",hash));
+        Assert.Equal(saved,store.Read(key));
+        Assert.Equal(2,db.Items.Count());
+        Assert.Equal("Earlier",db.Get("take-"+late.Id));
+    }
+
     [Fact]
     public void MixedDialogueUsesBothLocalPacksWithoutChangingStoredAssignments()
     {
