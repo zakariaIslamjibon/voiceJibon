@@ -377,11 +377,12 @@ public sealed partial class MainWindow
         options=options with {Profile=profile,Language=card.Voice=="en"?"English (US)":card.Language};
         QueueDraft();Go("Create speech");
     }
-    async Task<Item> SpeakProfile(string key,string text,string voice)
+    async Task<Item> SpeakProfile(string key,string text,string voice,string spoken)
     {
+        if(string.IsNullOrWhiteSpace(spoken)) throw new IOException("Review the pronunciation rules before generating.");
         var card=VoiceEntry(key).Card;
         var route=page;
-        var bytes=await ConditionAudio(card,card.Id,Pronounced(text),voice,vm.Speed,pause);
+        var bytes=await ConditionAudio(card,card.Id,spoken,voice,vm.Speed,pause);
         if(route!=page || profile!=key) throw new OperationCanceledException();
         return await SelectPrivate(card with {Voice=voice},bytes,card.Id,card.Name+" · Private take",text);
     }

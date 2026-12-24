@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Project pronunciation · 24 December 2026
+
+Script-specific literal rules stay with the script and its unencrypted backup. They are separate from the shared dictionary. The app checks scoped rule length, count and expansion before applying the next replacement. The two synthetic scripts and screenshots were reviewed locally. No model, license, network or package change.
+
 ## Exact audio copies · 24 December 2026
 
 The scanner reads PCM locally with a bounded buffer. Group numbers last only for the current view. It does not persist digests or edit the library. Existing project usage checks now include the latest saved master, including a missing master whose original is needed for recovery. Reviewed the synthetic asset screen and protected actions. No dependencies, permissions, model terms or distribution changes.

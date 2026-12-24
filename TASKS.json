@@ -472,6 +472,14 @@
       "workflow": "VJ-08.22",
       "goal": "Add project-scoped pronunciation rules with a preview. Check identical drafts, switching, restart, backup and actual local generation. Preserve the existing shared dictionary.",
       "after": ["library-duplicate-audio"],
+      "state": "done",
+      "evidence": "VJ-08.22 and VJ-08.23. Shared and per-script rules preserved through restart, backups and distinct Swara to Zipformer results."
+    },
+    {
+      "id": "bengali-digit-readings",
+      "workflow": "VJ-08.26",
+      "goal": "Exercise Bengali telephone numbers, leading zeros and identifiers using synthetic fixtures. Preserve current date, currency and decimal handling. Check both normalized text and actual speech.",
+      "after": ["project-pronunciation"],
       "state": "ready"
     }
   ]

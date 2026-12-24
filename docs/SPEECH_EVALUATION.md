@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## One spelling, two spoken words · 24 December 2026
+
+The rulesNative preview used the same script in two projects, আমাদের গ্রামে একটি VJ আছে। The shared dictionary mapped VJ to স্কুল and the River project mapped VJ to নদী. Tiny Swara F generated both WAVs. Bangla Zipformer returned আমাদের গ্রামে একটি নদী আছে। and আমাদের গ্রামে একটি স্কুল আছে। respectively. The original scripts retained VJ. All eight native checks passed. Independent WAV comparisons matched 43,277 river samples and 43,983 school samples, including an independent restored copy of the river project. A new Windows process opened the restored and shared-rule projects and showed the correct pronunciation preview for each.
+
+Release passed 228 tests with the optional live feed skipped. The rulesRegression review passed 55 native checks. Selected passage export again had 47,981 frames. WAV, FLAC, AIFF and ALAC matched every sample. MP3 and OGG correlations were 0.996365 and 0.998225. These examples test scope, persistence and spoken substitution. They provide no regional accent rating, phoneme control or human listening score.
+
 ## Identical audio and saved master protection · 24 December 2026
 
 The combined isolated book and episode profile had 21 files. Independent WAV decoding and the native Find duplicates action both found eight pairs. The remaining five recordings were unique. Searching within the results, Show all audio and a second scan worked. An initial review exposed missing usage labels on complete masters. After correction the original and restored episode showed their respective project links and the restored master had no Remove local copy command. Rechecking 21 database rows, 57 relevant preferences and 21 WAV files found no changes. Release passed 226 tests with the optional live release feed skipped. Tests cover changed or corrupt inputs, missing files, different sample rates, private records, cancellation and saved book and episode links.

@@ -67,23 +67,52 @@ public sealed partial class MainWindow
     Task<bool> OpenDraft(Item item) => ReplaceDraft(item.Title, item.Script, item.Voice);
     async Task Pronunciation()
     {
+        var project=Documents.Active;
+        bool local=project!="" && options.ProjectRules!=null;
+        var shared=db.Get("dict");
+        var own=options.ProjectRules??"";
+        var scope=Choice("Use rules from",["Shared dictionary","This project"],local?1:0);
+        scope.Visibility=DisplayIf(project!="");
+        var hint=Label("",13,false,true);
         var dict = new TextBox { Header = "One rule per line", PlaceholderText = "Dr.=Doctor",
-            Text = db.Get("dict"), AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 180 };
+            Text = local?own:shared, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 140 };
         var preview=Label("",15);
         preview.MaxLines=3;
         preview.TextTrimming=TextTrimming.CharacterEllipsis;
         void UpdatePreview()
         {
             var input=scriptBox?.Text ?? vm.Draft;
-            preview.Text=PronunciationRules.Apply(input,dict.Text);
+            hint.Text=local?"These rules replace shared rules for this script. Leave blank to read it as written.":
+                options.ProjectRules!=null?"Saving the shared dictionary clears this project's own rules.":"Shared rules apply wherever the shared dictionary is used.";
+            var spoken=PronunciationRules.Apply(input,dict.Text,local);
+            preview.Text=local && input.Length>0 && spoken.Length==0?"Check the rules and the length of the result.":spoken;
             preview.Visibility=DisplayIf(input.Length>0);
         }
         dict.TextChanged+=(_,_)=>UpdatePreview();
+        scope.SelectionChanged+=(_,_)=>{
+            if(local) own=dict.Text;
+            else shared=dict.Text;
+            local=scope.SelectedIndex==1;
+            dict.Text=local?own:shared;
+            UpdatePreview();
+        };
         UpdatePreview();
         var body=Col(Label("Use text=replacement. Rules run in order and leave the saved script unchanged."),
-            dict,Label("Script after replacements",13,true),preview);
+            scope,hint,dict,Label("Script after replacements",13,true),preview);
         if (await Confirm("Pronunciation", new ScrollViewer {Content=body,MaxHeight=Math.Max(105,Root.ActualHeight-230)}, "Save rules"))
-            { db.Put("dict",dict.Text); refreshNarrator?.Invoke(); }
+        {
+            if(Documents.Active!=project || active!=null || renderingParagraphs)
+                throw new IOException("Finish the current task and reopen Pronunciation for this project.");
+            if(local && (dict.Text.Length>8192 ||
+                PronunciationRules.Apply(string.IsNullOrEmpty(vm.Draft)?" ":vm.Draft,dict.Text,true).Length==0))
+                throw new IOException("Use up to 128 text=replacement rules and 8,192 characters. Check the spoken result.");
+            if(!local) db.Put("dict",dict.Text);
+            var before=options;
+            options=options with {ProjectRules=local?dict.Text:null};
+            try { SaveDraft(); }
+            catch { options=before;throw; }
+            refreshNarrator?.Invoke();
+        }
     }
     async Task CreateDialogue(string script)
     {
@@ -108,7 +137,7 @@ public sealed partial class MainWindow
         new ProductionStore(db, "podcast").CreateWithData(name.Text, JsonSerializer.Serialize(turns));
         Go("Podcasts");
     }
-    SpeechState Readiness(string text) => SpokenStatus(Pronounced(text));
+    SpeechState Readiness(string text) => SpokenStatus(ScriptReading(text));
     SpeechState SpokenStatus(string text) =>
         Personal(profile) && vm.Voice=="swara_mix" ?
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
@@ -299,7 +328,7 @@ public sealed partial class MainWindow
                 language.SelectedIndex=2;model.SelectedIndex=0;
                 return;
             }
-            if(MixedChoice(SignatureSession.Detect(Pronounced(editor.Text))) is not { } choice) return;
+            if(MixedChoice(SignatureSession.Detect(ScriptReading(editor.Text))) is not { } choice) return;
             language.SelectedIndex=2;
             model.SelectedIndex=Array.FindIndex(candidates,x=>x.Id==choice);
         });
@@ -422,7 +451,7 @@ public sealed partial class MainWindow
         }
         void Update()
         {
-            var spoken=Pronounced(editor.Text);
+            var spoken=ScriptReading(editor.Text);
             var state = SpokenStatus(spoken);
             var detected = SignatureSession.Detect(spoken);
             bool useBengali = SignatureSession.Detect(editor.Text) is ScriptLanguage.Bengali or ScriptLanguage.Mixed;

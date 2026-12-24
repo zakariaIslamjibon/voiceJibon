@@ -7,6 +7,47 @@ namespace VoiceJibon;
 public class ProjectTests
 {
     [Fact]
+    public void PronunciationScopeKeepsLegacyRulesAndRejectsRunawayExpansion()
+    {
+        const string shared="VJ=স্কুল";
+        const string line="VJ ও vj";
+        var settings=DraftOptions.Load("");
+        Assert.Equal("স্কুল ও স্কুল",settings.ReadText(line,shared));
+        Assert.Equal(shared,settings.RulesKey(shared));
+        var local=settings with {ProjectRules="VJ=নদী\rনদী=নদীর ঘাট"};
+        Assert.Equal("নদীর ঘাট ও নদীর ঘাট",local.ReadText(line,shared));
+        Assert.Equal("VJ ও vj",(local with {ProjectRules=""}).ReadText(line,shared));
+        Assert.NotEqual(settings.RulesKey(shared),(settings with {ProjectRules=shared}).RulesKey(shared));
+        Assert.Equal(local.RulesKey(shared),local.RulesKey("VJ=changed"));
+        Assert.Equal("",PronunciationRules.Apply(line,"missing separator",true));
+        Assert.Equal("",PronunciationRules.Apply("a",string.Join("\n",Enumerable.Repeat("a=aaaaaaaaaa",12)),true));
+        Assert.Equal("",PronunciationRules.Apply(line,string.Join("\n",Enumerable.Repeat("a=b",129)),true));
+        Assert.Equal(line,PronunciationRules.Apply(line,"missing separator"));
+    }
+
+    [Fact]
+    public void SameScriptRestoresDistinctPronunciationRulesAfterReload()
+    {
+        using var db=new Library();
+        db.Database.Migrate();
+        using var tx=db.Database.BeginTransaction();
+        var docs=new ProjectStore(db);
+        var p=ScriptProject.New("River","Speech","VJ","swara");
+        var other=p.Duplicate();
+        db.Put("dict","VJ=স্কুল");
+        docs.Activate(p);
+        docs.Save(p.Script,p.Voice,p.Options with {ProjectRules="VJ=নদী"});
+        docs.Activate(other);
+        db.ChangeTracker.Clear();
+        Assert.Equal("স্কুল",DraftOptions.Load(db.Get("signature-draft")).ReadText("VJ",db.Get("dict")));
+        docs.Activate(docs.Read(p.Id)!);
+        db.ChangeTracker.Clear();
+        Assert.Equal("নদী",DraftOptions.Load(db.Get("signature-draft")).ReadText("VJ",db.Get("dict")));
+        Assert.Equal("VJ",db.Get("draft"));
+        Assert.Equal("VJ=স্কুল",db.Get("dict"));
+    }
+
+    [Fact]
     public void TemplatePreservesExistingDraftAndRestoresSettings()
     {
         using var db=new Library();

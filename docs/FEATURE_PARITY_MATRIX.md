@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 37 verified for the stated local scope (7.55%), 220 partial and 211 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 39 verified for the stated local scope (7.96%), 218 partial and 211 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -29,8 +29,8 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.19 | Speech | [Style control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.20 | Speech | [Expressiveness control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.21 | Speech | [Emotion control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.22 | Speech | [Pronunciation dictionaries](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Ordered, case-insensitive text replacements. No phoneme or contextual rules. | C |
-| VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.22 | Speech | [Pronunciation dictionaries](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. | C |
+| VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.24 | Speech | [Phoneme support](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md. | C |
 | VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali grouped integers up to nine digits, decimals, percent, taka and poisha. Phone and code heuristics need review. | C |

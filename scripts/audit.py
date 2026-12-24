@@ -151,6 +151,8 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.22": "Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip.",
+    "08.23": "Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects.",
     "25.21": "Native asset scan found 8 exact groups among 21 recordings. Independent PCM comparison agreed. All 21 WAVs remained unchanged.",
     "25.23": "Restored independent script, audiobook and episode copies. Verified selected edit, chapter order, locked section, turns and masters after restart.",
     "25.18": "Windows folder picker created a verified local script backup with original speech and a passage revision.",
@@ -527,17 +529,20 @@ for i, f in enumerate(families, 8):
                 testCoverage="Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
                 evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
             )
-        if ident in ("08.22", "08.33"):
-            dictionary = ident == "08.22"
-            scope_limit = (
-                "Ordered, case-insensitive text replacements. No phoneme or contextual rules."
-                if dictionary else "Select from 100 recent local takes. Destructive deletion remains untested."
-            )
+        if ident in ("08.22", "08.23"):
             rows[-1].update(
-                testCoverage="WinUI CR, LF and CRLF input, two replacements and original script retention"
-                if dictionary else "Native history choices, Previous and Next across missing files, end-of-list recovery and exact WAV export",
-                evidence="BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md"
-                if dictionary else "BengaliSpeechReview.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                workflow="Text to speech → Pronunciation → Use rules from → Save rules",
+                options="Shared dictionary or rules specific to one named script",
+                testCoverage="Line endings, ordered replacement, generated audio, Bengali ASR, original text, cold restart, project switching and backup.",
+                evidence=verified[ident] + " See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Ordered case-insensitive text replacement. No phoneme or contextual disambiguation.",
+                blockers="None for text replacements on the tested original narrator.",
+            )
+        if ident == "08.33":
+            scope_limit = "Select from 100 recent local takes. Destructive deletion remains untested."
+            rows[-1].update(
+                testCoverage="Native history choices, Previous and Next across missing files, end-of-list recovery and exact WAV export",
+                evidence="BengaliSpeechReview.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations=scope_limit,
                 blockers=scope_limit,
             )

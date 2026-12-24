@@ -54,7 +54,8 @@ internal sealed partial class ScriptBackup
     {
         if(m is not {Clips.Length:<=501, Script:not null, Type.Length:>0 and <=128, Options:
             {Profile:null,Title.Length:<=512,Speed:>=.6 and <=1.6,Pause:>=0 and <=2000,Pitch:>=-3 and <=3,Position:not null}} ||
-            !double.IsFinite(m.Options.Position.Vertical) || LocalVoice.Get(m.Voice)==null)
+            !double.IsFinite(m.Options.Position.Vertical) || LocalVoice.Get(m.Voice)==null ||
+            m.Options.ProjectRules is { Length:>8192 })
             throw new IOException("Choose a supported original-voice script backup.");
         if(m.Production is { } info) { ValidateProduction(m,info);return; }
         if(m.Clips.Length>200) throw new IOException("Choose a script with up to 200 takes.");

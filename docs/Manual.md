@@ -1,5 +1,9 @@
 # voiceJibon user guide
 
+In a named **Text to speech** project, choose **Pronunciation → Use rules from → This project**. Enter one text=replacement rule per line. Check **Script after replacements** and choose **Save rules**. The script itself stays unchanged. Rules apply in order without regard to case. A project list takes the place of the shared dictionary. A blank project list reads the text as written. To remove the project list, select **Shared dictionary** and save.
+
+Each project list supports 128 rules and 8,192 characters with a limit on text expansion. A script backup includes its project list. It leaves the shared dictionary on this PC.
+
 Use **Asset library → Find duplicates** to group recordings that have identical mono samples and sample rates. Check **Used by** before managing independent copies. The scan keeps every recording and link. It clears current filters to show matches, then you can search within the results. **Show all audio** leaves the duplicate view. Scan again after changing files. A missing, changed or unsupported file counts as unavailable. Private paths, voice references, conversions and cloned speech are excluded. Saved book and episode masters remain linked even if you reorder sections.
 
 In **Audiobooks** or **Podcasts**, use the menu next to **Duplicate** to back up a book or episode. Choose a private folder. A .vjb file can hold up to 500 original-voice sections, including unfinished ones. It saves their order, text, narrators, locks and current section. It includes the complete audio when a matching master is available. If the master is out of date, render it again first. The total limits are 2 GiB of PCM including the master and 4 MiB of project details.

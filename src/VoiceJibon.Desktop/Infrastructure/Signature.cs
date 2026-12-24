@@ -9,13 +9,29 @@ public enum SpeechState { Empty, Offline, ChooseVoice, WrongLanguage, MissingPac
 internal static class PronunciationRules
 {
     // WinUI uses CR for new paragraphs. Imported dictionaries can contain CRLF or LF.
-    internal static string Apply(string script, string rules)
+    internal static string Apply(string script, string rules,bool scoped=false)
     {
         if (script.Length==0 || rules.Length==0) return script;
+        if(scoped && rules.Length>8192) return "";
+        int count=0;
+        long limit=Math.Max(1000000L,script.Length*2L);
         using var lines=new StringReader(rules);
         while (lines.ReadLine() is { } line)
         {
+            if(string.IsNullOrWhiteSpace(line)) continue;
             var pair=line.Split('=',2,StringSplitOptions.TrimEntries);
+            if(scoped)
+            {
+                if(++count>128 || pair.Length!=2 || pair[0].Length==0) return "";
+                int growth=pair[1].Length-pair[0].Length;
+                if(growth>0)
+                {
+                    // Bound expansion before allocating a replacement, including rules from a backup.
+                    long size=script.Length;
+                    for(int i=0;(i=script.IndexOf(pair[0],i,StringComparison.OrdinalIgnoreCase))>=0;i+=pair[0].Length)
+                        if((size+=growth)>limit) return "";
+                }
+            }
             if (pair.Length==2 && pair[0].Length>0)
                 script=script.Replace(pair[0],pair[1],StringComparison.OrdinalIgnoreCase);
         }
@@ -32,6 +48,11 @@ public record EditorPosition(int Start, int Length, double Vertical)
 }
 public record DraftOptions(string Title, double Speed, int Pause, string? Profile, EditorPosition Position)
 {
+    // Null follows shared rules. An empty private list reads the script as written.
+    public string? ProjectRules { get; init; }
+    internal string ReadText(string script,string shared)=>ProjectRules==null?
+        PronunciationRules.Apply(script,shared):PronunciationRules.Apply(script,ProjectRules,true);
+    internal string RulesKey(string shared)=>ProjectRules==null?shared:"\0project\0"+ProjectRules;
     public string? Language { get; init; }
     public int Pitch { get; init; }
     internal static bool HasPitch(string voice,string? reference)=>reference==null && voice is "swara" or "swara_m";

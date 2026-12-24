@@ -1,5 +1,9 @@
 # Milestone log
 
+## Project-specific pronunciation · 24 December 2026
+
+[e1bc0bd passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51601306379). VJ-08.22 and VJ-08.23 passed for literal text rules with a local Bengali narrator. Release passed 228 tests and skipped the optional live release feed. Native reviews passed eight project checks and 55 speech checks. See [measurements](docs/SPEECH_EVALUATION.md). Next, test Bengali telephone numbers and identifiers under VJ-08.26, including leading zeros and neighboring currency and date cases.
+
 ## Identical audio and saved master protection · 24 December 2026
 
 [a3bede8 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51600307201). VJ-25.21 passed for exact mono copies. Added missing saved-master usage checks for VJ-25.23. Release passed 226 tests and skipped the optional live feed. See [measurements](docs/SPEECH_EVALUATION.md). Next, test project-scoped pronunciation rules under VJ-08.22 without changing existing dictionary behavior.

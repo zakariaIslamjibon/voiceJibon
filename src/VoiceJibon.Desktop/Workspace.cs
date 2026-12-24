@@ -286,6 +286,7 @@ public sealed partial class MainWindow
     int pause = 180;
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
     string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
+    string ScriptReading(string text) => options.ReadText(text,db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
         (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null,
         Action<Item,string,string>? saveSection=null, int pitch=0, DraftOptions? reading=null)
@@ -299,14 +300,15 @@ public sealed partial class MainWindow
         if(reference!=null && Personal(reference))
         {
             if(source!=null || narrator!=null) throw new IOException("Choose this private voice in Text to speech.");
-            return await SpeakProfile(reference,text,voice);
+            return await SpeakProfile(reference,text,voice,projectId!=null?ScriptReading(text):Pronounced(text));
         }
         if (voice is "swara" or "swara_m" && !Has("swara")) throw new IOException("Install Tiny Swara in AI models first.");
         if (voice is "bn" or "auto" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
-        text = Pronounced(text);
+        text = projectId!=null?ScriptReading(text):Pronounced(text);
+        if(source==null && string.IsNullOrWhiteSpace(text)) throw new IOException("Review the pronunciation rules before generating.");
         var rate=voice is "en" or "swara" or "swara_m" or "bilingual" ? reading?.Speed??vm.Speed : 1;
         var gap=reading?.Pause??pause;
         var settings = $"{rate:0.00}× · {gap} ms pause" +

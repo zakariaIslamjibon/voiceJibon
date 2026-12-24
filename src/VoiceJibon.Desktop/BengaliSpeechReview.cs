@@ -12,6 +12,73 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyProjectRules(Action<string> mark,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("swara") || !Has("asr_bn"))
+            throw new IOException("Use an isolated Swara and Zipformer preview.");
+        void Check(bool success,string text)
+        {
+            if(!success) throw new IOException(text);
+            mark(text+" passed");
+        }
+        const string line="আমাদের গ্রামে একটি VJ আছে।";
+        const string river="আমাদের গ্রামে একটি নদী আছে।";
+        const string shared="VJ=স্কুল";
+        var owner=ScriptProject.New("River pronunciation","Speech",line,"swara");
+        var other=ScriptProject.New("School pronunciation","Speech",line,"swara");
+        db.Put("dict",shared);
+        await UseProject(owner);
+        await Task.Delay(450);
+        reviewDialog=null;
+        var run=Pronunciation();
+        for(int n=0;n<50 && reviewDialog==null;n++) await Task.Delay(80);
+        await Task.Delay(400);
+        if(reviewDialog?.Content is not FrameworkElement content) throw new IOException("Pronunciation dialog missing.");
+        var scope=DescendantsOf<ComboBox>(content).Single(c=>AutomationProperties.GetName(c)=="Use rules from");
+        var field=DescendantsOf<TextBox>(content).Single(c=>c.Header as string=="One rule per line");
+        Check(scope.SelectedIndex==0 && field.Text==shared,"Named project defaults to shared rules");
+        scope.SelectedIndex=1;
+        field.Text="VJ=নদী";
+        await Task.Delay(300);
+        Check(DescendantsOf<TextBlock>(content).Any(t=>t.Text==river),"Project preview rendered the Bengali rule");
+        FrameworkElement panel=content;
+        while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+            panel=parent;
+        await capture("ProjectRules",panel);
+        var saveRules=DescendantsOf<Button>(panel).First(b=>b.Name=="PrimaryButton" || b.Content as string=="Save rules");
+        ((IInvokeProvider)new ButtonAutomationPeer(saveRules).GetPattern(PatternInterface.Invoke)).Invoke();
+        await run.WaitAsync(TimeSpan.FromSeconds(12));
+        Check(ScriptReading(line)==river && Pronounced(line).Contains("স্কুল") && db.Get("dict")==shared,
+            "Saved project rule left shared dictionary unchanged");
+        async Task<Item> ReadAndCheck(string word,string file)
+        {
+            await Generate(line);
+            if(current is not {Kind:"speech"} item || item.Script!=line) throw new IOException("The script was changed.");
+            var track=new CaptionTrack(db,item.Id);
+            await RecognizeTrack(item,track,"bn",false);
+            var recognized=string.Join(" ",track.Rows.Select(c=>c.Text));
+            mark("Recognized "+recognized);
+            Check(recognized.Contains(word) && vm.Draft==line && item.Script==line,file+" retained text and spoke the expected word");
+            await ExportTake(item,session.ExportContext!,Path.Combine(App.Root,"review",file+".wav"));
+            return item;
+        }
+        var first=await ReadAndCheck("নদী","River");
+        await UseProject(other);
+        await Task.Delay(400);
+        Check(options.ProjectRules==null && ScriptReading(line)==Pronounced(line),"Second project kept the shared rules");
+        var second=await ReadAndCheck("স্কুল","School");
+        await UseProject(Documents.Read(owner.Id)!);
+        Check(ScriptReading(line)==river && current?.Id==first.Id && second.Id!=first.Id,"Returning to the first project restored its rule and audio");
+        var destination=Path.Combine(App.Root,"review","Project.vjb");
+        var copy=ScriptBackup.Capture(db,owner.Id);
+        await Task.Run(()=>copy.Write(destination,default));
+        using var pending=await Task.Run(()=>ScriptBackup.Read(destination,default));
+        var restored=pending.Commit(db,default);
+        await UseProject(restored);
+        Check(ScriptReading(line)==river && current?.Id!=first.Id && db.Get("dict")==shared,"Backup restored independent project rules");
+        mark("Finished project pronunciation checks");
+    }
+
     async Task VerifyInsert(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing || !Has("swara")) throw new IOException("Use a fresh Swara preview.");
