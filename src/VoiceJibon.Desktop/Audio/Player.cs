@@ -108,7 +108,10 @@ public sealed partial class MainWindow
         try
         {
             validate?.Invoke(data);
-            if(i.Kind!="reference" && db.Get(AudioRecovery.Key(i))=="" && db.Items.Find(i.Id)!=null)
+            var known=db.Get(AudioRecovery.Key(i));
+            if(i.PrivatePath==null && i.Kind is "speech" or "edit" && known.Length>0 && known!=data.PcmHash)
+                throw new IOException("This recording has changed. Restore the original WAV before selecting it.");
+            if(i.Kind!="reference" && known=="" && db.Items.Find(i.Id)!=null)
                 db.Put(AudioRecovery.Key(i),data.PcmHash);
             if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
                 Documents.Store(open with {Selected=i.Id});

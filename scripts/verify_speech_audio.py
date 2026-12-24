@@ -76,6 +76,7 @@ def verify(mode, root):
         "book": "Finished book recovery checks",
         "pair": "Finished pair checks",
         "words": "Finished word position checks",
+        "insert": "Finished passage replacement checks",
         "bengali": "Finished Bengali speech checks",
         "dialogue": "Finished dialogue checks",
     }[mode]
@@ -107,7 +108,30 @@ def verify(mode, root):
             same(audio, take(source), path.name)
             print(f"{path.name}: {len(audio)} exact frames")
 
-    if mode == "words":
+    if mode == "insert":
+        check([r[1] for r in rows] == ["speech", "speech", "edit"], "Revision items")
+        check(rows[0][2] == " ".join([rows[1][2]] * 3), "Repeated sentence")
+        lines = (folder / "checks.txt").read_text(encoding="utf-8-sig").splitlines()
+        times, = [line.split()[1:] for line in lines if line.startswith("Interval ")]
+        first, end = (round(float(t) * 22050) for t in times)
+        original, passage, revision = [take(n) for n in range(3)]
+        check(0 < first < first + len(passage) <= end < len(original), "Selected interval")
+        same(revision, read(folder / "Revision.wav"), "Exported revision")
+        same(original[:first], revision[:first], "Intact prefix")
+        same(original[end:], revision[end:], "Intact suffix")
+        check(not np.array_equal(original, revision), "Replacement changed the selection")
+        ramp = round(0.005 * 22050)
+        base = original[first:end] * 32768
+        overlay = np.zeros_like(base)
+        overlay[:len(passage)] = passage * 32768
+        frame = np.arange(len(base))
+        source_gain = 1 - np.minimum(1, np.minimum(frame, len(base) - 1 - frame) / ramp)
+        passage_gain = np.clip(np.minimum(frame, len(passage) - 1 - frame) / ramp, 0, 1)
+        expected = np.rint(base * source_gain + overlay * passage_gain)
+        same(revision[first:end] * 32768, expected, "Retake, edge blends and silence")
+        print(f"Revision: {len(revision)} frames, interval {first} to {end}, "
+              f"retake {len(passage)}, spare {len(base) - len(passage)}, ramp {ramp}")
+    elif mode == "words":
         check([r[1] for r in rows] == ["speech", "edit", "edit"], "Crop items")
         cue, = json.loads((folder / "Words.json").read_text(encoding="utf-8-sig"))
         check(cue["Text"].split()[3] == "নদী", "Selected word")
@@ -228,7 +252,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words")
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert")
     )
     parser.add_argument("preview", type=Path)
     args = parser.parse_args()

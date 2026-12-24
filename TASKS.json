@@ -440,6 +440,14 @@
       "workflow": "VJ-08.31",
       "goal": "Use a selected original-voice retake to replace an explicitly selected range in a new copy. Preserve both originals, timing outside the selection, cancellation and undo.",
       "after": ["sample-accurate-crop"],
+      "state": "done",
+      "evidence": "VJ-08.31. Exact 151881-frame revision including both transitions. Two fresh processes reopened the selected edit."
+    },
+    {
+      "id": "script-project-archive",
+      "workflow": "VJ-25.18",
+      "goal": "Back up one original-voice script, settings, selected take and verified audio. Restore a separate project with independent recordings under VJ-25.19. Reject corrupt or incomplete backups.",
+      "after": ["passage-audio-insert"],
       "state": "ready"
     }
   ]

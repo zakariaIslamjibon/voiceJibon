@@ -497,7 +497,7 @@ public sealed partial class MainWindow
                 var row=track.Rows[at];
                 int index=pickWord.SelectedIndex;
                 var range=row.WordRange(index);
-                await CropRecording(source,range.Start,range.End,row.Positions!.Source,
+                await SaveSelection(source,range.Start,range.End,row.Positions!.Source,
                     ()=>flushCaption==Save && !dirty && track.Current(track.Version) &&
                         track.Rows.ElementAtOrDefault(at)==row && index==pickWord.SelectedIndex,range.Text);
             }));

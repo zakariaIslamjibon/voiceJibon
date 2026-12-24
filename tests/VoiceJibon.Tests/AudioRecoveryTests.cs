@@ -22,6 +22,96 @@ public sealed class AudioRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void PassageRequiresFullProjectTextOriginalVoiceAndLinkedTakes()
+    {
+        var a=new Item{Voice="swara",Script="আমাদের গ্রামে একটি নদী আছে।"};
+        var b=new Item{Voice="swara",Script="একটি নদী"};
+        var p=ScriptProject.New("River","Speech",a.Script,a.Voice).Attach(a.Id).Attach(b.Id);
+        Assert.True(PassageInsert.Eligible(p,a,b));
+        Assert.False(PassageInsert.Eligible(null,a,b));
+        Assert.False(PassageInsert.Eligible(p with {Takes=[a.Id]},a,b));
+        Assert.False(PassageInsert.Eligible(p with {Takes=[b.Id]},a,b));
+        Assert.False(PassageInsert.Eligible(p with {Script=a.Script+"!"},a,b));
+        Assert.False(PassageInsert.Eligible(p with {Options=p.Options with {Profile=b.Id}},a,b));
+        Assert.False(PassageInsert.Eligible(p,b,a));
+        b.Kind="cloned speech";
+        Assert.False(PassageInsert.Eligible(p,a,b));
+        b.Kind="speech";
+        b.Voice="swara_m";
+        Assert.False(PassageInsert.Eligible(p,a,b));
+        b.Voice="swara";
+        b.Script="এক নদী";
+        Assert.False(PassageInsert.Eligible(p,a,b));
+        b.Script=a.Script;
+        Assert.False(PassageInsert.Eligible(p,a,b));
+    }
+
+    [Theory]
+    [InlineData(false,0)]
+    [InlineData(true,0)]
+    [InlineData(true,47)]
+    [InlineData(false,13100)]
+    [InlineData(true,13100)]
+    public void ReplacementPreservesTimeAndSamplesAcrossBlocks(bool blend,int padding)
+    {
+        var source=Path.Combine(folder,"original.wav");
+        using(var writer=new WaveFileWriter(source,new WaveFormat(22050,16,1)))
+            writer.WriteSamples(Enumerable.Repeat((short)11000,81000).ToArray(),0,81000);
+        var clip=Wave(-22000);
+        var original=Media.Scan(source);
+        var hash=Media.Scan(clip).PcmHash;
+        var result=Path.Combine(folder,"combined.wav");
+        const int first=32745;
+        int stop=first+22050+padding;
+        var output=AudioCrop.Write(source,result,original.PcmHash,first/22050d,stop/22050d,default,new(clip,hash,blend));
+        Assert.Equal(81000,Track.Frames(output.seconds));
+        using var wav=new WaveFileReader(result);
+        var bytes=new byte[81000*2];
+        wav.ReadExactly(bytes);
+        for(int frame=0;frame<81000;frame++)
+        {
+            double expected=11000;
+            if(frame>=first && frame<stop)
+            {
+                var i=frame-first;
+                expected=i<22050?-22000:0;
+                if(blend)
+                {
+                    var originalWeight=Math.Max(0,110-Math.Min(i,stop-1-frame));
+                    var retakeWeight=Math.Clamp(Math.Min(i,22049-i),0,110);
+                    expected=100*originalWeight-200*retakeWeight;
+                }
+            }
+            if(BitConverter.ToInt16(bytes,frame*2)!=(short)expected)
+                Assert.Fail($"Unexpected replacement at sample {frame}.");
+        }
+        Assert.Equal(original.PcmHash,Media.Scan(source).PcmHash);
+        Assert.Equal(hash,Media.Scan(clip).PcmHash);
+    }
+
+    [Fact]
+    public void InvalidRetakeOrSelectionLeavesBothOriginalsAndNoOutput()
+    {
+        var full=Wave(1500);
+        var clip=Path.Combine(folder,"part.wav");
+        using(var writer=new WaveFileWriter(clip,new WaveFormat(22050,16,1)))
+            writer.WriteSamples(Enumerable.Repeat((short)-700,5000).ToArray(),0,5000);
+        var hash=Media.Scan(full).PcmHash;
+        var retake=new PassageInsert(clip,Media.Scan(clip).PcmHash,true);
+        var target=Path.Combine(folder,"result.wav");
+        Assert.Throws<IOException>(()=>AudioCrop.Write(full,target,hash,0,1,default,retake));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(full,target,hash,.3,.4,default,retake));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(full,target,hash,.3,.6,default,retake with {Hash=hash}));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(full,target,retake.Hash,.3,.6,default,retake));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(full,target,hash,.3,.6,default,retake with {Path=Wave(44,16000)}));
+        Assert.ThrowsAny<OperationCanceledException>(()=>AudioCrop.Write(full,target,hash,.3,.6,new(true),retake));
+        Assert.False(File.Exists(target));
+        Assert.Empty(Directory.GetFiles(folder,"*.partial"));
+        Assert.Equal(hash,Media.Scan(full).PcmHash);
+        Assert.Equal(retake.Hash,Media.Scan(clip).PcmHash);
+    }
+
+    [Fact]
     public void CropPreservesExactSamplesAcrossReadBlocksAndRoundedEnds()
     {
         var path=Path.Combine(folder,"long.wav");

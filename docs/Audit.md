@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Passage replacement · 24 December 2026
+
+Only original voices in the same active script project qualify. The process validates both full PCM streams and checks the staged output, selection and project before saving. A failed source check preserves the current player and undo entry. The synthetic book, episode and replacement screens were reviewed locally. No dependencies or model terms changed. No generated test material is published.
+
 ## Local audio cropping · 24 December 2026
 
 Crop checks the complete source and selected samples before saving. Private paths and reference items are excluded. The reviewed captures, local models and generated recordings stay outside the repository. No dependency, licensing or distribution changes.

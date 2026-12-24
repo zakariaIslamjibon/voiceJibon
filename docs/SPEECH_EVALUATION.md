@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Selected passage replacement · 24 December 2026
+
+The insert02 native run passed 11 checks. Tiny Swara rendered a Bengali sentence three times in one reading and rendered the middle sentence again at pitch +2. The time range was chosen explicitly. The independent insert check decoded 151,881 frames. The replacement occupied the interval [50,627, 101,254), using a 43,277-frame take, a 7,350-frame allowance for silence and linear edge transitions of 110 frames. Every sample matched the independent calculation, including the unchanged prefix and suffix. The selected WAV matched the saved revision. This does not establish perceptual quality or automatic alignment.
+
+Substitution of the source with another valid WAV left undo and playback intact. After repair, undo and redo selected the expected versions. Switching projects restored the edited recording. Copying just the SQLite main file for the restart fixture initially omitted pending WAL contents. A consistent SQLite backup restored both test projects and three recordings to the isolated release preview. Two new Windows processes reopened River revision with its 6.89 s edited take selected and export enabled.
+
+Release passed 215 tests, with the optional release-feed test skipped. The final player changes were tested with new independent synthetic runs. The 10 book, 16 episode and 15 word checks passed. In insertBook, the reordered WAV matched all 278,717 frames in chapter order. In insertDialogue, the repaired episode matched all 185,201 frames. Each numbered chapter and turn matched its own current take. Durations refer to these runs only. The new word and range checks again matched 8,820 and 5,733 frames.
+
 ## Word and Studio crops · 24 December 2026
 
 The isolated wordCrop01 native preview passed 15 checks with local Swara and Bangla Zipformer. **Save word clip** selected নদী from 1.160 to 1.560 seconds. **Crop selection** then saved 0.075 to 0.335 seconds from that clip. The independent words check in scripts/verify_speech_audio.py matched both saved versions and exported WAVs to the source frame intervals [25578, 34398) and [1654, 7387) respectively. All 8,820 and 5,733 samples matched. Undo and redo retained the source and transcript. The cuts verify that the selected audio survived, without rating the linguistic accuracy of estimated boundaries.

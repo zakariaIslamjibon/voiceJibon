@@ -12,6 +12,82 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyInsert(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("swara")) throw new IOException("Use a fresh Swara preview.");
+        void Check(bool ok,string message)
+        {
+            if(!ok) throw new IOException(message);
+            mark(message+" passed");
+        }
+        const string line="আমাদের গ্রামে একটি নদী আছে।";
+        const string script=line+" "+line+" "+line;
+        var p=ScriptProject.New("River revision","Speech",script,"swara");
+        await UseProject(p with {Options=p.Options with {Pause=500}});
+        await Task.Delay(450);
+        await Generate(script);
+        var full=current!;
+        var duration=analysis!.seconds;
+        DescendantsOf<Slider>(Body).Single(c=>AutomationProperties.GetName(c)=="Voice pitch").Value=2;
+        scriptBox!.Select(line.Length+1,line.Length);
+        await Generate(scriptBox.SelectedText,true);
+        var clip=current!;
+        Check(PassageInsert.Eligible(Documents.Read(p.Id),full,clip) && FromTake(clip).Options.Pitch==2,
+            "Selected middle sentence generated as a separate pitched take");
+        visit("Studio");
+        await Task.Delay(400);
+        Button Action(string name)=>DescendantsOf<Button>(Body).Single(b=>AutomationProperties.GetName(b)==name);
+        static void Click(Button b)=>((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke();
+        Click(Action("Open full reading"));
+        for(int n=0;n<120 && current?.Id!=full.Id;n++) await Task.Delay(80);
+        await Task.Delay(500);
+        var picker=DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Passage take");
+        Check(picker.SelectedIndex==0 && picker.Items.Count==1 && current?.Id==full.Id,"Full reading retained the chosen passage");
+        var replace=Action("Replace passage");
+        Check(!replace.IsEnabled,"Entire reading protected");
+        var boxes=DescendantsOf<NumberBox>(Body).ToArray();
+        var left=boxes.Single(x=>x.Header as string=="Start (s)");
+        var right=boxes.Single(x=>x.Header as string=="End (s)");
+        left.Value=Math.Round(duration/3,3);
+        right.Value=left.Value+.1;
+        Check(!replace.IsEnabled,"Short range rejected");
+        right.Value=Math.Round(duration*2/3,3);
+        Check(replace.IsEnabled,"Middle interval fits");
+        mark(FormattableString.Invariant($"Interval {left.Value:F3} {right.Value:F3}"));
+        replace.StartBringIntoView();
+        await Task.Delay(600);
+        await capture("ReplacePassage",null);
+        Click(replace);
+        for(int n=0;n<120 && (active!=null || current?.Id==full.Id);n++) await Task.Delay(80);
+        var revision=current!;
+        var updated=Documents.Read(p.Id)!;
+        Check(revision.Kind=="edit" && analysis?.seconds==duration && updated.Selected==revision.Id &&
+            updated.Takes.SequenceEqual(new[]{full.Id,clip.Id,revision.Id}),"Full-length revision linked without removing originals");
+        var backup=full.FileName+".review-original";
+        File.Move(full.FileName,backup);
+        try
+        {
+            File.Copy(clip.FileName,full.FileName);
+            bool rejected=false;
+            try { await Restore(undo,redo); }
+            catch(IOException) { rejected=true; }
+            Check(rejected && current?.Id==revision.Id && Documents.Read(p.Id)?.Selected==revision.Id &&
+                undo.Peek().Id==full.Id && redo.Count==0,"Substituted source refused without losing undo or player selection");
+        }
+        finally { File.Move(backup,full.FileName,true); }
+        await Restore(undo,redo);
+        Check(current?.Id==full.Id && Documents.Read(p.Id)?.Selected==full.Id,"Undo selected original");
+        await Restore(redo,undo);
+        Check(current?.Id==revision.Id && Documents.Read(p.Id)?.Selected==revision.Id,"Redo selected revision");
+        await UseProject(ScriptProject.New("Other revision","Speech",script,"swara"));
+        Check(current==null,"Other project did not inherit the selection");
+        await UseProject(Documents.Read(p.Id)!);
+        Check(current?.Id==revision.Id && vm.Draft==script && session.ExportContext?.Id==revision.Id,
+            "Project switch restored revision and intact draft");
+        await ExportTake(revision,session.ExportContext!,Path.Combine(App.Root,"review","Revision.wav"));
+        mark("Finished passage replacement checks");
+    }
+
     async Task VerifyWordPositions(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing || !Has("asr_bn") || !Has("swara"))

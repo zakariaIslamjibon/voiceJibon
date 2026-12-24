@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.31": "Original-voice selection, persistent retry, timed replacement and saved revision. See SPEECH_EVALUATION.md.",
     "19.18": "Sample-accurate crop from a recognized word range or an Audio Studio selection into a new recording.",
     "12.07": "Observed Bengali word starts with native navigation, splitting and local JSON export.",
     "20.20": "Numbered WAV files after chapter reordering. Windows folder picker and independent PCM checks.",
@@ -475,10 +476,13 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.31":
             rows[-1].update(
-                testCoverage="Rejected passage, moved caret, identical drafts under two projects and actual process restarts. Selected Swara retry and decoded exports.",
-                evidence="SpeechDesk.cs, PassageRetryTests.cs, SignatureReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk.",
-                blockers="Seamless replacement inside a longer recording needs timing and transition checks.",
+                workflow="Text to speech → Render selection → Audio Studio → Open full reading → Replace passage",
+                options="Original-voice retry, explicit time bounds, optional edge blend, new version, session undo and redo",
+                output="Separate passage and optional linked full-length revision",
+                testCoverage="Failed request, identical drafts, cold starts, duplicate phrases, sample comparisons, corrupt source, export and project switch.",
+                evidence="PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Same script, project and original narrator. Manual timing. Short takes leave silence. No private-profile recovery.",
+                blockers="None for the tested original-voice scope. Automatic alignment and listening quality remain open.",
             )
         if ident == "19.18":
             rows[-1].update(

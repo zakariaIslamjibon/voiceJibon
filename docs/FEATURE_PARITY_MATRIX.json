@@ -388,9 +388,9 @@
   "date": "2026-12-24",
   "groups": 28,
   "counts": {
-    "Partially supported": 222,
+    "Partially supported": 221,
     "Not started": 214,
-    "Verified": 32,
+    "Verified": 33,
     "Researching": 22
   },
   "workflows": [
@@ -1302,10 +1302,10 @@
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Selective regeneration within speech",
       "input": "script",
-      "output": "narration",
-      "workflow": "Create speech → Selective regeneration",
-      "options": "See Manual.md for currently exposed controls",
-      "strategy": "Extend Create speech with a separately tested selective regeneration workflow",
+      "output": "Separate passage and optional linked full-length revision",
+      "workflow": "Text to speech → Render selection → Audio Studio → Open full reading → Replace passage",
+      "options": "Original-voice retry, explicit time bounds, optional edge blend, new version, session undo and redo",
+      "strategy": "Maintain regression coverage",
       "models": "Piper, MMS, Tiny Swara",
       "dependencies": "WinUI, local engine or media service",
       "hardware": "x64 CPU evaluation",
@@ -1315,13 +1315,13 @@
         "CC BY-NC 4.0",
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
-      "status": "Partially supported",
-      "testCoverage": "Rejected passage, moved caret, identical drafts under two projects and actual process restarts. Selected Swara retry and decoded exports.",
-      "evidence": "SpeechDesk.cs, PassageRetryTests.cs, SignatureReview.cs and docs/SPEECH_EVALUATION.md",
-      "limitations": "Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk.",
-      "blockers": "Seamless replacement inside a longer recording needs timing and transition checks.",
+      "status": "Verified",
+      "testCoverage": "Failed request, identical drafts, cold starts, duplicate phrases, sample comparisons, corrupt source, export and project switch.",
+      "evidence": "PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+      "limitations": "Same script, project and original narrator. Manual timing. Short takes leave silence. No private-profile recovery.",
+      "blockers": "None for the tested original-voice scope. Automatic alignment and listening quality remain open.",
       "designRef": "C",
-      "acceptance": "Selective regeneration • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
+      "acceptance": "Selective regeneration • Change engine and hide every unsupported parameter. Test the named case with script, inspect Separate passage and optional linked full-length revision independently and check invalid input, cancellation and recovery where applicable."
     },
     {
       "id": "VJ-08.32",

@@ -186,33 +186,42 @@ public sealed partial class MainWindow
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();
-    async Task CropRecording(Item source,double start,double end,string expected,Func<bool> valid,string? word=null)
+    async Task SaveSelection(Item source,double start,double end,string expected,Func<bool> valid,string? word=null,
+        Item? take=null,bool blend=false)
     {
         if(active!=null) throw new IOException("Wait for the current task or cancel it first.");
         if(source.PrivatePath!=null || source.Kind=="reference" || db.Items.Find(source.Id)==null ||
             expected.Length!=64 || db.Get(AudioRecovery.Key(source))!=expected)
-            throw new IOException("Select the matching library recording before cropping.");
+            throw new IOException("Select the matching library recording before editing.");
         var route=page;
+        var revision=viewRevision;
         var selected=current?.Id;
-        var result=new Item{Title="Crop · "+(word??source.Title),Kind="edit",Voice="Mono"};
+        var project=take==null?"":Documents.Active;
+        var passage=take==null?null:new PassageInsert(take.FileName,db.Get(AudioRecovery.Key(take)),blend);
+        bool MatchingTake()=>take==null || Documents.Active==project && db.Items.Find(take.Id)!=null &&
+            db.Get(AudioRecovery.Key(take))==passage!.Hash && PassageInsert.Eligible(Documents.Read(project),source,take);
+        if(!MatchingTake() || !valid()) throw new IOException("Select the recording and passage in the same project.");
+        var action=take==null?"Crop":"Replace passage";
+        var result=new Item{Title=(take==null?"Crop · ":"Revision · ")+(word??source.Title),Kind="edit",Voice="Mono"};
         using var ct=new CancellationTokenSource();
         active=ct;
-        Stage.Text="Saving selected audio";
+        Stage.Text=take==null?"Saving selected audio":"Replacing passage";
         Progress.IsIndeterminate=true;
         Job.Visibility=Visibility.Visible;
         try
         {
-            await TrackWork("Crop audio",async entry=>{
+            await TrackWork(action,async entry=>{
                 entry.Update(false,null);
                 using var guard=File.Open(source.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
-                var data=await Task.Run(()=>AudioCrop.Write(source.FileName,result.FileName,expected,start,end,ct.Token),ct.Token);
+                using var held=passage==null?null:File.Open(passage.Path,FileMode.Open,FileAccess.Read,FileShare.Read);
+                var data=await Task.Run(()=>AudioCrop.Write(source.FileName,result.FileName,expected,start,end,ct.Token,passage),ct.Token);
                 try
                 {
                     ct.Token.ThrowIfCancellationRequested();
-                    if(page!=route || current?.Id!=selected || !valid() || db.Items.Find(source.Id)==null ||
+                    if(page!=route || viewRevision!=revision || current?.Id!=selected || !valid() || !MatchingTake() || db.Items.Find(source.Id)==null ||
                         db.Get(AudioRecovery.Key(source))!=expected)
                         throw new IOException("The selection changed. Select the range again.");
-                    Documents.SaveSpeech(result,$"Crop · {start:0.000} to {end:0.000} s","",pcm:data.PcmHash);
+                    Documents.SaveSpeech(result,$"{action} · {start:0.000} to {end:0.000} s",project,pcm:data.PcmHash);
                 }
                 catch { File.Delete(result.FileName);throw; }
                 return true;
@@ -226,10 +235,17 @@ public sealed partial class MainWindow
     }
     async Task Restore(Stack<Item> from, Stack<Item> to)
     {
-        while (from.TryPop(out var i)) if (File.Exists(i.FileName))
+        while(from.TryPeek(out var i))
         {
-            if (current != null) to.Push(current);
-            await Preview(i); Go(page); return;
+            if(!File.Exists(i.FileName)) { from.Pop();continue; }
+            var previous=current;
+            var revision=viewRevision;
+            await Preview(i);
+            if(current?.Id!=i.Id || !from.TryPeek(out var next) || next!=i) return;
+            from.Pop();
+            if(previous!=null) to.Push(previous);
+            if(viewRevision==revision) Go(page);
+            return;
         }
         Say("No more edits.");
     }
@@ -277,10 +293,13 @@ public sealed partial class MainWindow
         if(analysis is { } waveform) main.Children.Add(SignalEditor(item,waveform,start,end));
         main.Children.Add(Pair(start,end,true));
         if(item.PrivatePath==null && analysis is {SampleRate:Track.Rate} cropSource)
+        {
             main.Children.Add(Btn("Crop selection",()=>Safe(async ()=>{
                 double a=start.Value,b=end.Value;
-                await CropRecording(item,a,b,cropSource.PcmHash,()=>current?.Id==item.Id && start.Value==a && end.Value==b);
+                await SaveSelection(item,a,b,cropSource.PcmHash,()=>current?.Id==item.Id && start.Value==a && end.Value==b);
             }),"\uE7A8"));
+            PassagePanel(main,item,library,start,end,cropSource,preferredPassage);
+        }
         main.Children.Add(Inspector("Signal details",summary));
         var effects=Col(SectionTitle("Effects"),Pair(volume,fade,true),mode,preset,Inspector("Pitch and speed",Pair(pitch,tempo,true)));
         async Task Edit(string filter, string? second = null)
