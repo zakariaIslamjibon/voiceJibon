@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Globalization;
 using NAudio.Wave;
 namespace VoiceJibon;
@@ -13,9 +14,19 @@ internal static class Media
         return exe;
     }
 
-    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true, string? expectedWavHash = null)
+    internal static async Task Render(string source, string target, CancellationToken ct, string filter = "", string? mix = null, string? generated = null, bool strict = false,Action? beforeCommit=null, bool overwrite = true, ScanResult? expectedAudio = null)
     {
         var exe = FFmpeg();
+        var ext=Path.GetExtension(target).ToLowerInvariant();
+        // A lossy output cannot match the source digest. Verify and lock the source instead.
+        using var sourceGuard=expectedAudio!=null && (ext is ".mp3" or ".ogg")
+            ? File.Open(source,FileMode.Open,FileAccess.Read,FileShare.Read) : null;
+        if(sourceGuard!=null)
+        {
+            var actual=await Task.Run(()=>Scan(source,ct),ct);
+            if(actual.SampleRate!=expectedAudio!.SampleRate || actual.PcmHash!=expectedAudio.PcmHash)
+                throw new IOException("The source changed. Select the recording again before exporting.");
+        }
         var temp = Path.Combine(Path.GetDirectoryName(target)!, Guid.NewGuid().ToString("N") + Path.GetExtension(target));
         var info = new ProcessStartInfo(exe) { CreateNoWindow = true, UseShellExecute = false };
         void Args(params string[] args) { foreach (var s in args) info.ArgumentList.Add(s); }
@@ -34,12 +45,16 @@ internal static class Media
             await p.WaitForExitAsync();
             ct.ThrowIfCancellationRequested();
             if (p.ExitCode != 0 || !File.Exists(temp) || new FileInfo(temp).Length < 100) throw new IOException("Cannot render this audio. Check the format, time range and disk space.");
-            if (expectedWavHash != null)
+            if(expectedAudio!=null)
             {
-                // Verify the staged samples before touching an existing destination.
-                var staged = await Task.Run(() => Scan(temp, ct), ct);
-                if (staged.SampleRate != 22050 || staged.PcmHash != expectedWavHash)
-                    throw new IOException("The WAV does not match the selected audio. Select the recording again and retry.");
+                if(ext==".wav")
+                {
+                    var staged=await Task.Run(()=>Scan(temp,ct),ct);
+                    if(staged.SampleRate!=expectedAudio.SampleRate || staged.PcmHash!=expectedAudio.PcmHash)
+                        throw new IOException("The WAV does not match the selected audio. Select the recording again and retry.");
+                }
+                else if(ext is ".mp3" or ".ogg" or ".flac")
+                    await VerifyEncoded(temp,expectedAudio,ct);
             }
             beforeCommit?.Invoke();
             ct.ThrowIfCancellationRequested();
@@ -47,6 +62,43 @@ internal static class Media
         }
         finally { File.Delete(temp); }
     }
+    // Decode the staged file into a bounded buffer. No extra decoded file is created.
+    internal static async Task VerifyEncoded(string path,ScanResult expected,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var ext=Path.GetExtension(path).ToLowerInvariant();
+        var codec=ext switch { ".flac"=>"flac", ".mp3"=>"mp3", ".ogg"=>"ogg", _=>throw new IOException("Unsupported export format.") };
+        var info=new ProcessStartInfo(FFmpeg()){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true};
+        foreach(var arg in new[]{"-nostdin","-xerror","-v","error","-protocol_whitelist","file","-format_whitelist",codec,
+            "-i",path,"-map","0:a:0","-f","s16le","pipe:1"}) info.ArgumentList.Add(arg);
+        using var process=Process.Start(info) ?? throw new IOException("Cannot verify the staged audio.");
+        using var cancel=ct.Register(()=>{try { if(!process.HasExited) process.Kill(true); } catch(InvalidOperationException) { } });
+        using var hash=codec=="flac" ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
+        long bytes=0;
+        var block=new byte[65536];
+        try
+        {
+            var stream=process.StandardOutput.BaseStream;
+            int count;
+            while((count=await stream.ReadAsync(block,ct).ConfigureAwait(false))!=0)
+            {
+                hash?.AppendData(block,0,count);
+                bytes+=count;
+            }
+            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            var frames=(long)Math.Round(expected.seconds*expected.SampleRate);
+            if(process.ExitCode!=0 || bytes==0 || bytes!=2*frames ||
+                hash!=null && Convert.ToHexString(hash.GetHashAndReset())!=expected.PcmHash)
+                throw new IOException("The encoded recording did not match the selected take. The destination has not been replaced.");
+        }
+        finally
+        {
+            try { if(!process.HasExited) process.Kill(true); } catch(InvalidOperationException) { }
+            await process.WaitForExitAsync().ConfigureAwait(false);
+        }
+    }
+
     internal sealed record ScanResult(float[] peaks, double seconds, double Rms, long NearFullSamples,
         double? FirstNearFull, double LongestPause, double PauseStart, double QuietSeconds, string PcmHash = "", double QuietFraction = 0, int SampleRate = 0)
     {

@@ -5,12 +5,14 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    static readonly string[] dubModels=["en","swara","swara_m","bn","auto"];
-    void DubControls(StackPanel panel,CaptionTrack track,Item source,int index)
+    static readonly string[] dubModels=["en","swara","swara_m","bn","auto","bilingual"];
+    static readonly string[] narratorLabels=["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali",
+        "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed"];
+    Action DubControls(StackPanel panel,CaptionTrack track,Item source,int index)
     {
         string key=(englishTrack?"dub-model-en-":"dub-model-")+source.Id;
         int model=Array.IndexOf(dubModels,db.Get(key,englishTrack?"en":source.Voice));
-        var target=Choice("Narrator",["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali","MMS · Bengali, noncommercial","Auto · Noncommercial"],Math.Max(0,model));
+        var target=Choice("Narrator",narratorLabels,Math.Max(0,model));
         var help=Label("",13,false,true);
         var render=Btn("Render dub",()=>Safe(async ()=>{
             flushCaption?.Invoke();
@@ -18,18 +20,22 @@ public sealed partial class MainWindow
         }),"\uE768",true);
         var line=Btn("Render line",()=>Safe(async ()=>{
             flushCaption?.Invoke();
-            var c=track.Rows[index];
-            ValidateDub([c],dubModels[target.SelectedIndex]);
-            await Speak(c.Text,c.Reference,null,dubModels[target.SelectedIndex],$"Line {index+1} · {source.Title}");
-            Say("Saved the new line to the asset library. Render dub builds the full track from current cues.");
+            var saved=await RenderDubLine(track,source,index,dubModels[target.SelectedIndex]);
+            Say(saved.Reference==null ? "New line saved. Render dub will use this take while the text and voice settings match."
+                : "Reference line saved. Full dubs always regenerate reference voices.");
         }));
         void Availability()
         {
             if(target.SelectedIndex<0) return;
             var name=dubModels[target.SelectedIndex];
-            bool enabled=Workspaces.CanNarrate(name,track.Rows.Any(x=>x.Reference!=null),Noncommercial,Has);
-            render.IsEnabled=line.IsEnabled=enabled;
-            help.Text=enabled?"Long lines are accelerated to fit. Each render saves new audio.":"Check narrator packs, OpenVoice and terms in AI models.";
+            var usesReference=track.Rows.Any(x=>x.Reference!=null);
+            render.IsEnabled=Workspaces.CanNarrate(name,usesReference,Noncommercial,Has);
+            line.IsEnabled=Workspaces.CanNarrate(name,track.Rows[index].Reference!=null,Noncommercial,Has);
+            help.Text=name=="bilingual" && usesReference
+                ? "Choose Source model for each mixed cue. Full mixed dubs require all cues to use Source model."
+                : render.IsEnabled ? "Render dub reuses matching original voices. Render line replaces one take. Long lines speed up to fit."
+                : name=="bilingual" ? "Install Tiny Swara and Piper in AI models."
+                : "Check narrator packs, OpenVoice and terms in AI models.";
         }
         target.SelectionChanged+=(_,_)=>{
             if(target.SelectedIndex<0)return;
@@ -40,29 +46,55 @@ public sealed partial class MainWindow
         panel.Children.Add(help);
         panel.Children.Add(Row(render,line,Btn(VideoPage,()=>Go(VideoPage))));
         panel.Children.Add(Row(Btn("Original",()=>Safe(()=>PlayItem(source))),Btn("AI models",()=>Go("AI models"))));
+        return Availability;
     }
     void ValidateDub(Caption[] rows,string model)
     {
         CaptionFiles.Check(rows,true);
+        if(model=="bilingual" && rows.Any(x=>x.Reference!=null))
+            throw new IOException("Mixed narration requires Source model for every cue.");
         if(!Workspaces.CanNarrate(model,rows.Any(x=>x.Reference!=null),Noncommercial,Has))
             throw new IOException("Review narrator packs and model terms first.");
         foreach(var c in rows)
         {
             if(c.Reference!=null && (db.Items.Find(c.Reference) is not {Kind:"reference",Voice:"Consent confirmed"} r || !File.Exists(r.FileName)))
                 throw new IOException("A voice reference is missing. Select a replacement for the affected cue.");
-            var language=SignatureSession.Detect(c.Text);
-            if(language==ScriptLanguage.Other || LocalVoice.Get(model)?.Accepts(language)==false)
+            var language=SignatureSession.Detect(Pronounced(c.Text));
+            if(language is ScriptLanguage.Other or ScriptLanguage.Empty || LocalVoice.Get(model)?.Accepts(language)!=true)
                 throw new IOException("Check the language of each cue and choose a matching narrator.");
         }
     }
+    bool renderingDub;
+    async Task<Caption> RenderDubLine(CaptionTrack track,Item source,int index,string model)
+    {
+        if(renderingDub || active!=null) throw new IOException("Wait for the current render to finish.");
+        var cue=track.Rows[index];
+        ValidateDub([cue],model);
+        var version=track.Version;
+        var key=DubLine.Key(track.TrackKey,index);
+        var request=DubLine.RequestFor(key,cue,Pronounced(cue.Text),model,vm.Speed,pause);
+        renderingDub=true;
+        try
+        {
+            var take=await Speak(cue.Text,cue.Reference,null,model,$"Line {index+1} · {source.Title}");
+            if(!track.Current(version)) throw new IOException("The transcript changed. The new line is in Asset library.");
+            db.Put(key,DubLine.Save(request,take,db.Get(AudioRecovery.Key(take))));
+            return cue;
+        }
+        finally { renderingDub=false; }
+    }
     async Task RenderTrack(CaptionTrack track,Item source,string model)
     {
+        if(renderingDub || active!=null) throw new IOException("Wait for the current render to finish.");
         var rows=track.Rows;
         ValidateDub(rows,model);
         using var wav=new WaveFileReader(source.FileName);
         var length=wav.Length/wav.WaveFormat.BlockAlign;
         if(rows[^1].End>wav.TotalTime.TotalSeconds+.001) throw new IOException("The last cue extends beyond the recording.");
-        await Dub(rows.Select(x=>x.Speech).ToArray(),rows.Select(x=>x.Reference).ToArray(),model,length);
+        if(wav.WaveFormat.SampleRate!=Track.Rate) throw new IOException("Use imported audio at 22,050 Hz.");
+        renderingDub=true;
+        try { await Dub(track,model,length); }
+        finally { renderingDub=false; }
     }
     void VoiceChangeDesk()
     {

@@ -287,7 +287,7 @@ public sealed partial class MainWindow
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
     string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
-        (ParagraphProgress State,int Index)? paragraph=null)
+        (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
@@ -312,6 +312,11 @@ public sealed partial class MainWindow
         i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" or "bilingual" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         if(paragraph is { } part && projectId!=null)
             Documents.SaveParagraph(i,settings,projectId,part.State,part.Index);
+        else if(passageSaved!=null && projectId!=null)
+        {
+            Documents.SaveSpeech(i,settings,projectId,(PassageRetry.Key(projectId),""));
+            passageSaved();
+        }
         else
         {
             db.Items.Add(i); db.Put("take-" + i.Id, settings);

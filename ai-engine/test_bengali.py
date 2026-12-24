@@ -4,6 +4,7 @@ import itertools
 import os
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -11,8 +12,8 @@ import soundfile as sf
 from adapters import Studio
 from catalog import Problem
 from fastapi.testclient import TestClient
-from recognition import bengali, phrases
-from server import create
+from recognition import bengali, phrases, speech_regions
+from server import Order, create
 
 
 def test_bengali_boundaries(tmp_path):
@@ -60,3 +61,87 @@ def test_bengali_captions(tmp_path):
         assert all(any("অ" <= c <= "হ" for c in cue["text"]) for cue in cues)
         assert "নদী" in " ".join(cue["text"] for cue in cues)
         job(action="unload", voice="asr_bn")
+
+
+def test_short_quiet_tail_and_last_partial_frame():
+    rate = 22050
+    quiet = rate * 4 // 5
+    wave = np.zeros(rate + quiet, dtype="float32")
+    wave[:rate] = 0.25
+    (short,) = speech_regions(wave[:-1], rate)
+    assert short[0] == 0 and len(short[1]) == len(wave) - 1
+    (trimmed,) = speech_regions(wave, rate)
+    assert trimmed[0] == 0 and len(trimmed[1]) == rate + rate // 5
+    wave[-2] = 0.25
+    (partial,) = speech_regions(wave[:-1], rate)
+    np.testing.assert_array_equal(partial[1], wave[:-1])
+
+
+def test_pause_boundaries_keep_absolute_bengali_times(tmp_path):
+    """Test scheduling only, with no claims about recognition accuracy."""
+    rate = 22050
+    path = tmp_path / "pauses.wav"
+    wave = np.zeros(16 * rate, dtype="float32")
+    wave[rate : 2 * rate] = 0.25
+    wave[4 * rate : 6 * rate] = 0.25
+    wave[5 * rate : 5 * rate + rate // 2] = 0
+    wave[12 * rate : 13 * rate] = 0.25
+    wave[15 * rate :] = 0.25
+    sf.write(path, wave, rate)
+    inputs = []
+    progress = []
+
+    def stream():
+        return SimpleNamespace(
+            accept_waveform=lambda _, data: inputs.append(data.copy()),
+            result=SimpleNamespace(text=" কথা ", timestamps=[0.08]),
+        )
+
+    studio = Studio(tmp_path)
+    studio.cache["asr_bn"] = SimpleNamespace(
+        create_stream=stream, decode_stream=lambda _: None
+    )
+    cues = bengali(studio, path, progress.append, lambda: False)
+    assert len(cues) == 4
+    for cue, (a, b) in zip(cues, [(0.8, 2.2), (3.8, 6.2), (11.8, 13.2), (14.8, 16)]):
+        assert cue["start"] == pytest.approx(a)
+        assert cue["end"] == pytest.approx(b)
+        assert cue["text"] == "কথা"
+    assert sum(np.count_nonzero(data) for data in inputs) == np.count_nonzero(wave)
+    assert progress == sorted(progress) and progress[-1] == 99
+
+    inputs.clear()
+    with pytest.raises(Problem, match="cancelled"):
+        bengali(studio, path, progress.append, lambda: len(inputs) == 1)
+    assert len(inputs) == 1
+    sf.write(path, np.zeros(rate), rate)
+    with pytest.raises(Problem, match="No Bengali speech"):
+        bengali(studio, path, progress.append, lambda: False)
+    assert len(inputs) == 1
+
+
+@pytest.mark.skipif(
+    os.environ.get("VJ_SWARA_TESTS") != "1" or "VJ_MODELS" not in os.environ,
+    reason="Requires Tiny Swara and Bengali Zipformer",
+)
+def test_bengali_cue_silence_with_swara(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    path = tmp_path / "speech.wav"
+    studio.render(
+        Order(text="আমাদের গ্রামে একটি নদী আছে।", voice="swara", pause=0),
+        path,
+        lambda _: None,
+    )
+    speech, rate = sf.read(path)
+    silence = np.zeros(2 * rate)
+    sf.write(path, np.concatenate((speech, silence, speech, silence)), rate)
+    assert 2 * len(speech) + 2 * len(silence) < 12 * rate
+    cues = bengali(studio, path, lambda _: None, lambda: False)
+    assert len(cues) == 2
+    for i, cue in enumerate(cues):
+        start = i * (len(speech) + len(silence)) / rate
+        end = start + len(speech) / rate
+        assert start - 0.23 <= cue["start"] < end
+        assert cue["start"] < cue["end"] <= end + 0.23
+        assert "নদী" in cue["text"]
+    print("Bengali pause cues", cues)

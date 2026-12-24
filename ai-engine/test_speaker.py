@@ -53,6 +53,85 @@ def test_history_before_and_after_interrupted_publication(tmp_path, monkeypatch)
     assert path.read_bytes() == before and previous.read_bytes() == second
 
 
+@pytest.mark.parametrize("target", ["current", "previous"])
+def test_failed_rotation_keeps_both_epochs_and_retries(tmp_path, monkeypatch, target):
+    path = tmp_path / "profile.safetensors"
+    previous = path.with_suffix(".previous.safetensors")
+    backup = path.with_suffix(".backup-pending")
+    state = {"weight": np.zeros((1, 32, 7), np.float32)}
+
+    def save(epoch):
+        state["epoch"] = np.array([epoch])
+        publish(path, state, [{"epoch": epoch, "loss": 0.2, "validation": 0.3}], [])
+
+    save(1)
+    save(2)
+    pair = (path.read_bytes(), previous.read_bytes())
+    destination = path if target == "current" else previous
+    replace = Path.replace
+
+    def reject(source, dest):
+        if dest == destination:
+            raise PermissionError("Checkpoint in use")
+        return replace(source, dest)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", reject)
+        with pytest.raises(PermissionError, match="in use"):
+            save(3)
+    assert (path.read_bytes(), previous.read_bytes()) == pair
+    assert not backup.exists() and not path.with_suffix(".pending").exists()
+    for file, epoch in [(path, 2), (previous, 1)]:
+        assert read_state(file)["epoch"].item() == epoch
+        assert report(path, file.read_bytes())["metrics"][0]["epoch"] == epoch
+    save(3)
+    assert read_state(path)["epoch"].item() == 3
+    assert previous.read_bytes() == pair[0]
+    assert not backup.exists()
+
+
+def test_failed_rollback_preserves_staged_epoch_and_report(tmp_path, monkeypatch):
+    path = tmp_path / "profile.safetensors"
+    previous = path.with_suffix(".previous.safetensors")
+    backup = path.with_suffix(".backup-pending")
+    state = {"weight": np.zeros((1, 32, 7), np.float32)}
+    for epoch in (1, 2):
+        state["epoch"] = np.array([epoch])
+        publish(path, state, [{"epoch": epoch}], [])
+    replace = Path.replace
+
+    def reject(source, dest):
+        if source == backup:
+            raise PermissionError("Backup locked")
+        return replace(source, dest)
+
+    state["epoch"] = np.array([3])
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", reject)
+        with pytest.raises(Problem, match="rollback failed"):
+            publish(path, state, [{"epoch": 3}], [])
+    with pytest.raises(Problem, match="needs review"):
+        publish(path, state, [{"epoch": 4}], [])
+    for file, epoch in [(previous, 1), (backup, 2), (path, 3)]:
+        assert read_state(file)["epoch"].item() == epoch
+        assert report(path, file.read_bytes())["metrics"][0]["epoch"] == epoch
+
+
+def test_invalid_active_checkpoint_does_not_replace_good_backup(tmp_path):
+    path = tmp_path / "profile.safetensors"
+    previous = path.with_suffix(".previous.safetensors")
+    state = {"weight": np.zeros((1, 32, 7), np.float32), "epoch": np.array([1])}
+    publish(path, state, [{"epoch": 1}], [])
+    first = path.read_bytes()
+    publish(path, state, [{"epoch": 2}], [])
+    path.write_bytes(b"truncated")
+    with pytest.raises(Problem, match="Invalid checkpoint"):
+        publish(path, state, [{"epoch": 3}], [])
+    assert path.read_bytes() == b"truncated"
+    assert previous.read_bytes() == first
+    assert report(path, first)["metrics"] == [{"epoch": 1}]
+
+
 def test_validation_audio_diagnostics():
     levels = HeldOutAudio()
     levels.add(np.zeros(100))

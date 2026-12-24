@@ -29,9 +29,12 @@ public sealed partial class MainWindow
         if(current?.Id==item.Id) ClearPlayer();
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
-        File.Delete(checkpoint.Active);File.Delete(checkpoint.Previous);File.Delete(checkpoint.History);
+        if(item.Kind=="reference") checkpoint.DeleteFiles();
         foreach(var prefix in new[]{"audio-pcm/","sound-patch/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
+        var originalLines="dub-line/"+CaptionTrack.Key(item.Id,false)+"/";
+        var translatedLines="dub-line/"+CaptionTrack.Key(item.Id,true)+"/";
+        db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith(originalLines) || p.Key.StartsWith(translatedLines)));
         if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
             db.Preferences.Remove(preferred);
         db.Items.Remove(saved);

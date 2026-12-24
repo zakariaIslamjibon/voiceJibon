@@ -167,10 +167,8 @@ public sealed partial class MainWindow
         Count();
         var select=Choice(unit,chapters.Select((c,i)=>$"{i+1}   {c.Title}"+(c.Locked?"   ·   Locked":"")).ToArray(),at);
         // Narration can use two local packs. Dubbing keeps its existing model list.
-        string[] narrators=[..dubModels,"bilingual"];
-        var lang=Choice("Narrator",["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali",
-            "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed"],
-            Array.IndexOf(narrators,entry.Voice));
+        var narrators=dubModels;
+        var lang=Choice("Narrator",narratorLabels,Array.IndexOf(narrators,entry.Voice));
         var voice=Choice("Voice reference",["Source model",..refs.Select(x=>x.Title)],entry.Profile==null?0:Array.FindIndex(refs,i=>i.Id==entry.Profile)+1);
         if(entry.Profile!=null && voice.SelectedIndex==0){voice.SelectedIndex=-1;voice.PlaceholderText="Choose a replacement";}
         var playTake=Btn("Play",()=>Safe(()=>PlayItem(db.Items.Find(chapters[at].Clip!)!)),"\uE768");

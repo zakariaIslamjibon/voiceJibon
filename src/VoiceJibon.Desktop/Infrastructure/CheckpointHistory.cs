@@ -21,6 +21,7 @@ internal sealed class CheckpointHistory(Item profile, Library db)
     public string Active => Path.ChangeExtension(profile.FileName, ".safetensors");
     public string Previous => Path.ChangeExtension(profile.FileName, ".previous.safetensors");
     public string History => Path.ChangeExtension(profile.FileName, ".history.json");
+    string Pending => Path.ChangeExtension(profile.FileName, ".backup-pending");
     string LegacyKey => "legacy-" + profile.Id;
     string EnabledKey => "trained-" + profile.Id;
 
@@ -35,6 +36,8 @@ internal sealed class CheckpointHistory(Item profile, Library db)
     // the weights they described. Never carry them over to an unknown backup.
     public void BeforeChange()
     {
+        if (File.Exists(Pending))
+            throw new IOException("An interrupted checkpoint backup needs review. Preserve the .backup-pending file privately before moving it out of the audio folder.");
         if (db.Get(LegacyKey) == "")
             db.Put(LegacyKey, File.Exists(Active) && !File.Exists(History) ? Digest(Active) : "none");
         db.Put(EnabledKey, "no");
@@ -67,6 +70,13 @@ internal sealed class CheckpointHistory(Item profile, Library db)
             // A missing or unreadable report must not prevent export or rollback.
         }
         return ("Checkpoint available. No matching report. Check your recordings before resuming.", [], []);
+    }
+
+    public void DeleteFiles()
+    {
+        foreach (var path in new[] { Active, Previous, History, Pending,
+            Path.ChangeExtension(profile.FileName, ".pending"), Path.ChangeExtension(profile.FileName, ".history.pending") })
+            File.Delete(path);
     }
 
     public void Restore()

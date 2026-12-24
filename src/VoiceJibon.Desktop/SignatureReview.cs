@@ -17,6 +17,40 @@ public sealed partial class MainWindow
     {
         muted=true;
         var mode=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        if(mode=="passage")
+        {
+            const string line="প্রকল্পের অগ্রগতি নিয়ে কথা হবে।";
+            const string draft="সভা শুরু।\r"+line+"\rসভা শেষ।";
+            vm.Voice="swara";
+            visit("Create speech");
+            scriptBox!.Text=draft;
+            await Task.Delay(350);
+            scriptBox.Select(draft.IndexOf(line,StringComparison.Ordinal),line.Length);
+            rejectReviewRequest=true;
+            try { await Generate(scriptBox.SelectedText,passageOnly:true); }
+            finally { rejectReviewRequest=false; Note.IsOpen=false; }
+            scriptBox.Select(0,0);
+            await Task.Delay(300);
+            SaveDraft();
+            if(failedPassage?.Text!=line || db.Get("draft")!=draft || db.Items.Any())
+                throw new IOException("Unexpected rejected selection state.");
+            await capture("BeforeRestart",null);
+            var other=ScriptProject.New("Second script","Speech",draft,"swara");
+            await UseProject(other);
+            await Task.Delay(300);
+            if(failedPassage!=null || db.Get(PassageRetry.Key(other.Id))!="")
+                throw new IOException("The second script inherited a passage.");
+            var owner=Documents.All().Single(x=>x.Id!=other.Id);
+            await UseProject(owner);
+            await Task.Delay(350);
+            if(failedPassage?.Text!=line || Documents.Active!=owner.Id || db.Get("draft")!=draft)
+                throw new IOException("The original passage did not follow its project.");
+            await capture("OriginalProject",null);
+            mark("Matching scripts preserved separate passage recovery");
+            mark("Ready for isolated passage restart");
+            return;
+        }
+        if(mode=="spoken"){await VerifySpokenDub(mark,visit,capture);return;}
         if(mode=="paragraphs"){await VerifyParagraphs(mark,visit,capture);return;}
         if(mode=="dialogue"){await VerifyDialogue(mark,visit,capture);return;}
         if(mode=="bengali"){await VerifyBengaliSpeech(mark,visit,capture);return;}

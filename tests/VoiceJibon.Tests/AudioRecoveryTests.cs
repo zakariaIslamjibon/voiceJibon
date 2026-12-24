@@ -27,18 +27,43 @@ public sealed class AudioRecoveryTests : IDisposable
         var other=Wave(64);
         var target=Wave(22);
         var previous=File.ReadAllBytes(target);
-        var expected=Media.Scan(original).PcmHash;
+        var expected=Media.Scan(original);
         var committed=false;
         await Assert.ThrowsAsync<IOException>(()=>Media.Render(other,target,default,
-            beforeCommit:()=>committed=true,expectedWavHash:expected));
+            beforeCommit:()=>committed=true,expectedAudio:expected));
         Assert.False(committed);
         Assert.Equal(previous,File.ReadAllBytes(target));
         Assert.Equal(3,Directory.GetFiles(folder).Length);
-        await Media.Render(original,target,default,generated:"yes",expectedWavHash:expected);
+        await Media.Render(original,target,default,generated:"yes",expectedAudio:expected);
         var result=Media.Scan(target);
         Assert.Equal(22050,result.SampleRate);
-        Assert.Equal(expected,result.PcmHash);
+        Assert.Equal(expected.PcmHash,result.PcmHash);
     }
+    [Theory]
+    [InlineData(".flac")]
+    [InlineData(".mp3")]
+    [InlineData(".ogg")]
+    public async Task EncodedExportRequiresMatchingSelectionAndFullDecode(string extension)
+    {
+        var original=Wave(126);
+        var other=Wave(64);
+        var target=Path.Combine(folder,"take"+extension);
+        var expected=Media.Scan(original);
+        await Media.Render(original,target,default,expectedAudio:expected);
+        var saved=File.ReadAllBytes(target);
+        await Assert.ThrowsAsync<IOException>(()=>Media.Render(other,target,default,expectedAudio:expected));
+        Assert.Equal(saved,File.ReadAllBytes(target));
+        Assert.Equal(3,Directory.GetFiles(folder).Length);
+        await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,expected with {seconds=3},default));
+        if(extension==".flac")
+            await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,Media.Scan(other),default));
+        using var cancelled=new CancellationTokenSource();
+        cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>Media.VerifyEncoded(target,expected,cancelled.Token));
+        File.WriteAllBytes(target,saved[..(saved.Length/2)]);
+        await Assert.ThrowsAsync<IOException>(()=>Media.VerifyEncoded(target,expected,default));
+    }
+
     [Fact]
     public async Task MatchingSamplesRestoreTheSameIdWithoutChangingBackup()
     {

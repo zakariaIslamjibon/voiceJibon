@@ -15,7 +15,17 @@ public sealed partial class MainWindow
     Button? generateButton;
     string generationFailure = "";
     // Keep a failed passage only for its unedited draft. A caret move can clear the selection.
-    (string Project, string Draft, string Text)? failedPassage;
+    (string Project, string Draft, string Text, int Start, string? Profile)? failedPassage;
+    int scriptRevision;
+    string? pendingPassageProject;
+    void ForgetPassage()
+    {
+        var key=PassageRetry.Key(Documents.Active);
+        if(db.Get(key).Length>0) db.Put(key,"");
+        pendingPassageProject=null;
+        failedPassage=null;
+        generationFailure="";
+    }
     bool composing;
     TextBlock? draftIndicator;
     void QueueDraft()
@@ -50,8 +60,8 @@ public sealed partial class MainWindow
         vm.Draft = text;
         if (voice != null && LocalVoice.Get(voice) != null) vm.Voice = voice;
         options = options with { Title = title, Position = new(0,0,0) };
-        generationFailure = "";
-        failedPassage = null;
+        ForgetPassage();
+        scriptRevision++;
         SaveDraft(); Go("Create speech"); return true;
     }
     Task<bool> OpenDraft(Item item) => ReplaceDraft(item.Title, item.Script, item.Voice);
@@ -104,40 +114,72 @@ public sealed partial class MainWindow
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
         Personal(profile) && vm.Voice is "auto" or "bn"?SpeechState.ChooseVoice:
         SignatureSession.Status(text,vm.Voice,health != null,Noncommercial,profile != null,Has,active != null);
-    async Task Generate(string text, bool passageOnly = false)
+    async Task Generate(string text, bool passageOnly = false, int? retryStart = null)
     {
         if (composing || Readiness(text) != SpeechState.Ready) return;
         SaveDraft();
-        var project = Documents.Active;
-        var draft = vm.Draft;
-        generationFailure = "";
-        failedPassage = null;
+        var project=Documents.Active;
+        var draft=vm.Draft;
+        var version=scriptRevision;
+        var source=profile;
+        var voice=vm.Voice;
+        var start=retryStart ?? scriptBox?.SelectionStart ?? -1;
+        var key=PassageRetry.Key(project);
+        if(passageOnly && (start<0 || start>draft.Length-text.Length ||
+            !draft.AsSpan(start,text.Length).SequenceEqual(text)))
+            throw new IOException("Select the passage again before generating.");
+        bool saved=false;
+        bool original=passageOnly && source==null;
+        if(original)
+        {
+            var checkpoint=PassageRetry.Create(project,draft,voice,start,text.Length);
+            if(checkpoint.Length==0) throw new IOException("Choose a voice and select the text again.");
+            db.Put(key,checkpoint);
+            pendingPassageProject=project;
+        }
+        else ForgetPassage();
+        failedPassage=null;
+        generationFailure="";
+        void Failed(bool cancelled)
+        {
+            if(project!=Documents.Active || version!=scriptRevision || vm.Draft!=draft || profile!=source) return;
+            if(passageOnly && !saved)
+            {
+                failedPassage=(project,draft,text,start,source);
+                generationFailure=cancelled ? "Passage cancelled. Retry when ready." :
+                    "The selected passage failed. Retry it with the current voice.";
+            }
+            else if(!cancelled)
+                generationFailure=saved ? "The passage was saved. Select it from History." :
+                    "Generation failed. Your draft is safe. Review the voice and try again.";
+            refreshNarrator?.Invoke();
+        }
         try
         {
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             if (rejectReviewRequest) throw new IOException("Isolated test only. The speech request was rejected.");
 #endif
-            await Speak(text, profile, projectId:project, customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title);
+            await Speak(text,source,projectId:project,customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title,
+                passageSaved:original ? () => saved=true : null);
             if (page == "Create speech") refreshNarrator?.Invoke();
         }
-        catch (OperationCanceledException) { throw; }
-        catch (Exception ex)
-        {
-            if (passageOnly && draft == vm.Draft && project == Documents.Active)
-                failedPassage = (project, draft, text);
-            generationFailure = failedPassage == null
-                ? "Generation failed. Your draft is safe. Review the voice and try again."
-                : "The selected passage failed. Retry it with the current voice.";
-            refreshNarrator?.Invoke();
-            Report(ex);
-        }
+        catch (OperationCanceledException) { Failed(true); throw; }
+        catch (Exception ex) { Failed(false); Report(ex); }
+        finally { pendingPassageProject=null; }
     }
     void SpeechDesk()
     {
-        if (failedPassage is { } previous && (previous.Project != Documents.Active || previous.Draft != vm.Draft))
+        var project=Documents.Active;
+        if (failedPassage is { } previous && (previous.Project!=project || previous.Draft!=vm.Draft || previous.Profile!=profile))
         {
-            failedPassage = null;
-            generationFailure = "";
+            failedPassage=null;
+            generationFailure="";
+        }
+        if(failedPassage==null && active==null &&
+            PassageRetry.Load(db.Get(PassageRetry.Key(project)),project,vm.Draft,vm.Voice,profile) is { } pending)
+        {
+            failedPassage=(project,vm.Draft,vm.Draft.Substring(pending.Start,pending.Length),pending.Start,null);
+            generationFailure="Unfinished passage. Review the text and voice before retrying.";
         }
         var title = new TextBox { Text = options.Title, PlaceholderText = "Untitled script", MaxLength = 120,
             FontSize = Token("SectionSize"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new(0) };
@@ -262,14 +304,16 @@ public sealed partial class MainWindow
         var retry = Btn("Retry passage", () =>
         {
             if (scriptBox == editor && failedPassage is { } failed &&
-                failed.Project == Documents.Active && failed.Draft == editor.Text)
-                Safe(() => Generate(failed.Text, passageOnly:true));
+                failed.Project == Documents.Active && failed.Draft == editor.Text && failed.Profile==profile)
+                Safe(() => Generate(failed.Text, passageOnly:true, retryStart:failed.Start));
         });
         var excerpt = Label("",14,false,true);
         excerpt.MaxLines = 1;
         excerpt.TextTrimming = TextTrimming.CharacterEllipsis;
         excerpt.VerticalAlignment = VerticalAlignment.Center;
-        var recovery = Columns(excerpt,retry,GridLength.Auto,8);
+        var dismiss=Btn("Dismiss",()=>{ ForgetPassage(); refreshNarrator?.Invoke(); });
+        AutomationProperties.SetName(dismiss,"Dismiss passage retry");
+        var recovery = Columns(excerpt,Row(retry,dismiss),GridLength.Auto,8);
         var setup = Col(guidance,recovery,guidanceActions);
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
@@ -433,9 +477,11 @@ public sealed partial class MainWindow
         editor.TextChanging += (_,_) =>
         {
             if (scriptBox!=editor) return;
+            if(vm.Draft==editor.Text) return;
             vm.Draft = editor.Text;
+            scriptRevision++;
+            if(failedPassage!=null || pendingPassageProject==Documents.Active) ForgetPassage();
             generationFailure = "";
-            failedPassage = null;
             QueueDraft();
         };
         editor.TextChanged += (_,_) => { if (scriptBox==editor) Update(); };
@@ -460,6 +506,7 @@ public sealed partial class MainWindow
         };
         reference.SelectionChanged += (_,_) =>
         {
+            if(failedPassage!=null) ForgetPassage();
             profile = reference.SelectedIndex <= 0 ? null : keys[reference.SelectedIndex - 1];
             if(Personal(profile))
             {

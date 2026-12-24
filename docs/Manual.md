@@ -1,5 +1,9 @@
 # voiceJibon user guide
 
+In AI dubbing, select the original or translated track. For mixed Bengali and English, install Tiny Swara and Piper and choose Source model for every cue. Choose Tiny Swara F + Piper in Narrator. Each language uses its own voice. Render line replaces just that line for the next mix. Render dub reuses matching original voices, fits lines to current cue times and saves another recording. The previous mix stays in the library. Changes to text, pronunciation, narrator, speed or pause can require new speech. Reference voices always render again. Check fast lines by ear and allow more time where needed.
+
+In Voice remixing, choose an original narrator and adjust reading speed and sentence pause. Open adjusted script saves a new project. Pronunciation rules affect the spoken language. The editor keeps the original words. Delivery controls do not change speaker identity.
+
 Previous take and Next take skip missing recordings. If no recording is available in that direction, the player keeps the current selection. Asset library shows file recovery options.
 
 If a selected recording cannot be opened, the current player and export remain available. Check the selected recording title before exporting. To recover a missing source, open Asset library.
@@ -10,9 +14,9 @@ For separate recordings, use Render paragraphs in Script actions. Each nonempty 
 
 Use Assign speakers in Podcasts from the script actions menu. Write each turn on its own line with a speaker name, a colon and a space. Newly imported mixed-language turns and chapters select Tiny Swara F + Piper. Install both packs and choose Source model. Bengali and English use distinct voices. Apply to this speaker checks the unlocked turns with the same name. Render turn makes a new take for this turn. Render episode reuses completed audio and assembles the turns in order.
 
-For an exact copy of speech samples, export WAV. For a 22,050 Hz mono take the player checks the staged WAV against the selected samples before replacing a file. If this check fails, select the recording again and retry. FLAC is lossless. MP3 and OGG use lossy compression.
+For a lossless copy, choose WAV or FLAC. For a 22,050 Hz mono take, the player compares decoded samples with the selection before replacing a file. For MP3 and OGG it checks the selected source and the decoded frame count. Compression changes the samples. If verification fails, reselect the recording and retry.
 
-Select text in the script editor and choose Generate selected text to make a separate take. If it fails, Retry passage uses the excerpt shown and the current voice, even after moving the caret. Editing the script clears this retry. Generate speech still reads the full draft.
+Select text in the script editor and choose Generate selected text to make a separate take. If it fails, Retry passage uses the excerpt shown and the current voice, even after moving the caret. After reopening, resume the same script with the same original voice. Check the excerpt, then choose Retry passage or Dismiss. The app never starts a retry automatically. Editing the script clears it. A reference or private voice can only retry within the session. Generate speech still reads the full draft.
 
 Use Compare takes to audition two readings of the same script. Include different scripts widens the list. Play A or Play B selects the recording. Switch takes carries the playback position over when it fits. Check the selected letter and duration before choosing Prefer selected or Export selected. If a file is unavailable, open Asset library to check recovery options.
 

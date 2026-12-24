@@ -49,6 +49,52 @@ def test_number(text, expected):
     assert normalize(text).lstrip("# ") == unicodedata.normalize("NFC", expected)
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("১০:৩০টায়", "দশটা ত্রিশ মিনিটে"),
+        ("১০:৩০টায়", "দশটা ত্রিশ মিনিটে"),
+        ("৯:০০ টায়", "নয়টায়"),
+        ("09:15টা", "নয়টা পনেরো মিনিট"),
+        ("৬:০০টার", "ছয়টার"),
+        ("6:20 টার", "ছয়টা বিশ মিনিটের"),
+        ("১০:৩০ মিনিটে", "দশটা ত্রিশ মিনিটে"),
+        ("১০:৩০ মিনিটের", "দশটা ত্রিশ মিনিটের"),
+        ("১০:৩০-এ", "দশটা ত্রিশ মিনিটে"),
+        ("১০:৩০-টায়", "দশটা ত্রিশ মিনিটে"),
+        ("৯:০০-এর", "নয়টার"),
+        ("রাত ০০:০৫", "রাত বারোটা পাঁচ মিনিট"),
+        ("রাত 00:00টায়", "রাত বারোটায়"),
+        ("00:05 মিনিট", "রাত বারোটা পাঁচ মিনিট"),
+    ],
+)
+def test_clock_inflection_and_source_offsets(text, expected):
+    from narration import pieces
+
+    script = f"সভা {text} শুরু হবে।"
+    spoken = unicodedata.normalize("NFC", f"সভা {expected} শুরু হবে।")
+    for language in ("bn", "auto"):
+        assert list(pieces(script, language)) == [("bn", spoken, len(script))]
+
+
+def test_clock_boundaries_keep_codes_and_plain_english():
+    from narration import pieces
+
+    for code in ("#10:30", "25:45টায়", "১০:৬০", "১০:৩০০", "১:১০:৩০", "১০:৩০টাকা"):
+        assert "মিনিট" not in normalize(code)
+    assert normalize("সময়:১০:৩০") == "সময়: দশটা ত্রিশ মিনিট"
+    english = "Meet at 10:30 tomorrow."
+    assert list(pieces(english, "auto")) == [("en", english, len(english))]
+    first = "সকাল ১০:৩০ টায়।"
+    script = first + "\r\nরাত ০০:০৫ মিনিটে।"
+    parts = list(pieces(script, "auto"))
+    assert [end for _, _, end in parts] == [len(first), len(script)]
+    assert [words for _, words, _ in parts] == [
+        "সকাল দশটা ত্রিশ মিনিটে ।",
+        "রাত বারোটা পাঁচ মিনিটে ।",
+    ]
+
+
 def test_bengali_limits_and_titles():
     assert len(set(SMALL)) == 100
     assert list(chunks("ডা. রহমান ৩ কিমি. হেঁটেছেন।", "bn")) == [

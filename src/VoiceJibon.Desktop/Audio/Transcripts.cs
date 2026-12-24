@@ -269,6 +269,7 @@ public sealed partial class MainWindow
         var saveEdit=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(550)};
         Caption Read()=>new(start.Value,end.Value,text.Text.ReplaceLineEndings("\n"),speaker.Text.Trim(),
             choose.SelectedIndex<0 ? original.Reference : choose.SelectedIndex==0 ? null : speakers[choose.SelectedIndex-1].Id);
+        Action? refreshDub=null;
         bool dirty=false;
         void Save()
         {
@@ -277,7 +278,7 @@ public sealed partial class MainWindow
             var changed=Read();
             if(!double.IsFinite(changed.Start)||!double.IsFinite(changed.End)) throw new IOException("Enter start and end times in seconds.");
             var next=track.Rows.ToArray();next[at]=changed;track.Save(next);
-            dirty=false;state.Text="Saved locally";Filter();
+            dirty=false;state.Text="Saved locally";Filter();refreshDub?.Invoke();
             undoCue.IsEnabled=track.CanUndo;redoCue.IsEnabled=track.CanRedo;
         }
         bool changing=false;
@@ -425,7 +426,7 @@ public sealed partial class MainWindow
             left.Children.Insert(1,Col(Accent(englishTrack?"Original":"English translation"),otherText));
             right.Children.Insert(0,SectionTitle("Voice and timing"));
             right.Children.Add(choose);
-            DubControls(right,track,source,at);
+            refreshDub=DubControls(right,track,source,at);
         }
         else if(page==SubtitlePage)
         {

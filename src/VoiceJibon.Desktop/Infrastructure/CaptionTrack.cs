@@ -38,7 +38,7 @@ internal static class CaptionFiles
     internal static void Check(IReadOnlyList<Caption> cues,bool dub=false)
     {
         if(cues.Count is 0 or > 20000) throw new IOException("Use 1 to 20,000 cues.");
-        long last=-1,until=0;
+        long last=-1,untilFrame=0;
         for(int i=0;i<cues.Count;i++)
         {
             var c=cues[i];
@@ -48,10 +48,29 @@ internal static class CaptionFiles
             var a=Millis(c.Start);
             var b=Millis(c.End);
             if(b<=a || a<last || b>=360000000) throw new IOException($"Check the start, end and order of cue {i+1}.");
-            if(dub && (a<until || b-a<100)) throw new IOException($"Allow at least 0.1 s and remove overlap at cue {i+1} before dubbing.");
-            last=a; until=b;
+            if(dub)
+            {
+                // Imported JSON and recognizer cues can overlap below the displayed millisecond.
+                if(Track.Frames(c.Start)<untilFrame || c.End-c.Start<.1-1e-10)
+                    throw new IOException($"Allow at least 0.1 s and remove overlap at cue {i+1} before dubbing.");
+                untilFrame=Track.Frames(c.End);
+            }
+            last=a;
         }
     }
+
+    internal static string DubFilter(Cue cue,long speechFrames,long totalFrames,bool last)
+    {
+        var start=Track.Frames(cue.Start);
+        var window=Math.Min(Track.Frames(cue.End),totalFrames)-start;
+        var output=last ? totalFrames-start : window;
+        if(window<1 || speechFrames<1 || speechFrames>100d*window)
+            throw new IOException("Increase the cue length before rendering.");
+        var tempo=Math.Max(1,(double)speechFrames/window);
+        // Trim before padding. Tempo processing may produce extra samples after the last cue.
+        return FormattableString.Invariant($"atempo={tempo:0.#########},atrim=end_sample={window},apad=whole_len={output}");
+    }
+
     internal static Caption[] Read(string path)
     {
         using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
@@ -132,6 +151,8 @@ internal sealed class CaptionTrack : ObservableObject
     internal bool CanUndo=>history.Count>0;
     internal bool CanRedo=>future.Count>0;
     internal string Version=>version;
+    internal string TrackKey=>key;
+    internal bool Current(string expected)=>expected==version && db.Get(key)==version;
     internal static string Key(string id,bool translated)=> (translated?"english-captions-":"captions-")+id;
     internal CaptionTrack(Library db,string id,bool translated=false)
     {
@@ -150,7 +171,7 @@ internal sealed class CaptionTrack : ObservableObject
     }
     void Commit(Caption[] next,string expected)
     {
-        if(expected!=version || db.Get(key)!=version) throw new IOException("The transcript changed. Reopen it before saving.");
+        if(!Current(expected)) throw new IOException("The transcript changed. Reopen it before saving.");
         var value=JsonSerializer.Serialize(next);
         db.Put(key,value);
         version=value;

@@ -1,5 +1,27 @@
 # Bilingual speech round trip
 
+## Restart, cue timing and export integrity · 24 December 2026
+
+VJ-08.31. Main 73497f5 reopened the three-line Bengali script after an injected rejection but lost the retry. New isolated Windows processes restored the selected middle sentence with the caret moved. Two projects containing identical text retained separate ownership. The native Retry passage action created one recording with 57,624 frames at 22,050 Hz. The next restart showed no retry. Project deletion, malformed metadata, profile exclusion, an edited draft, a changed voice and the successful database commit have isolated coverage. The worker WAV handoff precedes that transaction.
+
+VJ-08.25–27 and VJ-12.02/08/15. Clock cases include ১০:৩০টায় and রাত ০০:০৫ মিনিটে. The actual Swara reading retained the original clock text. A repeated synthetic river sentence with two seconds of silence following each copy produced the same correct Bengali text twice in explicit Zipformer mode. The intervals were 0.00–2.18 and 3.76–6.14 seconds. The detector looks for at least 800 ms of near-silence within each chunk and preserves about 200 ms of context. This is a phrase heuristic. Ambient noise, fluent speech and pronunciation need listening tests.
+
+VJ-13.11/17/22. A mixed Swara and Piper dub, its one-line revision and recovery from a substituted WAV each contained 202,450 frames. Each retained 5,512 silent frames before speech, 8,820 between cues and 105,430 after the last cue. The first cue was sample-identical in all three outputs. Reassembly after an explicit line render synthesized no additional speech. Substituting another valid WAV invalidated just one line. Reference voices never enter this reuse path. Below-millisecond overlap and extra samples from time compression have separate tests.
+
+VJ-08.10/32. Both three-turn episode exports matched the concatenated recordings exactly. Turn lengths were 106,046, 54,067 and 26,880 frames, respectively. Only the guest was regenerated. VJ-28.06 delivery controls passed a separate native handoff and export of 34,717 frames with speed 1.15, pause 240 ms and a Bengali word pronounced in English via the dictionary. Identity remixing and text-conditioned voice creation remain open.
+
+VJ-08.37–40. All formats decoded to the exact source frame count. WAV and FLAC matched the selected PCM. The following Pearson correlations compare decoded lossy output to the selected signal. They measure alignment and waveform agreement. They do not score perception.
+
+| Selection | Frames | MP3 | OGG |
+| --- | ---: | ---: | ---: |
+| Bengali passage | 47,981 | 0.996503 | 0.998079 |
+| Revised dub | 202,450 | 0.992638 | 0.993985 |
+
+The native mismatch test preserved all four existing destinations. Isolated tests also rejected truncated encodings. To reproduce, use separate fresh UI review profiles with the approved Swara and Piper packs and VJ_MEDIA_CHECK set to spoken, dialogue or bengali. Close the preview after its success marker. Run scripts/verify_speech_audio.py with the matching mode and the preview executable directory. This reads only the isolated preview database and synthetic exports. No audio is published.
+
+The initial opt-in suite used a folder missing MMS. Four tests failed. All four and the full engine test passed with the authorized qualification folder containing MMS. Independent Swara and Bengali model checks passed seven tests. The existing Starlette test client deprecation warning remains.
+
+
 ## Atomic paragraph progress · 24 December 2026
 
 VJ-08.12. A test interruption immediately before player startup left a saved take without its paragraph checkpoint. The original-voice batch now saves the take, settings, optional project attachment and progress together. A new database reader saw the checkpoint before playback. Retrying produced exactly two takes for a two-line request, with no duplicate of the completed line.

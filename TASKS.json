@@ -312,6 +312,30 @@
       "workflow": "VJ-08.31",
       "goal": "Test passage retry across a full restart and project change. Restore only an exact unedited draft with matching project ownership and an explicitly selected voice.",
       "after": ["speech-batch-commit"],
+      "state": "done",
+      "evidence": "VJ-08.31. Failing baseline and two isolated Windows process restarts. Exact Bengali selection, project isolation and no duplicate after success."
+    },
+    {
+      "id": "speech-clock-dub",
+      "workflow": "VJ-13.11",
+      "goal": "Fit bilingual lines into independent sample windows, retaining silence and the source duration.",
+      "after": ["speech-passage-restart"],
+      "state": "done",
+      "evidence": "VJ-13.11. The 202450-frame native dub preserved all three silent regions. Original spoken clock text and narrator restored."
+    },
+    {
+      "id": "dub-selected-line",
+      "workflow": "VJ-13.17",
+      "goal": "Keep an explicitly regenerated original voice line when assembling the dub. Verify unaffected cue samples, timing and four audio exports.",
+      "after": ["speech-clock-dub"],
+      "state": "done",
+      "evidence": "VJ-13.17 and VJ-13.22. Revised line reopened in a second library context, retained the first cue and survived four-format validation. A substituted WAV caused exactly one fresh render."
+    },
+    {
+      "id": "dub-cue-comparison",
+      "workflow": "VJ-13.14",
+      "goal": "Audition the original and saved dub at the same selected cue boundaries. Protect against stale renders and play no samples from the following cue.",
+      "after": ["dub-selected-line"],
       "state": "ready"
     }
   ]

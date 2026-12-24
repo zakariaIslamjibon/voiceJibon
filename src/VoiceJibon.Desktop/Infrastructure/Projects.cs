@@ -34,11 +34,14 @@ public sealed class ProjectStore(Library db)
         // One SaveChanges transaction keeps recovery in sync even if opening the player fails.
         var updated=progress with { Takes=[..progress.Takes] };
         updated.Takes[index]=take.Id;
-        var writes=new List<(string Key,string Value)>
-        {
-            ("take-"+take.Id,settings),
-            (ParagraphProgress.Key(projectId),updated.Takes.All(id=>id!=null) ? "" : updated.Save())
-        };
+        SaveSpeech(take,settings,projectId,(ParagraphProgress.Key(projectId),
+            updated.Takes.All(id=>id!=null) ? "" : updated.Save()));
+        progress.Takes[index]=take.Id;
+    }
+    internal void SaveSpeech(Item take,string settings,string projectId,(string Key,string Value)? recovery=null)
+    {
+        var writes=new List<(string Key,string Value)> { ("take-"+take.Id,settings) };
+        if(recovery is { } entryToSave) writes.Add(entryToSave);
         if(Read(projectId) is { } project)
             writes.Add((Prefix+projectId,JsonSerializer.Serialize(project.Attach(take.Id))));
         db.Items.Add(take);
@@ -51,12 +54,15 @@ public sealed class ProjectStore(Library db)
                 if(db.Preferences.Local.FindEntry(key) is { } entry) entry.State=EntityState.Detached;
             throw;
         }
-        progress.Takes[index]=take.Id;
     }
     public void Store(ScriptProject p) => db.Put(Prefix+p.Id,JsonSerializer.Serialize(p));
     public void Save(string script,string voice,DraftOptions settings)
     {
         var draft=new List<(string,string)> {("draft",script),("voice",voice),("signature-draft",JsonSerializer.Serialize(settings))};
+        var retryKey=PassageRetry.Key(Active);
+        if(db.Get(retryKey) is { Length:>0 } saved &&
+            PassageRetry.Load(saved,Active,script,voice,settings.Profile)==null)
+            draft.Add((retryKey,""));
         if(Read(Active) is { } p && (p.Script!=script || p.Voice!=voice || p.Options!=settings))
             draft.Add((Prefix+p.Id,JsonSerializer.Serialize(p with {Script=script,Voice=voice,Options=settings,Modified=DateTime.UtcNow})));
         db.PutTogether(draft.ToArray());
@@ -69,6 +75,12 @@ public sealed class ProjectStore(Library db)
         {
             var old=ScriptProject.New("","Speech",text,db.Get("voice","en")) with { Options=DraftOptions.Load(db.Get("signature-draft")) };
             writes.Add((Prefix+old.Id,JsonSerializer.Serialize(old)));
+            var key=PassageRetry.Key("");
+            if(PassageRetry.Load(db.Get(key),"",text,old.Voice,old.Options.Profile) is { } retry)
+            {
+                writes.Add((PassageRetry.Key(old.Id),PassageRetry.Create(old.Id,text,old.Voice,retry.Start,retry.Length)));
+                writes.Add((key,""));
+            }
         }
         writes.AddRange(((string,string)[])[("active-project",next.Id),(Prefix+next.Id,JsonSerializer.Serialize(next)),
             ("draft",next.Script),("voice",next.Voice),("signature-draft",JsonSerializer.Serialize(next.Options))]);
@@ -77,7 +89,7 @@ public sealed class ProjectStore(Library db)
     public void Delete(string id)
     {
         if(Active==id) throw new InvalidOperationException("Open another project before deleting this one.");
-        foreach(var key in new[]{Prefix+id,"star-project/"+id})
+        foreach(var key in new[]{Prefix+id,"star-project/"+id,PassageRetry.Key(id),ParagraphProgress.Key(id)})
             if(db.Preferences.Find(key) is { } row) db.Preferences.Remove(row);
         db.SaveChanges();
     }

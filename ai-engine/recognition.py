@@ -21,6 +21,29 @@ def phrases(audio):
         yield start / sr, wave
 
 
+def speech_regions(wave, rate):
+    """Separate sustained near-silence while keeping context around each phrase."""
+    frame = rate // 50
+    peaks = np.maximum.reduceat(np.abs(wave), np.arange(0, len(wave), frame))
+    active = np.flatnonzero(peaks >= 0.001)
+    if not active.size:
+        return
+    # Only cut at 800 ms of quiet. Preserve shorter pauses and leave 200 ms
+    # on both sides of each cut for the acoustic model.
+    gap = 40
+    pad = 10
+    groups = np.split(active, np.flatnonzero(np.diff(active) > gap) + 1)
+    for group in groups:
+        left, right = int(group[0]), int(group[-1]) + 1
+        first = 0 if left < gap else (left - pad) * frame
+        last = (
+            len(wave)
+            if len(wave) - right * frame < gap * frame
+            else (right + pad) * frame
+        )
+        yield first, wave[first:last]
+
+
 def bengali(studio, path, tick, aborted):
     import sherpa_onnx
 
@@ -44,23 +67,31 @@ def bengali(studio, path, tick, aborted):
     with sf.SoundFile(path) as audio:
         if audio.channels != 1 or audio.samplerate != 22050:
             raise Problem("Import an audio source first.")
-        for start, wave in phrases(audio):
-            tick(int(start * audio.samplerate * 99 / len(audio)))
+        rate = audio.samplerate
+        for _, chunk in phrases(audio):
+            base = audio.tell() - len(chunk)
+            tick(base * 99 // len(audio))
             if aborted():
                 raise Problem("Transcription cancelled.")
-            if len(wave) < 2205 or np.max(np.abs(wave)) < 0.001:
+            if len(chunk) < 2205:
                 continue
-            stream = model.create_stream()
-            stream.accept_waveform(audio.samplerate, wave)
-            model.decode_stream(stream)
+            for offset, wave in speech_regions(chunk, rate):
+                if aborted():
+                    raise Problem("Transcription cancelled.")
+                stream = model.create_stream()
+                stream.accept_waveform(rate, wave)
+                model.decode_stream(stream)
+                end = base + offset + len(wave)
+                tick(end * 99 // len(audio))
+                text = stream.result.text.strip()
+                if text:
+                    times = stream.result.timestamps
+                    start = (base + offset) / rate
+                    first = start + max(0, times[0] - 0.12) if times else start
+                    last = end / rate
+                    if first < last:
+                        cues.append({"start": first, "end": last, "text": text})
             tick(audio.tell() * 99 // len(audio))
-            text = stream.result.text.strip()
-            if text:
-                times = stream.result.timestamps
-                first = start + max(0, times[0] - 0.12) if times else start
-                last = audio.tell() / audio.samplerate
-                if first < last:
-                    cues.append({"start": first, "end": last, "text": text})
     if not cues:
         raise Problem("No Bengali speech detected. Try a clearer recording.")
     return cues

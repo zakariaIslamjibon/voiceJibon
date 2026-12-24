@@ -1,5 +1,10 @@
 # Security and distribution review
 
+## Speech and dubbing changes from 73497f5 · 24 December 2026
+
+Source, regression checks, workflow metadata and English documentation only. Reviewed the local synthetic captures and confirmed that the retry stores a range and request fingerprint. Dub reuse stores local identifiers and sample and request digests. No reference audio, transcripts from people, outputs, credentials, model files, packages, screenshots or machine paths are included. No additional dependency, model, workflow permission or license. The existing notices and model terms still apply. The NuGet and Python list checks reported no known advisory for the audited entries. The local Torch suffix was skipped on PyPI and checked separately as described below. Missing package hashes remain an open supply-chain limitation.
+
+
 ## CPU Torch audit · 24 December 2026
 
 The exact development build is torch 2.16.0+cpu. The default PyPI vulnerability lookup skipped that local build identifier. The [version specification](https://packaging.python.org/en/latest/specifications/version-specifiers/#local-version-identifiers) distinguishes the local label from the public version. The [pip-audit](https://github.com/pypa/pip-audit) checks in scripts/Check-Torch.ps1 query OSV for the installed CPU pin and PyPI for the public base version independently. Both returned a versioned dependency with no reported advisory in this run. A skip, mismatched package, missing result or reported advisory fails the supplemental check. It does not prove binary integrity or complete advisory coverage.

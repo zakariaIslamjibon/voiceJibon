@@ -17,30 +17,49 @@ public sealed partial class MainWindow
         }
         finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }
     }
-    async Task Dub(Cue[] cues, string?[] voices, string language,long totalFrames)
+    async Task Dub(CaptionTrack track,string language,long totalFrames)
     {
+        var cues=track.Rows;
+        var version=track.Version;
+        var speed=vm.Speed;
+        var gap=pause;
+        var rules=db.Get("dict");
+        void CheckSettings()
+        {
+            if(!track.Current(version) || speed!=vm.Speed || gap!=pause || rules!=db.Get("dict"))
+                throw new IOException("The script or voice settings changed. Saved lines are in Asset library.");
+        }
         var tracks = new List<Segment>();
         var temps = new List<string>();
+        var reused=0;
         try
         {
             for (int k = 0; k < cues.Length; k++)
             {
-                var cue = cues[k];
-                if (string.IsNullOrWhiteSpace(cue.Text)) continue;
-                var clip = await Speak(cue.Text, voices[k], null, language, $"Dub {k + 1}");
+                CheckSettings();
+                var cue=cues[k];
+                var key=DubLine.Key(track.TrackKey,k);
+                var request=DubLine.RequestFor(key,cue,Pronounced(cue.Text),language,speed,gap);
+                var clip=await DubLine.Find(db,key,request,cue,language);
+                CheckSettings();
+                if(clip==null)
+                {
+                    clip=await Speak(cue.Text,cue.Reference,null,language,$"Dub {k+1}");
+                    CheckSettings();
+                    db.Put(key,DubLine.Save(request,clip,db.Get(AudioRecovery.Key(clip))));
+                }
+                else reused++;
                 using var wav = new WaveFileReader(clip.FileName);
-                var duration = cue.End - cue.Start;
-                if (duration <= 0) throw new IOException("Check subtitle timings.");
+                if(wav.WaveFormat.SampleRate!=Track.Rate) throw new IOException("Use speech at 22,050 Hz for dubbing.");
+                var filter=CaptionFiles.DubFilter(cue.Speech,wav.Length/wav.WaveFormat.BlockAlign,totalFrames,k==cues.Length-1);
                 var path = Path.Combine(App.Root,"audio",Guid.NewGuid().ToString("N")+".wav");
                 temps.Add(path);
-                var limit=k==cues.Length-1?totalFrames:(long)Math.Round(cue.End*22050);
-                var count=limit-(long)Math.Round(cue.Start*22050);
-                var ratio=Math.Max(1,wav.TotalTime.TotalSeconds/duration);
-                if(ratio>100 || count<1) throw new IOException("Increase the cue length before rendering.");
-                await ProcessAudio(clip.FileName,path,$"atempo={Media.Sec(ratio)},apad=whole_len={count},atrim=end_sample={count}");
+                await ProcessAudio(clip.FileName,path,filter);
                 tracks.Add(new(path, cue.Start));
             }
+            CheckSettings();
             await Combine(tracks.ToArray(), "Dub · " + DateTime.Now.ToString("HH:mm"), "dub");
+            Say($"Dub saved. Reused {reused} of {cues.Length} lines.");
         }
         finally { foreach (var tmp in temps) File.Delete(tmp); }
     }

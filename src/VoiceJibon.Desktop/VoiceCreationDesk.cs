@@ -19,16 +19,16 @@ public sealed partial class MainWindow
     async Task StartVoiceReading(string title, string script, LocalVoice voice, double speed, int pauseMs)
     {
         if (string.IsNullOrWhiteSpace(script)) throw new IOException("Enter a reading first.");
-        if (!voice.Accepts(SignatureSession.Detect(script)))
-            throw new IOException("Choose a voice that matches the script language.");
+        var reading = new VoiceReading(voice, script, Pronounced(script));
+        if (!reading.Matches) throw new IOException("Choose a voice that matches the text after pronunciation rules.");
         var name = new TextBox { Header = "Project name", Text = title, MaxLength = 120 };
         var summary = Col(name, Label(voice.Title + "   /   " + voice.Model, 15, true),
             Label($"Speed {speed:0.00}×   ·   Sentence pause {pauseMs} ms"),
             Label("This saves a new script on this PC with an existing voice. Creative notes stay in this window. Your current draft stays in Projects.", 14, false, true));
+        if (reading.Spoken != script)
+            summary.Children.Add(Label("Pronunciation rules apply when speaking. The project keeps your original text.", 14, false, true));
         if (!await Confirm("Open in Text to speech", summary, "Create project")) return;
-        if (string.IsNullOrWhiteSpace(name.Text)) throw new IOException("Enter a project name.");
-        var project = ScriptProject.New(name.Text.Trim(), "Narration", script, voice.Id);
-        await UseProject(project with { Options = project.Options with { Speed = speed, Pause = pauseMs } });
+        await UseProject(reading.CreateProject(name.Text, speed, pauseMs));
     }
 
     void VoiceDesignDesk()
@@ -55,10 +55,12 @@ public sealed partial class MainWindow
         void Update()
         {
             var selected = voice.SelectedIndex >= 0 && voice.SelectedIndex < candidates.Length ? candidates[voice.SelectedIndex] : null;
-            var valid = selected?.Accepts(SignatureSession.Detect(reading.Text)) == true;
+            var spoken = Pronounced(reading.Text);
+            var valid = selected != null && new VoiceReading(selected, reading.Text, spoken).Matches;
             summary.Text = $"{style.SelectedItem}   /   {delivery.SelectedItem}   /   {language.SelectedItem}";
-            open.IsEnabled = valid && !string.IsNullOrWhiteSpace(reading.Text);
-            hint.Text = !valid ? "Match the intended language to your preview script." :
+            open.IsEnabled = valid;
+            hint.Text = !valid && spoken != reading.Text ? "Check the intended language and pronunciation rules." :
+                !valid ? "Match the intended language to your preview script." :
                 selected?.Installed(Has) == true ? VoiceTerms(selected) : "Write now. Review the pack in the editor before generating.";
         }
         void BindNarrators()
@@ -104,7 +106,7 @@ public sealed partial class MainWindow
     void VoiceRemixDesk()
     {
         const string key = "Voice remixing";
-        var narrators = LocalVoice.Catalog.Where(v => v.Id is "en" or "swara" or "swara_m").ToArray();
+        var narrators = VoiceReading.RemixVoices;
         var samples = db.Items.AsNoTracking().Where(x => x.Kind == "speech").Select(x => x.Voice).Distinct().ToHashSet();
         var source = Choice("Original narrator", narrators.Select(v => v.Title + " · " + v.Language).ToArray(), remixIndex);
         var identity = Col();
@@ -126,10 +128,12 @@ public sealed partial class MainWindow
             speedValue.Text = $"{remixSpeed:0.00}×";
             pauseValue.Text = remixPause + " ms";
             var v = narrators[remixIndex];
-            var valid = v.Accepts(SignatureSession.Detect(text.Text));
-            hint.Text = !valid ? "Use " + v.Language + " for this narrator." :
+            var reading = new VoiceReading(v, text.Text, Pronounced(text.Text));
+            next.IsEnabled = reading.Matches;
+            hint.Text = !next.IsEnabled && reading.Spoken != text.Text ? "Check the narrator and pronunciation rules." :
+                !next.IsEnabled ? "Use " + v.Language + " for this narrator." :
+                v.Id == "bilingual" ? "Tiny Swara reads Bengali and Piper reads English. Both packs are needed to generate speech." :
                 "Only the selected narrator, reading speed and pause will transfer to a new project.";
-            next.IsEnabled = valid && !string.IsNullOrWhiteSpace(text.Text);
         }
         void SelectSource()
         {
@@ -141,7 +145,7 @@ public sealed partial class MainWindow
             preview.IsEnabled = samples.Contains(v.Id);
             identity.Children.Add(Row(VoiceMark(v), Col(Label(v.Title, 18, true), Label(v.Model + "   ·   " + v.Language, 14, false, true))));
             identity.Children.Add(preview.IsEnabled ? preview : Label("No saved sample for this voice.", 14, false, true));
-            if (!v.Installed(Has)) identity.Children.Add(Btn("Review pack", () => BrowseModels(v.Pack)));
+            if (!v.Installed(Has)) identity.Children.Add(Btn("Review pack", () => BrowseModels(v.PackToReview(Has))));
             Change();
         }
         source.SelectionChanged += (_, _) => SelectSource();

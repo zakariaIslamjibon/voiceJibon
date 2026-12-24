@@ -232,20 +232,25 @@ public sealed partial class MainWindow
             Check(File.Exists(encoded) && new FileInfo(encoded).Length>100,"Selected passage encoded "+format);
         }
         // Simulate a mismatch between the selected analysis and the file read by the encoder.
-        var protectedFile=Path.Combine(folder,"Mismatch.wav");
-        File.Copy(announcement.FileName,protectedFile);
-        var expected=analysis;
-        bool mismatchRejected=false;
-        try
+        foreach(var format in new[]{"wav","flac","mp3","ogg"})
         {
-            analysis=Media.Scan(announcement.FileName);
-            await ExportTake(current!,session.ExportContext!,protectedFile);
+            var protectedFile=Path.Combine(folder,"Mismatch."+format);
+            var previous=await File.ReadAllBytesAsync(Path.Combine(folder,"Passage."+format));
+            await File.WriteAllBytesAsync(protectedFile,previous);
+            var expected=analysis;
+            bool mismatchRejected=false;
+            try
+            {
+                analysis=Media.Scan(announcement.FileName);
+                await ExportTake(current!,session.ExportContext!,protectedFile);
+            }
+            catch(IOException) { mismatchRejected=true; }
+            finally { analysis=expected; }
+            var remaining=await File.ReadAllBytesAsync(protectedFile);
+            Check(mismatchRejected && previous.SequenceEqual(remaining),
+                $"Mismatched {format.ToUpperInvariant()} kept existing destination");
+            File.Delete(protectedFile);
         }
-        catch(IOException) { mismatchRejected=true; }
-        finally { analysis=expected; }
-        Check(mismatchRejected && Media.Scan(protectedFile).PcmHash==Media.Scan(announcement.FileName).PcmHash,
-            "Mismatched WAV kept existing destination");
-        File.Delete(protectedFile);
         mark("Finished Bengali speech checks");
     }
 }

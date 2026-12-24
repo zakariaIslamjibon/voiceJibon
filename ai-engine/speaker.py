@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import soundfile as sf
 from catalog import Problem
+from safetensors import SafetensorError
 from safetensors.numpy import load_file, save_file
 from training import WEIGHT, graph
 
@@ -149,7 +150,7 @@ def read_state(path):
         if not 0 < int(state["epoch"].item()) <= 100000:
             raise Problem("Invalid epoch.")
         return state
-    except (KeyError, ValueError, TypeError, OverflowError) as exc:
+    except (KeyError, ValueError, TypeError, OverflowError, SafetensorError) as exc:
         raise Problem("Invalid checkpoint.") from exc
 
 
@@ -197,18 +198,42 @@ def publish(path, state, metrics, takes):
     backup = path.with_suffix(".backup-pending")
     if any(p.is_symlink() for p in (path, prior, tmp, backup)):
         raise Problem("Invalid checkpoint location.")
+    if backup.exists():
+        raise Problem(
+            "An interrupted checkpoint backup needs review. Preserve the "
+            ".backup-pending file privately before moving it out of the audio folder."
+        )
+    replacing = path.exists()
+    if replacing:
+        # Never rotate damaged active weights over the last usable checkpoint.
+        read_state(path)
+    keep_backup = False
     try:
         # Distinguish repeated runs even when they produced identical tensors.
         save_file(state, str(tmp), metadata={"revision": uuid.uuid4().hex})
         read_state(tmp)
         _history(path, prior, tmp, metrics, takes)
-        if path.exists():
+        if replacing:
             shutil.copyfile(path, backup)
-            backup.replace(prior)
+        # A busy active file must leave the previous epoch intact.
         tmp.replace(path)
+        if replacing:
+            try:
+                backup.replace(prior)
+            except OSError:
+                try:
+                    backup.replace(path)
+                except OSError as exc:
+                    keep_backup = True
+                    raise Problem(
+                        "Checkpoint rollback failed. Preserve the .backup-pending "
+                        "file privately and review the active and previous weights."
+                    ) from exc
+                raise
     finally:
         tmp.unlink(missing_ok=True)
-        backup.unlink(missing_ok=True)
+        if not keep_backup:
+            backup.unlink(missing_ok=True)
 
 
 def train_speaker(studio, audio, order, job, tick):

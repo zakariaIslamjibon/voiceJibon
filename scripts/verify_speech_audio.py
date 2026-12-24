@@ -1,0 +1,118 @@
+"""Decode synthetic Windows review exports independently of the native player."""
+
+import argparse
+import sqlite3
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+
+def check(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def read(path):
+    samples, rate = sf.read(path, dtype="float64")
+    check(rate == 22050 and samples.ndim == 1 and len(samples) > 0, path.name)
+    check(np.isfinite(samples).all() and np.std(samples) > 0.001, path.name)
+    return samples
+
+
+def same(a, b, label):
+    check(np.array_equal(a, b), label)
+
+
+def exports(folder, base, source):
+    for ext in ("wav", "flac", "mp3", "ogg"):
+        path = folder / (base + "." + ext)
+        audio = read(path)
+        check(len(audio) == len(source), path.name + " frame count")
+        if ext in ("wav", "flac"):
+            same(source, audio, path.name + " samples")
+            print(f"{path.name}: {len(audio)} exact frames")
+        else:
+            correlation = np.corrcoef(source, audio)[0, 1]
+            check(correlation > 0.98, path.name + " waveform correlation")
+            print(f"{path.name}: {len(audio)} frames, correlation {correlation:.6f}")
+
+
+def verify(mode, root):
+    lib = root / "preview-data" / "voiceJibon"
+    folder = lib / "review"
+    marker = {
+        "spoken": "Finished reading checks",
+        "bengali": "Finished Bengali speech checks",
+        "dialogue": "Finished dialogue checks",
+    }[mode]
+    check(marker in (folder / "checks.txt").read_text(encoding="utf-8-sig"), marker)
+    with sqlite3.connect(
+        (lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True
+    ) as db:
+        rows = db.execute(
+            "SELECT Id,Kind,Script FROM Items ORDER BY Created"
+        ).fetchall()
+
+    def take(n):
+        key = rows[n][0]
+        check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
+        return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "bengali":
+        check(rows[-1][2] == "প্রকল্পের অগ্রগতি নিয়ে কথা হবে।", "Selected text")
+        exports(folder, "Passage", take(-1))
+    elif mode == "dialogue":
+        check(
+            [r[1] for r in rows] == ["speech"] * 3 + ["podcast", "speech", "podcast"],
+            "Episode takes",
+        )
+        check(rows[1][2] == rows[4][2], "Guest script")
+        for name, guest, saved in (("Dialogue", 1, 3), ("Revised", 4, 5)):
+            parts = [take(i) for i in (0, guest, 2)]
+            audio = read(folder / (name + ".wav"))
+            same(np.concatenate(parts), audio, name + " turn boundaries")
+            same(take(saved), audio, name + " exported take")
+            print(f"{name}: {list(map(len, parts))} -> {len(audio)} exact frames")
+    else:
+        check(
+            [i for i, r in enumerate(rows) if r[1] == "dub"] == [3, 5, 7],
+            "Dub take order",
+        )
+        source = read(folder / "Clock.wav")
+        same(source, take(0), "Clock source")
+        first = None
+        start, stop, second, end = [round(t * 22050) for t in (0.25, 1.9, 2.3, 4.4)]
+        for name, saved in (("Dub", 3), ("Revised", 5), ("Recovered", 7)):
+            audio = read(folder / (name + ".wav"))
+            same(take(saved), audio, name + " selected take")
+            check(len(audio) == len(source), name + " source duration")
+            quiet = [audio[:start], audio[stop:second], audio[end:]]
+            check(all(not np.any(x) for x in quiet), name + " leaked speech")
+            check(
+                np.std(audio[start:stop]) > 0.01 and np.std(audio[second:end]) > 0.01,
+                name + " empty cue",
+            )
+            if first is None:
+                first = audio
+            else:
+                same(first[:second], audio[:second], name + " retained first cue")
+                check(
+                    not np.array_equal(first[second:end], audio[second:end]),
+                    name + " edited cue",
+                )
+            print(
+                f"{name}: {len(audio)} frames, silent regions {list(map(len, quiet))}"
+            )
+        exports(folder, "Revised", take(5))
+        same(read(folder / "Reading.wav"), take(8), "Remix reading")
+        check(rows[8][2] == "আজ সভা।", "Remix source text")
+        print(f"Reading: {len(take(8))} exact frames")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("bengali", "spoken", "dialogue"))
+    parser.add_argument("preview", type=Path)
+    args = parser.parse_args()
+    verify(args.mode, args.preview)

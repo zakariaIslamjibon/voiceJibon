@@ -144,6 +144,34 @@ public sealed class CaptionTests : IDisposable
     }
 
     [Fact]
+    public void DubbingRejectsSampleOverlapHiddenByMillisecondDisplay()
+    {
+        Caption[] cues=[new(0,.5004,"ঢাকা"),new(.4996,1,"River")];
+        Assert.Equal(CaptionFiles.Millis(cues[0].End),CaptionFiles.Millis(cues[1].Start));
+        Assert.Equal(18,Track.Frames(cues[0].End)-Track.Frames(cues[1].Start));
+        CaptionFiles.Check(cues);
+        Assert.Throws<IOException>(()=>CaptionFiles.Check(cues,true));
+    }
+
+    [Fact]
+    public void DubUsesExactFrameDurationsAndTrimsBeforePaddingTheLastCue()
+    {
+        CaptionFiles.Check([new(0,.5004,"ঢাকা"),new(.5004,1,"River")],true);
+        CaptionFiles.Check([new(0,.1,"A"),new(.1,.2,"B")],true);
+        CaptionFiles.Check([new(.03,.13,"A"),new(.13,.23,"B")],true);
+        Assert.Throws<IOException>(()=>CaptionFiles.Check([new(0,.0996,"Short")],true));
+        var cue=new Cue(1,2,"দুই");
+        Assert.Equal("atempo=1,atrim=end_sample=22050,apad=whole_len=22050",
+            CaptionFiles.DubFilter(cue,22049,88200,false));
+        Assert.Equal("atempo=1.000045351,atrim=end_sample=22050,apad=whole_len=66150",
+            CaptionFiles.DubFilter(cue,22051,88200,true));
+        Assert.Equal("atempo=1,atrim=end_sample=22049,apad=whole_len=22049",
+            CaptionFiles.DubFilter(cue,22049,44099,true));
+        Assert.Throws<IOException>(()=>CaptionFiles.DubFilter(cue,22050,22050,true));
+        Assert.Throws<IOException>(()=>CaptionFiles.DubFilter(cue,2205001,88200,true));
+    }
+
+    [Fact]
     public void RejectMalformedFileAndExternalReferences()
     {
         var path=FileAt("captions.json");

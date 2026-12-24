@@ -125,7 +125,14 @@ MONTHS = [
 ]
 ISO = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 DAY_FIRST = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
-CLOCK = re.compile(r"(\d{1,2}):(\d{2})")
+# Keep the time and its Bengali case ending together. Restrict spaces to the
+# same line and avoid expanding fragments of identifiers or longer timestamps.
+CLOCK = re.compile(
+    r"(?<![\wঀ-৿#+/-])(?<!\d[.,:])"
+    r"(?P<night>রাত[ \t]{1,8})?(?P<hour>\d{1,2}):(?P<minute>\d{2})"
+    r"(?:[ \t]{0,8}(?P<ending>-?টা(?:য়|য়|র)?|মিনিট(?:ের?)?|-এর?))?"
+    r"(?![\wঀ-৿%]|[,.:/-]\d)"
+)
 UNITS = {
     "কেজি.": "কিলোগ্রাম",
     "কিমি.": "কিলোমিটার",
@@ -161,13 +168,23 @@ def digits(text):
     return " ".join(SMALL[int(c)] for c in text if c.isdecimal())
 
 
-def calendar_or_clock(raw):
-    if clock := CLOCK.fullmatch(raw):
-        hour, minute = map(int, clock.groups())
-        if hour > 23 or minute > 59:
-            return None
-        hour_text = cardinal(hour) if hour else "রাত বারো"
-        return hour_text + "টা" + (f" {cardinal(minute)} মিনিট" if minute else "")
+def spoken_clock(match):
+    hour, minute = int(match["hour"]), int(match["minute"])
+    if hour > 23 or minute > 59:
+        return match[0]  # Leave invalid times to the ordinary digit fallback.
+    ending = unicodedata.normalize("NFC", match["ending"] or "").removeprefix("-")
+    night = "রাত " if match["night"] or hour == 0 else ""
+    words = night + cardinal(hour or 12) + "টা"
+    if minute:
+        words += f" {cardinal(minute)} মিনিট"
+    if ending in ("টায়", "মিনিটে", "এ"):
+        words += "ে" if minute else "য়"
+    elif ending in ("টার", "মিনিটের", "এর"):
+        words += "ের" if minute else "র"
+    return f" {words} "
+
+
+def calendar(raw):
     if iso := ISO.fullmatch(raw):
         year, month, day = map(int, iso.groups())
     elif local := DAY_FIRST.fullmatch(raw):
@@ -194,7 +211,7 @@ def spoken(match):
     prefix = match.string[max(0, match.start() - 1) : match.start()]
     following = match.string[match.end() : match.end() + 1]
     if not taka and prefix != "#" and not prefix.isalnum() and not following.isalnum():
-        reading = calendar_or_clock(raw)
+        reading = calendar(raw)
         if reading:
             return f" {reading} "
     sign = {"-": "ঋণাত্মক ", "+": "প্লাস "}.get(raw[0], "")
@@ -230,4 +247,6 @@ def spoken(match):
 
 
 def normalize(text):
+    if ":" in text:
+        text = CLOCK.sub(spoken_clock, text)
     return unicodedata.normalize("NFC", " ".join(NUMERAL.sub(spoken, text).split()))

@@ -223,9 +223,9 @@ production_paths = {
     "19.44": "Video Studio exported MP4 with AAC and mov_text and MKV with PCM and SubRip. Checked decoded words and times. Other inputs and hardware players unqualified.",
     "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
     "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
-    "13.11": "Two-cue Bengali dub matched source length to one sample. No perceptual sync score or video.",
+    "13.11": "Two-cue Bengali and mixed dubs retained all 202,450 frames and silent regions. No perceptual sync score.",
     "13.14": "Original audio can be replayed separately. No synchronized comparison.",
-    "13.17": "A single cue can be regenerated as a separate take. Full mixes render all cues again.",
+    "13.17": "Full dubs reuse verified original-voice lines. Manual retakes survive assembly. Reference lines render again.",
     "13.21": "Original and English subtitle streams survived extraction from both local video containers. No additional translated audio versions.",
     "15.01": "Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only.",
     "15.02": "Procedural rain, wind and surf. No acoustic realism evaluation.",
@@ -354,6 +354,26 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("12.02", "12.08", "12.15"):
+            rows[-1].update(
+                testCoverage="Bangla Zipformer separated a repeated Tiny Swara phrase across two seconds of silence. Chunk offsets, short gaps and cancellation tested.",
+                evidence="recognition.py, test_bengali.py and docs/SPEECH_EVALUATION.md",
+                limitations="Bengali phrase segments use sustained pauses. Sentence and word boundaries are approximate.",
+                blockers="Noisy speech, long uninterrupted speech and real speakers need independent assessment.",
+            )
+        if ident in ("13.11", "13.17", "13.22"):
+            rows[-1].update(
+                testCoverage="Native mixed dub, revised cue, file substitution, independent PCM comparisons, silent spans and four exports.",
+                evidence="DubLine.cs, VoiceProduction.cs, SpeechDubReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md",
+                limitations=row_limit if ident!="13.22" else "Selected local mono dub at 22,050 Hz. WAV, FLAC, MP3 and OGG.",
+                blockers="Manual timings and distinct local voices. Human sync and listening checks remain open.",
+            )
+        if ident in ("10.29","10.36"):
+            rows[-1].update(
+                testCoverage="Failed rotation, rollback and retained staging files. Separate CPU training, resume, cancellation and inference.",
+                evidence="speaker.py, test_speaker.py, CheckpointRecoveryTests.cs and Training.md",
+                blockers="One previous checkpoint. Double failure requires private recovery. No real speaker evaluation.",
+            )
         if ident == "08.09":
             rows[-1].update(
                 testCoverage="Cancel and recover. Inject an error at 85 percent during local bilingual inference. Check prior WAV, cleanup, memory and complete retry.",
@@ -390,16 +410,16 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("08.37", "08.38", "08.39", "08.40"):
             rows[-1].update(
-                testCoverage="Selected Bengali passage decoded at 22,050 Hz. WAV and FLAC sample checks. MP3 and OGG frame counts and correlation.",
-                evidence="Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Mono 22,050 Hz. Automatic staged sample verification applies to matching-rate WAV only.",
+                testCoverage="Selected Bengali passage and revised dub decoded at 22,050 Hz. PCM, frame, correlation and wrong-selection destination checks.",
+                evidence="Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md",
+                limitations="22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ.",
                 blockers="Broader inputs, interactive file picker and physical listening remain open.",
             )
         if ident == "08.31":
             rows[-1].update(
-                testCoverage="Native passage failure, moved caret, actual Swara retry, retained draft, edit invalidation and WAV comparison.",
-                evidence="SpeechDesk.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Creates a separate take. Retry is limited to the current unedited draft.",
+                testCoverage="Rejected passage, moved caret, identical drafts under two projects and actual process restarts. Selected Swara retry and decoded exports.",
+                evidence="SpeechDesk.cs, PassageRetryTests.cs, SignatureReview.cs and docs/SPEECH_EVALUATION.md",
+                limitations="Separate take. Cross-session retry requires the same original voice, exact script and project. No private profile retry on disk.",
                 blockers="Seamless replacement inside a longer recording needs timing and transition checks.",
             )
         if ident == "08.34":
@@ -418,7 +438,7 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("08.25", "08.26", "08.27"):
             rows[-1].update(
-                testCoverage="Spoken forms and source offsets in test_bangla_text.py. Native announcement with time, date and taka, selected export compared by PCM.",
+                testCoverage="Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
                 evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
             )
         if ident in ("08.22", "08.33"):
@@ -593,6 +613,14 @@ for n, line in enumerate(
             "alternative": alternative,
         }
     )
+    if n == 6:
+        assert name == "Voice remixing"
+        rows[-1].update(
+            options="Existing narrator, speed, sentence pause and project handoff",
+            testCoverage="Mixed delivery, dictionary substitution, script transfer and local speech export",
+            evidence="VoiceReadingTests.cs, SpeechDubReview.cs and docs/SPEECH_EVALUATION.md",
+            limitations="Delivery controls only. No voice identity transformation from instructions.",
+        )
 assert len({r["id"] for r in rows}) == len(rows)
 for r in rows:
     if r["status"] == "Verified":
