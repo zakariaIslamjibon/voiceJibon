@@ -302,8 +302,16 @@
     {
       "id": "speech-batch-commit",
       "workflow": "VJ-08.12",
-      "goal": "Verify a stopped process between saving a take and saving paragraph progress. Close any duplicate-render window in an isolated test library.",
+      "goal": "Simulate interruption before player startup. Commit take metadata and paragraph progress together in an isolated test library.",
       "after": ["speech-long-text-recovery"],
+      "state": "done",
+      "evidence": "VJ-08.12. Forced failure before playback, checkpoint rollback, repeat and named-project tests in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "speech-passage-restart",
+      "workflow": "VJ-08.31",
+      "goal": "Test passage retry across a full restart and project change. Restore only an exact unedited draft with matching project ownership and an explicitly selected voice.",
+      "after": ["speech-batch-commit"],
       "state": "ready"
     }
   ]

@@ -29,6 +29,30 @@ public sealed class ProjectStore(Library db)
         ?? throw new InvalidDataException("Project data could not be read. Restore a local backup.");
     public ScriptProject[] All() => db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith(Prefix))
         .Select(p=>p.Value).AsEnumerable().Select(Parse).OrderByDescending(p=>p.Modified).ToArray();
+    internal void SaveParagraph(Item take,string settings,string projectId,ParagraphProgress progress,int index)
+    {
+        // One SaveChanges transaction keeps recovery in sync even if opening the player fails.
+        var updated=progress with { Takes=[..progress.Takes] };
+        updated.Takes[index]=take.Id;
+        var writes=new List<(string Key,string Value)>
+        {
+            ("take-"+take.Id,settings),
+            (ParagraphProgress.Key(projectId),updated.Takes.All(id=>id!=null) ? "" : updated.Save())
+        };
+        if(Read(projectId) is { } project)
+            writes.Add((Prefix+projectId,JsonSerializer.Serialize(project.Attach(take.Id))));
+        db.Items.Add(take);
+        try { db.PutTogether(writes.ToArray()); }
+        catch
+        {
+            // Do not let a later draft autosave retry the failed writes implicitly.
+            db.Entry(take).State=EntityState.Detached;
+            foreach(var (key,_) in writes)
+                if(db.Preferences.Local.FindEntry(key) is { } entry) entry.State=EntityState.Detached;
+            throw;
+        }
+        progress.Takes[index]=take.Id;
+    }
     public void Store(ScriptProject p) => db.Put(Prefix+p.Id,JsonSerializer.Serialize(p));
     public void Save(string script,string voice,DraftOptions settings)
     {

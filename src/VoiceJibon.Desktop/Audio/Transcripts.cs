@@ -34,12 +34,7 @@ public sealed partial class MainWindow
                 if(vm.Voice!=voice || vm.Speed!=speed || profile!=reference || gap!=pause || db.Get("dict")!=rules ||
                     Documents.Active!=project || vm.Draft!=draft)
                     throw new IOException("Batch stopped after a script or setting changed. Finished paragraphs are saved.");
-                var take=await Speak(lines[n],reference,projectId:project);
-                if(progress!=null)
-                {
-                    progress.Takes[n]=take.Id;
-                    db.Put(key,n+1==lines.Length ? "" : progress.Save());
-                }
+                await Speak(lines[n],reference,projectId:project,paragraph:progress==null ? null : (progress,n));
             }
             if(progress!=null && db.Get(key)!="") db.Put(key,"");
             Say(reused==0 ? $"Saved {lines.Length} paragraphs in Projects." :

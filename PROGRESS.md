@@ -1,5 +1,9 @@
 # Milestone log
 
+## Original-voice batch transaction · 24 December 2026
+
+Main 9985568 passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51513495037). VJ-08.12 now commits paragraph metadata before playback. [Verification](docs/SPEECH_EVALUATION.md) covers two SQLite rollback cases, interruption before playback and an exact retry. Release passed 153 .NET tests with one live-feed skip. The native suites passed 76 assertions. Continue from the first eligible entry in TASKS.json, currently passage recovery after relaunch in VJ-08.31. The worker file handoff is still separate from the database transaction.
+
 ## Long bilingual retry · 24 December 2026
 
 Main ab4b06c passed [Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51513018106). VJ-08.09 has a separate opt-in [late failure and retry test](docs/SPEECH_EVALUATION.md). The 431.694-second recording passed a complete decode after a simulated late write error. Isolated Python passed 59 with 11 skips, one deselection and the existing Starlette warning. Release remains at 151 .NET passes and one live-feed skip. The next data integrity check is the paragraph checkpoint transaction in VJ-08.12. Follow TASKS.json and preserve the isolated evidence.

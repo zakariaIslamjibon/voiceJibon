@@ -286,7 +286,8 @@ public sealed partial class MainWindow
     int pause = 180;
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
     string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
-    async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null)
+    async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
+        (ParagraphProgress State,int Index)? paragraph=null)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
@@ -309,8 +310,16 @@ public sealed partial class MainWindow
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
         i.Id = await Run(caption, new { text, voice, trained, speed = voice is "en" or "swara" or "swara_m" or "bilingual" ? vm.Speed : 1, pause, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
-        db.Items.Add(i); db.Put("take-" + i.Id, settings);
-        if(projectId!=null && Documents.Read(projectId) is { } project) Documents.Store(project.Attach(i.Id));
+        if(paragraph is { } part && projectId!=null)
+            Documents.SaveParagraph(i,settings,projectId,part.State,part.Index);
+        else
+        {
+            db.Items.Add(i); db.Put("take-" + i.Id, settings);
+            if(projectId!=null && Documents.Read(projectId) is { } project) Documents.Store(project.Attach(i.Id));
+        }
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+        if(interruptBeforePreview) throw new IOException("Interrupted before playback.");
+#endif
         await Preview(i);
         if (page is "Home" or "Projects" or "Studio" or "Generation history") Go(page);
         return i;

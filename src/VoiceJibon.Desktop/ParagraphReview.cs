@@ -9,6 +9,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    bool interruptBeforePreview;
     async Task VerifyParagraphs(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh paragraph preview.");
@@ -125,6 +126,26 @@ public sealed partial class MainWindow
         target=Path.Combine(App.Root,"review","Adjacent.wav");
         await ExportTake(current!,session.ExportContext!,target);
         Check(Media.Scan(target).PcmHash==Media.Scan(rendered[2].FileName).PcmHash,"Adjacent selection exported exact PCM");
+        const string lead="আমাদের পরবর্তী সভা সোমবার।";
+        const string tail="সময় সকাল দশটা।";
+        var manuscript=lead+"\r"+tail;
+        scriptBox!.Text=manuscript;
+        await Task.Delay(250);
+        var count=Narrations.Count();
+        interruptBeforePreview=true;
+        try { await Batch(); throw new IOException("Expected simulated interruption."); }
+        catch(IOException ex) when(ex.Message=="Interrupted before playback.") { }
+        finally { interruptBeforePreview=false; }
+        var savedId=Narrations.Single(i=>i.Script==lead).Id;
+        using(var reloaded=new Library())
+        {
+            Check(reloaded.Get(key).Contains(savedId) && reloaded.Items.Find(savedId)?.Script==lead,
+                "Take and paragraph checkpoint visible before playback");
+        }
+        await Batch();
+        Check(Narrations.Count()==count+2 && Narrations.Count(i=>i.Script==lead)==1 &&
+            current?.Script==tail && db.Get(key)=="" && db.Get("draft")==manuscript,
+            "Retry after interrupted playback did not duplicate a saved paragraph");
         mark("Finished paragraph checks");
     }
 }

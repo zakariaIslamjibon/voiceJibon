@@ -376,10 +376,10 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.12":
             rows[-1].update(
-                testCoverage="Cancel paragraph two, restart Windows app, retry, verify three takes. Missing file and changed speed tested in isolated copies.",
-                evidence="ParagraphProgress.cs, ParagraphTests.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                testCoverage="Cancel and restart. Missing file, changed speed, pre-playback failure and transactional rollback for named and unnamed drafts.",
+                evidence="ParagraphProgress.cs, Projects.cs, ParagraphTests.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations="One partial original-voice batch per project. Reference recordings are excluded from reuse.",
-                blockers="Large batches and interruption between saving a take and writing its checkpoint remain unqualified.",
+                blockers="Large batches and process loss between worker WAV output and database entry remain unqualified.",
             )
         if ident in ("08.10", "08.32"):
             rows[-1].update(

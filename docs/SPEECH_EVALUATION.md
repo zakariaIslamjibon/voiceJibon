@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Atomic paragraph progress · 24 December 2026
+
+VJ-08.12. A test interruption immediately before player startup left a saved take without its paragraph checkpoint. The original-voice batch now saves the take, settings, optional project attachment and progress together. A new database reader saw the checkpoint before playback. Retrying produced exactly two takes for a two-line request, with no duplicate of the completed line.
+
+Two temporary SQLite libraries exercised unnamed and named projects. A forced write failure rolled back the new take and its settings while retaining the previous checkpoint and project selection. A subsequent draft save did not repeat failed writes. A successful retry attached the final take and cleared progress. This does not simulate power loss between a worker finishing its WAV and the application receiving that result.
+
+The same Windows build passed 19 paragraph and player checks, 48 speech checks and nine dialogue checks. The selected sentence contained 47,981 mono frames at 22,050 Hz. WAV and FLAC samples matched exactly. MP3 and OGG correlations were 0.996243 and 0.998156. Both episode outputs matched their respective sequences of 187,249 frames. Physical listening and Bengali IME interaction remain open.
+
 ## Late interruption in long narration · 24 December 2026
 
 VJ-08.09. With VJ_MODELS pointing at the approved local Tiny Swara and Piper packs, set VJ_LONG_RETRY to 1 to opt into test_late_failure_preserves_previous_take_and_retries in ai-engine/test_bilingual.py. It runs the worker in a temporary library. The progress callback raises a synthetic write error at 85 percent. The model, partial audio and retry are real. This test does not exhaust the drive or interrupt the operating system.

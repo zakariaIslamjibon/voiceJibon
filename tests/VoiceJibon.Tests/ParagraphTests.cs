@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace VoiceJibon;
@@ -33,6 +34,59 @@ public class ParagraphTests
         first.Script=lines[0];
         file.Dispose();
         Assert.Null(Read().Takes[0]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ParagraphAndProjectCommitTogetherEvenWhenAWriteFails(bool named)
+    {
+        var folder=Directory.CreateTempSubdirectory();
+        var path=Path.Combine(folder.FullName,"batch.db");
+        try
+        {
+            using var db=new Library(path);
+            db.Database.Migrate();
+            var store=new ProjectStore(db);
+            var project=ScriptProject.New("Meeting","Speech","First\rLast","en");
+            if(named) store.Activate(project);
+            var key=store.Active;
+            var retry=ParagraphProgress.Key(key);
+            var progress=new ParagraphProgress("fixture",new string?[2]);
+            var first=new Item { Script="First", Voice="en" };
+            store.SaveParagraph(first,"Settings",key,progress,0);
+            var previous=db.Get(retry);
+            Assert.Contains(first.Id,previous);
+            var last=new Item { Script="Last", Voice="en" };
+            db.Database.ExecuteSqlRaw("""
+                CREATE TRIGGER fail_progress BEFORE UPDATE ON Preferences
+                WHEN NEW.Key LIKE 'paragraph-retry/%'
+                BEGIN SELECT RAISE(ABORT, 'Simulated checkpoint failure'); END;
+                """);
+            Assert.Throws<DbUpdateException>(()=>store.SaveParagraph(last,"Settings",key,progress,1));
+            Assert.Null(progress.Takes[1]);
+            db.Put("draft","Edited after error");
+            using(var check=new Library(path))
+            {
+                Assert.Equal(previous,check.Get(retry));
+                Assert.Null(check.Items.Find(last.Id));
+                Assert.Empty(check.Get("take-"+last.Id));
+                Assert.Equal(first.Script,check.Items.Find(first.Id)!.Script);
+                if(named) Assert.Equal(first.Id,new ProjectStore(check).Read(key)!.Selected);
+            }
+            db.Database.ExecuteSqlRaw("DROP TRIGGER fail_progress");
+            store.SaveParagraph(last,"Settings",key,progress,1);
+            using var done=new Library(path);
+            Assert.Empty(done.Get(retry));
+            Assert.Equal(2,done.Items.Count());
+            Assert.Equal("Settings",done.Get("take-"+last.Id));
+            if(named) Assert.Equal(new[]{first.Id,last.Id},new ProjectStore(done).Read(key)!.Takes);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            folder.Delete(true);
+        }
     }
 
     [Theory]
