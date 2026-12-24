@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Navigation past missing recordings · 24 December 2026
+
+VJ-08.33. Previous take previously stopped at an entry without a WAV. The player now searches in the requested direction for a stored speech recording that exists. An isolated Windows run inserted a missing entry between two generated recordings. Previous take and Next take reached the correct earlier and later recordings. With only missing entries ahead, Next take retained the playing context and reported that no recording was available in that direction.
+
+The paragraphs and playback suite passed 17 assertions. Both the post-navigation WAV and the WAV retained after a failed selection matched all 41,160 samples of the selected speech take. The isolated database test excludes imported audio and references. Entries with identical creation timestamps and corrupt files that still exist are outside this navigation check.
+
 ## Retain playback across failed selection · 24 December 2026
 
 VJ-08.36. Loading a four-byte truncated RIFF previously dropped the current recording before the decoder failed. The player now prepares a replacement first. The invalid file left the previous reader and selection intact. A WAV export then matched all 41,160 source frames. Overlapping selections ended on the latest request. Closing the player invalidated a pending scan.

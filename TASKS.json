@@ -288,6 +288,14 @@
       "workflow": "VJ-08.33",
       "goal": "Check Previous take and Next take navigation with unavailable entries between recordings. Verify both directions and selected export.",
       "after": ["speech-damaged-recording"],
+      "state": "done",
+      "evidence": "VJ-08.33. Native Previous and Next navigation bypassed absent files, preserved selection at the end and exported exact samples."
+    },
+    {
+      "id": "speech-long-text-recovery",
+      "workflow": "VJ-08.09",
+      "goal": "Exercise a multi-page mixed narration with a failure late in generation. Inspect job cleanup, memory and recovery without overwriting a completed take.",
+      "after": ["speech-adjacent-recovery"],
       "state": "ready"
     }
   ]

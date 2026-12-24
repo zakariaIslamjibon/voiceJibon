@@ -1,5 +1,7 @@
 # voiceJibon user guide
 
+Previous take and Next take skip missing recordings. If no recording is available in that direction, the player keeps the current selection. Asset library shows file recovery options.
+
 If a selected recording cannot be opened, the current player and export remain available. Check the selected recording title before exporting. To recover a missing source, open Asset library.
 
 Preview plays the latest available original reading for the chosen voice. If the most recent file is missing, the player identifies the earlier reading. With no available recording, check Asset library or generate a new take.

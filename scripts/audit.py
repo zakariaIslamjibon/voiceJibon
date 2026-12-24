@@ -423,8 +423,9 @@ for i, f in enumerate(families, 8):
             )
             rows[-1].update(
                 testCoverage="WinUI CR, LF and CRLF input, two replacements and original script retention"
-                if dictionary else "Two native history selections followed by sample-identical WAV export",
-                evidence="BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                if dictionary else "Native history choices, Previous and Next across missing files, end-of-list recovery and exact WAV export",
+                evidence="BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md"
+                if dictionary else "BengaliSpeechReview.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
                 limitations=scope_limit,
                 blockers=scope_limit,
             )

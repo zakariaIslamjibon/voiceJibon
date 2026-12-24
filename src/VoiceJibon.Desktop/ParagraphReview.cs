@@ -1,5 +1,9 @@
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
 
 namespace VoiceJibon;
 
@@ -89,6 +93,38 @@ public sealed partial class MainWindow
         ClearPlayer();
         await closed;
         Check(current==null && session.ExportContext==null && reader==null,"Closing invalidated pending selection");
+        var gap=new Item { Title="Missing middle recording", Voice="swara",
+            Created=rendered[1].Created.AddTicks((rendered[2].Created-rendered[1].Created).Ticks/2) };
+        db.Items.Add(gap);
+        db.SaveChanges();
+        await Preview(rendered[2]);
+        await Task.Delay(450);
+        void Press(string command)
+        {
+            var control=DescendantsOf<Button>(Player)
+                .First(b=>AutomationProperties.GetName(b)==command);
+            var peer=new ButtonAutomationPeer(control);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+        }
+        async Task Move(string command,Item expected)
+        {
+            Press(command);
+            for(int i=0;i<50 && session.ExportContext?.Id!=expected.Id;i++) await Task.Delay(70);
+            Check(current?.Id==expected.Id && session.ExportContext?.Id==expected.Id,command+" skipped missing take");
+            await Task.Delay(240);
+        }
+        await Move("Previous take",rendered[1]);
+        await Move("Next take",rendered[2]);
+        await capture("Adjacent",null);
+        Note.IsOpen=false;
+        Press("Next take");
+        for(int i=0;i<40 && !Note.IsOpen;i++) await Task.Delay(60);
+        Check(Note.IsOpen && Note.Message.Contains("No available recording") &&
+            current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id,
+            "No available neighbor retained current take");
+        target=Path.Combine(App.Root,"review","Adjacent.wav");
+        await ExportTake(current!,session.ExportContext!,target);
+        Check(Media.Scan(target).PcmHash==Media.Scan(rendered[2].FileName).PcmHash,"Adjacent selection exported exact PCM");
         mark("Finished paragraph checks");
     }
 }

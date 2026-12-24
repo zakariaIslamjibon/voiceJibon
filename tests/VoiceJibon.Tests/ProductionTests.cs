@@ -76,6 +76,27 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void AdjacentReadingsSkipUnavailableFilesAndIgnoreOtherAssets()
+    {
+        using var db=new Library(At("neighbors.db"));
+        db.Database.Migrate();
+        var time=DateTime.UtcNow;
+        var first=new Item{Created=time.AddMinutes(-5)};
+        var missing=new Item{Created=time.AddMinutes(-4)};
+        var last=new Item{Created=time.AddMinutes(-1),Kind="cloned speech"};
+        db.Items.AddRange(first,missing,last,new Item{Created=time.AddMinutes(-3),Kind="reference"},
+            new Item{Created=time.AddMinutes(-2),Kind="import"});
+        db.SaveChanges();
+        var previous=SavedReading.Adjacent(db,last,true,item=>item.Id!=missing.Id);
+        var next=SavedReading.Adjacent(db,first,false,item=>item.Id!=missing.Id);
+        Assert.True(previous.Skipped && next.Skipped);
+        Assert.Equal(first.Id,previous.Sample!.Id);
+        Assert.Equal(last.Id,next.Sample!.Id);
+        Assert.Null(SavedReading.Adjacent(db,last,true,_=>false).Sample);
+        Assert.Null(SavedReading.Adjacent(db,last,false,_=>true).Sample);
+    }
+
+    [Fact]
     public void NamedMixesKeepLegacyDataAndDependenciesAcrossRestart()
     {
         var id=Guid.NewGuid().ToString("N");

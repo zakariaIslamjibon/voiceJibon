@@ -23,6 +23,18 @@ internal static class SavedReading
         // Stream only this narrator's original readings. Never substitute a reference or a cloned take.
         var readings=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" && i.Voice==voice)
             .OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id);
+        return Available(readings,available);
+    }
+    internal static (Item? Sample,bool Skipped) Adjacent(Library library,Item current,bool earlier,Func<Item,bool> available)
+    {
+        var takes=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" || i.Kind=="cloned speech");
+        var candidates=earlier
+            ? takes.Where(i=>i.Created<current.Created).OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id)
+            : takes.Where(i=>i.Created>current.Created).OrderBy(i=>i.Created).ThenBy(i=>i.Id);
+        return Available(candidates,available);
+    }
+    static (Item? Sample,bool Skipped) Available(IEnumerable<Item> readings,Func<Item,bool> available)
+    {
         bool skipped=false;
         foreach(var item in readings)
         {

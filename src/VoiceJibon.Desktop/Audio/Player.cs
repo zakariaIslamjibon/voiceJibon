@@ -195,9 +195,20 @@ public sealed partial class MainWindow
         next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created);
         async Task Adjacent(int direction)
         {
-            var take = direction < 0 ? await Narrations.FirstOrDefaultAsync(x=>x.Created<i.Created) :
-                await Narrations.Where(x=>x.Created>i.Created).OrderBy(x=>x.Created).FirstOrDefaultAsync();
-            if (take != null && current == i) await Preview(take);
+            var database=db.Database.GetDbConnection().DataSource;
+            var (take,skipped)=await Task.Run(() =>
+            {
+                using var library=new Library(database);
+                return SavedReading.Adjacent(library,i,direction<0,item=>File.Exists(item.FileName));
+            });
+            if(current!=i || pendingPreview!=null) return;
+            if(take==null)
+            {
+                Say("No available recording in this direction. Check missing files in Asset library.");
+                return;
+            }
+            await Preview(take);
+            if(skipped && current==take) Say("Skipped unavailable recordings. Check Asset library for recovery options.");
         }
         var stop = Quiet("", () => { output?.Stop(); if(reader != null) reader.Position = 0; Sync(); }, "\uE71A", "Stop");
         var transport = Group(Orientation.Horizontal,[previous,play,stop,next]);

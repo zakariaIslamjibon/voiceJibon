@@ -1376,8 +1376,8 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Two native history selections followed by sample-identical WAV export",
-      "evidence": "BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+      "testCoverage": "Native history choices, Previous and Next across missing files, end-of-list recovery and exact WAV export",
+      "evidence": "BengaliSpeechReview.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
       "limitations": "Select from 100 recent local takes. Destructive deletion remains untested.",
       "blockers": "Select from 100 recent local takes. Destructive deletion remains untested.",
       "designRef": "C",
