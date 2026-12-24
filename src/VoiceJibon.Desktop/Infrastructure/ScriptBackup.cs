@@ -7,7 +7,7 @@ using NAudio.Wave;
 namespace VoiceJibon;
 
 // One local script. The manifest uses take indexes rather than library IDs or file paths.
-internal sealed class ScriptBackup
+internal sealed partial class ScriptBackup
 {
     const int MaxMetadata=4*1024*1024;
     const long MaxAudio=2L*1024*1024*1024;
@@ -15,7 +15,7 @@ internal sealed class ScriptBackup
     internal sealed record Clip(string Kind,string Title,string Script,string Voice,string Settings,
         DateTime Created,string Hash);
     internal sealed record Manifest(string Type,string Script,string Voice,DraftOptions Options,
-        Clip[] Clips,int Selected,int A,int B);
+        Clip[] Clips,int Selected,int A,int B,ProductionInfo? Production=null);
     readonly Manifest data;
     readonly string[] sources;
     ScriptBackup(Manifest data,string[] sources) { this.data=data;this.sources=sources; }
@@ -52,10 +52,12 @@ internal sealed class ScriptBackup
 
     static void Validate(Manifest? m)
     {
-        if(m is not {Clips.Length:<=200, Script:not null, Type.Length:>0 and <=128, Options:
+        if(m is not {Clips.Length:<=501, Script:not null, Type.Length:>0 and <=128, Options:
             {Profile:null,Title.Length:<=512,Speed:>=.6 and <=1.6,Pause:>=0 and <=2000,Pitch:>=-3 and <=3,Position:not null}} ||
             !double.IsFinite(m.Options.Position.Vertical) || LocalVoice.Get(m.Voice)==null)
             throw new IOException("Choose a supported original-voice script backup.");
+        if(m.Production is { } info) { ValidateProduction(m,info);return; }
+        if(m.Clips.Length>200) throw new IOException("Choose a script with up to 200 takes.");
         foreach(var c in m.Clips)
             if(c is not {Title:not null,Script:not null,Settings.Length:<=2048,Hash.Length:64} ||
                 !(c.Kind=="speech" && LocalVoice.Get(c.Voice)!=null ||
@@ -81,7 +83,8 @@ internal sealed class ScriptBackup
         return bytes;
     }
 
-    static void CopyPcm(Stream input,long count,Stream? output,string expected,CancellationToken token)
+    static void CopyPcm(Stream input,long count,Stream? output,string expected,CancellationToken token,
+        IncrementalHash? ordered=null)
     {
         using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer=new byte[65536];
@@ -91,6 +94,7 @@ internal sealed class ScriptBackup
             int n=(int)Math.Min(count,buffer.Length);
             input.ReadExactly(buffer,0,n);
             hash.AppendData(buffer,0,n);
+            ordered?.AppendData(buffer,0,n);
             output?.Write(buffer,0,n);
             count-=n;
         }
@@ -141,32 +145,39 @@ internal sealed class ScriptBackup
     static void ReadAudio(BinaryReader reader,Manifest manifest,Pending? pending,CancellationToken token)
     {
         long budget=MaxAudio;
-        foreach(var clip in manifest.Clips)
+        using var ordered=manifest.Production is {Master:true}?IncrementalHash.CreateHash(HashAlgorithmName.SHA256):null;
+        for(int i=0;i<manifest.Clips.Length;i++)
         {
+            var clip=manifest.Clips[i];
+            bool master=ordered!=null && i==manifest.Clips.Length-1;
+            if(master && Convert.ToHexString(ordered!.GetHashAndReset())!=clip.Hash)
+                throw new IOException("The master recording does not match the section order. Render it again.");
             token.ThrowIfCancellationRequested();
             var size=reader.ReadInt64();
             if(size<=0 || size%2!=0 || size>budget || size>reader.BaseStream.Length-reader.BaseStream.Position)
                 throw new IOException("Invalid recording length in the backup.");
             budget-=size;
-            if(pending==null) CopyPcm(reader.BaseStream,size,null,clip.Hash,token);
-            else pending.Stage(reader.BaseStream,size,clip,token);
+            if(pending==null) CopyPcm(reader.BaseStream,size,null,clip.Hash,token,master?null:ordered);
+            else pending.Stage(reader.BaseStream,size,clip,token,master?null:ordered);
         }
         if(reader.BaseStream.Position!=reader.BaseStream.Length) throw new IOException("Unexpected data in the backup.");
     }
 
-    internal static Pending Read(string path,CancellationToken token)
+    internal static Pending Read(string path,CancellationToken token,string? production=null)
     {
         token.ThrowIfCancellationRequested();
         using var file=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read);
         using var reader=new BinaryReader(file);
         var data=JsonSerializer.Deserialize<Manifest>(ReadHeader(reader)) ?? throw new IOException("Invalid project.");
         Validate(data);
+        if(data.Production?.Kind!=production)
+            throw new IOException("Choose a backup for this workspace. Open books in Audiobooks, episodes in Podcasts and scripts in Projects.");
         var pending=new Pending(data);
         try { ReadAudio(reader,data,pending,token);return pending; }
         catch { pending.Dispose();throw; }
     }
 
-    internal sealed class Pending(Manifest data) : IDisposable
+    internal sealed partial class Pending(Manifest data) : IDisposable
     {
         readonly List<Item> items=[];
         bool closed;
@@ -177,7 +188,7 @@ internal sealed class ScriptBackup
             foreach(var file in guards) file.Dispose();
             guards.Clear();
         }
-        internal void Stage(Stream input,long size,Clip clip,CancellationToken token)
+        internal void Stage(Stream input,long size,Clip clip,CancellationToken token,IncrementalHash? ordered)
         {
             var item=new Item{Title=clip.Title,Script=clip.Script,Voice=clip.Voice,Created=clip.Created,Kind=clip.Kind};
             Directory.CreateDirectory(Path.GetDirectoryName(item.FileName)!);
@@ -185,7 +196,7 @@ internal sealed class ScriptBackup
             {
                 items.Add(item);
                 using var wave=new WaveFileWriter(file,new WaveFormat(Track.Rate,16,1));
-                CopyPcm(input,size,wave,clip.Hash,token);
+                CopyPcm(input,size,wave,clip.Hash,token,ordered);
             }
             guards.Add(File.Open(item.FileName,FileMode.Open,FileAccess.Read,FileShare.Read));
             if(Media.Scan(item.FileName,token).PcmHash!=clip.Hash) throw new IOException("Cannot verify the restored WAV.");
@@ -193,7 +204,7 @@ internal sealed class ScriptBackup
 
         internal ScriptProject Commit(Library db,CancellationToken token)
         {
-            if(closed || items.Count!=data.Clips.Length) throw new IOException("Read the project backup again.");
+            if(data.Production!=null || closed || items.Count!=data.Clips.Length) throw new IOException("Read the script backup again.");
             token.ThrowIfCancellationRequested();
             var title=Name.Length<=109?Name:Name[..(char.IsHighSurrogate(Name[108])?108:109)];
             var p=ScriptProject.New(title,data.Type,data.Script,data.Voice) with
@@ -202,29 +213,36 @@ internal sealed class ScriptBackup
                 Selected=data.Selected<0?null:items[data.Selected].Id,Takes=items.Select(t=>t.Id).ToArray()
             };
             var prefs=new List<Preference>{new("project/"+p.Id,JsonSerializer.Serialize(p))};
-            for(int i=0;i<items.Count;i++)
-            {
-                prefs.Add(new(AudioRecovery.Key(items[i]),data.Clips[i].Hash));
-                prefs.Add(new("take-"+items[i].Id,data.Clips[i].Settings));
-            }
             if(data.A>=0)
             {
                 var pair=new TakePair(p.Takes[data.A],p.Takes[data.B],data.Clips[data.A].Hash,data.Clips[data.B].Hash);
                 prefs.Add(new(TakePair.Key(p.Id),JsonSerializer.Serialize(pair)));
+            }
+            Persist(db,prefs,token);
+            return p;
+        }
+
+        void Persist(Library db,List<Preference> prefs,CancellationToken token,Preference? index=null)
+        {
+            for(int i=0;i<items.Count;i++)
+            {
+                prefs.Add(new(AudioRecovery.Key(items[i]),data.Clips[i].Hash));
+                prefs.Add(new("take-"+items[i].Id,data.Clips[i].Settings));
             }
             try
             {
                 db.Items.AddRange(items);
                 db.Preferences.AddRange(prefs);
                 token.ThrowIfCancellationRequested();
-                db.SaveChanges();
+                if(index==null) db.SaveChanges();
+                else db.Put(index.Key,index.Value);
                 closed=true;
-                return p;
             }
             catch
             {
                 foreach(var row in items) db.Entry(row).State=EntityState.Detached;
                 foreach(var row in prefs) db.Entry(row).State=EntityState.Detached;
+                if(index!=null && db.Preferences.Local.FindEntry(index.Key) is { } entry) entry.State=EntityState.Detached;
                 throw;
             }
             finally { ReleaseFiles(); }

@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "25.23": "Restored independent script, audiobook and episode copies. Verified selected edit, chapter order, locked section, turns and masters after restart.",
     "25.18": "Windows folder picker created a verified local script backup with original speech and a passage revision.",
     "25.19": "Windows file picker restored an independent script and three recordings. Selection reopened in a new process.",
     "08.31": "Original-voice selection, persistent retry, timed replacement and saved revision. See SPEECH_EVALUATION.md.",
@@ -563,14 +564,23 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("25.18", "25.19"):
             rows[-1].update(
-                workflow="Projects → Back up script or Restore script",
+                workflow="Projects, Audiobooks or Podcasts → Back up or Restore",
                 input="Single saved original-voice project or local VJB file",
                 output="Local backup file or separate restored project",
-                options="Text, draft settings, takes, comparison pair and selected revision",
-                testCoverage="Native Windows pickers, reopening, PCM comparisons, rollback, corrupt files, cancellation, reference rejection and empty draft.",
+                options="Text, draft settings, takes, comparison pair, selected revision, ordered chapters or turns, locks and matching master",
+                testCoverage="Native pickers for three project types, reopening, PCM checks, wrong order, rollback, corrupt files, cancellation and partial book.",
                 evidence=verified[ident] + " See ScriptBackupTests.cs and SPEECH_EVALUATION.md.",
-                limitations="One local script, up to 200 takes, 4 MiB of metadata and 2 GiB of PCM. Unencrypted. Excludes private profiles and models.",
+                limitations="One script (200 takes), episode or book (500 sections). 4 MiB of metadata and 2 GiB of PCM. Unencrypted. No models or private profiles.",
                 blockers="No full library snapshot or cloud synchronization.",
+            )
+        if ident == "25.23":
+            rows[-1].update(
+                workflow="Restore script, Restore episode, Restore book or Asset library → Locate WAV",
+                options="New copy of an original-voice project or recovery of a missing verified WAV",
+                testCoverage="Windows file pickers and fresh process. Three chapter and three turn masters, selected speech edit, partial copy and rollback.",
+                evidence=verified[ident] + " See ProductionBackup.cs and SPEECH_EVALUATION.md.",
+                limitations="Requires a matching file or a previously saved backup. No private reference relink or media reconstruction.",
+                blockers="None for these three local project types.",
             )
         if ident == "25.06":
             rows[-1].update(

@@ -2,7 +2,7 @@
 
 2026-12-24
 
-490 workflow requirements in 28 categories. 35 verified for the stated local scope (7.14%), 221 partial and 212 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 36 verified for the stated local scope (7.35%), 220 partial and 212 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -443,7 +443,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-25.20 | Library | [Storage management](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local audio entries only | T |
 | VJ-25.21 | Library | [Duplicate detection](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-25.22 | Library | [Generation history](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | Local generation history, Bengali search, clock, speed and selection. No shared library. | T |
-| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V7 restored a matching WAV via the Windows picker. Shared and generated audio need a saved sample match. No reconstruction or private reference relink. | T |
+| VJ-25.23 | Library | [Project recovery](https://elevenlabs.io/docs/overview/administration/assets) | Verified | Restored independent script, audiobook and episode copies. Verified selected edit, chapter order, locked section, turns and masters after restart. See ProductionBackup.cs and SPEECH_EVALUATION.md. | T |
 | VJ-25.24 | Library | [Recent projects](https://elevenlabs.io/docs/overview/administration/assets) | Partially supported | V6 Home reopens scripts and standalone audio from the local library. | A |
 | VJ-25.25 | Library | [Project archiving](https://elevenlabs.io/docs/overview/administration/assets) | Not started | Local audio entries only | T |
 | VJ-26.01 | Developer | [Local REST API](https://elevenlabs.io/docs/api-reference/introduction) | Partially supported | Session token and loopback only | AF |

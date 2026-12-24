@@ -456,6 +456,14 @@
       "workflow": "VJ-25.23",
       "goal": "Extend the local transfer format to original-voice books and podcasts. Preserve section order, partial chapters, locks and the matching master across restoration.",
       "after": ["script-project-archive"],
+      "state": "done",
+      "evidence": "VJ-25.23. Verified 278717 book and 185201 podcast frames, restored master selection after restart and a partial book with lock."
+    },
+    {
+      "id": "library-duplicate-audio",
+      "workflow": "VJ-25.21",
+      "goal": "Find exact duplicate audio in Asset library using verified local samples. Preserve all files and links, exclude reference voices, handle changed or missing files and support cancellation.",
+      "after": ["production-archive"],
       "state": "ready"
     }
   ]

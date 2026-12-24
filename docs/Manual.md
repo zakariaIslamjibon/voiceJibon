@@ -1,5 +1,9 @@
 # voiceJibon user guide
 
+In **Audiobooks** or **Podcasts**, use the menu next to **Duplicate** to back up a book or episode. Choose a private folder. A .vjb file can hold up to 500 original-voice sections, including unfinished ones. It saves their order, text, narrators, locks and current section. It includes the complete audio when a matching master is available. If the master is out of date, render it again first. The total limits are 2 GiB of PCM including the master and 4 MiB of project details.
+
+In the same workspace choose **Restore book** or **Restore episode** from that menu. The app opens a separate copy. Use **Open saved book** or **Open saved episode** to select a restored master for export. Unfinished sections remain available for rendering. The backup file is unencrypted. Only open trusted backups.
+
 In **Projects**, open a script's **More actions** menu and choose **Back up script**. Select a private folder. The new .vjb file contains the text, draft settings, linked original readings, passage revisions, saved comparison and selected take. This file is unencrypted. Keep it private. Open only your own trusted backups.
 
 Use **Restore script** in **Projects** to choose a .vjb file. Open the new project with **Restored** in its title. This makes separate recordings and leaves the original project available. Local voice models are still needed for new speech. This backup excludes models, private voices, reference audio, captions and other projects. Each file supports 200 takes, 4 MiB of project details and 2 GiB of mono PCM.

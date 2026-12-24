@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Independent book and episode restoration · 24 December 2026
+
+The productionRelease preview used both native menus and Windows folder and file pickers. First book produced a 1,117,407-byte backup and Script dialogue produced 742,818 bytes. Restore opened new projects and Open saved book and Open saved episode selected their independent masters. Both restored projects reopened in a fresh process.
+
+The productions check in scripts/verify_speech_audio.py compared remapped IDs, section text, voice, order, locks, position, stored PCM digests and current selection. Book sections of 110,045, 73,823 and 94,849 frames reproduced the 278,717-frame master. Episode turns of 105,278, 54,067 and 25,856 reproduced 185,201 frames. Both copies matched their own originals exactly. Nine transfer tests passed, including a partially rendered book, persisting lock and position, duplicate restoration names, wrong workspace, reversed sections with an inconsistent master, reference refusal and a failed index write. Release passed 224 tests with one optional live feed skip.
+
 ## Script backup and restoration · 24 December 2026
 
 The Windows preview used Back up script and the native folder chooser to save River revision to a 696,105-byte file. The Restore script file picker created River revision · Restored with three new audio IDs. The original stayed open. After closing and restarting the application, Open script selected the restored 6.89-second edit with Export enabled.

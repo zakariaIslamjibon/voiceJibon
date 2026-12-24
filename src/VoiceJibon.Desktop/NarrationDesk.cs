@@ -29,6 +29,18 @@ public sealed partial class MainWindow
         }
         var actions=Row(Btn("New",()=>Safe(()=>Change("New")),"\uE710"),
             Btn("Rename",()=>Safe(()=>Change("Rename"))),Btn("Duplicate",()=>Safe(()=>Change("Duplicate"))));
+        if(kind is "Episode" or "Book")
+        {
+            var category=kind=="Book"?"book":"podcast";
+            var label=kind.ToLowerInvariant();
+            actions.Children.Add(MoreActions(actions,currentProject.Name,
+                ("Back up "+label,()=>Safe(async ()=>{
+                    if(active!=null) throw new IOException("Finish the current task first.");
+                    var copy=ScriptBackup.CaptureProduction(db,currentProject,category);
+                    await SaveBackup(copy,currentProject.Name,label);
+                })),
+                ("Restore "+label,()=>Safe(()=>RestoreProduction(category)))));
+        }
         actions.VerticalAlignment=VerticalAlignment.Bottom;
         Add(Pair(pick,actions));
     }

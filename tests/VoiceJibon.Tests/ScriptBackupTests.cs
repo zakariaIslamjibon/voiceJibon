@@ -91,6 +91,91 @@ public sealed class ScriptBackupTests : IDisposable
     }
 
     [Fact]
+    public void PartiallyRenderedBookRetainsLockPositionDraftAndActiveBook()
+    {
+        var store=new ProductionStore(db,"book");
+        var book=store.Active;
+        var rows=new Chapter[]{new("নদী",project.Script,"swara",null,project.Takes[1],true),new("Next","Unfinished")};
+        store.Save(book.Key,[],rows);
+        db.Put("section/"+book.Key,"1");
+        ScriptBackup.CaptureProduction(db,book,"book").Write(Archive,default);
+        Assert.Throws<IOException>(()=>ScriptBackup.Read(Archive,default));
+        Assert.Throws<IOException>(()=>ScriptBackup.Read(Archive,default,"podcast"));
+        foreach(var ending in new[]{" · Restored"," · Restored 2"})
+        {
+            using var pending=ScriptBackup.Read(Archive,default,"book");
+            var added=pending.CommitProduction(db,default);
+            Assert.Equal(book.Name+ending,added.Name);
+            Assert.Equal(book,store.Active);
+            Assert.Equal("1",db.Get("section/"+added.Key));
+            var copy=store.Read(added.Key);
+            files.Add(db.Items.Find(copy[0].Clip!)!.FileName);
+            Assert.NotEqual(rows[0].Clip,copy[0].Clip);
+            Assert.Equal(rows[0] with {Clip=copy[0].Clip},copy[0]);
+            Assert.Equal(rows[1],copy[1]);
+            Assert.Null(ProductionAudio.Find(db,added.Key,copy,false));
+        }
+        Assert.Equal(rows,store.Read(book.Key));
+    }
+
+    [Theory]
+    [InlineData("book")]
+    [InlineData("podcast")]
+    public void VerifyProductionMasterOrderAndRestoredLookup(string kind)
+    {
+        bool episode=kind=="podcast";
+        var store=new ProductionStore(db,kind);
+        var p=store.Active;
+        var rows=project.Takes.Take(2).Select(id=>new Chapter("Host",project.Script,"swara",null,id)).ToArray();
+        store.Save(p.Key,[],rows);
+        var mix=new Item{Kind=episode?"podcast":"audiobook",Title=p.Name,Voice="Mono"};
+        files.Add(mix.FileName);
+        using(var wav=new WaveFileWriter(mix.FileName,new WaveFormat(22050,16,1)))
+            foreach(short value in new short[]{240,480})
+                wav.WriteSamples(Enumerable.Repeat(value,35041).ToArray(),0,35041);
+        ProductionAudio.Save(db,store,p.Key,rows,mix,Media.Scan(mix.FileName));
+        ScriptBackup.CaptureProduction(db,p,kind).Write(Archive,default);
+        using var pending=ScriptBackup.Read(Archive,default,kind);
+        var added=pending.CommitProduction(db,default);
+        var copy=store.Read(added.Key);
+        var master=ProductionAudio.Find(db,added.Key,copy,episode)!;
+        files.AddRange(copy.Select(c=>db.Items.Find(c.Clip!)!.FileName));
+        files.Add(master.FileName);
+        Assert.NotEqual(mix.Id,master.Id);
+        Assert.Equal(added.Name,master.Title);
+        Assert.Equal(Media.Scan(mix.FileName).PcmHash,Media.Scan(master.FileName).PcmHash);
+        Assert.Null(ProductionAudio.Find(db,added.Key,copy.Reverse().ToArray(),episode));
+        var reversed=rows.Reverse().ToArray();
+        store.Save(p.Key,rows,reversed);
+        Assert.Throws<IOException>(()=>ScriptBackup.CaptureProduction(db,p,kind));
+        var stale=new ProductionAudio(mix.Id,ProductionAudio.Order(reversed),Media.Scan(mix.FileName).PcmHash);
+        db.Put(ProductionAudio.Key(p.Key),System.Text.Json.JsonSerializer.Serialize(stale));
+        var next=Path.Combine(folder,"mismatch.vjb");
+        Assert.Throws<IOException>(()=>ScriptBackup.CaptureProduction(db,p,kind).Write(next,default));
+        Assert.False(File.Exists(next));
+        store.Save(p.Key,reversed,[rows[0] with {Profile="private"}]);
+        Assert.Throws<IOException>(()=>ScriptBackup.CaptureProduction(db,p,kind));
+    }
+
+    [Fact]
+    public void ProductionRestoreRollsBackIndexAndMissingRecordingOnDatabaseFailure()
+    {
+        var store=new ProductionStore(db,"podcast");
+        store.Create("Episode two");
+        var episode=store.Active;
+        store.Save(episode.Key,[],[new("Host",project.Script,"swara",null,project.Takes[0])]);
+        var before=store.All();
+        ScriptBackup.CaptureProduction(db,episode,"podcast").Write(Archive,default);
+        db.Database.ExecuteSqlRaw("CREATE TRIGGER block_project BEFORE UPDATE ON Preferences BEGIN SELECT RAISE(ABORT, 'isolated test'); END");
+        using(var pending=ScriptBackup.Read(Archive,default,"podcast"))
+            Assert.Throws<DbUpdateException>(()=>pending.CommitProduction(db,default));
+        db.SaveChanges();
+        Assert.Equal(before,store.All());
+        Assert.Equal(episode,store.Active);
+        Assert.Equal(3,db.Items.Count());
+    }
+
+    [Fact]
     public void EmptyProjectRestoresWithoutBorrowingActiveScriptOrAudio()
     {
         var draft=ScriptProject.New("Draft","Story","অসমাপ্ত লেখা","swara");

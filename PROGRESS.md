@@ -1,5 +1,9 @@
 # Milestone log
 
+## Book and episode backups · 24 December 2026
+
+[71f0c98 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51599422014). VJ-25.23 passed for restored scripts, books and episodes. Windows pickers saved and restored both productions. Separate application launches reopened the new masters. Release passed 224 tests with the optional live feed skipped. See [results](docs/SPEECH_EVALUATION.md). Next, check for duplicate audio in Asset library under VJ-25.21.
+
 ## Independent script backups · 24 December 2026
 
 [c0a3c24 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51597407263). VJ-25.18 and VJ-25.19 passed in the single-script scope. Both Windows pickers, a new process and an independent parser verified the round trip. Release passed 220 tests with the live feed skipped. See [measurements](docs/SPEECH_EVALUATION.md). Next, extend transfer to books and episodes with order checks under VJ-25.23.

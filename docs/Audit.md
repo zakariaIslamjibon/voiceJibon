@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Production transfer · 24 December 2026
+
+The existing transfer checks now cover original-voice chapters and turns. A master must match the sample digest of the ordered sections. A backup with incompatible workspace, private references, altered sections or stale audio fails. Restore uses new keys and remapped recording IDs. The production index is saved with the new recordings. Test archives, model packs, databases and local captures are excluded. No changes to dependencies, redistributable material or licensing.
+
 ## Script transfer · 24 December 2026
 
 The .vjb format is local and unencrypted. Header and PCM digests detect accidental changes. They provide no authentication. The writer stores numeric indexes and PCM, excludes private profiles, and never copies the live database. Import bounds sizes, creates fresh IDs, refuses additional bytes and commits the project and recordings together. Canceled and rejected imports remove staged WAVs on ordinary exception paths. A process crash during import could leave unlinked files. No changes to dependencies or licenses. Backup files and synthetic fixtures stay outside Git.

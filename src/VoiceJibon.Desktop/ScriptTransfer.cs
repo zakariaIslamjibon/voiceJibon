@@ -28,11 +28,17 @@ public sealed partial class MainWindow
     {
         if(active!=null) throw new IOException("Finish the current task first.");
         var copy=ScriptBackup.Capture(db,project.Id);
+        await SaveBackup(copy,project.Name,"script",folder);
+    }
+
+    async Task SaveBackup(ScriptBackup copy,string title,string kind,string? folder=null)
+    {
+        var action="Back up "+kind;
         if(folder==null)
         {
-            if(!await Confirm("Back up script",Col(
-                Label(project.Name,17,true),
-                Label("This unencrypted file includes your script, voice settings and linked original readings and revisions. Choose a private folder."),
+            if(!await Confirm(action,Col(
+                Label(title,17,true),
+                Label("This unencrypted file includes your text, voice settings and linked recordings. Choose a private folder."),
                 Label("Models, captions, private voices and other projects stay here.",14,false,true)),"Choose folder")) return;
             var picker=new FolderPicker();
             WinRT.Interop.InitializeWithWindow.Initialize(picker,WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -43,8 +49,29 @@ public sealed partial class MainWindow
         }
         if(string.IsNullOrEmpty(folder)) throw new IOException("Choose an available local folder.");
         var file=$"voiceJibon-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.vjb";
-        await TransferScript("Back up script",token=>Task.Run(()=>copy.Write(Path.Combine(folder,file),token),token));
+        await TransferScript(action,token=>Task.Run(()=>copy.Write(Path.Combine(folder,file),token),token));
         Say("Saved and verified "+file);
+    }
+
+    async Task RestoreProduction(string kind,string? path=null)
+    {
+        if(active!=null) throw new IOException("Finish the current task first.");
+        var route=page;
+        var store=new ProductionStore(db,kind);
+        var previous=store.Active;
+        path??=await Pick(".vjb");
+        if(path==null) return;
+        Production? restored=null;
+        await TransferScript(kind=="book"?"Restore book":"Restore episode",async token=>{
+            using var copy=await Task.Run(()=>ScriptBackup.Read(path,token,kind),token);
+            restored=copy.CommitProduction(db,token);
+        });
+        if(page==route && store.Active==previous)
+        {
+            store.Open(restored!.Key);
+            Go(page);
+        }
+        Say("Restored a separate project · "+restored!.Name);
     }
 
     async Task RestoreScript(string? path=null)

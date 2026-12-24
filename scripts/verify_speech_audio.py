@@ -110,6 +110,42 @@ def verify_script_backup(lib, path):
             check(not stream.read(1), "Archive end")
 
 
+def verify_productions(lib):
+    """Inspect independent book and episode copies after a Windows restart."""
+    with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+        def value(key):
+            row = db.execute("SELECT Value FROM Preferences WHERE Key=?", (key,)).fetchone()
+            return row[0] if row else ""
+
+        def pcm(key):
+            check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Recording ID")
+            samples = read(lib / "audio" / (key + ".wav"))
+            digest = hashlib.sha256((samples * 32768).astype("<i2").tobytes()).hexdigest()
+            check(digest.upper() == value("audio-pcm/" + key), "Saved sample identity")
+            return samples
+
+        for kind, title in (("book", "First book"), ("podcast", "Script dialogue")):
+            prefix = f"production/{kind}/"
+            index = {p["Name"]: p["Key"] for p in json.loads(value(prefix + "index"))}
+            a, b = index[title], index[title + " · Restored"]
+            check(a != b == value(prefix + "active"), "Independent active project")
+            check(int(value("section/" + a) or 0) == int(value("section/" + b)), "Section position")
+            before, after = [json.loads(value(k)) for k in (a, b)]
+            ma, mb = [json.loads(value("assembled/" + k)) for k in (a, b)]
+            check(ma["Id"] != mb["Id"] and ma["Sequence"] != mb["Sequence"], "Independent master")
+            check(len(before) == len(after) == 3, "Three sections")
+            takes = []
+            for left, right in zip(before, after, strict=True):
+                check(left["Clip"] != right["Clip"] and dict(left, Clip=right["Clip"]) == right,
+                      "Remapped recording, unchanged title, script, lock and narrator")
+                takes.append(pcm(right["Clip"]))
+                same(pcm(left["Clip"]), takes[-1], "Restored section")
+            full = pcm(mb["Id"])
+            same(pcm(ma["Id"]), full, "Independent master")
+            same(np.concatenate(takes), full, "Exact section order")
+            print(f"{kind}: {[len(part) for part in takes]} -> {len(full)} restored frames")
+
+
 def verify(mode, root):
     lib = root / "preview-data" / "voiceJibon"
     folder = lib / "review"
@@ -295,12 +331,14 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup")
+        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
-    if args.mode == "backup":
+    if args.mode == "productions":
+        verify_productions(args.preview / "preview-data" / "voiceJibon")
+    elif args.mode == "backup":
         if args.archive is None:
             parser.error("backup requires --archive")
         verify_script_backup(args.preview / "preview-data" / "voiceJibon", args.archive)
