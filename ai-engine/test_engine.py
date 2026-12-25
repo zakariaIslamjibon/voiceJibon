@@ -162,6 +162,31 @@ def test_real(api, tmp_path):
                 break
         print(r)
         assert r["state"] == "done" and r["metrics"][0]["epoch"] == 1 + int(resume)
+        metric = r["metrics"][0]
+        assert 0 < metric["peak"] <= 1 and 0 <= metric["nearFullPercent"] <= 100
+        assert 0 <= metric["quietWindows"] < metric["windows"]
+        assert any(line.startswith("Held-out audio") for line in r["report"])
+    # Replace a single PCM sample in the synthetic reference under the same ID.
+    # A rejected resume must leave the trained checkpoint and its backup intact.
+    reference = tmp_path / "audio" / (long_clip + ".wav")
+    weights = reference.with_suffix(".safetensors")
+    backup = reference.with_suffix(".previous.safetensors")
+    originals = reference.read_bytes(), weights.read_bytes(), backup.read_bytes()
+    try:
+        with sf.SoundFile(reference, mode="r+") as audio:
+            audio.write(np.array([0.5], dtype="float32"))
+        rejected = api.post("/v1/jobs", json={
+            "action": "train", "profile": long_clip, "consent": True, "epochs": 1, "resume": True
+        }).raise_for_status().json()
+        for _ in range(300):
+            time.sleep(0.1)
+            rejected = api.get("/v1/jobs/" + rejected["id"]).json()
+            if rejected["state"] not in ("queued", "running"):
+                break
+        assert rejected["state"] == "failed" and "original training audio" in rejected["error"]
+        assert (weights.read_bytes(), backup.read_bytes()) == originals[1:]
+    finally:
+        reference.write_bytes(originals[0])
     speak(
         text="This is a test of the adapted decoder.",
         profile=long_clip,

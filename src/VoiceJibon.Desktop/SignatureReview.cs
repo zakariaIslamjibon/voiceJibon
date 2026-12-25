@@ -58,6 +58,7 @@ public sealed partial class MainWindow
         if(mode=="pitch"){await VerifyPitch(mark,visit,capture);return;}
         if(mode=="book"){await VerifyBookRecovery(mark,visit,capture);return;}
         if(mode=="noise"){await VerifyNoiseProfile(mark,visit,capture);return;}
+        if(mode=="profiles"){await VerifyPrivateSearch(mark,visit,capture);return;}
         if(mode=="speaker"){await VerifySpeakerAssignment(mark,visit,capture);return;}
         if(mode=="spoken"){await VerifySpokenDub(mark,visit,capture);return;}
         if(mode=="paragraphs"){await VerifyParagraphs(mark,visit,capture);return;}

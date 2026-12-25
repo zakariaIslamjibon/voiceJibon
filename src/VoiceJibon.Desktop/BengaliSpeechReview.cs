@@ -313,6 +313,103 @@ public sealed partial class MainWindow
         mark("Finished pair checks");
     }
 
+    async Task VerifyPrivateSearch(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        var store=sets.Store;
+        if(!freshReview || !reviewing || !Has("swara") || !Has("tone") || store.List().Length!=0 || db.Items.Any())
+            throw new IOException("Use an empty synthetic preview with Swara and OpenVoice.");
+        void Check(bool ok,string name)
+        {
+            if(!ok) throw new IOException(name);
+            mark(name+" passed");
+        }
+        visit("Create speech");
+        const string script="আমাদের গ্রামে একটি নদী আছে। ভোরে সেখানে নৌকা চলতে শুরু করে।";
+        var synthetic=await Speak(script,null,narrator:"swara_m");
+        var grant=new VoiceRights{Confirmed=true,Owner="Licensed dataset",Granted=store.Today,
+            Speaker="Synthetic voice",Source="Tiny Swara M test render",Evidence="Synthetic local evaluation",Purposes=Conditioning.Use};
+        var set=store.UpdateRights(store.Create("Synthetic river"),grant);
+        using(var sample=await PrivateAudio.Prepare(synthetic.FileName,default))
+            set=store.Import(set,new[]{sample},default);
+        set=store.Save(set with {Step=0},"Synthetic preview");
+        var card=new VoiceCard(Guid.NewGuid().ToString("N"),set.Id,set.Revision,[set.Clips.Single().Id],
+            "সকালের পাঠ","First","Bengali","Reading","swara",DateTime.UtcNow);
+        var bytes=await ConditionAudio(card,null,script,card.Voice,1,0,400);
+        store.SaveVoice(card,bytes);
+        var other=card with{Id=Guid.NewGuid().ToString("N"),Name="River evening",Tags="Evening",Description="Second"};
+        store.SaveVoice(other,bytes);
+        SavedVoice Entry()=>store.Profiles().Single(x=>x.Card.Id==card.Id);
+        var before=Entry();
+        visit("My voices");await Task.Delay(500);
+        reviewDialog=null;
+        var editing=EditPrivateVoice(before);
+        for(int i=0;i<60 && reviewDialog==null;i++) await Task.Delay(70);
+        await Task.Delay(450);
+        if(reviewDialog?.Content is not FrameworkElement panel) throw new IOException("Edit voice dialog missing.");
+        var fields=DescendantsOf<TextBox>(panel).ToDictionary(x=>AutomationProperties.GetName(x));
+        fields["Tags"].Text="Story, নদী";
+        fields["Description"].Text="Morning narration";
+        fields["Speech variety"].Text="সিলেটি";
+        while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent) panel=parent;
+        var saveButton=DescendantsOf<Button>(panel).First(b=>b.Name=="PrimaryButton" || b.Content as string=="Save");
+        ((IInvokeProvider)new ButtonAutomationPeer(saveButton).GetPattern(PatternInterface.Invoke)).Invoke();
+        Check(await editing.WaitAsync(TimeSpan.FromSeconds(12)),"Edited private profile");
+        var edited=Entry();
+        store.EditVoice(edited,edited.Card.Name,edited.Card.Description,true);
+        Check(Entry().Card.Matches("সিলেটি morning",true,"নদী") && store.LoadPreview(Entry().Card).SequenceEqual(bytes),
+            "Changed metadata retained preview and permission");
+        T Control<T>(string label) where T:FrameworkElement=>DescendantsOf<T>(Body).Single(x=>AutomationProperties.GetName(x)==label);
+        string Count()=>Control<TextBlock>("Private voice results").Text;
+        foreach(var route in new[]{"Voice library","My voices"})
+        {
+            visit("Home");visit(route);await Task.Delay(650);
+            var search=Control<TextBox>("Search private voices");
+            var tags=Control<ComboBox>("Filter by tag");
+            var favorite=DescendantsOf<CheckBox>(Body).Single(c=>c.Content as string=="Favorites only");
+            Check(Count()=="2 of 2 private voices" && search.Text=="",route+" opened both profiles");
+            favorite.IsChecked=true;tags.SelectedItem="নদী";search.Text="MORNING সিলেটি";
+            await Task.Delay(250);
+            Check(Count()=="1 of 2 private voices" && tags.SelectedIndex>0,route+" filtered by tag, name and favorite");
+            await capture(route=="My voices"?"MyPrivate":"LibraryPrivate",null);
+            search.Text="Absent";await Task.Delay(160);
+            Check(Count()=="No matching private voices.",route+" empty state");
+            var reset=Control<Button>("Clear filters");
+            ((IInvokeProvider)new ButtonAutomationPeer(reset).GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(350);
+            Check(Count()=="2 of 2 private voices" && tags.SelectedIndex==0 && favorite.IsChecked!=true,route+" reset");
+        }
+        var research=store.Duplicate(set);
+        research=store.UpdateRights(research,grant with {Purposes=Conditioning.Use|VoiceUse.Adaptation});
+        research=store.Save(research with {Step=0,Language="Bengali",Varieties="Synthetic test",
+            Locations=["Sylhet / Sylhet"],Clips=[research.Clips.Single() with {Transcript=script}]},"Synthetic coverage check");
+        division="Sylhet";district="Sylhet";variety="";
+        visit("Regional voices");await Task.Delay(450);
+        async Task<string> Inventory()
+        {
+            Control<Expander>("Regional dataset coverage").IsExpanded=true;
+            await Task.Delay(450);
+            var inspect=Control<Button>("Check local datasets");
+            ((IInvokeProvider)new ButtonAutomationPeer(inspect).GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(250);
+            var result=Control<TextBlock>("Regional dataset counts");
+            for(int i=0;i<60 && !result.Text.Contains("Distinct clips");i++) await Task.Delay(80);
+            result.StartBringIntoView();await Task.Delay(450);
+            return result.Text;
+        }
+        var inventory=await Inventory();
+        Check(inventory.Contains("Distinct clips  1") && inventory.Contains("With transcripts  1"),"Regional coverage matched synthetic clip");
+        await capture("RegionalInventory",null);
+        store.UpdateRights(research,research.Rights,true);
+        Check((await Inventory()).Contains("Distinct clips  0"),"Withdrawn regional dataset excluded");
+        visit("Home");visit("My voices");await Task.Delay(600);
+        var use=DescendantsOf<Button>(Body).Where(b=>AutomationProperties.GetName(b)=="Use in speech").ToArray();
+        Check(use.Length==2 && use.All(b=>!b.IsEnabled),"Withdrawal disabled both saved voices");
+        bool denied=false;
+        try {store.LoadPreview(Entry().Card);} catch(IOException){denied=true;}
+        Check(denied,"Withdrawal blocked stored audio");
+        mark("Finished private discovery checks");
+    }
+
     async Task VerifyPauses(Action<string> mark,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing || !Has("swara") || !Has("en"))

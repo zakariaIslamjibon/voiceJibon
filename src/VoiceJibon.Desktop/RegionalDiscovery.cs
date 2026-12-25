@@ -25,6 +25,31 @@ public sealed partial class MainWindow
         var speech = new AutoSuggestBox { Header="Speech variety", Text=variety, PlaceholderText="Filter reviewed varieties" };
         AutomationProperties.SetName(speech, "Search regional speech varieties");
         var results = Col();
+        var counts=Label("",14,false,true);
+        AutomationProperties.SetName(counts,"Regional dataset counts");
+        AutomationProperties.SetLiveSetting(counts,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var coverage=Col(counts,Label("Local inventory only. Location and review labels do not certify an accent or a model.",13,false,true),
+            Quiet("Dataset manager",()=>Go(DatasetPage),"\uE8F1"));
+        coverage.Visibility=Visibility.Collapsed;
+        int selectionVersion=0;
+        var inventory=Btn("Check local datasets",()=>Safe(async ()=>{
+            int selected=++selectionVersion;
+            coverage.Visibility=Visibility.Visible;
+            counts.Text="Checking saved Bengali and mixed datasets…";
+            (VoiceSet[] rows,HashSet<Guid> missing) loaded;
+            try {loaded=await Task.Run(sets.Load);}
+            catch
+            {
+                if(selected==selectionVersion) counts.Text="Local inventory unavailable. Review the library in Dataset manager.";
+                throw;
+            }
+            if(selected!=selectionVersion || page!="Regional voices") return;
+            var data=RegionalCoverage.Measure(loaded.rows,loaded.missing,sets.Store.Today,division,district,variety);
+            counts.Text= $"Ready datasets  {data.Sets}   ·   Distinct clips  {data.Clips}   ·   {data.Seconds:0.0} s\n"+
+                $"With transcripts  {data.WithText}   ·   Sets marked reviewed  {data.ReviewedSets}   ·   Sets to check  {data.NeedReview}";
+        }));
+        var summary=Col(Label("Count saved datasets with current model adaptation permission for this location and speech variety.",13,false,true),
+            inventory,coverage);
         var map = new Canvas { Width=308,Height=432 };
         var areas = new Dictionary<string,MapShape>();
         var list = Col();
@@ -38,6 +63,9 @@ public sealed partial class MainWindow
         bool binding=false;
         void Results()
         {
+            selectionVersion++;
+            coverage.Visibility=Visibility.Collapsed;
+            counts.Text="";
             results.Children.Clear();
             var matches = regionalCatalog.Where(v=>v.Matches(division,district,variety)).ToArray();
             speech.ItemsSource=matches.Where(v=>v.Validated).Select(v=>v.Variety).Distinct().Order().ToArray();
@@ -152,7 +180,7 @@ public sealed partial class MainWindow
             Label("8 divisions    /    64 districts     ·     geoBoundaries, 2015",13,false,true)));
         AutomationProperties.SetLiveSetting(placeTitle,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var reset=Quiet("Reset to Sylhet",()=>{search.Text="";speech.Text="";Choose("Sylhet","Sylhet");},"\uE777");
-        var right=Col(Pair(placeTitle,reset,stackBelow:400),search,Pair(div,place,true),speech,status,results,
+        var right=Col(Pair(placeTitle,reset,stackBelow:400),search,Pair(div,place,true),speech,status,results,Inspector("Regional dataset coverage",summary),
             Quiet("Return to editor",()=>Go("Create speech"),"\uE72B"));
         right.Spacing=Token("SpaceSmall");
         Add(Pair(Heading("Regional voices"),Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE9D9")),

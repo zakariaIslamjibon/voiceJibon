@@ -1,5 +1,11 @@
 # Milestone log
 
+## Protected profiles, regional inventory and training recovery · 25 December 2026
+
+[28d5f0c passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51757750002). A cold start of the isolated non-automated preview restored the selected Bengali take, unchanged text and independent 250 and 550 ms settings. Search, favorite filtering, tags and profile editing passed their local scopes in My voices and Voice library. Synthetic OpenVoice preview bytes survived metadata edits. Withdrawal disabled both profiles and blocked preview access. One synthetic clip matched the Sylhet district inventory and none matched after withdrawal. Location labels confer no accent verification.
+
+Release built without warnings. The .NET suite passed 233 tests with one live-feed skip. Isolated Python passed 108 with 17 opt-in skips. Two separate CPU workflows exercised single-reference and multi-take fine-tuning. An extended single-reference run confirmed recovery refusal after a one-sample change and subsequent inference with the original restored. See [Training](docs/Training.md). No personal training or model distribution. The ledger contains 45 verified local scopes, 213 partial, 210 unstarted and 22 research entries. Next, implement local export of the current training report under VJ-10.28.
+
 ## Pause and speaker workflows, Bengali recognition and resumption · 25 December 2026
 
 Starting from 38a0cf8, VJ-08.28 and VJ-13.06 passed their local scopes. VJ-12.23 now supports optional individual Bengali words. See [synthetic measurements](docs/SPEECH_EVALUATION.md) for the 12 native exports, the 11 to 3 word-edit change on 100 synthetic MMS words and the three-line dub. The ledger preserves all 490 entries. The release build had zero errors and warnings. Local .NET passed 231 with one optional skip. Isolated engine tests passed 107 with 17 optional skips. A separate opt-in run passed 17 model and related checks. The development client warning is now a regression failure.

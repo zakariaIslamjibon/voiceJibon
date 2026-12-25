@@ -386,6 +386,19 @@ public sealed partial class MainWindow
         if(route!=page || profile!=key) throw new OperationCanceledException();
         return await SelectPrivate(card with {Voice=voice},bytes,card.Id,card.Name+" · Private take",text);
     }
+    async Task<bool> EditPrivateVoice(SavedVoice entry)
+    {
+        var card=entry.Card;
+        var name=SetText("Voice name",card.Name);
+        var description=SetText("Description",card.Description,true);
+        var variety=SetText("Speech variety",card.Variety);
+        var tags=SetText("Tags",card.Tags,false,"Separate tags with commas");
+        if(!await Confirm("Edit voice",Col(name,description,variety,tags,
+            Label("Labels help you find this voice. They do not change its sound or permissions.",13,false,true)),"Save"))
+            return false;
+        sets.Store.EditVoice(entry,name.Text,description.Text,card.Favorite,variety.Text,tags.Text);
+        return true;
+    }
     void ProfileRows(bool compactList)
     {
         SavedVoice[] voices;
@@ -393,51 +406,94 @@ public sealed partial class MainWindow
         catch {Add(Signal("Protected profiles unavailable. Check your Windows account."));return;}
         if(voices.Length==0) return;
         Add(Label("Reference-conditioned voices",18,true));
-        foreach(var entry in voices.OrderByDescending(v=>v.Card.Favorite))
+        var search=new TextBox{PlaceholderText="Search private voices",MaxLength=300,
+            IsSpellCheckEnabled=false,IsTextPredictionEnabled=false};
+        AutomationProperties.SetName(search,"Search private voices");
+        var tags=Choice("Filter by tag",["All tags"]);
+        var favorites=new CheckBox{Content="Favorites only"};
+        var summary=Label("",13,false,true);
+        AutomationProperties.SetName(summary,"Private voice results");
+        var rows=Col();
+        var entries=new List<(VoiceCard Card,StackPanel Row)>();
+        bool updating=false;
+        void Filter()
         {
-            var a=entry.Card;
-            var source=sets.Store.Get(a.Dataset);
-            var status=source.Rights.Status(sets.Store.Today);
-            if(status=="Current" && (source.Archived || source.Revision!=a.Revision || !source.Rights.Allows(Conditioning.Use,sets.Store.Today)))
-                status=source.Archived?"Archived":"Review revision";
-            if(status=="Current" && sets.MissingClips(source).Length>0) status="Recovery needed";
-            var title=Label((a.Favorite?"★   ":"")+a.Name,18,true);title.MaxLines=2;
-            var info=Col(title,Label($"OpenVoice V2   ·   {a.Engine}   ·   {a.Language}   ·   {a.Samples.Length} sample{(a.Samples.Length==1?"":"s")}",14,false,true));
-            info.Spacing=5;
-            if(!compactList)
+            if(updating) return;
+            var selected=tags.SelectedIndex>0?tags.SelectedItem as string:null;
+            int count=0;
+            foreach(var (card,row) in entries)
             {
-                info.Children.Add(Label($"{SetTitle(source)}   ·   {a.Created.ToLocalTime():d}   ·   {SizeLabel(entry.Bytes)} protected",14,false,true));
-                var metadata=string.Join("   ·   ",new[]{a.Description,a.Variety,a.Tags}.Where(x=>x.Length>0));
-                if(metadata!="") info.Children.Add(Label(metadata,14));
+                bool show=card.Matches(search.Text,favorites.IsChecked==true,selected);
+                row.Visibility=DisplayIf(show);
+                if(show) count++;
             }
-            info.Children.Add(Signal(status));
-            var use=Btn("Use in speech",()=>UseProfile(a));
-            var play=Btn("Play",()=>Safe(async ()=>{
-                var route=page;
-                var bytes=await Task.Run(()=>sets.Store.LoadPreview(a));
-                if(page!=route) return;
-                await SelectPrivate(a,bytes,a.Id,a.Name+" · Preview");ToggleAudio();
-            }),"\uE768");
-            play.IsEnabled=use.IsEnabled=status=="Current";
-            var actions=Row(play,use);
-            var host=Split(info,actions,330,true);
-            actions.Children.Add(MoreActions(host,a.Name,
-                (a.Favorite?"Unfavorite":"Favorite",()=>{sets.Store.EditVoice(entry,a.Name,a.Description,!a.Favorite);Go(page);}),
-                ("Edit name and description",()=>Safe(async ()=>{
-                    var name=SetText("Voice name",a.Name);
-                    var description=SetText("Description",a.Description,true);
-                    if(await Confirm("Edit voice",Col(name,description),"Save"))
-                    {sets.Store.EditVoice(entry,name.Text,description.Text,a.Favorite);Go(page);}
-                })),
-                ("Review source",()=>ReviewCloneRights(source)),
-                ("Delete voice",()=>Safe(async ()=>{
-                    if(!await Confirm("Delete voice?",a.Name+"\n\nRemove this protected profile and preview. The source dataset and external exports will remain.","Delete",destructive:true)) return;
-                    sets.Store.DeleteVoice(entry);
-                    if(profile==ProfilePrefix+a.Id) {profile=null;SaveDraft();}
-                    Go(page);
-                }))));
-            Add(Rule(),host);
+            summary.Text=count==0?"No matching private voices.":$"{count} of {entries.Count} private voices";
         }
+        var clear=Quiet("Clear filters",()=>{
+            search.Text="";favorites.IsChecked=false;tags.SelectedIndex=0;Filter();
+        },"\uE894");
+        Add(search,Pair(tags,Row(favorites,clear),true),summary,rows);
+        search.TextChanged+=(_,_)=>Filter();
+        tags.SelectionChanged+=(_,_)=>Filter();
+        favorites.Checked+=(_,_)=>Filter();
+        favorites.Unchecked+=(_,_)=>Filter();
+        void Refresh(bool reload=true)
+        {
+            if(reload) voices=sets.Store.Profiles();
+            var selected=tags.SelectedIndex>0?tags.SelectedItem as string:null;
+            var names=voices.SelectMany(x=>x.Card.TagList()).Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).ToArray();
+            updating=true;
+            tags.ItemsSource=new[]{"All tags"}.Concat(names).ToArray();
+            tags.SelectedIndex=Array.FindIndex(names,x=>string.Equals(x,selected,StringComparison.OrdinalIgnoreCase))+1;
+            updating=false;
+            rows.Children.Clear();
+            entries.Clear();
+            foreach(var entry in voices.OrderByDescending(v=>v.Card.Favorite))
+            {
+                var a=entry.Card;
+                var source=sets.Store.Get(a.Dataset);
+                var status=source.Rights.Status(sets.Store.Today);
+                if(status=="Current" && (source.Archived || source.Revision!=a.Revision || !source.Rights.Allows(Conditioning.Use,sets.Store.Today)))
+                    status=source.Archived?"Archived":"Review revision";
+                if(status=="Current" && sets.MissingClips(source).Length>0) status="Recovery needed";
+                var title=Label((a.Favorite?"★   ":"")+a.Name,18,true);title.MaxLines=2;
+                var info=Col(title,Label($"OpenVoice V2   ·   {a.Engine}   ·   {a.Language}   ·   {a.Samples.Length} sample{(a.Samples.Length==1?"":"s")}",14,false,true));
+                info.Spacing=5;
+                if(!compactList)
+                {
+                    info.Children.Add(Label($"{SetTitle(source)}   ·   {a.Created.ToLocalTime():d}   ·   {SizeLabel(entry.Bytes)} protected",14,false,true));
+                    var metadata=string.Join("   ·   ",new[]{a.Description,a.Variety.Length==0?"":"Variety label · "+a.Variety,a.Tags}.Where(x=>x.Length>0));
+                    if(metadata!="") info.Children.Add(Label(metadata,14));
+                }
+                info.Children.Add(Signal(status));
+                var use=Btn("Use in speech",()=>UseProfile(a));
+                var play=Btn("Play",()=>Safe(async ()=>{
+                    var route=page;
+                    var bytes=await Task.Run(()=>sets.Store.LoadPreview(a));
+                    if(page!=route) return;
+                    await SelectPrivate(a,bytes,a.Id,a.Name+" · Preview");ToggleAudio();
+                }),"\uE768");
+                play.IsEnabled=use.IsEnabled=status=="Current";
+                var actions=Row(play,use);
+                var host=Split(info,actions,330,true);
+                actions.Children.Add(MoreActions(host,a.Name,
+                    (a.Favorite?"Unfavorite":"Favorite",()=>{sets.Store.EditVoice(entry,a.Name,a.Description,!a.Favorite);Refresh();}),
+                    ("Edit voice",()=>Safe(async ()=>{if(await EditPrivateVoice(entry)) Refresh();})),
+                    ("Review source",()=>ReviewCloneRights(source)),
+                    ("Delete voice",()=>Safe(async ()=>{
+                        if(!await Confirm("Delete voice?",a.Name+"\n\nRemove this protected profile and preview. The source dataset and external exports will remain.","Delete",destructive:true)) return;
+                        sets.Store.DeleteVoice(entry);
+                        if(profile==ProfilePrefix+a.Id) {profile=null;SaveDraft();}
+                        Go(page);
+                    }))));
+                var row=Col(Rule(),host);
+                rows.Children.Add(row);
+                entries.Add((a,row));
+            }
+            Filter();
+        }
+        Refresh(false);
         Add(Rule());
     }
 }

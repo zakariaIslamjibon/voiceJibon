@@ -1,5 +1,15 @@
 # Voice training on Windows
 
+## Single-reference checks
+
+New single-reference checkpoints include a local fingerprint of the decoded PCM used for training, up to the first 30 seconds. Resume compares that audio before extracting features. Each epoch checks again before publishing weights. A changed sample stops that resume. Restore the matching recording or start a new run after confirming permission. Older checkpoints without this fingerprint retain their existing resume path with a warning. After the next completed epoch, the new file carries the fingerprint.
+
+The 224-weight path evaluates held-out windows before training and after each epoch. It reports validation loss, linear peak, the proportion of near-full samples and quiet window counts. Nonfinite or entirely quiet validation output cannot replace a good checkpoint. These windows come from the same recording. An independent validation recording requires multi-take training.
+
+A CPU test using synthetic speech measured validation loss 0.25956 then 0.25927 across an initial and a resumed epoch. A second test measured 0.26558 and 0.26540. In that run all six validation windows contained signal. Replacing one PCM sample prevented a further resume and left both weight files byte-identical. After restoring the audio, trained inference produced a 2.29-second clip. The multi-take CPU check also verified changed decoder weights, held-out metrics, ordered recordings and cancellation. These reconstruction tests do not establish speaker likeness.
+
+## Start a session
+
 Open Voice training from My voices with OpenVoice V2 installed. Use Training dashboard to review the held-out report or choose Compare speech. Generating the two comparison items leaves the playback setting unchanged. Work only with a speaker who has explicitly authorized both training and synthetic use. Use the recording guide for practice. Record at least three different passages in a quiet room or import authorized recordings. Give each take a distinct name.
 
 ## Build a dataset

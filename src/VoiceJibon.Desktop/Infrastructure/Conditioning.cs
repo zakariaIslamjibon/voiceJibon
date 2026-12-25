@@ -56,6 +56,17 @@ internal sealed record VoiceCard(string Id,Guid Dataset,Guid Revision,string[] S
     internal string Language=>Voice switch {"en"=>"English","swara_mix"=>"Mixed",_=>"Bengali"};
     internal string Engine=>Voice switch {"en"=>"Piper","swara_mix"=>"Tiny Swara + Piper",_=>"Tiny Swara"};
     internal VoicePermit Permit=>new(Dataset,Revision,Conditioning.Use);
+    internal string[] TagList()=>Tags.Normalize().Split([',',';','\r','\n'],
+        StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
+        .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    internal bool Matches(string query,bool favorites,string? tag)
+    {
+        if(favorites && !Favorite) return false;
+        if(tag!=null && !TagList().Contains(tag.Normalize(),StringComparer.OrdinalIgnoreCase)) return false;
+        var words=query.Normalize().Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+        var metadata=string.Join("\n",Name,Description,Variety,Tags,Language,Engine,"OpenVoice V2").Normalize();
+        return words.All(word=>metadata.Contains(word,StringComparison.OrdinalIgnoreCase));
+    }
 }
 internal sealed record SavedVoice(VoiceCard Card,long Bytes,string Version);
 internal static class Conditioning
@@ -149,9 +160,13 @@ internal sealed partial class DatasetStore
         });
         return preview!;
     }
-    internal void EditVoice(SavedVoice entry,string name,string description,bool favorite)=>Run((c,t)=>{
+    internal void EditVoice(SavedVoice entry,string name,string description,bool favorite,
+        string? variety=null,string? tags=null)=>Run((c,t)=>{
         if(string.IsNullOrWhiteSpace(name)) throw new IOException("Enter a voice name.");
-        var changed=entry.Card with {Name=name.Trim(),Description=description,Favorite=favorite};
+        if(name.Length>300 || description.Length>30000 || variety?.Length>300 || tags?.Length>300)
+            throw new IOException("Shorten the profile fields and try again.");
+        var changed=entry.Card with {Name=name.Trim(),Description=description,Favorite=favorite,
+            Variety=variety?.Trim()??entry.Card.Variety,Tags=tags?.Trim()??entry.Card.Tags};
         using var cmd=Command(c,t,"UPDATE VoiceProfiles SET Info=$p0,Version=$p1 WHERE Id=$p2 AND Version=$p3",
             UserVault.Protect(JsonSerializer.SerializeToUtf8Bytes(changed)),Guid.NewGuid().ToString("N"),entry.Card.Id,entry.Version);
         if(cmd.ExecuteNonQuery()!=1) throw new IOException("The profile changed. Reopen My voices.");

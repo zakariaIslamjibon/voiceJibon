@@ -1,5 +1,13 @@
 # voiceJibon user guide
 
+## Private voices and regional inventory
+
+Use **My voices** or **Voice library** to search protected profiles by name, description, tags, engine or speech variety. **Edit voice** changes protected labels. Search filters reset when you leave. See [profile management](INSTANT_VOICE_CLONING.md).
+
+In **Regional voices**, select a division, a district and optionally a speech variety. Expand **Regional dataset coverage** and choose **Check local datasets**. This reads local metadata on demand. It counts saved Bengali and mixed datasets with current model adaptation permission. Ready sets contribute distinct audio, duration and transcript counts. Copies of the same audio count once within a selection. Overlapping selections can share audio. Avoid adding district totals together.
+
+The review count reflects the native-speaker review field on the dataset. Sets with missing audio or failing readiness checks are counted separately. Inventory uses stored checks and known missing media. Verify the actual recordings before any use. This view neither trains a model nor establishes regional pronunciation.
+
 ## Sentence and paragraph pauses
 
 In **Text to speech**, expand **Advanced settings**. **Sentence pause** controls the silence added between sentences on the same line. **Match sentence pause** keeps the previous behavior. Clear it to choose a separate **Paragraph pause**. A new line takes precedence over punctuation. Blank lines do not stack gaps. Zero adds no silence. A voice can still pause within its own audio. The controls apply within one reading. **Render paragraphs** makes separate takes.

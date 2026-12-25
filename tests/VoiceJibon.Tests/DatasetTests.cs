@@ -287,6 +287,57 @@ public sealed class DatasetTests : IDisposable
             "সকালের গান","Private test","Sylheti","review","swara",DateTime.UtcNow),File.ReadAllBytes(path));
     }
     [Fact]
+    public async Task RegionInventoryCountsDistinctReadyClipsAndCurrentGrantsOnly()
+    {
+        var (raw,_,_)=await Conditioned();
+        var source=raw with {Language="Bengali",Varieties="সিলেটি, Sylheti",
+            Rights=grant with {Purposes=VoiceUse.Adaptation},Locations=["Sylhet / Sylhet","Sylhet / Sunamganj"]};
+        var copy=source with {Id=Guid.NewGuid(),Language="Mixed",Review="Reviewed by a native speaker",
+            Clips=[source.Clips.Single() with {Transcript="সকালের পাঠ"}]};
+        var lost=source with {Id=Guid.NewGuid()};
+        VoiceSet[] rows=[source,copy,lost,source with {Archived=true},source with {Language="English"},
+            source with {Step=2},source with {Rights=grant},source with {Rights=source.Rights with {Withdrawn=DateTime.UtcNow}},
+            source with {Locations=["Sylhet / Unknown"]},source with {Locations=["Dhaka / Dhaka"]}];
+        RegionalCoverage Count(string district,string term)=>RegionalCoverage.Measure(rows,
+            new HashSet<Guid>{lost.Id},today,"Sylhet",district,term);
+        var expected=new RegionalCoverage(2,1,3,1,1,1);
+        Assert.Equal(expected,Count("All districts","সিলেটি"));
+        Assert.Equal(expected,Count("Sylhet","SYLHETI"));
+        Assert.Equal(expected,Count("Sunamganj",""));
+        Assert.Equal(0,Count("Sylhet","অন্য").Clips);
+        Assert.Throws<IOException>(()=>Count("Dhaka",""));
+        today=today.AddDays(1);
+        Assert.Equal(0,Count("All districts","").Sets);
+    }
+
+    [Fact]
+    public async Task PrivateSearchMetadataAndFavoritesSurviveReloadWithoutChangingRights()
+    {
+        var (set,card,audio)=await Conditioned();
+        store.SaveVoice(card,audio);
+        var before=Assert.Single(store.Profiles());
+        store.EditVoice(before,"সকালের পাঠ","River narration",true,"সিলেটি","Story, নদী, STORY;River bank");
+        Assert.Throws<IOException>(()=>store.EditVoice(before,"Stale","",false));
+        var cold=new DatasetStore(Db,()=>today);
+        var saved=Assert.Single(cold.Profiles());
+        Assert.Equal(new[]{"Story","নদী","River bank"},saved.Card.TagList());
+        Assert.True(saved.Card.Matches("পাঠ RIVER সিলেটি",true,"story"));
+        Assert.True(saved.Card.Matches("Bengali Tiny Swara",false,"নদী"));
+        Assert.False(saved.Card.Matches("পাঠ",false,"River"));
+        Assert.False(saved.Card.Matches("অন্য",true,null));
+        Assert.Equal(card.Permit,saved.Card.Permit);
+        Assert.Equal(audio,cold.LoadPreview(saved.Card));
+        Assert.Throws<IOException>(()=>cold.EditVoice(saved," ","",true));
+        Assert.Throws<IOException>(()=>cold.EditVoice(saved,"River","",true,tags:new string('a',301)));
+        cold.EditVoice(saved,saved.Card.Name,saved.Card.Description,false);
+        saved=Assert.Single(cold.Profiles());
+        Assert.False(saved.Card.Matches("",true,null));
+        Assert.True(saved.Card.Matches("সিলেটি",false,"নদী"));
+        cold.UpdateRights(set,set.Rights,true);
+        Assert.Throws<IOException>(()=>cold.LoadPreview(saved.Card));
+    }
+
+    [Fact]
     public async Task ProtectedProfilePersistsAndSharesWithdrawal()
     {
         var (set,card,audio)=await Conditioned();

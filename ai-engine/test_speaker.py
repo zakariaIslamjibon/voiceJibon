@@ -11,11 +11,39 @@ from catalog import Problem
 from fastapi.testclient import TestClient
 from server import create
 from speaker import HeldOutAudio, inspect, publish, read_state
+from training import reference_samples, resume_reference
 
 
 def report(path, weights):
     history = json.loads(path.with_suffix(".history.json").read_bytes())
     return history[hashlib.sha256(weights).hexdigest()]
+
+
+def test_reference_resume_checks_pcm_and_preserves_legacy(tmp_path):
+    path = tmp_path / "recording.wav"
+    weights = path.with_suffix(".safetensors")
+    samples = np.arange(22050 * 6, dtype=np.int16)
+    sf.write(path, samples, 22050)
+    _, signature = reference_samples(path)
+    state = {"weight": np.zeros((1, 32, 7), np.float32), "epoch": np.array([1])}
+    publish(weights, state, [], [])
+    assert "reference" not in resume_reference(weights, signature)
+    state["reference"] = signature
+    publish(weights, state, [], [])
+    saved = weights.read_bytes()
+    samples[-1] += 1
+    sf.write(path, samples, 22050)
+    _, changed = reference_samples(path)
+    with pytest.raises(Problem, match="original training audio"):
+        resume_reference(weights, changed)
+    assert weights.read_bytes() == saved
+    np.testing.assert_array_equal(resume_reference(weights, signature)["reference"], signature)
+    sf.write(path, np.array([np.nan], dtype=np.float32), 22050, subtype="FLOAT")
+    with pytest.raises(Problem, match="valid mono"):
+        reference_samples(path)
+    sf.write(path, samples, 16000)
+    with pytest.raises(Problem):
+        reference_samples(path)
 
 
 def test_history_before_and_after_interrupted_publication(tmp_path, monkeypatch):

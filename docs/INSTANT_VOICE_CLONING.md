@@ -18,7 +18,9 @@ Open **Instant Voice Cloning** from Voices, My voices, Voice Lab, a compatible d
 
 ## Reuse and manage
 
-In **My voices** or **Voice library**, find **Reference-conditioned voices**. Review its source, date, pack, language, permission status and storage. Play the saved preview or use the menu to favorite, edit the name or description, or delete after confirmation. Deleting the profile preserves the source and any external exports. General speech voices, personal references, trained models and regional entries are separate. The eight divisions and 64 districts are geographic metadata. Sylhet remains the initial research candidate.
+In **My voices** or **Voice library**, find **Reference-conditioned voices**. Review its source, date, pack, language, permission status and storage. Play the saved preview or use the menu to favorite, edit the name, description, variety or tags, or delete after confirmation. Deleting the profile preserves the source and any external exports. General speech voices, personal references, trained models and regional entries are separate. The eight divisions and 64 districts are geographic metadata. Sylhet remains the initial research candidate.
+
+**Search private voices** matches all typed words across names, descriptions, languages, engines, tags and speech variety labels. Combine **Favorites only** and **Filter by tag**. Use commas between tags. A tag can contain several words. **Clear filters** resets the current list. Search text stays in this view. **Edit voice** protects saved labels with the same Windows account. A variety label does not change pronunciation or confer permission.
 
 Choose **Use in speech**, or select the voice profile in the editor. Enter a new script of up to 5,000 characters and generate. A private take remains temporary. **Export the selected take before leaving the editor** if a copy is permitted. The app requires redistribution permission for an external copy, including a local destination. WAV and FLAC preserve PCM in the tested path. MP3 and Ogg are lossy. Commercial rights and pack terms require separate review.
 

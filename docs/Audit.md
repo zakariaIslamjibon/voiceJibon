@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Protected metadata, regional counts and training fingerprints · 25 December 2026
+
+The profile editor writes protected metadata under the existing version check. Search text and filter state remain local to the view. Regional inventory reads saved metadata on request and shows counts without personal names, recordings or training links. Copies share permission withdrawal. The single-reference checkpoint contains a fingerprint of training PCM and remains private. Tests used synthetic speech and isolated storage. Reviewed the native captures locally. No new packages, weights, model permissions or redistribution rights were introduced in this change.
+
 ## Local speech and chat recovery · 25 December 2026
 
 The development test client now uses httpx2 and httpcore2 2.18.2 under BSD-3-Clause and truststore 0.10.5 under MIT. The original CLI transport remains installed. The Starlette deprecation is treated as an error. The development requirements, DirectML and CUDA checks found no matching advisories in audited entries. The CPU Torch pin skipped by the ordinary PyPI lookup was checked separately through OSV and upstream PyPI. The transitive NuGet scan covered both projects. No model terms changed.

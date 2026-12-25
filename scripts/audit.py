@@ -151,6 +151,10 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "09.14": "Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset.",
+    "09.15": "Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions.",
+    "09.16": "Protected tag editing, tag dropdown, exact multiword tags, case matching and reset.",
+    "09.21": "WinUI edits name, description, tags and variety with version checks. Protected preview and source permission preserved.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
     "13.06": "Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub.",
     "08.22": "Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip.",
@@ -208,27 +212,28 @@ conditioning_paths = {
     "09.09": "A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment.",
     "09.10": "Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary.",
     "09.12": "Native library and My voices expose linked profiles. No cloud service or shared library.",
-    "09.15": "Local favorite persistence and ordering on conditioned profiles only. No synchronization.",
-    "09.16": "Free-text tags included in protected profiles. No managed taxonomy or tag filters.",
-    "09.21": "Version-checked name, description and favorite changes. A changed source requires a fresh preview.",
-    "09.22": "DPAPI profile metadata includes tags, variety, model and source revision. No external profile interchange.",
+    "09.14": "Local protected profiles only. Separate search for standard voices.",
+    "09.15": "Local profile favorites only. No synchronization.",
+    "09.16": "User labels on protected profiles. No managed taxonomy.",
+    "09.21": "Metadata only. Changing recordings or revising permission still requires a fresh preview.",
+    "09.22": "Editable protected tags and variety labels, model and revision kept fixed. No external profile interchange.",
 }
 dataset_paths = {
     "10.01": "Private staging uses the existing capture device. Live microphone and interruption during capture remain untested.",
     "10.02": "Two private WAV copies imported together. Windows picker added another fixture on restart. Other formats and physical drop remain unqualified.",
     "10.07": "V8 five-step local save, Bengali draft restart and independent purposes. Permission is local attestation only. No training integration.",
-    "10.08": "Search, filters, sorting, shared copies, revisions and archive on isolated SQLite. Large collections and multi-device restore remain open.",
+    "10.08": "Local filtering, revisions and regional coverage by district, variety and current adaptation grant. Large collections and multi-device restore remain open.",
     "10.11": "Quiet proportion from 50 ms PCM windows. No speech detector or noise estimate.",
     "10.13": "Input and rendered-window checks plus near-full sample counts on private PCM. No intersample peak detection.",
     "10.15": "Batch rollback on matching normalized PCM in a dataset. No perceptual or cross-dataset speaker matching.",
     "10.16": "Private remove, replace and exact sample recovery with revision retention. No automatic noise removal.",
-    "10.17": "Integrity, permission, RMS, quiet windows, near-full samples and optional duration and count checks. No identity or speech certification.",
+    "10.17": "Regional counts exclude missing, expired, withdrawn and ineligible datasets. Distinct audio and transcript counts are metadata checks only.",
 }
 production_paths = {
     "10.18": "Native training configuration selects personal references and requires a separate purpose confirmation. No transfer of dataset grants.",
     "10.25": "Local worker reports epoch progress. Final state observed in an isolated desktop run.",
     "10.26": "Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating.",
-    "10.29": "Single-epoch synthetic Bengali checkpoint read back by the desktop. Separate CPU tests exercised resume and previous weights.",
+    "10.29": "CPU single-reference and multi-take checkpoints with held-out metrics, rotation and cancellation. Legacy files can lack source binding.",
     "10.34": "Bengali reference and trained outputs on one script from the same conditioning profile. No listening scores.",
     "10.35": "Generated both comparison clips without changing the trained playback preference. No real speaker evaluation.",
     "11.01": "Converted a synthetic Bengali recording with an authorized synthetic reference. No identity score.",
@@ -320,6 +325,7 @@ for i, f in enumerate(families, 8):
             **conditioning_paths,
             "10.23": "NVIDIA free VRAM snapshot on refresh and CUDA allocation checks. No continuous chart.",
             "10.33": "Per-epoch held-out loss, peak and quiet windows verified on synthetic CPU and CUDA runs. Listener evaluation outstanding.",
+            "10.30": "Resume at completed epochs, same PCM check for new single-reference checkpoints and ordered dataset check for multi-take training. No mid-epoch state.",
             "10.36": "One backup with matching reports and takes across two swaps and a restart. No multi-version archive or reconstruction of missing legacy reports. See Training.md.",
             "12.02": "Zipformer produces Bengali script in explicit Bengali mode. Human speech evaluation pending. See SPEECH_EVALUATION.md",
             "12.04": "Four word edits in one nine-word mixed clip. See SPEECH_EVALUATION.md",
@@ -721,6 +727,31 @@ for i, f in enumerate(families, 8):
                 strategy="Preserve revision-bound authorization and evaluate with consenting speakers",
                 evidence="V9 Windows review, DatasetTests.cs and scripts/check_conditioning.py. See WINDOWS_VALIDATION.md.",
                 testCoverage="Functional subset only. Human evaluation pending.",
+            )
+        if ident in ("09.14", "09.15", "09.16", "09.21", "09.22"):
+            rows[-1].update(
+                workflow="My voices or Voice library → Reference-conditioned voices → " + name,
+                input="Local protected profile metadata",
+                output="Filtered profiles or version-checked metadata",
+                models="No inference needed for metadata",
+                weightLicense=["See INSTANT_VOICE_CLONING.md for profile prerequisites"],
+                options="Private search, favorite filter, tags and speech variety labels",
+                strategy="Preserve Windows protection and source authorization",
+                evidence=verified.get(ident, row_limit) + " See DatasetTests.cs and BengaliSpeechReview.cs.",
+                testCoverage="Two synthetic profiles, bilingual search, editing, reopen, preview bytes and withdrawal.",
+                limitations=row_limit,
+            )
+        if ident in ("10.08", "10.17"):
+            rows[-1].update(
+                evidence="DatasetTests.cs and native regional inventory in BengaliSpeechReview.cs",
+                testCoverage="Sylhet and Sunamganj, overlap, duplicate PCM, missing media, expiry and withdrawal.",
+                limitations=row_limit,
+            )
+        if ident in ("10.29", "10.30", "10.33"):
+            rows[-1].update(
+                evidence="test_engine.py, test_speaker.py and Training.md",
+                testCoverage="Synthetic CPU weight changes, per-epoch validation audio, reference checks and resume.",
+                limitations=row_limit,
             )
         if ident in ("20.06", "20.07", "20.11", "20.13", "20.15", "20.18", "20.21", "20.22"):
             rows[-1].update(

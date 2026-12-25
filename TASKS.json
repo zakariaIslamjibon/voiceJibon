@@ -520,6 +520,30 @@
       "workflow": "VJ-09.14",
       "goal": "Search protected profiles by name, description, speech variety and tags. Edit protected metadata, filter favorites and verify access after withdrawal with synthetic samples.",
       "after": ["speaker-group-voice"],
+      "state": "done",
+      "evidence": "Private search, tags, favorites and editing in both native workspaces. Synthetic withdrawal and protected preview checks passed."
+    },
+    {
+      "id": "regional-coverage",
+      "workflow": "VJ-10.08",
+      "goal": "Count Bengali or mixed datasets by district, variety and adaptation permission without disclosing speakers or counting a clip twice.",
+      "after": ["private-voice-discovery"],
+      "state": "done",
+      "evidence": "Distinct PCM inventory and tested withdrawal in Sylhet. No regional voice certification."
+    },
+    {
+      "id": "single-reference-resume",
+      "workflow": "VJ-10.30",
+      "goal": "Bind single-reference checkpoints to the recorded audio and report validation diagnostics for each epoch.",
+      "after": ["regional-coverage"],
+      "state": "done",
+      "evidence": "Local CPU training and resume, changed PCM refusal, preserved previous checkpoints and later trained inference."
+    },
+    {
+      "id": "training-log-export",
+      "workflow": "VJ-10.28",
+      "goal": "Export a user-selected local report from the current checkpoint with epoch and validation diagnostics. Exclude recording IDs, names, paths, weights and audio. Check rollback, missing metrics, cancellation and exported numbers.",
+      "after": ["single-reference-resume"],
       "state": "ready"
     }
   ]

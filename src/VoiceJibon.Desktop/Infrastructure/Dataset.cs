@@ -94,6 +94,31 @@ internal sealed record VoiceSet
     }
 }
 
+// Metadata-only regional inventory. Copies and overlapping location labels
+// must not count the same audio twice within one selection.
+internal sealed record RegionalCoverage(int Sets,int Clips,double Seconds,int WithText,int ReviewedSets,int NeedReview)
+{
+    internal static RegionalCoverage Measure(IEnumerable<VoiceSet> datasets,ISet<Guid> unavailable,
+        DateOnly today,string division,string district,string variety)
+    {
+        if(!Workspaces.Districts.TryGetValue(division,out var places) ||
+            district!="All districts" && !places.Contains(district))
+            throw new IOException("Select a listed division and district.");
+        var labels=places.Where(p=>district=="All districts" || district==p)
+            .Select(p=>division+" / "+p).ToHashSet(StringComparer.Ordinal);
+        var term=variety.Trim().Normalize();
+        var candidates=datasets.Where(set=>!set.Archived && set.Step==0 && set.Language is "Bengali" or "Mixed" &&
+            set.Rights.Allows(VoiceUse.Adaptation,today) && set.Locations.Any(labels.Contains) &&
+            set.Varieties.Normalize().Contains(term,StringComparison.OrdinalIgnoreCase)).ToArray();
+        var usable=candidates.Where(set=>!unavailable.Contains(set.Id) && set.Readiness(today)=="Ready").ToArray();
+        var clips=usable.SelectMany(set=>set.Clips).Where(c=>c.Digest.Length>0)
+            .GroupBy(c=>c.Digest,StringComparer.Ordinal).ToArray();
+        return new(usable.Length,clips.Length,clips.Sum(group=>group.First().Seconds),
+            clips.Count(group=>group.Any(c=>!string.IsNullOrWhiteSpace(c.Transcript))),
+            usable.Count(set=>set.Review=="Reviewed by a native speaker"),candidates.Length-usable.Length);
+    }
+}
+
 // A permit is scoped to an immutable revision. Future services must recheck it
 // under the same write transaction that accepts a result.
 internal sealed record VoicePermit(Guid Id,Guid Revision,VoiceUse Use);

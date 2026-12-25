@@ -4,6 +4,8 @@ The frozen converter produces pre-output activations for self-reconstruction.
 Train only the final 32 x 7 convolution against the reference STFT magnitudes.
 """
 
+import hashlib
+
 import numpy as np
 import soundfile as sf
 from catalog import Problem, installed
@@ -34,10 +36,35 @@ def adapted(root, path):
     return session(g.SerializeToString()), state.get("speaker")
 
 
+def reference_samples(reference):
+    if reference.is_symlink() or not reference.is_file():
+        raise Problem("Missing reference recording.")
+    samples, rate = sf.read(reference, frames=22050 * 30, dtype="float32")
+    if rate != 22050 or samples.ndim != 1 or not np.isfinite(samples).all():
+        raise Problem("Use valid mono audio at 22,050 Hz.")
+    digest = hashlib.sha256(samples.astype("<f4", copy=False).tobytes()).digest()
+    return samples, np.frombuffer(digest, dtype=np.uint8).copy()
+
+
+def resume_reference(path, signature):
+    from speaker import read_state
+
+    state = read_state(path)
+    if "speaker" in state:
+        raise Problem("Choose multi-take training to resume this checkpoint.")
+    if "reference" in state and not np.array_equal(state["reference"], signature):
+        raise Problem("Resume requires the original training audio. Restore it or start a new run.")
+    return state
+
+
 def train(studio, reference, order, job, tick):
     import accelerator
     import onnx
+    from speaker import HeldOutAudio, publish
 
+    y, signature = reference_samples(reference)
+    path = reference.with_suffix(".safetensors")
+    state = resume_reference(path, signature) if order.resume else None
     device = accelerator.training_backend()
     import torch
     from adapters import session, spectrum
@@ -56,9 +83,6 @@ def train(studio, reference, order, job, tick):
     )
     activations = session(g.SerializeToString(), allow_gpu=False)
     del g
-    y, sr = sf.read(reference, frames=22050 * 30, dtype="float32")
-    if sr != 22050 or y.ndim != 1:
-        raise Problem("Use a mono reference recorded in the app.")
     size = 22016
     clips = [
         c
@@ -70,7 +94,10 @@ def train(studio, reference, order, job, tick):
             "Record 8–25 seconds with at least five voiced seconds for training."
         )
     examples = []
-    identity = tone.reference(reference)
+    # Use the same PCM snapshot for the identity and the training examples.
+    if np.std(y[:22050 * 25]) < 0.003:
+        raise Problem("Use at least two seconds of clear mono speech at 22,050 Hz.")
+    identity = tone.embedding(spectrum(y[:22050 * 25]))
     windows = [torch.hann_window(n, device=device) for n in (256, 1024)]
 
     def features(wave):
@@ -103,23 +130,21 @@ def train(studio, reference, order, job, tick):
         )
     heldout = examples[::5]
     train_set = [e for i, e in enumerate(examples) if i % 5]
-    path = reference.with_suffix(".safetensors")
     base = torch.from_numpy(start).to(device)
     params = base.clone()
     offset = 0
-    if order.resume:
-        from speaker import read_state
-
-        state = read_state(path)
-        if "speaker" in state:
-            raise Problem("Choose multi-take training to resume this checkpoint.")
+    if state is not None:
+        if "reference" not in state:
+            job.report.append("Older checkpoint  ·  original training audio cannot be verified.")
         params = torch.from_numpy(state["weight"]).to(device)
         offset = int(state["epoch"].item())
     params.requires_grad_(True)
 
-    def loss(example):
+    def loss(example, diagnostics=None):
         x, expected = example
         pred = torch.tanh(torch.nn.functional.conv1d(x, params, padding=3))
+        if diagnostics is not None:
+            diagnostics.add(pred.detach().cpu().numpy())
         return (
             sum(
                 (a - b).abs().mean()
@@ -128,6 +153,18 @@ def train(studio, reference, order, job, tick):
             / 2
         )
 
+    def evaluate():
+        with torch.no_grad():
+            diagnostics = HeldOutAudio()
+            total = 0
+            for item in heldout:
+                tick(job.progress)
+                total += loss(item, diagnostics).item()
+            return total / len(heldout), diagnostics
+
+    initial, baseline = evaluate()
+    job.report.append(f"Starting validation loss  ·  {initial:.5f}")
+    job.report.append("Before training  ·  " + baseline.describe())
     for epoch in range(order.epochs):
         total = 0
         for i, example in enumerate(train_set):
@@ -143,22 +180,29 @@ def train(studio, reference, order, job, tick):
                 params.sub_(order.rate * grad / grad.norm().clamp_min(0.001))
                 params.copy_(base + (params - base).clamp(-0.01, 0.01))
                 params.grad = None
-        with torch.no_grad():
-            val = sum(loss(e).item() for e in heldout) / len(heldout)
+        val, diagnostics = evaluate()
+        diagnostics.require_usable()
         if not np.isfinite(total + val):
             raise Problem("Unstable loss. Retry with a lower learning rate.")
         number = offset + epoch + 1
-        from speaker import publish
-
-        metric = {"epoch": number, "loss": total / len(train_set), "validation": val}
+        metric = {
+            "epoch": number, "loss": total / len(train_set), "validation": val,
+            "peak": diagnostics.peak, "nearFullPercent": diagnostics.near_full_percent,
+            "quietWindows": diagnostics.quiet, "windows": diagnostics.windows,
+        }
+        if not np.array_equal(reference_samples(reference)[1], signature):
+            raise Problem("Reference audio changed during training. The last checkpoint was kept.")
+        tick(job.progress)
         publish(
             path,
             {
                 "weight": params.detach().cpu().numpy(),
                 "epoch": np.array([number]),
                 "validation": np.array([val]),
+                "reference": signature,
             },
             [*job.metrics, metric],
             [],
         )
         job.metrics.append(metric)
+    job.report.append(diagnostics.describe())
