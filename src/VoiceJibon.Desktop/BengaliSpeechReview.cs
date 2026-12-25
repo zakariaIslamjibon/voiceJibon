@@ -166,9 +166,21 @@ public sealed partial class MainWindow
         }
         const string line="আমাদের গ্রামে একটি নদী আছে।";
         var source=await Speak(line,null,narrator:"swara");
-        var track=new CaptionTrack(db,source.Id);
-        await RecognizeTrack(source,track,"bn",false);
+        visit(SpeechText);
+        await Task.Delay(600);
+        TextBox Hints()=>DescendantsOf<TextBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Bengali word hints");
+        const string terms="নদী পিন";
+        Hints().Text=terms;
+        var transcribe=DescendantsOf<Button>(Body).Single(c=>AutomationProperties.GetName(c)=="Transcribe");
+        ((IInvokeProvider)new ButtonAutomationPeer(transcribe).GetPattern(PatternInterface.Invoke)).Invoke();
+        for(int i=0;i<350 && db.Get(CaptionTrack.HintKey(source.Id))!=terms;i++) await Task.Delay(100);
+        await Task.Delay(550);
+        Check(db.Get(CaptionTrack.HintKey(source.Id))==terms && Hints().Text==terms,
+            "Bengali word hints restored with this recording");
+        await capture("WordHints",null);
         var restored=new CaptionTrack(db,source.Id);
+        foreach(var format in new[]{".json",".srt",".vtt",".txt"})
+            Check(!CaptionFiles.Encode(restored.Rows,format).Contains("পিন"),"Unspoken hint excluded from "+format);
         var row=restored.Rows.Single();
         Check(row.Observed?.Length==5 && row.Words[3]=="নদী","Five real word positions survived transcript reload");
         var segment=row.WordRange(3);
@@ -301,6 +313,59 @@ public sealed partial class MainWindow
         mark("Finished pair checks");
     }
 
+    async Task VerifyPauses(Action<string> mark,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("swara") || !Has("en"))
+            throw new IOException("Use a fresh preview with Tiny Swara and Piper.");
+        Slider Gap(string name)=>DescendantsOf<Slider>(Body).Single(c=>AutomationProperties.GetName(c)==name+" pause (ms)");
+        async Task Expand()
+        {
+            await Task.Delay(450);
+            DescendantsOf<Expander>(Body).Single(c=>AutomationProperties.GetName(c)=="Advanced settings").IsExpanded=true;
+            await Task.Delay(450);
+        }
+        var projects=new List<string>();
+        foreach(var (voice,script) in new[]{
+            ("swara","আজ নদী শান্ত। নৌকা চলে।\rআমাদের গ্রামে একটি নদী আছে।"),
+            ("en","The river is calm. A boat sails by.\rThe bridge is open."),
+            ("bilingual","আজ নদী শান্ত। A boat sails by.\rআমাদের গ্রামে একটি নদী আছে।")})
+        {
+            var project=ScriptProject.New("River pauses · "+voice,"Speech",script,voice);
+            projects.Add(project.Id);
+            await UseProject(project);
+            await Expand();
+            var match=DescendantsOf<CheckBox>(Body).Single(c=>c.Content as string=="Match sentence pause");
+            var sentence=Gap("Sentence");
+            var paragraph=Gap("Paragraph");
+            sentence.Value=400;
+            if(match.IsChecked!=true || paragraph.IsEnabled || paragraph.Value!=400)
+                throw new IOException("Linked pauses did not follow the sentence control.");
+            match.IsChecked=false;
+            foreach(var (s,p) in new[]{(0,0),(0,400),(200,0),(250,550)})
+            {
+                sentence.Value=s;
+                paragraph.Value=p;
+                await Task.Delay(160);
+                var prior=current?.Id;
+                await Generate(script);
+                if(current==null || current.Id==prior || current.Script!=script || current.Voice!=voice ||
+                    current.Id!=session.ExportContext?.Id || FromTake(current).Options.Pause!=s ||
+                    FromTake(current).Options.ParagraphPause!=p || Documents.Read(project.Id)?.Options.ParagraphPause!=p)
+                    throw new IOException($"Unexpected {voice} take for {s} and {p} ms.");
+                var name=$"Pauses-{voice}-{s}-{p}";
+                await ExportTake(current,session.ExportContext!,Path.Combine(App.Root,"review",name+".wav"));
+                mark(name+" exported");
+            }
+        }
+        await UseProject(Documents.Read(projects[0])!);
+        await Expand();
+        if(!Gap("Paragraph").IsEnabled || Gap("Sentence").Value!=250 || Gap("Paragraph").Value!=550 ||
+            current?.Id!=Documents.Read(projects[0])?.Selected) throw new IOException("Pause settings did not reopen.");
+        Gap("Paragraph").StartBringIntoView();
+        await Task.Delay(550);
+        await capture("Pauses",null);
+        mark("Finished pause checks");
+    }
     async Task VerifyPitch(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing) throw new IOException("Use a fresh pitch preview.");

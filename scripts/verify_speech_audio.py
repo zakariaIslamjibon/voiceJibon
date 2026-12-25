@@ -150,6 +150,8 @@ def verify(mode, root):
     lib = root / "preview-data" / "voiceJibon"
     folder = lib / "review"
     marker = {
+        "speaker": "Finished speaker checks",
+        "pauses": "Finished pause checks",
         "spoken": "Finished reading checks",
         "noise": "Finished noise profile checks",
         "book": "Finished book recovery checks",
@@ -171,6 +173,44 @@ def verify(mode, root):
         key = rows[n][0]
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "speaker":
+        check([row[1] for row in rows] == [
+            "speech", "reference", "cloned speech", "speech", "cloned speech", "dub"
+        ], "Two reference lines and a source-model line")
+        samples = read(folder / "Speaker.wav")
+        same(samples, take(5), "Selected speaker dub")
+        check(len(samples) == len(take(0)), "Original timeline length")
+        previous = 0
+        for start, end in [(0.25, 1.55), (2.0, 3.2), (3.6, 4.9)]:
+            left, right = round(start * 22050), round(end * 22050)
+            check(not np.any(samples[previous:left]), "Silence between speakers")
+            check(np.std(samples[left:right]) > 0.001, "Audible line")
+            previous = right
+        check(not np.any(samples[previous:]), "Silent tail")
+        print("Speaker dub", len(samples), "frames")
+        return
+
+    if mode == "pauses":
+        check(len(rows) == 12, "Expected four exports per language")
+        for offset, voice in enumerate(("swara", "en", "bilingual")):
+            for i, (sentence, paragraph) in enumerate(((0, 0), (0, 400), (200, 0), (250, 550))):
+                name = f"Pauses-{voice}-{sentence}-{paragraph}"
+                samples = read(folder / (name + ".wav"))
+                same(samples, take(4 * offset + i), name + " selected PCM")
+                edges = np.flatnonzero(np.diff(np.r_[0, samples == 0, 0]))
+                quiet = edges[1::2] - edges[::2]
+                actual = quiet[quiet >= 1102].tolist()
+                expected = [ms * 22050 // 1000 for ms in (sentence, paragraph) if ms]
+                print(name, len(samples), actual)
+                check(actual == expected, name + " silence")
+                # Piper varies between independent renders. Compare against this take,
+                # and check the frame budget inside the same inference in test_bilingual.
+                if voice == "swara":
+                    if i == 0:
+                        base = len(samples)
+                    check(len(samples) == base + sum(expected), name + " duration")
+        return
 
     def numbered(titles, sources):
         parent = root / "section-check"
@@ -331,7 +371,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

@@ -2,6 +2,7 @@
 
 import argparse
 import ctypes
+import hashlib
 import json
 import msvcrt
 import os
@@ -556,6 +557,11 @@ Finish with a Bengali status and a final line containing exactly VJ_REVIEW or VJ
             self.work(options, ready, head)
 
 
+def project_folder():
+    key = hashlib.sha256(str(ROOT).casefold().encode()).hexdigest()[:12]
+    return HOME / key
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["start", "resume", "status", "stop"])
@@ -565,10 +571,7 @@ def main():
     group.add_argument("--verify", action="store_true")
     group.add_argument("--publish")
     args = parser.parse_args()
-    import hashlib
-
-    key = hashlib.sha256(str(ROOT).casefold().encode()).hexdigest()[:12]
-    folder = HOME / key
+    folder = project_folder()
     folder.mkdir(exist_ok=True, parents=True)
     if args.action == "stop":
         (folder / "stop").touch()
@@ -598,6 +601,8 @@ def main():
                             if t["id"] not in r.s.get("completed", [])
                         ][:4],
                         "checkpoint": r.s,
+                        "chatRecovery": read(folder / "chat-recovery.json")
+                        if (folder / "chat-recovery.json").exists() else None,
                     },
                     indent=2,
                 )

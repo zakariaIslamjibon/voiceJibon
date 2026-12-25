@@ -14,6 +14,63 @@ public sealed class CaptionTests : IDisposable
         Directory.Delete(folder,true);
     }
     [Fact]
+    public void BengaliHintsAreScopedToTheSourceAndTrackSave()
+    {
+        using var db=new Library(FileAt("terms.db"));
+        db.Database.Migrate();
+        var track=new CaptionTrack(db,"first");
+        var old=track.Version;
+        var key=CaptionTrack.HintKey("first");
+        var terms=CaptionTrack.Hints("কোড   পিন\r\nকোড");
+        Assert.Equal(new[]{"কোড","পিন"},terms);
+        foreach(var invalid in new[]{"বাংলা/নদী","ডাক:৫","ক9","Word","া",new string('ক',41)})
+            Assert.Throws<IOException>(()=>CaptionTrack.Hints(invalid));
+        Assert.Empty(CaptionTrack.Hints(" \r\n "));
+        track.Save([new(0,1,"আজ")],old,(key,string.Join(" ",terms)));
+        Assert.Throws<IOException>(()=>track.Save(track.Rows,old,(key,"নদী")));
+        db.ChangeTracker.Clear();
+        Assert.Equal("কোড পিন",db.Get(key));
+        Assert.Empty(db.Get(CaptionTrack.HintKey("second")));
+        Assert.DoesNotContain("পিন",db.Get(track.TrackKey));
+        track.Save(track.Rows,track.Version,(key,""));
+        Assert.Empty(db.Get(key));
+    }
+
+    [Fact]
+    public void SpeakerAssignmentIsAtomicReversibleAndKeepsWordTiming()
+    {
+        using var db=new Library(FileAt("assign.db"));
+        db.Database.Migrate();
+        var track=new CaptionTrack(db,"clip");
+        var translated=new CaptionTrack(db,"clip",true);
+        string voice=Guid.NewGuid().ToString("N");
+        Caption[] rows=[new(0,1,"আবার","রিমা",voice),new(1,2,"Hello","Ben"),
+            new Caption(2,3,"নদী আছে","রিমা").WithStarts([2.1,2.5],new string('a',64)),new(3,4,"Today")];
+        track.Save(rows);
+        translated.Save(rows);
+        var original=track.Version;
+        Assert.Throws<IOException>(()=>track.AssignSpeaker("",voice,original,_=>true));
+        Assert.Throws<IOException>(()=>track.AssignSpeaker("রিমা",voice,original,_=>false));
+        Assert.Throws<IOException>(()=>track.AssignSpeaker("রিমা",voice,"stale",_=>true));
+        Assert.Equal(original,track.Version);
+        track.AssignSpeaker("রিমা",voice,original,id=>id==voice);
+        Assert.Equal(new string?[]{voice,null,voice,null},track.Rows.Select(r=>r.Reference));
+        Assert.Equal(new double[]{2.1,2.5},track.Rows[2].Observed);
+        Assert.DoesNotContain(voice,CaptionFiles.Encode(track.Rows,".json"));
+        Assert.Equal(original,translated.Version);
+        track.Undo();
+        Assert.Equal(original,track.Version);
+        track.Undo(true);
+        db.ChangeTracker.Clear();
+        var reopened=new CaptionTrack(db,"clip");
+        Assert.Equal(track.Version,reopened.Version);
+        reopened.AssignSpeaker("রিমা",null,reopened.Version,_=>false);
+        Assert.All(reopened.Rows,r=>Assert.Null(r.Reference));
+        Assert.Throws<IOException>(()=>track.AssignSpeaker("রিমা",null,track.Version,_=>true));
+        Assert.Equal(original,new CaptionTrack(db,"clip",true).Version);
+    }
+
+    [Fact]
     public void BengaliWordStartsSurviveSpeakerLabelsAndFollowAccurateSplits()
     {
         using var db=new Library(FileAt("words.db"));

@@ -1,5 +1,19 @@
 # Bounded local development on Windows
 
+## Current-chat recovery
+
+The desktop schedule belongs to the existing local conversation. This checkout does not install a timer, launch a nested agent or change billing. Scheduled work requires an available desktop and account. A missed turn or a usage limit does not authorize a second scheduler. Keep only one writer.
+
+1. Read the latest owner instructions, `./Development-Status.ps1` and `.venv/Scripts/python -I -X utf8 scripts/chat_session.py status`. Check for active development, pending user approvals and a manual stop. Leave a busy checkout untouched. Never clear the stop marker automatically. Inspect any saved worker candidate before integration.
+2. In a separate, still-running command session execute `.venv/Scripts/python -I -X utf8 scripts/chat_session.py begin`. Use the returned `run` identifier only from this successful acquisition. The process holds the runner's existing per-checkout Windows byte lock for up to 24 minutes. `--minutes` accepts 1 through 25. Never reuse a previous run ID. If the process exits, Windows releases the lock.
+3. Read `chat-recovery.json` in the local directory reported by Development-Status. Compare it with current Git status, main, the task queue, logs and both workflow ledgers. Check ownership with `.venv/Scripts/python -I -X utf8 scripts/chat_session.py check --run <run>` before each write, test batch and publication. Stop on failure, pause or expiry. Allow time for tests and shutdown. A lock is cooperative and cannot prevent edits by unrelated tools.
+4. Pipe a UTF-8 JSON object to `.venv/Scripts/python -I -X utf8 scripts/chat_session.py record --run <run>`. Use `currentTask`, `lastCompletedTask`, `nextAction` and arrays of strings for `pendingTests`, `knownBlockers` and `results`. Include precise next steps and evidence locations, never secrets. The helper saves modified filenames, HEAD, timestamps and status locally. `--verified` records the current commit only after independent checks and a verified official main match. The helper itself does not run tests or publish.
+5. Pipe a final update, possibly `{}`, to the same command with `finish` in place of `record`. Wait for the original command to exit. Use `--status ready` or `--status blocked` as appropriate. Use `--status complete` only after all authorized work is complete and disable the schedule. If the owner stops the schedule, disable it and verify the change. For a manual project pause, `./Stop-Development.ps1` sets the shared stop file. Only an explicit owner resumption can clear it. Do not launch the separate CLI workflow from a scheduled chat turn.
+
+A lost process can leave the on-disk status at running. The status command reports interruption when no chat lock survives. A later successful acquisition preserves the previous steps and pending tests. Check actual local jobs and files before resuming. An executing tool may finish after a pause request. Do not start another action after a stop.
+
+## Separate bounded CLI workflow
+
 On the reference desktop the bundled CLI could start and resume turns but the nested Windows sandbox failed with a missing registered Core package identity. See [the upstream report](https://github.com/openai/codex/issues/60633). The runner now probes a harmless sandboxed shell before starting a paid or metered turn. It stops on a sandbox error. Verification and reviewed synchronization are independent of that probe. No fallback grants broader permissions.
 
 Run PowerShell 7.4 or later in a trusted checkout after [bootstrap](Development.md). Keep the normal Codex CLI login and sandbox policies. The project does not supply credentials or purchase credits. Developer runs use the account's Codex allowance. The desktop speech application never requires Codex.

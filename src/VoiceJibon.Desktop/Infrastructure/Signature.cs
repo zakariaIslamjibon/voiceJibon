@@ -55,6 +55,9 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     internal string RulesKey(string shared)=>ProjectRules==null?shared:"\0project\0"+ProjectRules;
     public string? Language { get; init; }
     public int Pitch { get; init; }
+    // Older projects follow the sentence pause. An explicit zero removes only paragraph gaps.
+    public int? ParagraphPause { get; init; }
+    internal int ParagraphGap => ParagraphPause ?? Pause;
     internal static bool HasPitch(string voice,string? reference)=>reference==null && voice is "swara" or "swara_m";
     internal int PitchFor(string voice,string? reference)=>HasPitch(voice,reference)?Math.Clamp(Pitch,-3,3):0;
     internal static string PitchLabel(int pitch)=>pitch switch
@@ -66,7 +69,7 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
         try
         {
             if (JsonSerializer.Deserialize<DraftOptions>(json) is { Title: not null, Position: not null } saved)
-                return saved with { Pitch = Math.Clamp(saved.Pitch,-3,3), Speed = Math.Clamp(saved.Speed, .6, 1.6), Pause = Math.Clamp(saved.Pause, 0, 2000) };
+                return saved with { ParagraphPause = saved.ParagraphPause is int gap ? Math.Clamp(gap,0,2000) : null, Pitch = Math.Clamp(saved.Pitch,-3,3), Speed = Math.Clamp(saved.Speed, .6, 1.6), Pause = Math.Clamp(saved.Pause, 0, 2000) };
         }
         catch (JsonException) { }
         return new("", 1, 180, null, new(0, 0, 0));

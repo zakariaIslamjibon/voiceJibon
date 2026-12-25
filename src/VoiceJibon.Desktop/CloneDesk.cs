@@ -273,7 +273,7 @@ public sealed partial class MainWindow
         await Task.Run(()=>sets.Store.SaveVoice(card,bytes));
         if(page==ClonePage) {Go("My voices");Say("Voice saved for this Windows account.");}
     }
-    async Task<byte[]> ConditionAudio(VoiceCard card,string? savedId,string script,string voice,double speed,int gap)
+    async Task<byte[]> ConditionAudio(VoiceCard card,string? savedId,string script,string voice,double speed,int gap,int? paragraphMs=null)
     {
         if(script.Length>5000) throw new IOException("Use up to 5,000 characters for a private take. Render a shorter selection.");
         if(!SupportsPreview(voice)) throw new IOException("Install OpenVoice V2 and a compatible local source voice.");
@@ -291,7 +291,7 @@ public sealed partial class MainWindow
         try
         {
             sets.Store.CheckPermit(card.Permit,savedId);
-            var payload=await Task.Run(()=>Conditioning.Prepare(sets.Store,card,stage,script,voice,speed,gap,request.Token));
+            var payload=await Task.Run(()=>Conditioning.Prepare(sets.Store,card,stage,script,voice,speed,gap,request.Token,paragraphMs));
             request.Token.ThrowIfCancellationRequested();
             sets.Store.CheckPermit(card.Permit,savedId);
             await Run("Conditioning voice",payload,update:_=>{
@@ -377,12 +377,12 @@ public sealed partial class MainWindow
         options=options with {Profile=profile,Language=card.Voice=="en"?"English (US)":card.Language};
         QueueDraft();Go("Create speech");
     }
-    async Task<Item> SpeakProfile(string key,string text,string voice,string spoken)
+    async Task<Item> SpeakProfile(string key,string text,string voice,string spoken,int? paragraphMs)
     {
         if(string.IsNullOrWhiteSpace(spoken)) throw new IOException("Review the pronunciation rules before generating.");
         var card=VoiceEntry(key).Card;
         var route=page;
-        var bytes=await ConditionAudio(card,card.Id,spoken,voice,vm.Speed,pause);
+        var bytes=await ConditionAudio(card,card.Id,spoken,voice,vm.Speed,pause,paragraphMs);
         if(route!=page || profile!=key) throw new OperationCanceledException();
         return await SelectPrivate(card with {Voice=voice},bytes,card.Id,card.Name+" · Private take",text);
     }

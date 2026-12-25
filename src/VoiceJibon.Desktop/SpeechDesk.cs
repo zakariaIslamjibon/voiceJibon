@@ -266,7 +266,38 @@ public sealed partial class MainWindow
         var more = Quiet("", () => { }, "\uE712", "Script actions");
         more.Flyout = menu;
         var speed = new Slider { Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
-        var gap = new Slider { Header = "Sentence pause (ms)", Minimum = 0, Maximum = 2000, StepFrequency = 50, Value = pause };
+        Slider PauseControl(string name,int value)
+        {
+            var slider=new Slider { Minimum=0, Maximum=2000, StepFrequency=50, Value=value };
+            AutomationProperties.SetName(slider,name+" (ms)");
+            return slider;
+        }
+        StackPanel PauseRow(string title,Slider slider)
+        {
+            var value=Accent($"{slider.Value:0} ms");
+            slider.ValueChanged+=(_,e)=>value.Text=$"{e.NewValue:0} ms";
+            var panel=Col(Columns(Label(title,14,true),value,GridLength.Auto),slider);
+            panel.Spacing=0;
+            return panel;
+        }
+        var gap=PauseControl("Sentence pause",pause);
+        var paragraph=PauseControl("Paragraph pause",options.ParagraphPause??pause);
+        var linked=new CheckBox { Content="Match sentence pause", IsChecked=options.ParagraphPause==null };
+        paragraph.IsEnabled=linked.IsChecked!=true;
+        void LinkPauses(object sender,RoutedEventArgs e)
+        {
+            paragraph.IsEnabled=linked.IsChecked!=true;
+            if(!paragraph.IsEnabled) paragraph.Value=pause;
+            options=options with {ParagraphPause=paragraph.IsEnabled?(int)paragraph.Value:null};
+            QueueDraft();
+        }
+        linked.Checked+=LinkPauses;
+        linked.Unchecked+=LinkPauses;
+        paragraph.ValueChanged+=(_,e)=>{
+            if(linked.IsChecked==true) return;
+            options=options with {ParagraphPause=(int)e.NewValue};
+            QueueDraft();
+        };
         AutomationProperties.SetName(speed, "Speaking speed");
         var factor = Accent($"{vm.Speed:0.00}x");
         var reset = Quiet("", () => speed.Value = 1, "\uE777", "Reset speed to 1.00x");
@@ -285,7 +316,7 @@ public sealed partial class MainWindow
             QueueDraft();
         };
         speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
-        gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; QueueDraft(); };
+        gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; if(linked.IsChecked==true) paragraph.Value=pause; QueueDraft(); };
         var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
         SavedVoice[] protectedVoices=[];
         try {protectedVoices=sets.Store.Profiles();}
@@ -366,8 +397,9 @@ public sealed partial class MainWindow
         var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
-            Inspector("Advanced settings", Col(gap,reference,Row(selection,batch),dialogue,
-                Label("Pitch and emotion are unavailable for these voices.",13,false,true))),
+            Inspector("Advanced settings", Col(PauseRow("Sentence pause",gap),PauseRow("Paragraph pause",paragraph),linked,
+                Label("A new line uses only the paragraph pause. Zero adds no silence.",13,false,true),
+                reference,Row(selection,batch),dialogue)),
             Row(Quiet("History", () => Go("Generation history"), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
         inspector.Spacing=Token("SpaceSmall");
 

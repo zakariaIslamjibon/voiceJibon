@@ -162,3 +162,87 @@ def test_late_failure_preserves_previous_take_and_retries(tmp_path, monkeypatch)
     rms = np.sqrt(energy / frames)
     assert frames == info.frames and rms > 0.001
     print(len(source), seconds, max(memory), frames, info.duration, rms)
+
+
+@pytest.mark.parametrize("pause,paragraph", [(0, 0), (77, 0), (0, 333), (333, 77), (2000, None)])
+@pytest.mark.parametrize("line", ["\n", "\r", "\r\n", " \n\n  \r"])
+def test_pause_boundaries_are_exact_even_across_chunks(tmp_path, pause, paragraph, line):
+    from adapters import Studio
+
+    class Voice:
+        def __init__(self, size):
+            self.size = size
+
+        def render(self, *_):
+            # Two model chunks per phrase. Swara is resampled from 24 kHz.
+            yield np.full(self.size, 0.25, np.float32)
+            yield np.full(self.size, -0.25, np.float32)
+
+    studio = Studio(tmp_path)
+    studio.cache = {"en": Voice(147), "swara": Voice(160)}
+    out = tmp_path / "reading.wav"
+    phrase = np.repeat([8192, -8192], 147).tolist()
+    sentence = [0] * (pause * 22050 // 1000)
+    para = sentence if paragraph is None else [0] * (paragraph * 22050 // 1000)
+    for voice, script, first in [
+        ("en", f"One. Two.{line}Three.", phrase),
+        ("swara", f"এক। দুই{line}তিন।", phrase),
+        ("bilingual", f"আজ Hello নদী। Go now.{line}কাল", phrase * 3),
+        ("en", "x" * 420 + f"{line}Hi. Bye.", None),
+    ]:
+        req = Order(voice=voice, text=line + script + line, pause=pause, paragraph_pause=paragraph)
+        studio.render(req, out, lambda _: None)
+        samples, rate = sf.read(out, dtype="int16")
+        assert rate == 22050
+        expected = (first + sentence + phrase + para + phrase if first is not None
+                    else phrase * 2 + para + phrase + sentence + phrase)
+        np.testing.assert_array_equal(samples, expected)
+
+
+def test_paragraph_request_contract():
+    assert Order(text="One. Two.").paragraph_pause is None
+    for value in (-1, 2001, True, "50", 0.3):
+        with pytest.raises(ValidationError):
+            Order(text="Reading", paragraph_pause=value)
+    with pytest.raises(ValidationError):
+        Order(action="unload", voice="en", paragraph_pause=0)
+    with pytest.raises(ValidationError):
+        Order(source="a"*32, profile="b"*32, consent=True, paragraph_pause=0)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Piper packs",
+)
+def test_real_pause_frame_budget(tmp_path, monkeypatch):
+    import adapters
+
+    studio = adapters.Studio(Path(os.environ["VJ_MODELS"]))
+    spoken = []
+
+    def observe(wave):
+        samples = speech_headroom(wave)
+        spoken.append(len(samples))
+        return samples
+
+    monkeypatch.setattr(adapters, "speech_headroom", observe)
+    for voice, text in [
+        ("swara", "আজ নদী শান্ত। নৌকা চলে।\rআমাদের গ্রামে একটি নদী আছে।"),
+        ("en", "The river is calm. A boat sails by.\nThe bridge is open."),
+        ("bilingual", "আজ নদী শান্ত। A boat sails by.\r\nআমাদের গ্রামে একটি নদী আছে।"),
+    ]:
+        for s, p in [(0, 0), (0, 400), (200, 0), (250, 550)]:
+            spoken.clear()
+            path = tmp_path / "reading.wav"
+            order = Order(voice=voice, text=text, pause=s, paragraph_pause=p)
+            studio.render(order, path, lambda _: None)
+            samples, rate = sf.read(path, dtype="int16")
+            gaps = [ms * rate // 1000 for ms in (s, p)]
+            print(voice, s, p, spoken, gaps, len(samples))
+            assert rate == 22050 and len(spoken) == 3
+            assert len(samples) == sum(spoken) + sum(gaps)
+            offset = 0
+            for length, gap in zip(spoken[:2], gaps, strict=True):
+                offset += length
+                assert not np.any(samples[offset:offset + gap])
+                offset += gap

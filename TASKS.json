@@ -496,6 +496,30 @@
       "workflow": "VJ-08.28",
       "goal": "Check optional paragraph pauses separately from sentence pauses in original Bengali, English and mixed scripts. Preserve zero-gap behavior and batch recovery. Verify silences against the exported audio.",
       "after": ["bengali-abbreviation-boundaries"],
+      "state": "done",
+      "evidence": "VJ-08.28. Twelve native WAV exports, frame accounting and linked draft compatibility. See SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "bengali-hint-decoding",
+      "workflow": "VJ-12.23",
+      "goal": "Support explicit, per-recording Bengali words for local recognition.",
+      "after": ["script-pause-intervals"],
+      "state": "done",
+      "evidence": "Optional local Zipformer hints, native restoration and isolated model comparisons. Broader recognition support remains partial."
+    },
+    {
+      "id": "speaker-group-voice",
+      "workflow": "VJ-13.06",
+      "goal": "Apply or reset confirmed voices across one speaker's cues, then verify timing.",
+      "after": ["bengali-hint-decoding"],
+      "state": "done",
+      "evidence": "Three timed cues, two synthetic reference lines and a 161290-frame export. Undo, redo and reset passed."
+    },
+    {
+      "id": "private-voice-discovery",
+      "workflow": "VJ-09.14",
+      "goal": "Search protected profiles by name, description, speech variety and tags. Edit protected metadata, filter favorites and verify access after withdrawal with synthetic samples.",
+      "after": ["speaker-group-voice"],
       "state": "ready"
     }
   ]

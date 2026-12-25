@@ -7,6 +7,32 @@ namespace VoiceJibon;
 public class ProjectTests
 {
     [Fact]
+    public void IndependentPausesSurviveReloadAndOldProjectsFollowTheSentenceSlider()
+    {
+        var original=DraftOptions.Load("""{"Title":"Old","Speed":1,"Pause":320,"Position":{}}""");
+        Assert.Null(original.ParagraphPause);
+        Assert.Equal(320,original.ParagraphGap);
+        Assert.Equal(0,(original with {Pause=0}).ParagraphGap);
+        using var db=new Library();
+        db.Database.Migrate();
+        using var tx=db.Database.BeginTransaction();
+        var store=new ProjectStore(db);
+        var first=ScriptProject.New("River","Speech","আজ। Next.\rনদী।","bilingual");
+        var second=first.Duplicate();
+        store.Activate(first);
+        store.Save(first.Script,first.Voice,original with {ParagraphPause=0});
+        store.Activate(second);
+        store.Save(second.Script,second.Voice,original with {Pause=0,ParagraphPause=2000});
+        db.ChangeTracker.Clear();
+        var reopened=new ProjectStore(db);
+        Assert.Equal(0,reopened.Read(first.Id)!.Options.ParagraphPause);
+        Assert.Equal(320,reopened.Read(first.Id)!.Options.Pause);
+        Assert.Equal(0,reopened.Read(second.Id)!.Options.Pause);
+        Assert.Equal(2000,reopened.Read(second.Id)!.Options.ParagraphGap);
+        Assert.Equal(2000,DraftOptions.Load(db.Get("signature-draft")).ParagraphPause);
+    }
+
+    [Fact]
     public void PronunciationScopeKeepsLegacyRulesAndRejectsRunawayExpansion()
     {
         const string shared="VJ=স্কুল";

@@ -54,9 +54,11 @@ public sealed partial class MainWindow
         if(mode=="insert"){await VerifyInsert(mark,visit,capture);return;}
         if(mode=="words"){await VerifyWordPositions(mark,visit,capture);return;}
         if(mode=="pair"){await VerifyPair(mark,visit,capture);return;}
+        if(mode=="pauses"){await VerifyPauses(mark,capture);return;}
         if(mode=="pitch"){await VerifyPitch(mark,visit,capture);return;}
         if(mode=="book"){await VerifyBookRecovery(mark,visit,capture);return;}
         if(mode=="noise"){await VerifyNoiseProfile(mark,visit,capture);return;}
+        if(mode=="speaker"){await VerifySpeakerAssignment(mark,visit,capture);return;}
         if(mode=="spoken"){await VerifySpokenDub(mark,visit,capture);return;}
         if(mode=="paragraphs"){await VerifyParagraphs(mark,visit,capture);return;}
         if(mode=="dialogue"){await VerifyDialogue(mark,visit,capture);return;}

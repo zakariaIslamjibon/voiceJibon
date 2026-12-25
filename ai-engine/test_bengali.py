@@ -3,6 +3,7 @@
 import itertools
 import os
 import time
+import unicodedata
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,7 +13,16 @@ import soundfile as sf
 from adapters import Studio
 from catalog import Problem
 from fastapi.testclient import TestClient
-from recognition import bengali, phrases, speech_regions, word_starts
+from pydantic import ValidationError
+from recognition import (
+    bengali,
+    decode_region,
+    hint_tokens,
+    phrases,
+    recognize,
+    speech_regions,
+    word_starts,
+)
 from server import Order, create
 
 
@@ -230,3 +240,102 @@ def test_measured_pitch_for_both_bengali_narrators(tmp_path):
         # Relative controls. Median changes vary by speaker and prosody.
         assert 1.06 < f0[1] / f0[0] < 1.35
         assert 1.06 < f0[2] / f0[1] < 1.35
+
+
+def test_bengali_hint_scope_tokens_and_input_limits(tmp_path):
+    args = {"action": "transcribe", "source": "1" * 32, "language": "bn"}
+    req = Order(**args, bengali_hints=["কোড", "কোড", "পিন"])
+    assert req.bengali_hints == ["কোড", "পিন"]
+    for invalid in [[""], ["a"], [" / "], ["ক:৯"], ["শহর গ্রাম"], ["া"], ["ক" * 41], ["ক"] * 25]:
+        with pytest.raises(ValidationError):
+            Order(**args, bengali_hints=invalid)
+    for other in [{"text": "One"}, dict(args, language="auto"), dict(args, translate=True)]:
+        with pytest.raises(ValidationError):
+            Order(**other, bengali_hints=["নদী"])
+    path = tmp_path / "tokens.txt"
+    path.write_text("▁কো 1\nড 2\n▁প 3\nি 4\nন 5\n", encoding="utf8")
+    tokens = hint_tokens(path, req.bengali_hints)
+    assert tokens == {"কোড": "▁কো ড", "পিন": "▁প ি ন"}
+    with pytest.raises(Problem):
+        hint_tokens(path, ["নদী"])
+
+
+def test_second_pass_keeps_original_when_no_gain_or_loss():
+    hints = {"কোড": "▁কো ড", "পিন": "▁প ি ন"}
+    calls = []
+    model = SimpleNamespace(decode_stream=lambda stream: None)
+    first = SimpleNamespace(text="কোড তিন", timestamps=[0.0, 0.5])
+    second = SimpleNamespace(text="পিন", timestamps=[0.1])
+
+    def create_stream(hotwords=None):
+        calls.append(hotwords)
+        return SimpleNamespace(accept_waveform=lambda *_: None, result=second if hotwords else first)
+
+    model.create_stream = create_stream
+    assert decode_region(model, 22050, [], hints, lambda: False) is first
+    assert calls == [None, "▁প ি ন"]
+    second.text = "কোড পিন"
+    assert decode_region(model, 22050, [], hints, lambda: False) is second
+    second.text = first.text
+    assert decode_region(model, 22050, [], hints, lambda: False) is first
+    with pytest.raises(Problem, match="cancelled"):
+        decode_region(model, 22050, [], hints, lambda: True)
+    calls.clear()
+    first.text = "কোড পিন।"
+    assert decode_region(model, 22050, [], hints, lambda: False) is first
+    assert calls == [None]
+    first.text = "কোড কোড তিন"
+    second.text = "কোড পিন তিন"
+    assert decode_region(model, 22050, [], hints, lambda: False) is first
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_ROUNDTRIP") != "1" or os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires authorized noncommercial MMS, Tiny Swara and Zipformer",
+)
+def test_digit_label_recognition_with_explicit_terms(tmp_path):
+    # Isolate the random MMS waveform seed from the engine and other tests.
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-c", (
+            "from pathlib import Path; import sys, onnxruntime; "
+            "from test_bengali import check_labels; "
+            "onnxruntime.set_seed(2026); check_labels(Path(sys.argv[1]))"
+        ), str(tmp_path)],
+        cwd=Path(__file__).resolve().parent, check=True, timeout=180,
+    )
+
+
+def check_labels(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    examples = [
+        ("আমার কোড ২০৩৪।", "আমার কোড দুই শূন্য তিন চার"),
+        ("ফোন ০১০২৩ ৪৫৬ ৭৮৯।", "ফোন শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+        ("পিন নম্বর ০০১২৩।", "পিন নম্বর শূন্য শূন্য এক দুই তিন"),
+    ]
+    terms = ["কোড", "ফোন", "পিন", "শূন্য"]
+
+    def read(path, words):
+        req = Order(action="transcribe", source="a" * 32, language="bn", bengali_hints=words)
+        cues = recognize(studio, path, req, lambda _: None, lambda: False)
+        for cue in cues:
+            starts = cue["wordStarts"]
+            assert cue["start"] <= starts[0] < cue["end"]
+            assert starts == sorted(set(starts)) and starts[-1] < cue["end"]
+            assert len(starts) == len(cue["text"].split())
+        return unicodedata.normalize("NFC", " ".join(c["text"] for c in cues))
+
+    cases = []
+    for voice in ["bn", "swara"]:
+        for i, (text, expected) in enumerate(examples):
+            path = tmp_path / f"{voice}-{i}.wav"
+            studio.render(Order(voice=voice, noncommercial=True, text=text), path, lambda _: None)
+            cases.append((path, unicodedata.normalize("NFC", expected)))
+    initial = [read(path, []) for path, _ in cases]
+    for index, (path, expected) in enumerate(cases):
+        result = read(path, terms)
+        print(path.name, initial[index], "=>", result)
+        assert result.rstrip("।.!?") == expected
+    assert [read(path, []) for path, _ in cases] == initial

@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Local speech and chat recovery · 25 December 2026
+
+The development test client now uses httpx2 and httpcore2 2.18.2 under BSD-3-Clause and truststore 0.10.5 under MIT. The original CLI transport remains installed. The Starlette deprecation is treated as an error. The development requirements, DirectML and CUDA checks found no matching advisories in audited entries. The CPU Torch pin skipped by the ordinary PyPI lookup was checked separately through OSV and upstream PyPI. The transitive NuGet scan covered both projects. No model terms changed.
+
+The local schedule is separate from source control. Its bounded lock and recovery files live outside the checkout. The helper uses only the Python standard library. It does not launch a new development job. The native previews and recorded evidence contain synthetic fixtures only and stay outside Git. Bengali hints use ordinary local library storage, not a private vault. Caption export excludes prompt metadata and local references. No personal training, weights, audio, screenshots, packages or approval records are included.
+
 ## Bengali digit handling · 24 December 2026
 
 The trials used constructed digit sequences. All speech and recognition ran locally. The optional MMS check was limited to the authorized noncommercial installation. No audio, model artifacts, personal data or dependencies were added to the repository.

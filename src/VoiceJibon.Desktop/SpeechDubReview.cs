@@ -10,6 +10,68 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifySpeakerAssignment(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("swara") || !Has("tone"))
+            throw new IOException("Use a fresh synthetic Swara and OpenVoice preview.");
+        void Check(bool ok,string label)
+        {
+            if(!ok) throw new IOException(label);
+            mark(label+" passed");
+        }
+        visit("Create speech");
+        var source=await Speak("আমাদের গ্রামের পাশে একটি নদী আছে। প্রতিদিন সকালে আমরা নদীর ধারে হাঁটতে যাই। আজ আকাশ পরিষ্কার।",null,narrator:"swara");
+        var synthetic=new Item{Kind="reference",Title="Synthetic test voice",Voice="Consent confirmed"};
+        File.Copy(source.FileName,synthetic.FileName);
+        db.Items.Add(synthetic);db.SaveChanges();
+        var track=new CaptionTrack(db,source.Id);
+        track.Save([new(.25,1.55,"চলো যাই।","রিমা"),new(2,3.2,"সকাল হয়েছে।","Ben"),
+            new(3.6,4.9,"আবার দেখা হবে।","রিমা")]);
+        OpenCaptions(DubPage,source);
+        await Task.Delay(550);
+        void Click(Button button)=>((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+        Button ActionButton(string name)=>DescendantsOf<Button>(Body).Single(b=>AutomationProperties.GetName(b)==name);
+        ComboBox Voice()=>DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Voice reference");
+        async Task Assign(bool apply)
+        {
+            reviewDialog=null;
+            Click(ActionButton("Apply voice to speaker"));
+            for(int i=0;i<60 && reviewDialog==null;i++) await Task.Delay(80);
+            await Task.Delay(380);
+            if(reviewDialog?.Content is not FrameworkElement panel) throw new IOException("Speaker dialog missing.");
+            if(!apply) reviewDialog.Hide();
+            else
+            {
+                while(panel.Name!="BackgroundElement" && Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+                    panel=parent;
+                Click(DescendantsOf<Button>(panel).First(b=>b.Name=="PrimaryButton" || b.Content as string=="Apply voice"));
+            }
+            await Task.Delay(700);
+        }
+        Caption[] Rows()=>new CaptionTrack(db,source.Id).Rows;
+        Voice().SelectedIndex=1;
+        await Task.Delay(100);
+        await Assign(false);
+        Check(Rows()[0].Reference==synthetic.Id && Rows()[2].Reference==null,"Cancel preserved single selection");
+        await Assign(true);
+        Check(Rows().Select(c=>c.Reference).SequenceEqual(new string?[]{synthetic.Id,null,synthetic.Id}),"Speaker references restored");
+        Click(ActionButton("Undo"));await Task.Delay(450);
+        Check(Rows()[2].Reference==null && Rows()[0].Reference==synthetic.Id,"Undo speaker group");
+        Click(ActionButton("Redo"));await Task.Delay(450);
+        Check(Rows()[2].Reference==synthetic.Id,"Redo speaker group");
+        await capture("SpeakerAssignment",null);
+        await RenderTrack(new CaptionTrack(db,source.Id),source,"swara");
+        Check(current?.Kind=="dub" && session.ExportContext?.Id==current.Id &&
+            db.Items.Count(i=>i.Kind=="cloned speech")==2,"Two conditioned lines and one source line rendered");
+        await ExportTake(current!,session.ExportContext!,Path.Combine(App.Root,"review","Speaker.wav"));
+        OpenCaptions(DubPage,source);
+        await Task.Delay(600);
+        Voice().SelectedIndex=0;
+        await Task.Delay(100);
+        await Assign(true);
+        Check(Rows().All(c=>c.Reference==null),"Reset speaker to source model");
+        mark("Finished speaker checks");
+    }
     async Task VerifySpokenDub(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh dubbing preview.");

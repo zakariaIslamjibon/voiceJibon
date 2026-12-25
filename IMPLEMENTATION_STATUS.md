@@ -1,6 +1,6 @@
-# Status · 2026-12-24
+# Status · 2026-12-25
 
-The [Signature Windows delivery](docs/design/SIGNATURE_WINDOWS.md) remains the working baseline. All 45 primary surfaces and 45 supporting entries have native implementations. [Corrected desktop source f6e55e7](docs/design/WINDOWS_POLISH.md) passed the scoped release and Windows checks. Eighteen of 490 workflow requirements meet their recorded local acceptance criteria. The current mandate authorizes functional work without conferring design approval.
+The [Signature Windows delivery](docs/design/SIGNATURE_WINDOWS.md) remains the working baseline. All 45 primary surfaces and 45 supporting entries have native implementations. [Corrected desktop source f6e55e7](docs/design/WINDOWS_POLISH.md) passed the scoped release and Windows checks. 41 of 490 workflow requirements meet their recorded local acceptance criteria. The current mandate authorizes functional work without conferring design approval.
 
 See [native product status](docs/PROJECT_STATUS.md) for continued development following V9 approval and [Windows validation](docs/WINDOWS_VALIDATION.md) for scope. Earlier entries are historical.
 

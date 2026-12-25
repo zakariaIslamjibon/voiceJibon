@@ -1,5 +1,11 @@
 # Milestone log
 
+## Pause and speaker workflows, Bengali recognition and resumption · 25 December 2026
+
+Starting from 38a0cf8, VJ-08.28 and VJ-13.06 passed their local scopes. VJ-12.23 now supports optional individual Bengali words. See [synthetic measurements](docs/SPEECH_EVALUATION.md) for the 12 native exports, the 11 to 3 word-edit change on 100 synthetic MMS words and the three-line dub. The ledger preserves all 490 entries. The release build had zero errors and warnings. Local .NET passed 231 with one optional skip. Isolated engine tests passed 107 with 17 optional skips. A separate opt-in run passed 17 model and related checks. The development client warning is now a regression failure.
+
+The local desktop chat uses the [bounded single-writer protocol](docs/DevelopmentRunner.md). Ten offline runner tests passed, including a second writer, lost process, multilingual state recovery, sticky manual stop and expiry. The next eligible work is protected profile search, tags and favorites. No personal recordings were used.
+
 ## Bengali digits in local speech · 24 December 2026
 
 [4523cd9 passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51602417135). VJ-08.26 now handles grouped mobile numbers and explicit Bengali code labels. Windows draft recovery, selected audio and independent recognition passed for the eleven-digit example. Isolated Python passed 83 tests with 15 optional skips. The separate model run passed 12 tests. Two MMS round-trip label errors keep the broader requirement partial. See [measurements](docs/SPEECH_EVALUATION.md). VJ-08.27 now handles joined metric units and closing punctuation. The final combined run passed 84 isolated tests with 15 optional skips and 12 separate model tests. Next, measure sentence and paragraph pauses under VJ-08.28.

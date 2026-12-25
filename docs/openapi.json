@@ -320,6 +320,16 @@
             "title": "Translate",
             "default": false
           },
+          "bengali_hints": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Bengali Hints"
+          },
           "trained": {
             "type": "boolean",
             "title": "Trained",
@@ -366,6 +376,19 @@
             "minimum": 0.0,
             "title": "Pause",
             "default": 180
+          },
+          "paragraph_pause": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph Pause"
           },
           "pitch": {
             "type": "integer",

@@ -30,7 +30,7 @@ public sealed partial class MainWindow
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         if(item.Kind=="reference") checkpoint.DeleteFiles();
-        foreach(var prefix in new[]{"audio-pcm/","sound-patch/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
+        foreach(var prefix in new[]{"audio-pcm/","sound-patch/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","asr-bn-hints-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
             if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
         foreach(var translated in new[]{false,true})
             if(db.Preferences.Find(DubComparison.Key(CaptionTrack.Key(item.Id,translated))) is { } pairing)

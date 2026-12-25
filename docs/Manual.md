@@ -1,5 +1,19 @@
 # voiceJibon user guide
 
+## Sentence and paragraph pauses
+
+In **Text to speech**, expand **Advanced settings**. **Sentence pause** controls the silence added between sentences on the same line. **Match sentence pause** keeps the previous behavior. Clear it to choose a separate **Paragraph pause**. A new line takes precedence over punctuation. Blank lines do not stack gaps. Zero adds no silence. A voice can still pause within its own audio. The controls apply within one reading. **Render paragraphs** makes separate takes.
+
+## Bengali word hints
+
+Select a local recording, the original transcript and **Bengali**. In **Bengali word hints**, enter up to 24 individual words separated by spaces. Each word accepts up to 40 Bengali letters and marks. Avoid punctuation, phrases and numbers. Review the words and estimated timing after transcription. Hints may add a second decoding pass. Leaving the field empty uses ordinary recognition.
+
+Successful transcription saves the list locally with that recording in the ordinary library. Clear the field and transcribe again to remove saved hints. The batch uses the same list for each new track and skips existing tracks. The list is excluded from caption exports. A recognized word may still appear in the transcript.
+
+## Assign a voice to one speaker
+
+In **AI dubbing**, enter an identical **Speaker label** on each matching cue. Select a confirmed **Voice reference** on one cue. **Apply voice to speaker** lists the number of other cues to change, including search results outside the current view. Only this language track changes. Cancel keeps the first selection. Undo reverses the group action. To remove the reference, select **Source model** and apply again. Render the track to create new audio. Use a single-language narrator for references.
+
 Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
 
 For a Bengali reading, use a local mobile number beginning with 01 as a single string or in groups of 5, 3 and 3 digits. The international form uses +880 followed by groups of 4, 3 and 3. Spaces and hyphens are accepted. Short codes of 3 to 8 digits after a Bengali code, PIN or OTP label are read one digit at a time. Review important numbers before using a recording. The saved script keeps its original formatting.

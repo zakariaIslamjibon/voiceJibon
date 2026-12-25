@@ -101,7 +101,7 @@ partial = {
         38,
     ],
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
-    12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23],
     13: [1, 2, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
     15: [2, 3, 4, 7, 9, 10, 11, 12],
     19: [
@@ -151,6 +151,8 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
+    "13.06": "Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub.",
     "08.22": "Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip.",
     "08.23": "Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects.",
     "25.21": "Native asset scan found 8 exact groups among 21 recordings. Independent PCM comparison agreed. All 21 WAVs remained unchanged.",
@@ -237,12 +239,12 @@ production_paths = {
     "12.15": "Editable cue boundaries and global offset. No forced word alignment.",
     "12.16": "Local replacement and multiline corrections. No language model correction.",
     "12.17": "Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume.",
-    "12.23": "Public recognition guide documents vocabulary biasing. No verified local decoder integration.",
+    "12.23": "Optional Bengali word hints in Zipformer. Recognition and word timing can change. No English hints, phrases or translation bias.",
     "13.02": "Extract audio, render a timed dub and select it in Video Studio. Manual handoff. No automatic translation acceptance.",
     "13.23": "Selected Bengali dub and optional original and English text exported as MP4 and MKV. 130 synthetic frames unchanged. One tested source codec. No lip sync.",
     "19.03": "One source video stream with external audio replacement. No multi-clip video timeline.",
     "19.44": "Video Studio exported MP4 with AAC and mov_text and MKV with PCM and SubRip. Checked decoded words and times. Other inputs and hardware players unqualified.",
-    "13.06": "Per-cue authorized reference assignment stored locally. No speaker inference.",
+    "13.06": "Manual speaker labels only. No speaker inference or human likeness measurement.",
     "13.09": "Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original.",
     "13.11": "Two-cue Bengali and mixed dubs retained all 202,450 frames and silent regions. No perceptual sync score.",
     "13.14": "Original and matching dub replay the same sample range on demand. No simultaneous playback or perceptual sync score.",
@@ -519,10 +521,11 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.28":
             rows[-1].update(
-                testCoverage="CR, LF, CRLF, language changes, long model windows and decoded pause counts at three settings.",
-                evidence="narration.py, adapters.py, test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
-                limitations="Configurable silence between sentences. Model prosody and perceived rhythm need listening tests.",
-                blockers="Human rhythm and pause evaluation is outstanding.",
+                workflow="Text to speech → Advanced settings → Sentence pause and Paragraph pause",
+                options="Linked or separate, 0 through 2000 ms per boundary. A newline replaces the sentence gap.",
+                testCoverage="CR, LF, CRLF, language switches, chunks, project recovery, silent frame counts and selected PCM in 12 exports.",
+                evidence=verified[ident] + " See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md.",
+                limitations="Added silence only. Perceived rhythm and model prosody require listening tests.",
             )
         if ident in ("08.25", "08.26", "08.27"):
             rows[-1].update(
@@ -632,9 +635,15 @@ for i, f in enumerate(families, 8):
                 item["workflow"] = {10:"Voice training", 12:"Subtitle editor", 13:"AI dubbing"}[i] + " → " + name
             elif ident == "12.23":
                 item.update(
-                    input="Recognition terms and audio",
+                    input="Up to 24 individual Bengali words and local audio",
                     output="Vocabulary-biased transcript",
-                    models="Unselected",
+                    workflow="Speech to text → Bengali → Bengali word hints → Transcribe",
+                    options="Local per-recording vocabulary, batch and individual transcription",
+                    models="Zipformer",
+                    weightLicense=[licenses["Zipformer"]],
+                    testCoverage="Decoder prompt, scope, cancellation, unprompted controls, source persistence and four caption formats.",
+                    evidence="recognition.py, test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md",
+                    blockers="Limited Bengali samples. English and translated tracks do not accept hints.",
                 )
             else:
                 desk = {
@@ -657,6 +666,14 @@ for i, f in enumerate(families, 8):
                     testCoverage="Local subset. See WINDOWS_VALIDATION.md",
                     limitations=verified.get(ident, row_limit),
                 )
+                if ident == "13.06":
+                    item.update(
+                        workflow="AI dubbing → Speaker label → Voice reference → Apply voice to speaker",
+                        options="Apply or reset across labelled cues on one track, including hidden cues",
+                        evidence=verified[ident] + " See SpeechDubReview.cs and SPEECH_EVALUATION.md.",
+                        testCoverage="Synthetic source and OpenVoice reference, abort, stale edits, undo and redo, exact length and gaps.",
+                        limitations=row_limit,
+                    )
                 if ident in ("13.02", "13.23", "19.03", "19.44"):
                     item.update(
                         input="Authorized video and local soundtrack",

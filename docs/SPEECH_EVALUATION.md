@@ -1,5 +1,36 @@
 # Bilingual speech round trip
 
+## Independent pauses, Bengali words and speaker assignment · 25 December 2026
+
+### Speech timing
+
+At 22,050 Hz the engine inserts floor(rate × milliseconds / 1000) silent frames. A line break replaces the normal boundary gap. Empty lines and language switches add no extra pause. Linked older drafts follow the sentence setting. A separate setting of zero survives draft and backup recovery.
+
+In a fresh native preview the original Bengali, English and mixed projects each produced these four settings. All 12 exported WAVs matched their selected library PCM. The long zero runs were identical across the three voices for each setting.
+
+| Sentence ms | Paragraph ms | Inserted frames in order |
+| --- | --- | --- |
+| 0 | 0 | none |
+| 0 | 400 | 8,820 |
+| 200 | 0 | 4,410 |
+| 250 | 550 | 5,512 then 12,127 |
+
+Swara produced 100,196 frames without added gaps and 117,835 at 250 and 550 ms. Piper varied between independent readings. A separate real-model check recorded all three incoming speech lengths in each render and matched their sum plus the requested silence exactly for 12 cases. The isolated fixtures additionally compare exact PCM across language changes, chunks, line endings and blank lines. The independent local fixture sweep covered 405 combinations. Silence insertion does not measure perceived naturalness.
+
+### Bengali transcription
+
+The previous ordinary Zipformer pass on six synthetic Swara and noncommercial MMS recordings had two label errors in 50 words. With explicit Bengali terms for code, phone, PIN and zero, all 50 words matched after Unicode normalization and removal of terminal punctuation. A separate repeatable six-recording test with seed 2026 went from three word errors to zero. The seed belongs only to the isolated test process.
+
+A wider check used 12 ordinary MMS recordings from two seeds with two renders of three lines per seed. Four explicit hints reduced 11 word edits in 100 words to three. Two PIN labels and a spelling of zero still differed. The experiments overlap and should not be pooled. Inserting a dash produced ten edits without hints and added over 12 seconds across the recordings. Splitting the label and adding 120 ms produced 13 edits. Neither change was adopted. No training data or model weights changed.
+
+The ordinary path keeps four search paths. A hinted request uses ten and optionally decodes the region again with missing terms. The result and times come from the same pass. The second pass must add a match without losing previous matches. Hinting can introduce errors or move estimated boundaries. An exploratory run shifted one start by 400 ms. The comparison measures synthesis followed by recognition on synthetic clips. Human speech, pronunciation and accent quality remain ungraded.
+
+A WinUI transcription retained five word starts after reopening. Unspoken hints were absent from plain text, SubRip, WebVTT and JSON. The decoded word clip matched frames 25,578 through 34,398 exclusive. A subsequent studio crop matched 5,733 frames.
+
+### Speaker group assignment
+
+A synthetic Tiny Swara recording and local OpenVoice converter exercised three Bengali cues. Cancel retained the first cue. Applying the selection to the matching speaker changed the other matching cue only. Undo, redo and source reset passed. The exported 161,290-frame dub matched its stored take and the original duration. All three speech windows contained signal and intervening silence and the tail were zero. This measures routing and timing only. There is no speaker identification or human identity score.
+
 ## Bengali abbreviations after digits · 24 December 2026
 
 Before correction the joined form ৩কিমি. lost its expansion and incorrectly ended the sentence. Tiny Swara F generated 83,261 samples for ডা. রহমান প্রতিদিন ৩কিমি. হাঁটেন। and local Zipformer returned ডাক্তার রহমান প্রতিদিন তিন কিলোমিটার হাঁটেন. Isolated checks cover joined and separated measurements, closing punctuation, suffixes, English and Bengali source offsets. An MMS trial with the separated form also returned the expected distance but misrecognized other words. These checks cover selected abbreviations only. After both number and unit edits, 84 isolated tests passed with 15 optional skips. The separate model suite passed 12 tests in 30.34 seconds. Both runs retained the Starlette test-client warning.

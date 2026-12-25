@@ -92,7 +92,7 @@ public sealed partial class MainWindow
         };
         return input;
     }
-    async Task RecognizeTrack(Item source,CaptionTrack track,string language,bool translate)
+    async Task RecognizeTrack(Item source,CaptionTrack track,string language,bool translate,string[]? hints=null)
     {
         if(source.PrivatePath!=null || source.Kind=="reference" || !File.Exists(source.FileName)) throw new IOException("Select an available library recording.");
         if(!Has(language=="bn" && !translate?"asr_bn":"asr")) throw new IOException("Install the required speech recognition pack in AI models.");
@@ -100,7 +100,7 @@ public sealed partial class MainWindow
         using var guard=language=="bn" && !translate?
             File.Open(source.FileName,FileMode.Open,FileAccess.Read,FileShare.Read):null;
         Cue[] result=[];
-        await Run(translate?"Translating":"Transcribing",new{action="transcribe",source=source.Id,language,translate},j=>result=j.Cues??[]);
+        await Run(translate?"Translating":"Transcribing",new{action="transcribe",source=source.Id,language,translate,bengali_hints=hints??Array.Empty<string>()},j=>result=j.Cues??[]);
         if(db.Items.Find(source.Id)==null) throw new IOException("The source is no longer available.");
         string? identity=null;
         if(guard!=null && result.Any(c=>c.WordStarts!=null))
@@ -113,10 +113,12 @@ public sealed partial class MainWindow
         var next=result.Select(c=>Caption.Recognized(c,identity)).ToArray();
         CaptionFiles.Check(next);
         flushCaption?.Invoke();
-        track.Save(next,expected);
-        db.Put("spoken-language-"+source.Id,language);
+        var settings=new List<(string,string)>{("spoken-language-"+source.Id,language)};
+        if(language=="bn" && !translate && hints!=null)
+            settings.Add((CaptionTrack.HintKey(source.Id),string.Join(" ",hints)));
+        track.Save(next,expected,settings.ToArray());
     }
-    async Task RecognizeBatch(Item[] clips,string language,bool translate)
+    async Task RecognizeBatch(Item[] clips,string language,bool translate,string[]? hints=null)
     {
         var eligible=clips.Where(i=>db.Get(CaptionTrack.Key(i.Id,translate)) is "" or "[]").ToArray();
         if(eligible.Length==0) throw new IOException("All selected sources already have this track. Existing edits were preserved.");
@@ -125,7 +127,7 @@ public sealed partial class MainWindow
         {
             var track=new CaptionTrack(db,clip.Id,translate);
             if(track.Rows.Length!=0) continue;
-            await RecognizeTrack(clip,track,language,translate);
+            await RecognizeTrack(clip,track,language,translate,hints);
             count++;
         }
         if(page==SpeechText) Go(SpeechText);
@@ -174,27 +176,35 @@ public sealed partial class MainWindow
         if(source!=null && Array.IndexOf(new[]{"auto","en","bn"},db.Get("spoken-language-"+source.Id)) is int saved && saved>=0) lang.SelectedIndex=saved;
         string Language()=>new[]{"auto","en","bn"}[Math.Max(0,lang.SelectedIndex)];
         var note=Label("",14,false,true);
+        var terms=new TextBox{Header="Bengali word hints",PlaceholderText="Optional names or unusual words, separated by spaces",
+            Text=source==null?"":db.Get(CaptionTrack.HintKey(source.Id)),MaxLength=1200,TextWrapping=TextWrapping.Wrap,MaxHeight=112};
+        AutomationProperties.SetName(terms,"Bengali word hints");
+        var hintPanel=Col(terms,Label("Up to 24 words. Saved locally with each transcribed recording. Check wording and estimated times.",13,false,true));
+        string[]? Hints()=>Language()=="bn" && !englishTrack ? CaptionTrack.Hints(terms.Text) : null;
         var track=transcript=source==null?null:new CaptionTrack(db,source.Id,englishTrack);
         var run=Btn(englishTrack?"Translate to English":"Transcribe",()=>Safe(async ()=>{
             if(source==null || track==null) return;
             flushCaption?.Invoke();
+            var selectedHints=Hints();
             if(track.Rows.Length>0 && !await Confirm("Replace this track?","This replaces the selected transcript and speaker assignments. The other language track stays unchanged.","Replace",destructive:true)) return;
-            await RecognizeTrack(source,track,Language(),englishTrack);
+            await RecognizeTrack(source,track,Language(),englishTrack,selectedHints);
             if(page==route && track==transcript){cueIndex=0;OpenCaptions(route,source);}
         }),"\uE768",true);
         var batch=Btn("Batch",()=>Safe(async ()=>{
+            var selectedHints=Hints();
             var list=new ListView{SelectionMode=ListViewSelectionMode.Multiple,MaxHeight=300};
             AutomationProperties.SetName(list,"Choose recordings");
             foreach(var clip in clips) list.Items.Add(new ListViewItem{Content=clip.Title,Tag=clip});
-            if(!await Confirm("Choose recordings",Col(Label("Use the selected language and track. Existing transcripts are skipped. A failure or cancellation stops the queue and keeps finished tracks."),list),"Start batch")) return;
+            if(!await Confirm("Choose recordings",Col(Label("The selected language, track and word hints apply to every new transcript. Existing transcripts are skipped. A failure or cancellation stops the queue and keeps finished tracks."),list),"Start batch")) return;
             var chosen=list.SelectedItems.Cast<ListViewItem>().Select(x=>(Item)x.Tag).ToArray();
             if(chosen.Length==0) throw new IOException("Select at least one recording.");
-            await RecognizeBatch(chosen,Language(),englishTrack);
+            await RecognizeBatch(chosen,Language(),englishTrack,selectedHints);
         }));
         var packs=Btn("AI models",()=>Go("AI models"));
         void State()
         {
             bool bengali=Language()=="bn" && !englishTrack;
+            hintPanel.Visibility=DisplayIf(bengali);
             bool ready=Has(bengali?"asr_bn":"asr");
             note.Text=(ready?"":"Install ")+(bengali?"Bangla Zipformer":"Whisper Tiny")+
                 (englishTrack?"   ·   Review the translation before use. Bengali speech can produce unrelated English text.":bengali?"   ·   Bengali captions":"   ·   Select Bengali for better Bengali recognition.");
@@ -202,7 +212,7 @@ public sealed partial class MainWindow
             packs.Visibility=DisplayIf(!ready);
         }
         lang.SelectionChanged+=(_,_)=>State();State();
-        var settings=Col(Pair(lang,Row(run,batch,packs)),note);
+        var settings=Col(Pair(lang,Row(run,batch,packs)),hintPanel,note);
         bool empty=track==null || track.Rows.Length==0;
         if(route==SpeechText || empty) Add(settings);
         else Add(FoldSet("Transcription settings",settings));
@@ -521,6 +531,28 @@ public sealed partial class MainWindow
             left.Children.Insert(1,Col(Accent(englishTrack?"Original":"English translation"),otherText));
             right.Children.Insert(0,SectionTitle("Voice and timing"));
             right.Children.Add(choose);
+            var assign=Btn("Apply voice to speaker",()=>Safe(async ()=>{
+                Save();
+                var cue=track.Rows[at];
+                if(string.IsNullOrWhiteSpace(cue.Speaker)) throw new IOException("Enter a speaker label first.");
+                if(choose.SelectedIndex<0) throw new IOException("Choose a voice reference or Source model.");
+                var expected=track.Version;
+                int changes=track.Rows.Count(c=>c.Speaker==cue.Speaker && c.Reference!=cue.Reference);
+                if(changes==0){Say("All cues for this speaker already use this voice.");return;}
+                string name=choose.SelectedIndex==0?"Source model":speakers[choose.SelectedIndex-1].Title;
+                var prompt=$"Use {name} for {cue.Speaker}? This changes {changes} other "+
+                    (changes==1?"cue":"cues")+" on this track, including matches hidden by search. You can undo this change.";
+                if(!await Confirm("Apply voice to speaker?",prompt,"Apply voice"))return;
+                if(track!=transcript || flushCaption!=Save || dirty || renderingDub || active!=null)
+                    throw new IOException("The editor changed. Review the speaker and try again.");
+                track.AssignSpeaker(cue.Speaker,cue.Reference,expected,id=>ConfirmedReferences().Any(r=>r.Id==id));
+                draw();
+                Say("Voice applied to matching cues.");
+            }));
+            assign.IsEnabled=!string.IsNullOrWhiteSpace(speaker.Text) && choose.SelectedIndex>=0;
+            speaker.TextChanging+=(_,_)=>assign.IsEnabled=!string.IsNullOrWhiteSpace(speaker.Text) && choose.SelectedIndex>=0;
+            choose.SelectionChanged+=(_,_)=>assign.IsEnabled=!string.IsNullOrWhiteSpace(speaker.Text) && choose.SelectedIndex>=0;
+            right.Children.Add(assign);
             refreshDub=DubControls(right,track,source,at,left,listen);
         }
         else if(page==SubtitlePage)

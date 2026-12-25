@@ -23,7 +23,7 @@ public sealed class ScriptBackupTests : IDisposable
         db=new(Database);
         db.Database.Migrate();
         var p=ScriptProject.New("নদী","Speech","বাংলা 🚤\rএকটি নদী।","swara");
-        project=p with {Options=p.Options with {Pitch=2,Pause=320,Speed=1.2,Position=new(2,3,4),ProjectRules="VJ=নদী"}};
+        project=p with {Options=p.Options with {Pitch=2,ParagraphPause=0,Pause=320,Speed=1.2,Position=new(2,3,4),ProjectRules="VJ=নদী"}};
         var store=new ProjectStore(db);
         store.Activate(project);
         for(int i=1;i<=3;i++)

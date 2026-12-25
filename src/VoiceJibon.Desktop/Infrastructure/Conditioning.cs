@@ -73,7 +73,7 @@ internal static class Conditioning
     }
 
     internal static async Task<object> Prepare(DatasetStore store,VoiceCard card,AudioStage stage,string script,string voice,
-        double speed,int pause,CancellationToken ct)
+        double speed,int pause,CancellationToken ct,int? paragraphMs=null)
     {
         var set=store.Get(card.Dataset);
         Validate(set,card);
@@ -89,7 +89,7 @@ internal static class Conditioning
             await wave.CopyToAsync(writer,ct).ConfigureAwait(false);
         }
         store.CheckPermit(card.Permit);
-        return new {text=script,voice,speed,pause,conditioning=stage.Key,samples=card.Samples,consent=true};
+        return new {text=script,voice,speed,pause,paragraph_pause=paragraphMs,conditioning=stage.Key,samples=card.Samples,consent=true};
     }
 }
 

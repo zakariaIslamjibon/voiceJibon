@@ -6,6 +6,7 @@ import secrets
 import socket
 import sys
 import threading
+import unicodedata
 import uuid
 from pathlib import Path
 from typing import Annotated, Literal
@@ -43,6 +44,9 @@ class Order(BaseModel):
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
     translate: bool = False
+    bengali_hints: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(
+        default_factory=list, max_length=24
+    )
     trained: bool = False
     dataset: list[Id] = Field(default_factory=list, max_length=12)
     resume: bool = False
@@ -50,6 +54,7 @@ class Order(BaseModel):
     rate: float = Field(default=0.0005, ge=0.00001, le=0.005)
     speed: float = Field(default=1, ge=0.6, le=1.6)
     pause: int = Field(default=180, ge=0, le=3000)
+    paragraph_pause: int | None = Field(default=None, ge=0, le=2000, strict=True)
     pitch: int = Field(default=0, ge=-3, le=3, strict=True)
     profile: Id | None = None
     source: Id | None = None
@@ -61,6 +66,19 @@ class Order(BaseModel):
 
     @model_validator(mode="after")
     def check(self):
+        if self.bengali_hints:
+            if self.action != "transcribe" or self.language != "bn" or self.translate:
+                raise ValueError("Word hints require Bengali transcription.")
+            terms = dict.fromkeys(unicodedata.normalize("NFC", w) for w in self.bengali_hints)
+            for word in terms:
+                if len(word) > 40 or not word[0].isalpha() or not all(
+                    "\u0980" <= c <= "\u09ff" and unicodedata.category(c)[0] in "LM"
+                    for c in word
+                ):
+                    raise ValueError("Enter individual Bengali words without punctuation.")
+            self.bengali_hints = list(terms)
+        if self.paragraph_pause is not None and (self.action != "speech" or self.source):
+            raise ValueError("Paragraph pauses require a text reading.")
         if self.pitch and (
             self.action != "speech"
             or self.voice not in ("swara", "swara_m")

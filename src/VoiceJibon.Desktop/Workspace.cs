@@ -297,10 +297,11 @@ public sealed partial class MainWindow
             throw new IOException("Pitch requires an original Tiny Swara voice.");
         if (voice == "bilingual" && !Workspaces.CanNarrate(voice,reference!=null,Noncommercial,Has))
             throw new IOException("Choose Original voice and install Tiny Swara and Piper for mixed speech.");
+        var paragraphMs=projectId!=null ? options.ParagraphPause : reading?.ParagraphPause;
         if(reference!=null && Personal(reference))
         {
             if(source!=null || narrator!=null) throw new IOException("Choose this private voice in Text to speech.");
-            return await SpeakProfile(reference,text,voice,projectId!=null?ScriptReading(text):Pronounced(text));
+            return await SpeakProfile(reference,text,voice,projectId!=null?ScriptReading(text):Pronounced(text),paragraphMs);
         }
         if (voice is "swara" or "swara_m" && !Has("swara")) throw new IOException("Install Tiny Swara in AI models first.");
         if (voice is "bn" or "auto" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
@@ -312,12 +313,13 @@ public sealed partial class MainWindow
         var rate=voice is "en" or "swara" or "swara_m" or "bilingual" ? reading?.Speed??vm.Speed : 1;
         var gap=reading?.Pause??pause;
         var settings = $"{rate:0.00}× · {gap} ms pause" +
+            (paragraphMs is int ms ? $" · Paragraph {ms} ms" : "") +
             (reference == null ? "" : " · Reference " + reference[..8]);
         if(pitch!=0) settings+=$" · Pitch {pitch:+0;-0;0}";
         var trained = reference != null && (useCheckpoint??(db.Get("trained-" + reference) == "yes"));
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
-        i.Id = await Run(caption, new { text, voice, trained, pitch, speed = rate, pause = gap, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
+        i.Id = await Run(caption, new { text, voice, trained, pitch, speed = rate, pause = gap, paragraph_pause=paragraphMs, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         if(saveSection!=null || paragraph!=null && projectId!=null)
         {
             // Commit the sample identity with progress even if the player never opens.

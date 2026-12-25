@@ -170,7 +170,13 @@ class Studio:
                     "bilingual": "auto",
                 }.get(req.voice, req.voice)
                 previous_sentence = None
-                gap = np.zeros(int(22050 * req.pause / 1000), np.float32)
+                previous_end = 0
+                gap = np.zeros(22050 * req.pause // 1000, np.float32)
+                paragraph_ms = getattr(req, "paragraph_pause", None)
+                paragraph = (
+                    gap if paragraph_ms is None or paragraph_ms == req.pause
+                    else np.zeros(22050 * paragraph_ms // 1000, np.float32)
+                )
                 for lang, text, end, sentence in sentence_pieces(req.text, route):
                     swara = lang == "bn" and req.voice in (
                         "swara",
@@ -190,14 +196,19 @@ class Studio:
                         audio = self.load(lang).render(text, req.speed)
                     for wave in audio:
                         tick(min(98, count * 99 // len(req.text)))
-                        if (
-                            previous_sentence is not None
-                            and sentence != previous_sentence
-                            and len(gap)
-                        ):
-                            out.write(gap)
+                        if previous_sentence is not None and sentence != previous_sentence:
+                            # Model windows and language fragments share a sentence start.
+                            # A line break takes precedence, even after terminal punctuation.
+                            newline = paragraph is not gap and (
+                                req.text.find("\n", previous_end, end) >= 0
+                                or req.text.find("\r", previous_end, end) >= 0
+                            )
+                            silence = paragraph if newline else gap
+                            if len(silence):
+                                out.write(silence)
                         write(resample(wave, 24000) if swara else wave)
                         previous_sentence = sentence
+                        previous_end = end
                     count = end
                     tick(count * 99 // len(req.text))
             if out.tell() == 0:

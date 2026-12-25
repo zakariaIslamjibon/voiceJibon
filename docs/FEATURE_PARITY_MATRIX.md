@@ -1,8 +1,8 @@
 # Workflow coverage
 
-2026-12-24
+2026-12-25
 
-490 workflow requirements in 28 categories. 39 verified for the stated local scope (7.96%), 218 partial and 211 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 41 verified for the stated local scope (8.37%), 217 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -35,7 +35,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md. | C |
 | VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels. | C |
 | VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation. | C |
-| VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Configurable silence between sentences. Model prosody and perceived rhythm need listening tests. | C |
+| VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
@@ -160,13 +160,13 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-12.20 | Recognition | [TXT export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | UTF-8 plain text in cue order, multiline Bengali and English, exact output assertion in CaptionTests.cs. No timing in text. | G |
 | VJ-12.21 | Recognition | [JSON export](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Verified | Timed JSON with speaker labels, local IDs excluded. CaptionTests.cs and native round trip. No external schema compatibility. | G |
 | VJ-12.22 | Recognition | [Additional supported formats](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
-| VJ-12.23 | Recognition | [Recognition keyterm prompting](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Not started | Public recognition guide documents vocabulary biasing. No verified local decoder integration. | G |
+| VJ-12.23 | Recognition | [Recognition keyterm prompting](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Optional Bengali word hints in Zipformer. Recognition and word timing can change. No English hints, phrases or translation bias. | G |
 | VJ-13.01 | Dubbing | [Automatic audio dubbing](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.02 | Dubbing | [Automatic video dubbing](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Extract audio, render a timed dub and select it in Video Studio. Manual handoff. No automatic translation acceptance. | N |
 | VJ-13.03 | Dubbing | [Professional dubbing studio](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.04 | Dubbing | [Speaker detection](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.05 | Dubbing | [Speaker identification](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
-| VJ-13.06 | Dubbing | [Speaker-specific voice assignment](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Per-cue authorized reference assignment stored locally. No speaker inference. | N |
+| VJ-13.06 | Dubbing | [Speaker-specific voice assignment](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Verified | Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub. See SpeechDubReview.cs and SPEECH_EVALUATION.md. | N |
 | VJ-13.07 | Dubbing | [Multilingual translation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Partially supported | English translation, audio export, drift possible | N |
 | VJ-13.08 | Dubbing | [Bengali translation](https://elevenlabs.io/docs/overview/capabilities/dubbing) | Not started | English translation, audio export, drift possible | N |
 | VJ-13.09 | Dubbing | [English translation](https://elevenlabs.io/docs/eleven-creative/products/dubbing/dubbing-studio) | Partially supported | Whisper Tiny returned unrelated English for one synthetic Bengali sentence. Preserve and check the original. | N |

@@ -199,22 +199,37 @@ internal sealed class CaptionTrack : ObservableObject
         version=db.Get(key);
         rows=version==""?[]:JsonSerializer.Deserialize<Caption[]>(version)??[];
     }
-    internal void Save(Caption[] next,string? expected=null)
+    internal static string HintKey(string id)=>"asr-bn-hints-"+id;
+    internal static string[] Hints(string input)
+    {
+        var terms=input.Normalize().Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+        if(terms.Length>24 || terms.Any(word=>word.Length>40 || !char.IsLetter(word[0]) ||
+            word.Any(c=>c<'\u0980' || c>'\u09ff' || !(char.IsLetter(c) || char.GetUnicodeCategory(c) is
+                UnicodeCategory.SpacingCombiningMark or UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark))))
+            throw new IOException("Use up to 24 Bengali words of at most 40 letters and marks each, without numbers or punctuation.");
+        return terms;
+    }
+    internal void Save(Caption[] next,string? expected=null,params (string Key,string Value)[] settings)
     {
         if(next.Any(row=>row.Positions!=null && row.Observed==null))
             next=next.Select(row=>row.Positions!=null && row.Observed==null?row with{Positions=null}:row).ToArray();
-        if(Rows.SequenceEqual(next)) return;
+        if(Rows.SequenceEqual(next))
+        {
+            if(!Current(expected??version)) throw new IOException("The transcript changed. Reopen it before saving.");
+            if(settings.Length>0) db.PutTogether(settings);
+            return;
+        }
         var old=Rows;
-        Commit(next,expected??version);
+        Commit(next,expected??version,settings);
         if(history.Count>=Math.Clamp(100_000/Math.Max(1,old.Length),2,30)) history.Clear();
         history.Push(old);
         future.Clear();
     }
-    void Commit(Caption[] next,string expected)
+    void Commit(Caption[] next,string expected,params (string Key,string Value)[] settings)
     {
         if(!Current(expected)) throw new IOException("The transcript changed. Reopen it before saving.");
         var value=JsonSerializer.Serialize(next);
-        db.Put(key,value);
+        db.PutTogether([(key,value),..settings]);
         version=value;
         Rows=next;
     }
@@ -226,6 +241,15 @@ internal sealed class CaptionTrack : ObservableObject
         Commit(target,version);
         from.Pop();
         (redo?history:future).Push(old);
+    }
+    internal void AssignSpeaker(string speaker,string? reference,string expected,Func<string,bool> available)
+    {
+        if(string.IsNullOrWhiteSpace(speaker) || !Rows.Any(row=>row.Speaker==speaker))
+            throw new IOException("Enter a speaker label first.");
+        if(reference!=null && !available(reference))
+            throw new IOException("Choose an available reference with confirmed permission.");
+        var next=Rows.Select(row=>row.Speaker==speaker ? row with {Reference=reference} : row).ToArray();
+        Save(next,expected);
     }
     internal void Split(int at,int position)
     {
