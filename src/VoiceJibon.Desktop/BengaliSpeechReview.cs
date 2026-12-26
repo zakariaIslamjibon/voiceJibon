@@ -313,6 +313,34 @@ public sealed partial class MainWindow
         mark("Finished pair checks");
     }
 
+    async Task VerifyMetricExport(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
+    {
+        if(!freshReview || !reviewing || !Has("tone") || !Has("swara") || db.Items.Any())
+            throw new IOException("Use a fresh synthetic training preview.");
+        visit("Create speech");
+        var reading=await Speak("আমাদের গ্রামের পাশে একটি নদী আছে। প্রতিদিন সকালে আমরা নদীর ধারে হাঁটতে যাই। সেখানে অনেক পাখি আসে। আজ আকাশ পরিষ্কার।",null,narrator:"swara");
+        var source=new Item{Title="Synthetic evaluation",Kind="reference",Voice="Consent confirmed"};
+        File.Copy(reading.FileName,source.FileName);
+        db.Items.Add(source);db.SaveChanges();
+        var history=new CheckpointHistory(source,db);
+        history.BeforeChange();
+        await Run("Training",new{action="train",profile=source.Id,consent=true,epochs=1,rate=.0001});
+        var report=history.Read();
+        if(report.Metrics.Length!=1 || report.Metrics[0].Windows is not >0) throw new IOException("Missing validation report.");
+        visit(DashboardPage);await Task.Delay(520);
+        DescendantsOf<Expander>(Body).Single(b=>AutomationProperties.GetName(b)=="Epoch report and recordings").IsExpanded=true;
+        await Task.Delay(450);
+        var export=DescendantsOf<Button>(Body).Single(b=>AutomationProperties.GetName(b)=="Export metrics");
+        export.StartBringIntoView();await Task.Delay(500);
+        await capture("TrainingMetrics",null);
+        var file=Path.Combine(App.Root,"review","training-metrics.csv");
+        await history.ExportMetrics(file,history.Revision(),report.Metrics);
+        var data=File.ReadAllLines(file);
+        if(data.Length!=2 || data[1].Split(',').Length!=7 || data[1].Contains(source.Id))
+            throw new IOException("Unexpected metric columns.");
+        mark("Finished training metrics checks");
+    }
+
     async Task VerifyPrivateSearch(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         var store=sets.Store;

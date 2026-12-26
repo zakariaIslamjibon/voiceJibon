@@ -1,5 +1,11 @@
 # Voice training on Windows
 
+## Save training metrics
+
+Open **Training dashboard**, expand **Epoch report and recordings** for the desired checkpoint and choose **Export metrics**. Save a local CSV file. This includes all epochs in the matching report, even if the graph shows only the last ten. The seven columns give epoch, training loss, validation loss, linear peak, percentage near full scale, quiet windows and total validation windows. Missing optional measurements stay empty. Numeric values use a decimal point regardless of Windows language.
+
+The file contains no recording names, identifiers, paths, audio or weights. Treat the file as private. There is no export button for a text-only legacy summary or unmatched report. If the checkpoint changes, reopen the dashboard before exporting. A restore switches the report with its weights.
+
 ## Single-reference checks
 
 New single-reference checkpoints include a local fingerprint of the decoded PCM used for training, up to the first 30 seconds. Resume compares that audio before extracting features. Each epoch checks again before publishing weights. A changed sample stops that resume. Restore the matching recording or start a new run after confirming permission. Older checkpoints without this fingerprint retain their existing resume path with a warning. After the next completed epoch, the new file carries the fingerprint.

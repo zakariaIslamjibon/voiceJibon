@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Epoch CSV · 25 December 2026
+
+The export writes numeric fields and fixed column headers from the report associated with the active weights. It checks the revision after the picker, rejects stale or absent reports and publishes through a temporary file in the destination directory. The file excludes paths, identifiers, speaker names, audio and weights. Only isolated synthetic files and the generated dashboard view were inspected. No dependency or model terms changed.
+
 ## Protected metadata, regional counts and training fingerprints · 25 December 2026
 
 The profile editor writes protected metadata under the existing version check. Search text and filter state remain local to the view. Regional inventory reads saved metadata on request and shows counts without personal names, recordings or training links. Copies share permission withdrawal. The single-reference checkpoint contains a fingerprint of training PCM and remains private. Tests used synthetic speech and isolated storage. Reviewed the native captures locally. No new packages, weights, model permissions or redistribution rights were introduced in this change.

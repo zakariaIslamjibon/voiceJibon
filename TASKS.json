@@ -544,6 +544,14 @@
       "workflow": "VJ-10.28",
       "goal": "Export a user-selected local report from the current checkpoint with epoch and validation diagnostics. Exclude recording IDs, names, paths, weights and audio. Check rollback, missing metrics, cancellation and exported numbers.",
       "after": ["single-reference-resume"],
+      "state": "done",
+      "evidence": "Seven values from native synthetic training matched the active report exactly. Stale, cancelled, rollback and legacy-column checks passed. The Windows save dialog was not exercised."
+    },
+    {
+      "id": "training-remaining-time",
+      "workflow": "VJ-10.27",
+      "goal": "Check the current linear training estimate on real CPU jobs. Separate preparation and weight updates, withhold unstable estimates and reset across retries. Verify cancellation and resume with synthetic fixtures.",
+      "after": ["training-log-export"],
       "state": "ready"
     }
   ]

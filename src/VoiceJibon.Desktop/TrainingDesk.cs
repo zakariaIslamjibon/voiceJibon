@@ -88,6 +88,18 @@ public sealed partial class MainWindow
                 if(page==DashboardPage)Go(page);
             }));
             evaluate.IsEnabled=saved.Metrics.Length>0 && Has("tone");
+            if(saved.Metrics.Length>0)
+            {
+                var revision=history.Revision();
+                graph.Children.Add(Btn("Export metrics",()=>Safe(async ()=>{
+                    var file=await SaveAs("training-metrics","csv");
+                    if(file==null) return;
+                    if(active!=null || !ConfirmedReferences().Any(item=>item.Id==source.Id))
+                        throw new IOException("Check the source and wait for training to finish.");
+                    await history.ExportMetrics(file,revision,saved.Metrics);
+                    Say("Training metrics exported.");
+                }),"\uE74E"));
+            }
             Add(Rule(),Pair(Label(source.Title,18,true),Accent(state)),Label(detail),Label(backup,14,false,true),
                 Row(Btn("Configure",()=>{trainingProfile=source.Id;Go(TrainingPage);}),Btn("Play reference",()=>Safe(()=>PlayItem(source))),evaluate));
             var pair=db.Get("training-pair-"+source.Id).Split('|');

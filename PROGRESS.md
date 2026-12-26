@@ -1,5 +1,9 @@
 # Milestone log
 
+## Numeric training report · 25 December 2026
+
+VJ-10.28 now exports the active checkpoint metrics to CSV. A native run trained one epoch on 9.30 seconds of local synthetic Bengali speech. The seven numeric values matched the saved report without rounding. Validation loss was 0.19417109340429306 and two held-out windows had signal. This was a direct export to an isolated test path. Interactive save-picker behavior and raw event logs remain open. Release built without warnings, 234 .NET checks passed and the optional external release-feed test was skipped. Next, measure and improve the training time estimate.
+
 ## Protected profiles, regional inventory and training recovery · 25 December 2026
 
 [28d5f0c passed Windows CI](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/51757750002). A cold start of the isolated non-automated preview restored the selected Bengali take, unchanged text and independent 250 and 550 ms settings. Search, favorite filtering, tags and profile editing passed their local scopes in My voices and Voice library. Synthetic OpenVoice preview bytes survived metadata edits. Withdrawal disabled both profiles and blocked preview access. One synthetic clip matched the Sylhet district inventory and none matched after withdrawal. Location labels confer no accent verification.

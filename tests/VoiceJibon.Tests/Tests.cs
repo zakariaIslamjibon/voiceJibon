@@ -11,6 +11,38 @@ internal static class App
 public sealed class Tests
 {
     [Fact]
+    public async Task ExportedTrainingMetricsFollowRollbackAndExcludePrivateData()
+    {
+        Directory.CreateDirectory(Path.Combine(App.Root,"audio"));
+        var owner=new Item{Title="Personal details"};
+        using var db=new Library();
+        db.Database.Migrate();
+        var history=new CheckpointHistory(owner,db);
+        File.WriteAllText(history.Active,"new");
+        File.WriteAllText(history.Previous,"old");
+        var revision=history.Revision();
+        Metric[] metrics=[new(2,.123456789,.34,.8,.125,1,6)];
+        var reports=new Dictionary<string,TrainingReport>{
+            [revision]=new(metrics,[owner.Id,new Item().Id,new Item().Id]),
+            [Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(history.Previous)))]=new([new(1,.2,.3)],[])
+        };
+        File.WriteAllText(history.History,System.Text.Json.JsonSerializer.Serialize(reports,System.Text.Json.JsonSerializerOptions.Web));
+        var file=Path.Combine(App.Root,owner.Id+".csv");
+        await history.ExportMetrics(file,revision,metrics);
+        const string header="epoch,training_loss,validation_loss,peak,near_full_percent,quiet_windows,windows\r\n";
+        string original=header+"2,0.123456789,0.34,0.8,0.125,1,6\r\n";
+        Assert.Equal(original,File.ReadAllText(file));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>history.ExportMetrics(file,revision,metrics,new CancellationToken(true)));
+        await Assert.ThrowsAsync<IOException>(()=>history.ExportMetrics(file,revision,[]));
+        await Assert.ThrowsAsync<IOException>(()=>history.ExportMetrics(history.Active,revision,metrics));
+        history.Restore();
+        await Assert.ThrowsAsync<IOException>(()=>history.ExportMetrics(file,revision,metrics));
+        Assert.Equal(original,File.ReadAllText(file));
+        await history.ExportMetrics(file,history.Revision(),history.Read().Metrics);
+        Assert.Equal(header+"1,0.2,0.3,,,,\r\n",File.ReadAllText(file));
+    }
+
+    [Fact]
     public void ReportsFollowWeightsAcrossRestoreRestartAndStagedSwap()
     {
         Directory.CreateDirectory(Path.Combine(App.Root, "audio"));

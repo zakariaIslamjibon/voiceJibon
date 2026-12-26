@@ -72,6 +72,38 @@ internal sealed class CheckpointHistory(Item profile, Library db)
         return ("Checkpoint available. No matching report. Check your recordings before resuming.", [], []);
     }
 
+    // Export only numeric diagnostics from the revision shown in the dashboard.
+    internal string Revision()=>Digest(Active);
+    internal async Task ExportMetrics(string file,string expected,Metric[] visible,CancellationToken ct=default)
+    {
+        ct.ThrowIfCancellationRequested();
+        if(!Path.GetExtension(file).Equals(".csv",StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Choose a CSV file.");
+        using var weights=File.OpenRead(Active);
+        using var history=File.OpenRead(History);
+        if(Revision()!=expected || visible.Length==0 || !Read().Metrics.SequenceEqual(visible))
+            throw new IOException("The checkpoint or report changed. Reopen Training dashboard.");
+        var csv=new System.Text.StringBuilder("epoch,training_loss,validation_loss,peak,near_full_percent,quiet_windows,windows\r\n");
+        int last=0;
+        foreach(var m in visible)
+        {
+            if(m.Epoch<=last || m.Loss<0 || m.Peak is <0 or >1 || m.NearFullPercent is <0 or >100 ||
+                m.Windows is <=0 || m.QuietWindows is <0 || m.QuietWindows>m.Windows ||
+                (m.QuietWindows==null)!=(m.Windows==null))
+                throw new IOException("The checkpoint contains invalid measurements.");
+            last=m.Epoch;
+            csv.Append(FormattableString.Invariant($"{m.Epoch},{m.Loss:R},{m.Validation:R},{m.Peak:R},{m.NearFullPercent:R},{m.QuietWindows},{m.Windows}\r\n"));
+        }
+        var temp=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!,Guid.NewGuid().ToString("N")+".partial");
+        try
+        {
+            await File.WriteAllTextAsync(temp,csv.ToString(),new System.Text.UTF8Encoding(false),ct);
+            ct.ThrowIfCancellationRequested();
+            File.Move(temp,file,true);
+        }
+        finally {File.Delete(temp);}
+    }
+
     public void DeleteFiles()
     {
         foreach (var path in new[] { Active, Previous, History, Pending,

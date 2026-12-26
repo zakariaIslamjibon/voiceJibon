@@ -233,6 +233,7 @@ production_paths = {
     "10.18": "Native training configuration selects personal references and requires a separate purpose confirmation. No transfer of dataset grants.",
     "10.25": "Local worker reports epoch progress. Final state observed in an isolated desktop run.",
     "10.26": "Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating.",
+    "10.28": "Export active epoch metrics as numeric CSV from Training dashboard. No raw worker logs or text-only legacy reports.",
     "10.29": "CPU single-reference and multi-take checkpoints with held-out metrics, rotation and cancellation. Legacy files can lack source binding.",
     "10.34": "Bengali reference and trained outputs on one script from the same conditioning profile. No listening scores.",
     "10.35": "Generated both comparison clips without changing the trained playback preference. No real speaker evaluation.",
@@ -746,6 +747,16 @@ for i, f in enumerate(families, 8):
                 evidence="DatasetTests.cs and native regional inventory in BengaliSpeechReview.cs",
                 testCoverage="Sylhet and Sunamganj, overlap, duplicate PCM, missing media, expiry and withdrawal.",
                 limitations=row_limit,
+            )
+        if ident == "10.28":
+            rows[-1].update(
+                workflow="Training dashboard → Epoch report and recordings → Export metrics",
+                options="Save numeric CSV for the active checkpoint",
+                output="Seven numeric fields per epoch, empty optional diagnostics for older files",
+                testCoverage="Round-trip floats, optional columns, stale revision, cancellation and rollback.",
+                evidence="CheckpointHistory.cs, TrainingDesk.cs, Tests.cs and Training.md",
+                limitations=row_limit,
+                blockers="Raw training events and a full history across sessions remain out of scope.",
             )
         if ident in ("10.29", "10.30", "10.33"):
             rows[-1].update(
