@@ -10,19 +10,33 @@ public sealed partial class MainWindow
     bool filterForScript, filterBengali, voiceGrid;
     string division = "Sylhet", district = "Sylhet", variety = "";
     int labStep;
-    int auditionRequest;
+    CancellationTokenSource? pendingReadingLookup;
+    async Task<(Item? Sample,bool Skipped)?> LookupReading(
+        Func<Library,Func<Item,bool>,(Item? Sample,bool Skipped)> select)
+    {
+        pendingReadingLookup?.Cancel();
+        using var request=new CancellationTokenSource();
+        var database=db.Database.GetDbConnection().DataSource;
+        pendingReadingLookup=request;
+        try
+        {
+            var result=await Task.Run(() =>
+            {
+                using var library=new Library(database);
+                return select(library,item=>SavedReading.Intact(library,item,request.Token));
+            },request.Token);
+            return request.IsCancellationRequested ? null : result;
+        }
+        catch(OperationCanceledException) when(request.IsCancellationRequested){return null;}
+        finally {if(pendingReadingLookup==request)pendingReadingLookup=null;}
+    }
     async Task Audition(string id)
     {
-        var request=++auditionRequest;
         var before=current;
         var route=page;
-        var database=db.Database.GetDbConnection().DataSource;
-        var (sample,skipped)=await Task.Run(() =>
-        {
-            using var library=new Library(database);
-            return SavedReading.Find(library,id,item=>SavedReading.Intact(library,item));
-        });
-        if(request!=auditionRequest || page!=route || current!=before) return;
+        if(await LookupReading((library,available)=>SavedReading.Find(library,id,available)) is not { } result ||
+            page!=route || current!=before || pendingPreview!=null) return;
+        var (sample,skipped)=result;
         if (sample == null)
         {
             Say(skipped ? "Saved audio is unavailable. Check Audio files for recovery options or generate another take."

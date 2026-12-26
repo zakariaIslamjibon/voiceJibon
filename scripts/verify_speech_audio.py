@@ -151,6 +151,8 @@ def verify(mode, root):
     folder = lib / "review"
     marker = {
         "history": "Finished history restart",
+        "rate": "Finished rate checks",
+        "reading": "Finished reading restart",
         "speaker": "Finished speaker checks",
         "pauses": "Finished pause checks",
         "spoken": "Finished reading checks",
@@ -175,6 +177,38 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
+    if mode == "rate":
+        check(len(rows) == 6, "Three original speed pairs")
+        for i, name in enumerate(("en", "swara", "bilingual")):
+            a = 2 * i
+            check(rows[a][1:] == rows[a + 1][1:] and rows[a][1] == "speech", "Matching script")
+            slow, fast = take(a), take(a + 1)
+            check(len(fast) < len(slow) * 0.95, name + " duration response")
+            same(fast, read(folder / (name + "-fast.wav")), name + " selected faster reading")
+            print(f"{name}: {len(slow)} to {len(fast)} frames, matching export")
+        return
+    if mode == "reading":
+        key, target = (folder / "reading-proof.txt").read_text(encoding="utf-8-sig").splitlines()
+        check(len(rows) == 1 and rows[0][:2] == (key, "speech"), "Original reading")
+        source = take(0)
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def value(name):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (name,)).fetchone()[0]
+
+            project = json.loads(value("project/" + value("active-project")))
+            marks = json.loads(value("reading-marks/" + key))
+            digest = value("audio-pcm/" + key)
+        check(project["Selected"] == key == marks["Take"], "Reopened reading selection")
+        check(len(rows[0][2]) == 4679 and rows[0][2].count("Next stop, Sylhet.") == 6, "Long script")
+        check(len(source) == marks["Frames"] > 22050 * 240, "Whole recording length")
+        actual = hashlib.sha256((source * 32768).astype("<i2").tobytes()).hexdigest().upper()
+        check(actual == digest == marks["Pcm"], "Bookmark recording identity")
+        first, second = marks["Points"]
+        check(second["Frame"] == int(target) == first["Frame"] + 220500, "Exact ten-second step")
+        check(second["Name"] == "নদীর ধারে · Sylhet" and first["Name"] == "First stop", "Names")
+        same(source, read(folder / "long-selected.wav"), "Whole reading after a bookmark jump")
+        print(f"Two bookmarks, frame {target}, {len(source)} exact exported frames")
+        return
     if mode == "history":
         selected = (folder / "speech-ready.txt").read_text(encoding="utf-8-sig").strip()
         with sqlite3.connect(
@@ -392,7 +426,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

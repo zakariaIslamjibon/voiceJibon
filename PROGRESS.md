@@ -1,5 +1,13 @@
 # Milestone log
 
+## Long readings and speed recovery · 27 December 2026
+
+Added up to 100 named positions per saved original reading. A jump uses the exact audio frame and preserves the selected export. Older and newer take searches and voice auditions can cancel superseded work. Identity checks read PCM blocks without building redundant waveforms. Original speech speed settings survive a Windows decimal separator change.
+
+The isolated interactive Windows preview reopened a 4,679-character script with its engine running and the intended recording selected. [Native checks](docs/WINDOWS_VALIDATION.md) covered compact restart, corrupt and missing audio, late cancellation and paragraph recovery. [Model results](docs/SPEECH_EVALUATION.md) include three speed pairs and full export comparisons. The release solution built without warnings or errors. 260 .NET checks passed and one network check was skipped. 124 Python checks passed with 25 optional skips. Twelve development checks and Ruff passed. The local model cancellation run was separate.
+
+[Voice and Music](docs/VOICE_MUSIC.md) now records 45 verified cases, 179 partial, 72 not started, 3 blocked and 8 research entries. Historical coverage remains at 490 entries. Next, test a worker interruption before the paragraph database commit. Full books, physical output checks, regional authenticity and listening quality remain open.
+
 ## Core speech, local rights and training time · 27 December 2026
 
 Signature is frozen. The [active ledger](docs/VOICE_MUSIC.md) selects 293 retained workflows and 14 additional checks. It records 44 locally verified, 180 partially implemented, 72 not started, 3 blocked and 8 requiring research. The historical inventory remains available separately.

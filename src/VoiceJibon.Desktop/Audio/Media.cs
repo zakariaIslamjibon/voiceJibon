@@ -140,6 +140,38 @@ internal static class Media
             + (FirstNearFull is double first ? $"\nFirst near-full sample at {first:0.000} s. Listen for distortion before export." : "");
     }
 
+    // Library lookups only need the sample identity. Do not rebuild a waveform for every candidate.
+    internal static string PcmIdentity(WaveFileReader wave,IncrementalHash hash,byte[] buffer,CancellationToken token)
+    {
+        var format=wave.WaveFormat;
+        if(format.Encoding!=WaveFormatEncoding.Pcm || format.BitsPerSample!=16 || format.Channels!=1 ||
+            format.BlockAlign!=2 || wave.Length<2 || wave.Length%2!=0 || format.SampleRate<=0)
+            throw new InvalidDataException("Expected mono 16-bit PCM WAV.");
+        long bytes=0;
+        while(bytes<wave.Length)
+        {
+            token.ThrowIfCancellationRequested();
+            var n=wave.Read(buffer,0,buffer.Length);
+            if(n<=0 || n%2!=0) throw new InvalidDataException("Incomplete audio data.");
+            hash.AppendData(buffer,0,n);
+            bytes+=n;
+        }
+        token.ThrowIfCancellationRequested();
+        if(bytes!=wave.Length) throw new InvalidDataException("Unexpected audio length.");
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    internal static bool MatchesSpeechPcm(string path,string expected,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        using var wave=new WaveFileReader(path);
+        if(wave.WaveFormat.SampleRate!=Track.Rate)return false;
+        using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var digest=PcmIdentity(wave,hash,new byte[65536],token);
+        // A legacy preview without a saved digest must still decode to the end.
+        return expected.Length==0 || digest==expected;
+    }
+
     internal static ScanResult Scan(string path, CancellationToken ct = default)
     {
         using var f = new WaveFileReader(path);

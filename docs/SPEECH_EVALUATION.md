@@ -1,5 +1,21 @@
 # Bilingual speech round trip
 
+## Listening positions and speaking speed · 27 December 2026
+
+All inputs were synthetic. These are execution, signal and persistence checks. They do not establish naturalness or intelligibility.
+
+- The opt-in late cancellation test in test_bilingual.py used local Tiny Swara and Piper with a 783-character CRLF script. The ten source offsets were 205, 308, 516, 630, 658, 677, 705, 734, 751 and 783. Cancellation at 79% after 1,910,486 bytes left only the previous byte-identical take. The retry returned 1,242,677 frames and at least four gaps of 370 ms or more. The earlier exploratory run returned 1,248,821 frames. Compare each export with its own recording.
+- The desktop used six repetitions with Windows editor line breaks, 4,679 characters, 125 ms sentence pauses and 370 ms paragraph pauses. A separate interactive Save As export after reopening matched 7,533,716 frames. The bookmark case matched all 7,533,204 frames of its own take after a jump to frame 1,813,612. Both used 22,050 Hz mono audio.
+- A fresh native rate test changed the speed slider, generated both takes, switched projects, exported the selected faster take and reset to 1.00× without replacing it. Independent decoded WAV comparisons matched every frame.
+
+| Original narration | 0.80× frames | 1.25× frames | Selected export |
+|---|---:|---:|---|
+| Piper English | 68,608 | 53,248 | Exact |
+| Tiny Swara Bengali | 102,548 | 65,621 | Exact |
+| Mixed Bengali and English | 179,221 | 120,790 | Exact |
+
+Speaking speed changes model timing. Sentence and paragraph pauses remain separate. MMS and Auto stay at natural speed. Full-book endurance, abrupt storage failures and listener checks remain open.
+
 ## Selected reading and price checks · 27 December 2026
 
 A fresh editor used Tiny Swara and Piper to read a mixed Bengali and English script twice at 1.00× and 1.08×. The selected first take, two recordings, saved comparison, draft and 250/550 ms pauses survived a project switch and process restart. The audition, synthetic OpenVoice conversion and speech mix left the saved script choice intact. The mix WAV matched its separately rendered master.

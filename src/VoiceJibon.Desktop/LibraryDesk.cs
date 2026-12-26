@@ -71,8 +71,8 @@ public sealed partial class MainWindow
     {
         var copy=ScriptProject.New(item.Title,"Narration",item.Script,item.Voice).Attach(item.Id);
         var parts=db.Get("take-"+item.Id).Split(" · ");
-        if(parts.Length>1 && double.TryParse(parts[0].TrimEnd('×'),out var rate) && int.TryParse(parts[1].Split(' ')[0],out int ms))
-            copy=copy with {Options=copy.Options with {Speed=Math.Clamp(rate,.6,1.6),Pause=Math.Clamp(ms,0,2000)}};
+        if(parts.Length>1 && DraftOptions.TryTakeSpeed(parts[0],out var rate) && int.TryParse(parts[1].Split(' ')[0],out int ms))
+            copy=copy with {Options=copy.Options with {Speed=DraftOptions.SpeedFor(item.Voice,rate),Pause=Math.Clamp(ms,0,2000)}};
         var paragraph=parts.FirstOrDefault(p=>p.StartsWith("Paragraph ",StringComparison.Ordinal));
         if(paragraph!=null && int.TryParse(paragraph.Split(' ')[1],out int interval) && interval is >=0 and <=2000)
             copy=copy with {Options=copy.Options with {ParagraphPause=interval}};

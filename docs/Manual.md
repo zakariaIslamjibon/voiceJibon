@@ -6,6 +6,10 @@ Start typing in Text to Speech. Generating the first take saves an unnamed proje
 
 Choose **Export** in the player for WAV, FLAC, AIFF, Apple Lossless (M4A), MP3 at 128 kbps or OGG Vorbis at quality 6. Local exports use mono audio at 22,050 Hz. The compressed MP3 and OGG options can change the waveform.
 
+To keep a place in a long reading, select an original saved speech take and choose **Script actions → Listening bookmarks** or right-click its waveform. Playback pauses. Step back or forward ten seconds, enter a name and choose **Add bookmark**. Select a saved position to jump, rename or remove it. On smaller screens scroll to the name field. Each take stores up to 100 labels locally in the ordinary library. Avoid sensitive names. Removing the take removes its bookmarks. Export still writes the whole selected recording.
+
+**Speaking speed** adjusts supported original voices. Reset to 1.00× for natural speed. Generate another take to hear the change. Existing recordings retain their audio.
+
 In History, deleting an unlinked take removes its local recording and settings. Open project details and choose **Unlink** first if the take is linked to a project and you want to remove that link. Unlinking clears affected comparison and paragraph links in that project. It leaves other projects and the recording intact. A cancelled deletion keeps the original selection.
 
 In **My voices**, choose **Withdraw permission** for a personal reference to disable further use on this PC. Cancel any running job first. Withdrawal preserves the file, previous renders and saved checkpoints. Review separately authorized dataset copies in Dataset manager. Use the separate deletion action to remove the stored reference when no project depends on it.

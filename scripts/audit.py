@@ -172,6 +172,7 @@ verified = {
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
     "08.41": "Lossless AIFF PCM and ALAC M4A. Native Windows picker and decoded WAV comparisons for both formats.",
     "08.34": "Local A/B switching, project-scoped comparison recovery, preference and exact selected WAV export.",
+    "08.15": "Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV.",
     "08.16": "Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
     "08.38": "Selected mono MP3. Native picker, full decode, source identity, frame count and correlation.",
@@ -316,8 +317,8 @@ for i, f in enumerate(families, 8):
             "25.22": "Local generation history, Bengali search, clock, speed and selection. No shared library.",
             "25.23": "V7 restored a matching WAV via the Windows picker. Shared and generated audio need a saved sample match. No reconstruction or private reference relink.",
             "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
-            "08.09": "Incremental text preparation, original offsets and a seven-minute bilingual retry. Full book qualification pending.",
-            "08.15": "Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto.",
+            "08.09": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
+            "08.15": "Piper, Tiny Swara and mixed narration. No rate control for MMS or Auto.",
             "08.25": "Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md.",
             "08.26": "Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
             "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
@@ -435,8 +436,8 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.09":
             rows[-1].update(
-                testCoverage="Cancel and recover. Inject an error at 85 percent during local bilingual inference. Check prior WAV, cleanup, memory and complete retry.",
-                evidence="test_narration.py, test_bilingual.py and docs/SPEECH_EVALUATION.md",
+                testCoverage="Cancel at 79 percent and inject a separate failure at 85 percent. Preserve the prior WAV, clean up and retry. Reopen 4679 characters and export the original after a bookmark jump.",
+                evidence="test_narration.py, test_bilingual.py, LongReadingReview.cs, ReadingMarkTests.cs and docs/SPEECH_EVALUATION.md",
                 blockers="Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified.",
             )
         if ident == "08.36":
@@ -452,6 +453,14 @@ for i, f in enumerate(families, 8):
                 blockers="A licensed local text-to-voice identity model and evaluation are still required.",
                 evidence="The existing narrator path is tested in SpeechDubReview.cs. Identity generation is unavailable.",
             )
+        if ident == "08.15":
+            rows[-1].update(
+                workflow="Create speech → Speaking speed → Generate speech → Projects → Export",
+                options="0.60× to 1.60× on supported original narrators. Reset to 1.00×.",
+                testCoverage="Six native readings at 0.80× and 1.25×. Three exact PCM exports and regional decimal parsing.",
+                evidence=verified[ident] + " See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md.",
+                blockers="None for the tested voices and rate pair. No perceived pace or quality score.",
+            )
         if ident == "08.16":
             rows[-1].update(
                 workflow="Text to speech → Bengali → Original Tiny Swara voice → Voice pitch",
@@ -464,7 +473,7 @@ for i, f in enumerate(families, 8):
         if ident == "08.14":
             rows[-1].update(
                 testCoverage="Swara audition skipped missing, truncated and substituted WAVs. Checked tied timestamps, absent candidates, adjacent playback and selected export.",
-                evidence="Library.cs, VoiceDesks.cs, ProductionTests.cs and ParagraphReview.cs",
+                evidence="Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs and ParagraphReview.cs",
                 limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
                 blockers="Large libraries and physical audio checks remain open.",
             )

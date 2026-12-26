@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Long speech and rate recovery · 27 December 2026
+
+Run the isolated review build with the authorized Piper and Tiny Swara packs. Use separate empty libraries for each first launch. Keep all synthetic recordings and captures private.
+
+1. Use VJ_MEDIA_CHECK=reading, then reading-restart on the same library. Both runs passed. Verified adding, duplicate rejection, renaming, removing, ordering, exact ten-second steps, the original script, selected ID and full export. On the 680 × 480 restart the saved position and jump button were visible before scrolling. Checked the compact capture and larger window.
+2. Run scripts/verify_speech_audio.py reading with the preview root. Compared the stored name, sample digest, recording length, target position and decoded file. Use VJ_MEDIA_CHECK=rate and the rate verifier for independent speed measurements in [speech evaluation](SPEECH_EVALUATION.md).
+3. VJ_MEDIA_CHECK=paragraphs passed the interrupted batch, changed and missing recordings, failed preview, adjacent selection and earlier take export checks after switching lookup to streamed PCM identity. A worker exit before library commit remains a separate case.
+
 ## Voice and Music · 27 December 2026
 
 The [Signature freeze](design/SIGNATURE_WINDOWS.md) records 100 viewport checks and their scale limits. The speech test build used disposable local libraries, synthetic material and authorized installed packs. User libraries and reference voices were excluded. The Windows player ran muted.

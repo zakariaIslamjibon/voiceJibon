@@ -216,7 +216,7 @@ public sealed partial class MainWindow : Window
             return;
         }
         name=resolved;
-        ++auditionRequest;StopAudition();
+        StopAudition();
         try {flushCaption?.Invoke();}
         catch(Exception ex){Report(ex);return;}
         flushCaption=null;

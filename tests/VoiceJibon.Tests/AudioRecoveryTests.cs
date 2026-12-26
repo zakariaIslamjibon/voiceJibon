@@ -22,6 +22,28 @@ public sealed class AudioRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void StreamingLookupChecksEveryBlockAndRejectsBadFormats()
+    {
+        var path=Wave(512);
+        using(var writer=new WaveFileWriter(path,new WaveFormat(Track.Rate,16,1)))
+            writer.WriteSamples(new short[120000],0,120000);
+        var identity=Media.Scan(path).PcmHash;
+        Assert.True(Media.MatchesSpeechPcm(path,identity,default));
+        Assert.True(Media.MatchesSpeechPcm(path,"",default));
+        using(var stream=File.OpenWrite(path))
+        {
+            stream.Position=stream.Length-1;
+            stream.WriteByte(127);
+        }
+        Assert.False(Media.MatchesSpeechPcm(path,identity,default));
+        Assert.False(Media.MatchesSpeechPcm(Wave(512,16000),"",default));
+        Assert.ThrowsAny<OperationCanceledException>(()=>Media.MatchesSpeechPcm(path,identity,new(true)));
+        using(var stereo=new WaveFileWriter(path,new WaveFormat(Track.Rate,16,2)))
+            stereo.WriteSamples(new short[1000],0,1000);
+        Assert.Throws<InvalidDataException>(()=>Media.MatchesSpeechPcm(path,"",default));
+    }
+
+    [Fact]
     public void DuplicatesCheckRateAndPcmWithoutTrustingPriorDigests()
     {
         var path=Wave(345);

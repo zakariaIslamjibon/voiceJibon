@@ -82,11 +82,13 @@ public sealed partial class MainWindow
             File.Exists(Path.Combine(App.Root,"review","fixture.txt"));
         bool resumeEditor=(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-restart" or "history-restart") &&
             File.Exists(Path.Combine(App.Root,"review","speech-ready.txt"));
-        if (!resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
+        var longTest=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        var resumeLong=longTest=="reading-restart" && File.Exists(Path.Combine(App.Root,"review","reading-proof.txt"));
+        if (!resumeLong && !resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
         reviewing = true;
         Root.IsHitTestVisible = false;
         string folder = Directory.CreateDirectory(Path.Combine(App.Root,"review")).FullName;
-        string log = Path.Combine(folder,resumeEditor?"speech-restart.csv":resumeVoice?"restart.csv":"measurements.csv");
+        string log = Path.Combine(folder,resumeLong?"reading-restart.csv":resumeEditor?"speech-restart.csv":resumeVoice?"restart.csv":"measurements.csv");
         var watch = Stopwatch.StartNew();
         File.WriteAllText(log,"view,widthDIP,heightDIP,scale,extent,viewport,workingMB,layoutMs\n");
         void Mark(string value) => File.AppendAllText(Path.Combine(folder,"checks.txt"),value + "\n");
@@ -148,6 +150,16 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(longTest=="rate")
+            {
+                await ReviewSpeakingSpeed(folder,Mark);
+                return;
+            }
+            if(longTest is "reading" or "reading-restart")
+            {
+                await ReviewLongReading(folder,Mark,Visit,Capture,resumeLong);
+                return;
+            }
             if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-interface" or "speech-restart" or "history-restart")
             {
                 await ReviewSpeechInterface(folder,Mark,Visit,Capture,Modal,resumeEditor);

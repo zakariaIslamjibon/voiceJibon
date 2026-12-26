@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Local speech recovery source review · 27 December 2026
+
+Reviewed the tracked source, reachable history, isolated dialog captures and existing license and attribution files. Gitleaks examined 107 commits before this update. NuGet including transitive dependencies, development Python pins, DirectML, CUDA and separate Torch checks returned no known matching advisory. No new dependencies or model grants. Bookmarks are ordinary local library metadata for original speech and are excluded from the audio export. Personal references and cloned recordings are ineligible. No library, screenshots, generated audio, model files or binaries belong in this source update.
+
 ## Voice and Music source update · 27 December 2026
 
 Reviewed the reachable history, project diff, synthetic preview captures and existing AGPL, attribution and third-party notices. No new dependencies, redistribution grants or model downloads. No known matches in the transitive NuGet check, Python development, DirectML and CUDA pins or the separate CPU Torch and upstream Torch checks. Package advisories are point-in-time checks. The pre-change history scan covered 106 commits.

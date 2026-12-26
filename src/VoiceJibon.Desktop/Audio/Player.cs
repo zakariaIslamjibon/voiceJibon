@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media;
 using Windows.Storage.Pickers;
 using NAudio.Wave;
-using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using Microsoft.UI.Xaml.Shapes;
 namespace VoiceJibon;
@@ -59,6 +58,7 @@ public sealed partial class MainWindow
     Button? auditionStop;
     void StopAudition()
     {
+        pendingReadingLookup?.Cancel();
         if(auditionReader==null)return;
         var device=output;output=null;
         device?.Stop();device?.Dispose();
@@ -115,6 +115,7 @@ public sealed partial class MainWindow
     Task Preview(Item i)=>PreviewChecked(i,null);
     async Task PreviewChecked(Item i,Action<Media.ScanResult>? validate)
     {
+        pendingReadingLookup?.Cancel();
         // Keep the current player usable until the proposed replacement opens successfully.
         pendingPreview?.Cancel();
         using var scan=new CancellationTokenSource();
@@ -220,6 +221,17 @@ public sealed partial class MainWindow
             if (scrub != null && current==i && wave.ActualWidth>0)
                 scrub.Value = Math.Clamp(e.GetPosition(wave).X/wave.ActualWidth,0,1)*data.seconds;
         };
+        if(ReadingMarks.Eligible(i,data))
+        {
+            var bookmarks=new MenuFlyoutItem {Text="Listening bookmarks"};
+            bookmarks.Click+=(_,_)=>{if(current==i && CanBookmark()) Safe(ListeningBookmarks);};
+            var optionsMenu=new MenuFlyout();
+            optionsMenu.Items.Add(bookmarks);
+            optionsMenu.Opening+=(_,_)=>bookmarks.IsEnabled=current==i && CanBookmark();
+            scrub.ContextFlyout=optionsMenu;
+            wave.ContextFlyout=optionsMenu;
+            ToolTipService.SetToolTip(wave,"Right-click for listening bookmarks");
+        }
         var chart = Col(wave,scrub);
         chart.Spacing = 0;
         var title = Label(i.Title,14,true);
@@ -234,13 +246,9 @@ public sealed partial class MainWindow
         next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created || x.Created==i.Created && string.Compare(x.Id,i.Id)>0);
         async Task Adjacent(int direction)
         {
-            var database=db.Database.GetDbConnection().DataSource;
-            var (take,skipped)=await Task.Run(() =>
-            {
-                using var library=new Library(database);
-                return SavedReading.Adjacent(library,i,direction<0,item=>SavedReading.Intact(library,item));
-            });
-            if(current!=i || pendingPreview!=null) return;
+            if(await LookupReading((library,available)=>SavedReading.Adjacent(library,i,direction<0,available))
+                is not { } result || current!=i || pendingPreview!=null) return;
+            var (take,skipped)=result;
             if(take==null)
             {
                 Say("No available recording in this direction. Check missing files in Audio files.");

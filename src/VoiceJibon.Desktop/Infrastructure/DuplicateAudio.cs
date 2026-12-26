@@ -30,22 +30,10 @@ internal static class DuplicateAudio
             {
                 using var held=File.Open(file.Path,FileMode.Open,FileAccess.Read,FileShare.Read);
                 using var wave=new WaveFileReader(held);
-                var format=wave.WaveFormat;
-                if(format.Encoding!=WaveFormatEncoding.Pcm || format.BitsPerSample!=16 || format.Channels!=1 ||
-                    wave.Length<=0 || wave.Length%2!=0 || format.SampleRate<=0)
+                var digest=Media.PcmIdentity(wave,hash,buffer,token);
+                if(file.Expected.Length!=0 && file.Expected!=digest)
                 { skipped++;continue; }
-                long bytes=0;
-                int n;
-                while((n=wave.Read(buffer,0,buffer.Length))>0)
-                {
-                    token.ThrowIfCancellationRequested();
-                    hash.AppendData(buffer,0,n);
-                    bytes+=n;
-                }
-                string digest=Convert.ToHexString(hash.GetHashAndReset());
-                if(bytes!=wave.Length || file.Expected.Length!=0 && file.Expected!=digest)
-                { skipped++;continue; }
-                var key=(format.SampleRate,digest);
+                var key=(wave.WaveFormat.SampleRate,digest);
                 if(!groups.TryGetValue(key,out var copies)) groups[key]=copies=[];
                 copies.Add(file.Id);
             }

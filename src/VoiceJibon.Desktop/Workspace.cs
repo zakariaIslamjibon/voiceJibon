@@ -320,9 +320,9 @@ public sealed partial class MainWindow
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
         text = projectId!=null?ScriptReading(text):Pronounced(text);
         if(source==null && string.IsNullOrWhiteSpace(text)) throw new IOException("Review the pronunciation rules before generating.");
-        var rate=voice is "en" or "swara" or "swara_m" or "bilingual" ? reading?.Speed??vm.Speed : 1;
+        var rate=DraftOptions.SpeedFor(voice,reading?.Speed??vm.Speed);
         var gap=reading?.Pause??pause;
-        var settings = $"{rate:0.00}× · {gap} ms pause" +
+        var settings = FormattableString.Invariant($"{rate:0.00}× · {gap} ms pause") +
             (paragraphMs is int ms ? $" · Paragraph {ms} ms" : "") +
             (reference == null ? "" : " · Reference " + reference[..8]);
         if(pitch!=0) settings+=$" · Pitch {pitch:+0;-0;0}";

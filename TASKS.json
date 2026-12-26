@@ -31,6 +31,22 @@
       "workflow": "VJ-08.09",
       "goal": "Check long bilingual narration across multiple inference windows. Confirm every original script offset, late cancellation, no orphan output, retry and selection on restart in an isolated library.",
       "after": ["speech-history-delete"],
+      "state": "done",
+      "evidence": "LongReadingReview.cs, ReadingMarkTests.cs and test_bilingual.py. Late cancellation, clean retry, compact bookmark jump and whole WAV after restart. Full books remain open."
+    },
+    {
+      "id": "speaking-speed-restore",
+      "workflow": "VJ-08.15",
+      "goal": "Verify the rate slider, duration, project switch, reset, history decimal parsing and export for English, Bengali and mixed speech.",
+      "after": ["long-form-speech-recovery"],
+      "state": "done",
+      "evidence": "SpeakingSpeedReview.cs, TakeSpeedTests.cs and scripts/verify_speech_audio.py rate. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "paragraph-commit-recovery",
+      "workflow": "VJ-08.12",
+      "goal": "Exercise an interruption between worker WAV completion and DB commit for a generated paragraph. Recover or quarantine only the identified pending job, preserve previous takes and unrelated WAVs, then verify resume and selected export across restart.",
+      "after": ["speaking-speed-restore"],
       "state": "ready"
     },
     {

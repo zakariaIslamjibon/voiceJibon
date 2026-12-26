@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         var project=Personal(profile)?Documents.Active:Documents.EnsureForRender();
         var reference=profile;
         var voice=vm.Voice;
-        var speed=vm.Speed;
+        var speed=DraftOptions.SpeedFor(voice,vm.Speed);
         var pitch=options.PitchFor(voice,reference);
         var gap=pause;
         var rules=options.RulesKey(db.Get("dict"));
@@ -51,7 +51,7 @@ public sealed partial class MainWindow
             for(int n=0;n<lines.Length;n++)
             {
                 if(progress?.Takes[n]!=null) continue;
-                if(vm.Voice!=voice || vm.Speed!=speed || options.PitchFor(voice,reference)!=pitch || profile!=reference || gap!=pause || options.RulesKey(db.Get("dict"))!=rules ||
+                if(vm.Voice!=voice || DraftOptions.SpeedFor(voice,vm.Speed)!=speed || options.PitchFor(voice,reference)!=pitch || profile!=reference || gap!=pause || options.RulesKey(db.Get("dict"))!=rules ||
                     Documents.Active!=project || vm.Draft!=draft)
                     throw new IOException("Batch stopped after a script or setting changed. Finished paragraphs are saved.");
                 await Speak(lines[n],reference,projectId:project,pitch:pitch,paragraph:progress==null ? null : (progress,n));

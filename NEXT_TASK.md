@@ -1,6 +1,8 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Signature is frozen. Continue core speech with VJ-08.09. Exercise a long Bengali and English script across multiple model windows. Verify original offsets and final text, cancel late, check temporary output cleanup and retry, then reopen and decode the selected export. Keep model and isolated test evidence separate.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Signature is frozen. Continue with VJ-08.12. Inspect the gap between a completed paragraph WAV and the database save in Workspace.cs and Projects.cs. Use a disposable synthetic library. Interrupt there and inspect the next launch. Scope recovery to the pending job. Keep unrelated WAVs and completed paragraphs intact. Verify the last selected export and avoid duplicate takes.
+
+Long-form cancellation, bookmark recovery on a compact screen and three speed pairs passed. See [speech verification](docs/SPEECH_EVALUATION.md). Keep model and isolated results separate.
 
 The first-script, sample fallback, interrupted deletion, comparison, six-format restart and CPU training timing checks are recorded in [Windows validation](docs/WINDOWS_VALIDATION.md), [speech results](docs/SPEECH_EVALUATION.md) and [training](docs/Training.md). Reuse this evidence unless a related change warrants a repeat. Use only isolated libraries and authorized synthetic fixtures. Never migrate the regular library for testing.
 

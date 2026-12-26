@@ -58,6 +58,16 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     // Older projects follow the sentence pause. An explicit zero removes only paragraph gaps.
     public int? ParagraphPause { get; init; }
     internal int ParagraphGap => ParagraphPause ?? Pause;
+    internal static bool HasSpeed(string voice)=>voice is "en" or "swara" or "swara_m" or "bilingual";
+    internal static double SpeedFor(string voice,double requested)=>
+        HasSpeed(voice) && double.IsFinite(requested) ? Math.Clamp(requested,.6,1.6) : 1;
+    internal static bool TryTakeSpeed(string label,out double rate)
+    {
+        // Older Windows settings used the regional decimal separator. Never parse grouping.
+        var value=label.Trim().TrimEnd('×').Replace(',','.').Replace('٫','.');
+        return double.TryParse(value,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out rate)
+            && rate is >=.6 and <=1.6;
+    }
     internal static bool HasPitch(string voice,string? reference)=>reference==null && voice is "swara" or "swara_m";
     internal int PitchFor(string voice,string? reference)=>HasPitch(voice,reference)?Math.Clamp(Pitch,-3,3):0;
     internal static string PitchLabel(int pitch)=>pitch switch

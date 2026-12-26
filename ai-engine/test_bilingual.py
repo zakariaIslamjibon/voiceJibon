@@ -164,6 +164,58 @@ def test_late_failure_preserves_previous_take_and_retries(tmp_path, monkeypatch)
     print(len(source), seconds, max(memory), frames, info.duration, rms)
 
 
+@pytest.mark.skipif(
+    os.getenv("VJ_LONG_RETRY") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Piper packs",
+)
+def test_late_cancellation_respects_source_positions(tmp_path, monkeypatch):
+    models = Path(os.environ["VJ_MODELS"])
+    assert installed(models, "en") and installed(models, "swara")
+    worker = Worker(tmp_path, models)
+    bn = "সকালের প্রথম আলোয় আমরা নদীর পাড় ধরে হাঁটছিলাম আর জেলেরা ধীরে ধীরে নৌকা নিয়ে বাজারের দিকে যাচ্ছিলেন"
+    en = "On the way to the station we crossed the bridge and watched the morning boats pass slowly under the trees"
+    script = "\r\n".join([
+        ", ".join([bn] * 3) + "।", ", ".join([en] * 3) + ".",
+        "আজ বইয়ের দাম ১২৫.৫০ টাকা। Next stop, Sylhet.",
+        "সন্ধ্যায় আবার বৃষ্টি হবে। We will be home before dark.",
+        "ভোরে পাখি ডাকল। This is the end of the reading.",
+    ])
+    assert [p[2] for p in pieces(script, "auto")] == [205, 308, 516, 630, 658, 677, 705, 734, 751, 783]
+    previous, cancelled, retry = (Job(id=c * 32) for c in "abc")
+    worker.run(previous, Order(voice="bilingual", text=SCRIPT))
+    original = worker.audio / (previous.id + ".wav")
+    saved = original.read_bytes()
+    order = Order(voice="bilingual", text=script, pause=125, paragraph_pause=370)
+    render = worker.studio.render
+    requests = []
+
+    def interrupt(request, path, tick):
+        def observe(progress):
+            tick(progress)
+            if path.stem == cancelled.id and progress >= 70 and not requests:
+                requests.append((progress, path.stat().st_size))
+                worker.cancel.add(cancelled.id)
+
+        render(request, path, observe)
+
+    monkeypatch.setattr(worker.studio, "render", interrupt)
+    with pytest.raises(Cancelled):
+        worker.run(cancelled, order)
+    assert len(requests) == 1 and 70 <= requests[0][0] < 100 and requests[0][1] > 65536
+    assert list(worker.audio.iterdir()) == [original] and original.read_bytes() == saved
+    worker.run(retry, order)
+    output = worker.audio / (retry.id + ".wav")
+    assert retry.state == "done" and retry.progress == 100 and order.text == script
+    assert set(worker.audio.iterdir()) == {original, output} and original.read_bytes() == saved
+    samples, rate = sf.read(output)
+    assert rate == 22050 and samples.ndim == 1 and len(samples) > 30 * rate
+    assert np.isfinite(samples).all() and 0.01 < np.max(np.abs(samples)) < 1
+    edges = np.diff(np.r_[0, samples == 0, 0])
+    gaps = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+    assert (gaps >= 370 * rate // 1000).sum() >= 4
+    print("Cancel progress and size", requests[0], "retry frames", len(samples))
+
+
 @pytest.mark.parametrize("pause,paragraph", [(0, 0), (77, 0), (0, 333), (333, 77), (2000, None)])
 @pytest.mark.parametrize("line", ["\n", "\r", "\r\n", " \n\n  \r"])
 def test_pause_boundaries_are_exact_even_across_chunks(tmp_path, pause, paragraph, line):

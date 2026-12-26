@@ -16,8 +16,7 @@ internal sealed class AudioRecovery : IDisposable
             return false;
         try
         {
-            var verified=await Task.Run(()=>Media.Scan(item.FileName,token),token);
-            return verified.SampleRate==Track.Rate && verified.PcmHash==expected;
+            return await Task.Run(()=>Media.MatchesSpeechPcm(item.FileName,expected,token),token);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or
             FormatException or ArgumentException or OverflowException or NotSupportedException)

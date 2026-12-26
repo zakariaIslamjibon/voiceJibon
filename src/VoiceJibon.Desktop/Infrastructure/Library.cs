@@ -18,15 +18,14 @@ public class Item
 }
 internal static class SavedReading
 {
-    internal static bool Intact(Library library,Item item)
+    internal static bool Intact(Library library,Item item,CancellationToken token=default)
     {
+        token.ThrowIfCancellationRequested();
         if(item.PrivatePath!=null || item.Kind is not ("speech" or "cloned speech") ||
             !Guid.TryParseExact(item.Id,"N",out _) || !File.Exists(item.FileName)) return false;
         try
         {
-            var scan=Media.Scan(item.FileName);
-            var hash=library.Get(AudioRecovery.Key(item));
-            return scan.SampleRate==Track.Rate && scan.seconds>0 && (hash=="" || hash==scan.PcmHash);
+            return Media.MatchesSpeechPcm(item.FileName,library.Get(AudioRecovery.Key(item)),token);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException
             or FormatException or ArgumentException or OverflowException or NotSupportedException) {return false;}

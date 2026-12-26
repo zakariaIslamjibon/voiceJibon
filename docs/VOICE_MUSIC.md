@@ -11,9 +11,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 |---|---:|
 | Not Started | 72 |
 | In Progress | 0 |
-| Partially Implemented | 180 |
+| Partially Implemented | 179 |
 | Implemented | 0 |
-| Verified | 44 |
+| Verified | 45 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -33,7 +33,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.12 | Speech | Batch generation | Partially Implemented | Large batches and process loss between worker WAV output and database entry remain unqualified. |
 | VJ-08.13 | Speech | Voice selection | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice selection |
 | VJ-08.14 | Speech | Voice preview | Partially Implemented | Large libraries and physical audio checks remain open. |
-| VJ-08.15 | Speech | Speaking speed | Partially Implemented | Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto. • verify speaking speed |
+| VJ-08.15 | Speech | Speaking speed | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. — None for the tested voices and rate pair. No perceived pace or quality score. |
 | VJ-08.16 | Speech | Pitch control | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |
 | VJ-08.17 | Speech | Model-supported stability control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported stability control |
 | VJ-08.18 | Speech | Model-supported similarity control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported similarity control |

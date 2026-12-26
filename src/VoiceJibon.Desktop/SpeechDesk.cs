@@ -264,6 +264,7 @@ public sealed partial class MainWindow
         ScriptAction("Render paragraphs", () => Safe(Batch), () => batch.IsEnabled);
         ScriptAction("Assign speakers in Podcasts", () => Safe(() => CreateDialogue(editor.Text)), () => dialogue.IsEnabled);
         ScriptAction("Pronunciation", () => Safe(Pronunciation), () => true);
+        ScriptAction("Listening bookmarks",()=>Safe(ListeningBookmarks),CanBookmark);
         var more = Quiet("", () => { }, "\uE712", "Script actions");
         more.Flyout = menu;
         var speed = new Slider { Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
@@ -512,7 +513,7 @@ public sealed partial class MainWindow
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             pitchPanel.Visibility=DisplayIf(DraftOptions.HasPitch(vm.Voice,profile));
-            rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m" or "bilingual");
+            rate.Visibility = DisplayIf(DraftOptions.HasSpeed(vm.Voice));
             refreshPlayerPage?.Invoke();
             earlier.Visibility=DisplayIf(Root.ActualWidth>=904 && current is {Kind:"speech"} selected &&
                 selected.Script.ReplaceLineEndings()!=editor.Text.ReplaceLineEndings());

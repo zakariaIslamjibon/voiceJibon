@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Save named listening positions on original speech, jump after restart and export the complete selected recording.
+- Read legacy speaking speeds across Windows decimal formats. Cancel obsolete reading lookups and stream audio identity checks.
+
 - Restore unnamed speech projects, the selected reading and a saved comparison. Recover interrupted history deletion safely.
 - Improve Bengali monetary readings. Use explicit MP3 and Vorbis settings on export.
 - Add local permission withdrawal for legacy references and reject raw reference export.
