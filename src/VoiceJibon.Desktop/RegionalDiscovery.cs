@@ -87,7 +87,7 @@ public sealed partial class MainWindow
                 listen.IsEnabled=saved.Contains(id);
                 results.Children.Add(Row(listen,
                     Btn(favorite ? "Remove favorite" : "Favorite",()=>{db.Put("star-"+id,favorite?"":"yes"); Results();}),
-                    Btn("Use in editor",()=>{ profile=null; vm.Voice=id; db.Put("voice",id); Go("Create speech"); })));
+                    Btn("Use in editor",()=>{ profile=null; vm.Voice=id; SaveDraft(); Go("Create speech"); })));
             }
             if (matches.Length == 0)
             {

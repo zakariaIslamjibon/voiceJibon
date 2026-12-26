@@ -86,7 +86,7 @@ public sealed partial class MainWindow
                 throw new IOException($"For section {i+1}, choose Source model and install Tiny Swara and Piper in AI models.");
             if(!Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
                 throw new IOException($"Check the voice, installed packs and terms for section {i+1}.");
-            if(c.Profile!=null && (db.Items.Find(c.Profile) is not {Kind:"reference",Voice:"Consent confirmed"} v || !File.Exists(v.FileName)))
+            if(c.Profile!=null && !db.ReferenceAvailable(c.Profile))
                 throw new IOException($"Choose an available voice reference for section {i+1}.");
         }
         foreach(var i in indexes)

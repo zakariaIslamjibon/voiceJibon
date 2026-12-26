@@ -7,11 +7,13 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     IQueryable<Item> Narrations => db.Items.AsNoTracking().Where(i => i.Kind == "speech" || i.Kind == "cloned speech")
-        .OrderByDescending(i => i.Created);
+        .OrderByDescending(i => i.Created).ThenByDescending(i=>i.Id);
 
     async Task History()
     {
         var takes = await Narrations.Take(100).ToListAsync();
+        if(current is {Kind:"speech" or "cloned speech",PrivatePath:null} selected &&
+            takes.All(t=>t.Id!=selected.Id))takes.Insert(0,selected);
         if (takes.Count == 0) { Say("Generate a take to see it here."); return; }
         var preferred = db.Get("preferred-take");
         var rows = new ListView { MaxHeight=Math.Clamp(Root.ActualHeight-230,100,350) };
@@ -30,7 +32,7 @@ public sealed partial class MainWindow
             }
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or ArgumentException)
             {duration="Duration unavailable  ·  ";}
-            var info=duration+(!File.Exists(take.FileName) ? "Audio unavailable  ·  " : "")+
+            var info=(take.Id==current?.Id?"Selected  ·  ":"")+duration+(!File.Exists(take.FileName) ? "Audio unavailable  ·  " : "")+
                 (take.Id==preferred ? "Preferred  ·  " : "")+
                 $"{voice}  ·  {take.Created.ToLocalTime():dd MMM yyyy  HH:mm:ss}";
             var line=Col(title,Label(info,13,false,true));
@@ -60,7 +62,7 @@ public sealed partial class MainWindow
         if(pair!=null)
             foreach(var id in new[]{pair.A,pair.B})
                 if(takes.All(t=>t.Id!=id) && db.Items.Find(id) is { } saved) takes.Add(saved);
-        if (current is { Kind:"speech" or "cloned speech" } pinned && takes.All(t=>t.Id!=pinned.Id))
+        if (current is { Kind:"speech" or "cloned speech", PrivatePath:null } pinned && takes.All(t=>t.Id!=pinned.Id))
             takes.Insert(0,pinned);
         if (takes.Count < 2) { Say("Generate two takes to compare their voices and settings."); return; }
         var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == (pair?.A??current?.Id))));
@@ -196,7 +198,7 @@ public sealed partial class MainWindow
         await ShowDialog(dialog);
         if (current is not { } item) return;
         if (after=="export") await ExportSelected();
-        if (after=="draft") await OpenDraft(item);
+        if (after=="draft") await UseProject(FromTake(item));
         if (after=="prefer") { db.Put("preferred-take",item.Id); Say("Preferred take saved. " + item.Title); }
     }
 }

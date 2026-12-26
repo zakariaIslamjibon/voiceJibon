@@ -9,7 +9,7 @@ import threading
 import unicodedata
 import uuid
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypedDict
 
 import accelerator
 import psutil
@@ -19,7 +19,14 @@ from catalog import MODELS, Problem, install, installed
 from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    computed_field,
+    model_validator,
+)
 
 Id = Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
 
@@ -143,6 +150,13 @@ class Order(BaseModel):
         return self
 
 
+class TrainingFrame(TypedDict):
+    phase: str
+    epoch: int
+    lastEpoch: int
+    seconds: int | None
+
+
 class Job(BaseModel):
     id: str
     state: str = "queued"
@@ -152,6 +166,13 @@ class Job(BaseModel):
     acceleration: dict | None = None
     report: list[str] = Field(default_factory=list)
     metrics: list[dict] = Field(default_factory=list)
+    _epoch_clock = PrivateAttr(default=None)
+
+    @computed_field
+    @property
+    def training(self) -> TrainingFrame | None:
+        clock = self._epoch_clock
+        return clock.snapshot() if self.state == "running" and clock is not None else None
 
 
 class Cancelled(Exception):

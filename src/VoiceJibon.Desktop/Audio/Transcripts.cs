@@ -14,7 +14,7 @@ public sealed partial class MainWindow
         var lines=draft.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
         if(lines.Length==0) throw new IOException("Enter one paragraph per line.");
         SaveDraft();
-        var project=Documents.Active;
+        var project=Personal(profile)?Documents.Active:Documents.EnsureForRender();
         var reference=profile;
         var voice=vm.Voice;
         var speed=vm.Speed;

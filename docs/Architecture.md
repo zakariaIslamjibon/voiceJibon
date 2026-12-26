@@ -1,5 +1,11 @@
 # Architecture
 
+## Local speech continuity
+
+The current desktop scope is [Voice and Music](VOICE_MUSIC.md). The historical inventory is separate. A first ordinary render promotes a saved draft before requesting audio. The library commits item identity, settings, PCM identity, selection and applicable retry state together. Legacy adoption only links an explicit ordinary speech selection matching the script. Project unlinking clears related comparison and partial paragraph entries without deleting a shared recording.
+
+For confirmed history removal, a per-take marker records a random staging suffix. A local transaction checks live links and removes the row and settings. Recovery restores the staged WAV when the row remains, or removes that staged copy after a committed delete. A conflicting target is left untouched. These safeguards apply to ordinary history takes and exclude protected voice storage. The interval between initial engine output and the first library commit still needs power-loss testing.
+
 The [private dataset path](DATASET_MANAGER.md) uses DatasetDesk, DatasetAudio, the observable DatasetSession and local FFmpeg. The additive EF migration creates DatasetRevisions, DatasetLinks and DatasetMedia in library.db. A transaction pins the current revision before publishing a snapshot or linking PCM. AudioStage leases temporary storage outside public media.
 
 IVoiceSource pins a saved revision and purpose mask. Accept checks authorization and integrity around a database callback. Linked copies share grants. In V9, CloneDesk and CloneSession use [reference conditioning](REFERENCE_CONDITIONING.md) to stage approved WAVs for the existing Python worker. A separate additive VoiceProfiles migration links the source revision and stores [protected payloads](VOICE_PRIVACY.md). No cloud processing. Training and legacy paths remain separate.

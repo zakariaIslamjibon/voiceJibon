@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace VoiceJibon;
 
@@ -10,8 +11,8 @@ public sealed partial class MainWindow
     const string TrainingPage="Voice training", DashboardPage="Training dashboard";
     string? trainingProfile;
 
-    Item[] ConfirmedReferences()=>db.Items.Where(x=>x.Kind=="reference" && x.Voice=="Consent confirmed")
-        .OrderByDescending(x=>x.Created).ToArray().Where(x=>File.Exists(x.FileName)).ToArray();
+    Item[] ConfirmedReferences()=>db.Items.AsNoTracking().Where(x=>x.Kind=="reference" && x.Voice=="Consent confirmed")
+        .OrderByDescending(x=>x.Created).ToArray().Where(x=>Guid.TryParseExact(x.Id,"N",out _) && File.Exists(x.FileName)).ToArray();
 
     void TrainingDesk(bool dashboard)
     {

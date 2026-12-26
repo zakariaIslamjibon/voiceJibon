@@ -1,5 +1,15 @@
 # voiceJibon user guide
 
+## Keep and compare readings
+
+Start typing in Text to Speech. Generating the first take saves an unnamed project locally. Generate another version of the same script with an original voice, open **Compare takes**, choose A and B, and select **Save pair**. Resume the script to recover the selection. Previewing an existing narrator sample does not change the export target.
+
+Choose **Export** in the player for WAV, FLAC, AIFF, Apple Lossless (M4A), MP3 at 128 kbps or OGG Vorbis at quality 6. Local exports use mono audio at 22,050 Hz. The compressed MP3 and OGG options can change the waveform.
+
+In History, deleting an unlinked take removes its local recording and settings. Open project details and choose **Unlink** first if the take is linked to a project and you want to remove that link. Unlinking clears affected comparison and paragraph links in that project. It leaves other projects and the recording intact. A cancelled deletion keeps the original selection.
+
+In **My voices**, choose **Withdraw permission** for a personal reference to disable further use on this PC. Cancel any running job first. Withdrawal preserves the file, previous renders and saved checkpoints. Review separately authorized dataset copies in Dataset manager. Use the separate deletion action to remove the stored reference when no project depends on it.
+
 ## Private voices and regional inventory
 
 Use **My voices** or **Voice library** to search protected profiles by name, description, tags, engine or speech variety. **Edit voice** changes protected labels. Search filters reset when you leave. See [profile management](INSTANT_VOICE_CLONING.md).

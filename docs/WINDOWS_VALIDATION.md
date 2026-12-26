@@ -1,5 +1,17 @@
 # Windows verification · native media tools
 
+## Voice and Music · 27 December 2026
+
+The [Signature freeze](design/SIGNATURE_WINDOWS.md) records 100 viewport checks and their scale limits. The speech test build used disposable local libraries, synthetic material and authorized installed packs. User libraries and reference voices were excluded. The Windows player ran muted.
+
+- An initially unnamed script survived a rejected request. Two original mixed readings, a project switch, saved comparison, restart, dialog dismissal and export of the older reading retained the same target. See [six decoded outputs](SPEECH_EVALUATION.md).
+- In the paragraph run, cancellation retained the completed take. Retry skipped intact recordings, replaced only affected outputs and preserved the old files. Audition skipped missing, truncated and substituted candidates. Previous and Next preserved the active export at the end of the list.
+- Conversion began with permission unchecked. Raw reference export was denied. Cancelling withdrawal retained permission. The confirmed action closed the player, kept earlier files and prevented new playback and conversion. Restart retained the withdrawal. Separate dataset grants require separate review.
+- History rejected deletion of linked audio. Cancel returned focus and kept the selected recording. Removing a disposable selected take cleared the player, export target, preferences and file. Removing an already missing entry kept the other selection. A second launch restored a staged WAV with a surviving row, preserved the saved pair and left removed rows absent. The review harness exercised the post-confirmation handlers on synthetic entries. Isolated tests also covered database rollback, a locked file, an occupied restore path and a second project.
+- The Release build completed without warnings or errors. 247 .NET checks passed and the opt-in release-feed check was skipped. 124 offline Python checks passed with 24 optional checks skipped. Twelve runner checks passed. Five local price cases and two CPU training cases ran separately.
+
+The interrupted final encoder capture was excluded. Verification used the intact earlier synthetic library in a new isolated preview. Physical listening, live IME, Narrator, hardware scaling and clean-machine setup remain open.
+
 ## Signature corrections · 24 December 2026
 
 Source f6e55e7 on main. See the [findings and comparisons](design/WINDOWS_POLISH.md). The Windows x64 Release solution built with zero warnings and errors. The interactive development preview was published separately with UI test isolation enabled and automated review disabled. Opening the executable in place produced a responsive voiceJibon window with a Python child and no review folder. The existing preview library checksum matched immediately before and after replacing the binaries.

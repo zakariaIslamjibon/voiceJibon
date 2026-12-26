@@ -2,6 +2,8 @@
 
 | Blocked outcome | Evidence and safe alternative | Resume when |
 |---|---|---|
+| Training time across devices | Synthetic CPU runs verified cancellation and resume. Setup and unstable epochs intentionally have no remaining-time projection. | A compatible CUDA setup and longer controlled measurements |
+| Authentic regional narration | Region metadata alone does not validate an accent. Start with Sylheti and keep training speakers separate from held-out listeners. | Licensed speaker material and qualified local evaluators |
 | Bengali listening quality | Existing speech fixtures measure execution and signal integrity only. Functional work is authorized independently of visual approval. | Authorized listener assessments |
 | Physical display and assistive coverage | Real scale was 1.0. Higher scale was approximated by resize. Review the [limits](docs/WINDOWS_VALIDATION.md). | Suitable hardware and an interactive accessibility session |
 | Bengali to English quality | Whisper Tiny produced unrelated English from the synthetic morning sentence. Keep the original transcript separate. | Test a properly licensed stronger model on bilingual material with independent reviewers. |

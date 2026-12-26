@@ -151,6 +151,7 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.33": "Local history, project protection, cancellation, deletion, restart recovery and selected export.",
     "09.14": "Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset.",
     "09.15": "Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions.",
     "09.16": "Protected tag editing, tag dropdown, exact multiword tags, case matching and reset.",
@@ -295,7 +296,7 @@ for i, f in enumerate(families, 8):
         ident = f"{i:02}.{n:02}"
         row_limit = {
             "08.05": "V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims.",
-            "08.33": "V5 local take search, date and voice filters, selected export and restore. Destructive deletion remains untested.",
+            "08.33": "Local take search, date and voice filters, selected export, recovery and guarded deletion.",
             "08.37": "V5 Windows picker completed for two Bengali takes. Exact PCM in both cases. Other Windows environments untested.",
             "08.38": "V5 selected MP3 decoded to 68414 frames. Automated render only. No listening assessment.",
             "08.39": "V5 selected FLAC decoded to matching PCM. Native picker exercised with WAV only.",
@@ -462,10 +463,10 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.14":
             rows[-1].update(
-                testCoverage="Muted Swara playback, unavailable newest WAV, no available recording and active selection retention.",
+                testCoverage="Swara audition skipped missing, truncated and substituted WAVs. Checked tied timestamps, absent candidates, adjacent playback and selected export.",
                 evidence="Library.cs, VoiceDesks.cs, ProductionTests.cs and ParagraphReview.cs",
-                limitations="Existing original recordings of the requested voice. Missing files can be skipped.",
-                blockers="Corrupted media, large libraries and physical audio checks remain open.",
+                limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
+                blockers="Large libraries and physical audio checks remain open.",
             )
         if ident == "08.12":
             rows[-1].update(
@@ -483,7 +484,7 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("08.37", "08.38", "08.39", "08.40"):
             rows[-1].update(
-                testCoverage="Windows Save As for a complete script, selected Bengali passage and revised dub decodes. Locked, cancelled, corrupted and mismatched exports.",
+                testCoverage="Windows Save As for complete script, passage and dub. Reopened older reading independently decoded at 83,224 frames. Locked, cancelled and mismatched exports.",
                 options="22,050 Hz mono local player export using the Windows file picker",
                 evidence="Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md",
                 limitations="22,050 Hz mono. WAV and FLAC sample verification. MP3 and OGG source check and decoded frame count. Lossy waveforms differ.",
@@ -521,9 +522,9 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.34":
             rows[-1].update(
-                testCoverage="Native A/B switching, preferred ID, unavailable take, project switch, process restart, forget, restore and sample-exact export.",
+                testCoverage="Native A/B switching, named and unnamed scripts, unavailable take, project switch, restart, forget, restore and sample-exact WAV export.",
                 evidence="TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Saving is limited to one same-script pair of original readings per named project. Listening quality is ungraded.",
+                limitations="Saving is limited to one same-script pair of original readings per project, including automatically saved scripts. Listening quality is ungraded.",
                 blockers="None for the tested local comparison scope. Hardware listening is separate.",
             )
         if ident == "08.28":
@@ -541,8 +542,8 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.26":
             rows[-1].update(
-                testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, source text, Windows relaunch and independent recognition.",
-                evidence="test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits.",
+                testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, original script and Windows relaunch. Five prices checked by local synthesis and recognition.",
+                evidence="test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits. Price checks include hundreds and fractional taka.",
                 blockers="Other grouping patterns, ambiguous codes and human listening remain open.",
             )
         if ident == "08.27":
@@ -561,12 +562,12 @@ for i, f in enumerate(families, 8):
                 blockers="None for text replacements on the tested original narrator.",
             )
         if ident == "08.33":
-            scope_limit = "Select from 100 recent local takes. Destructive deletion remains untested."
+            scope_limit = "The quick list shows 100 recent takes. Full history loads additional rows on request."
             rows[-1].update(
-                testCoverage="Native history choices, Previous and Next across missing files, end-of-list recovery and exact WAV export",
-                evidence="BengaliSpeechReview.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                testCoverage="History search and selection, neighboring takes, blocked and cancelled removal, selected and missing take deletion, rollback and recovery after restart.",
+                evidence="InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md",
                 limitations=scope_limit,
-                blockers=scope_limit,
+                blockers="None for local speech history. Storage device failure and simultaneous application instances remain unqualified.",
             )
         if ident == "08.07":
             rows[-1].update(
@@ -747,6 +748,15 @@ for i, f in enumerate(families, 8):
                 evidence="DatasetTests.cs and native regional inventory in BengaliSpeechReview.cs",
                 testCoverage="Sylhet and Sunamganj, overlap, duplicate PCM, missing media, expiry and withdrawal.",
                 limitations=row_limit,
+            )
+        if ident == "10.27":
+            rows[-1].update(
+                workflow="Voice Training → Start training → Training run",
+                options="Current phase, absolute epoch and a conditional remaining-time estimate",
+                testCoverage="Isolated clock, worker API, synthetic single and multi-take CPU cancellation and resume.",
+                evidence="training.py, speaker.py, test_training_progress.py, ProductionTests.cs and Training.md",
+                limitations="Three stable full epochs per attempt. No estimate for preparation, short or stalled jobs.",
+                blockers="Long-run calibration, live device switching and physical GPU qualification remain open.",
             )
         if ident == "10.28":
             rows[-1].update(

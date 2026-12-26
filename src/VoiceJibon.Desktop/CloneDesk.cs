@@ -118,7 +118,7 @@ public sealed partial class MainWindow
     }
     void CloneSamples(VoiceSet d)
     {
-        var refs=db.Items.AsNoTracking().Where(i=>i.Kind=="reference").OrderByDescending(i=>i.Created).ToArray();
+        var refs=ConfirmedReferences();
         Add(Label(SetTitle(d)+"   ·   Use 2–25 seconds of clear speech per sample. Choose the same speaker throughout.",15,false,true));
         if(refs.Length>0)
         {
@@ -126,7 +126,7 @@ public sealed partial class MainWindow
             Add(FoldSet("Use an approved personal reference",Pair(personal,Btn("Add reference",()=>Safe(async ()=>{
                 var item=refs[personal.SelectedIndex];
                 if(!await Confirm("Confirm this source",item.Title+"\n\nI confirm this recording is covered by the selected dataset permission for the same speaker.","Add sample")) return;
-                if(db.Items.AsNoTracking().Any(i=>i.Id==item.Id && i.Kind=="reference"))
+                if(db.ReferenceAvailable(item.Id))
                     await AddPrivate([item.FileName]);
             })))));
         }
@@ -357,6 +357,7 @@ public sealed partial class MainWindow
     }
     void CheckPrivateExport(Item item)
     {
+        if(item.Kind=="reference") throw new IOException("Voice references cannot be exported. Select a generated take.");
         if(item.PrivatePath==null) return;
         if(item.Script=="" || current!=item || privateSelection is not {SavedId:not null} take)
             throw new IOException("Save the voice and generate speech in the editor before export.");

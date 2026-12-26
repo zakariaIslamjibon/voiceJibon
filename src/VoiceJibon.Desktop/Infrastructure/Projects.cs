@@ -74,13 +74,31 @@ public sealed class ProjectStore(Library db)
             draft.Add((Prefix+p.Id,JsonSerializer.Serialize(p with {Script=script,Voice=voice,Options=settings,Modified=DateTime.UtcNow})));
         db.PutTogether(draft.ToArray());
     }
-    public void Activate(ScriptProject next)
+    // Allocate an identity before a render so retries, takes and comparisons share one document.
+    internal string EnsureForRender()
     {
+        if(Active is {Length:>0} id)
+        {
+            if(Read(id)==null) throw new IOException("Reopen the script before generating.");
+            return id;
+        }
         var writes=new List<(string,string)>();
-        // Adopt a pre-project draft exactly once before switching the open document.
+        var project=AdoptDraft(writes) ?? throw new IOException("Enter a script before generating.");
+        writes.Add(("active-project",project.Id));
+        db.PutTogether(writes.ToArray());
+        return project.Id;
+    }
+    ScriptProject? AdoptDraft(List<(string,string)> writes)
+    {
         if(Active=="" && db.Get("draft") is { Length:>0 } text)
         {
             var old=ScriptProject.New("","Speech",text,db.Get("voice","en")) with { Options=DraftOptions.Load(db.Get("signature-draft")) };
+            var selected=db.Get("draft-take");
+            if(Guid.TryParseExact(selected,"N",out _) &&
+                db.Items.Find(selected) is {Kind:"speech",PrivatePath:null} take &&
+                take.Script.ReplaceLineEndings()==text.ReplaceLineEndings())
+                old=old.Attach(selected);
+            if(selected!="") writes.Add(("draft-take",""));
             writes.Add((Prefix+old.Id,JsonSerializer.Serialize(old)));
             var batch=ParagraphProgress.Key("");
             if(db.Get(batch) is { Length:>0 } pending)
@@ -94,9 +112,32 @@ public sealed class ProjectStore(Library db)
                 writes.Add((PassageRetry.Key(old.Id),PassageRetry.Create(old.Id,text,old.Voice,retry.Start,retry.Length)));
                 writes.Add((key,""));
             }
+            return old;
         }
+        return null;
+    }
+    public void Activate(ScriptProject next)
+    {
+        var writes=new List<(string,string)>();
+        AdoptDraft(writes);
         writes.AddRange(((string,string)[])[("active-project",next.Id),(Prefix+next.Id,JsonSerializer.Serialize(next)),
             ("draft",next.Script),("voice",next.Voice),("signature-draft",JsonSerializer.Serialize(next.Options))]);
+        db.PutTogether(writes.ToArray());
+    }
+    internal void Unlink(string id,string key)
+    {
+        if(Read(id) is not { } current || !current.Takes.Contains(key)) return;
+        var updated=current with {Takes=current.Takes.Where(x=>x!=key).ToArray(),
+            Selected=current.Selected==key?null:current.Selected,Modified=DateTime.UtcNow};
+        var writes=new List<(string,string)> { (Prefix+id,JsonSerializer.Serialize(updated)) };
+        if(db.Get(TakePair.Key(id)).Contains(key,StringComparison.Ordinal)) writes.Add((TakePair.Key(id),""));
+        var batch=ParagraphProgress.Key(id);
+        if(db.Get(batch) is {Length:>0} progress && progress.Contains(key,StringComparison.Ordinal) &&
+            JsonSerializer.Deserialize<ParagraphProgress>(progress) is {Takes:not null} state)
+        {
+            var remaining=state with {Takes=state.Takes.Select(t=>t==key?null:t).ToArray()};
+            writes.Add((batch,remaining.Save()));
+        }
         db.PutTogether(writes.ToArray());
     }
     public void Delete(string id)

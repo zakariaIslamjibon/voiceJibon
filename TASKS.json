@@ -1,15 +1,37 @@
 {
   "version": 1,
-  "scope": "voice-music-ui",
+  "scope": "voice-music",
   "priorities": [
     {
       "id": "voice-music-ui",
       "workflow": "VJ-08.01",
-      "goal": "Finish the ten-destination Windows Voice and Music UI. Capture matching baseline and final speech and timeline views. Verify native navigation, editing and isolated audio workflows. Stop at owner visual review. No training.",
+      "goal": "Finish Signature refinement and validate native controls, then proceed directly to the authorized Voice and Music scope.",
       "after": [],
-      "state": "blocked",
-      "reason": "Owner visual review pending. Open the local Windows preview and screenshot index. Record the owner decision or requested UI corrections before further work. Keep the functional backlog on hold.",
-      "evidence": "docs/design/SIGNATURE_WINDOWS.md and PROGRESS.md, 26 December. Ten native destinations, compact Bengali editor, real local voice and synthetic rights checks. No training or visual approval."
+      "state": "done",
+      "evidence": "Owner authorized continuation. Signature frozen after 100 native view checks at scale 1.0. Physical accessibility checks remain open."
+    },
+    {
+      "id": "core-take-recovery",
+      "workflow": "VJ-08.14",
+      "goal": "Recover unnamed project takes, compare and export the exact choice after restart. Skip corrupt samples and guard local references.",
+      "after": ["voice-music-ui"],
+      "state": "done",
+      "evidence": "InterfaceReview.cs, ParagraphReview.cs and ProductionTests.cs. Two native launches and an interrupted batch. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "speech-history-delete",
+      "workflow": "VJ-08.33",
+      "goal": "Test history deletion and dependency rejection using only disposable synthetic recordings. Check a missing file, a protected project take, the selected player, comparison and recovery after restart.",
+      "after": ["core-take-recovery"],
+      "state": "done",
+      "evidence": "Native restart, rollback and recovery checks in InterfaceReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "long-form-speech-recovery",
+      "workflow": "VJ-08.09",
+      "goal": "Check long bilingual narration across multiple inference windows. Confirm every original script offset, late cancellation, no orphan output, retry and selection on restart in an isolated library.",
+      "after": ["speech-history-delete"],
+      "state": "ready"
     },
     {
       "id": "instant-conditioned-voice",
@@ -562,8 +584,8 @@
       "workflow": "VJ-10.27",
       "goal": "Check the current linear training estimate on real CPU jobs. Separate preparation and weight updates, withhold unstable estimates and reset across retries. Verify cancellation and resume with synthetic fixtures.",
       "after": ["training-log-export"],
-      "state": "blocked",
-      "reason": "Deferred by the owner until after the Voice and Music visual review."
+      "state": "done",
+      "evidence": "Replaced the percentage-based projection. Synthetic CPU cancellation and ten additional epochs verified in both modes. See docs/Training.md for calibration limits."
     }
   ]
 }

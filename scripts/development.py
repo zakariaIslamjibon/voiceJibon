@@ -50,9 +50,32 @@ def read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
+def product_rows(ledger):
+    """Select only fixed historical IDs and explicitly reviewed product additions."""
+    scope = read(ROOT / "docs/VOICE_MUSIC_SCOPE.json")
+    selected = {
+        f"VJ-{group}.{index:02d}"
+        for group, last in scope["groups"].items()
+        for index in range(1, last + 1)
+        if index not in scope["exclude"].get(group, [])
+    }
+    selected.update(
+        f"VJ-{group}.{index:02d}"
+        for group, indices in scope["include"].items()
+        for index in indices
+    )
+    active = [row for row in ledger["workflows"] if row["id"] in selected]
+    check(len(active) == len(selected), "Incomplete Voice and Music inventory")
+    return active + scope["additional"]
+
+
 def plan(data, ledger):
     check(data["version"] == 1, "Unknown queue version")
+    product = data.get("scope") == "voice-music"
     rows = ledger["workflows"] + ledger["protocolOperations"]
+    active = product_rows(ledger) if product else rows
+    if product:
+        rows = rows + [r for r in active if not r["id"].startswith("VJ-")]
     known = {r["id"]: r for r in rows}
     check(len(rows) == len(known), "Duplicate ledger ID")
     tasks = data["priorities"]
@@ -86,12 +109,15 @@ def plan(data, ledger):
         and all(by_id[k]["state"] == "done" for k in t["after"])
     ]
     # A scoped owner review must not fall through to unrelated ledger items.
-    if "scope" in data:
+    if product:
+        eligible = {r["id"] for r in active if r["status"] not in ("Blocked", "Research Required", "Researching")}
+        ready = [t for t in ready if t["workflow"] in eligible]
+    elif "scope" in data:
         check(data["scope"] in by_id, "Unknown active task")
         return [t for t in ready if t["id"] == data["scope"]]
     reserved = {t["workflow"] for t in tasks if t["state"] != "done"}
-    for row in rows:
-        if row["status"] != "Verified" and row["id"] not in reserved:
+    for row in active:
+        if row["status"] not in ("Verified", "Blocked", "Research Required", "Researching") and row["id"] not in reserved:
             ready.append(
                 {
                     "id": row["id"],

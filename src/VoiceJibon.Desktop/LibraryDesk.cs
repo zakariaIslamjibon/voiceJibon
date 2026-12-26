@@ -251,10 +251,9 @@ public sealed partial class MainWindow
         await ShowDialog(details);
         if(pendingUnlink is { } key && await Confirm("Unlink recording?",
             "This removes the link from "+p.Name+". The recording stays in the asset library and in other projects.",
-            "Unlink",destructive:true) && Documents.Read(p.Id) is { } latest)
+            "Unlink",destructive:true))
         {
-            Documents.Store(latest with {Takes=latest.Takes.Where(x=>x!=key).ToArray(),
-                Selected=latest.Selected==key?null:latest.Selected,Modified=DateTime.UtcNow});
+            Documents.Unlink(p.Id,key);
             Go("Projects");
         }
     }

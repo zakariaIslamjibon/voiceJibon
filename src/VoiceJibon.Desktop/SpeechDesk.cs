@@ -139,6 +139,7 @@ public sealed partial class MainWindow
     }
     SpeechState Readiness(string text) => SpokenStatus(ScriptReading(text));
     SpeechState SpokenStatus(string text) =>
+        profile!=null && !Personal(profile) && !db.ReferenceAvailable(profile)?SpeechState.ChooseVoice:
         Personal(profile) && vm.Voice=="swara_mix" ?
             active!=null?SpeechState.Working:string.IsNullOrWhiteSpace(text)?SpeechState.Empty:!SupportsPreview(vm.Voice)?SpeechState.MissingPack:SpeechState.Ready :
         Personal(profile) && vm.Voice is "auto" or "bn"?SpeechState.ChooseVoice:
@@ -147,7 +148,7 @@ public sealed partial class MainWindow
     {
         if (composing || Readiness(text) != SpeechState.Ready) return;
         SaveDraft();
-        var project=Documents.Active;
+        var project=Personal(profile)?Documents.Active:Documents.EnsureForRender();
         var draft=vm.Draft;
         var version=scriptRevision;
         var source=profile;
@@ -317,13 +318,13 @@ public sealed partial class MainWindow
         };
         speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
         gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; if(linked.IsChecked==true) paragraph.Value=pause; QueueDraft(); };
-        var refs = db.Items.AsNoTracking().Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
+        var refs = ConfirmedReferences();
         SavedVoice[] protectedVoices=[];
         try {protectedVoices=sets.Store.Profiles();}
         catch {Say("Check your Windows account to use protected profiles.",true);}
         var keys=refs.Select(x=>x.Id).Concat(protectedVoices.Select(x=>ProfilePrefix+x.Card.Id)).ToList();
         var names=refs.Select(x=>x.Title).Concat(protectedVoices.Select(x=>x.Card.Name+" · OpenVoice")).ToList();
-        if(Personal(profile) && !keys.Contains(profile!)) {keys.Add(profile!);names.Add("Unavailable profile");}
+        if(profile!=null && !keys.Contains(profile)) {keys.Add(profile!);names.Add("Unavailable profile");}
         var reference = Choice("Voice profile", ["Original voice", ..names], keys.IndexOf(profile??"")+1);
         var languages = new[] { "English (US)", "Bengali", "Mixed" };
         var language = Choice("Language", languages, Array.IndexOf(languages,LocalVoice.Get(vm.Voice)?.Language ?? options.Language));
@@ -417,7 +418,8 @@ public sealed partial class MainWindow
         var earlier=Label("Earlier take selected",13,false,true);
         var footerText=Row(count,draftIndicator,earlier);
         footerText.VerticalAlignment=VerticalAlignment.Center;
-        var footer = Columns(footerText,generate,GridLength.Auto,8);
+        var compactTakes=Quiet("",()=>Safe(History),"\uE81C","Recent takes");
+        var footer = Columns(footerText,Row(compactTakes,generate),GridLength.Auto,8);
         footer.MaxWidth = Token("WritingWidth");
         EditorDock.Children.Add(new Border {Style=Design("Dock"),Child=footer});
         double inspectorWidth=Token("InspectorWidth");
@@ -473,6 +475,7 @@ public sealed partial class MainWindow
             if (inline && right.Children.Count == 0) { drawer.Content = null; right.Children.Add(inspector); }
             if (!inline && drawer.Content == null) { right.Children.Clear(); drawer.Content = inspector; }
             drawer.Visibility = DisplayIf(!inline);
+            compactTakes.Visibility=DisplayIf(!inline && current is { Kind:"speech" or "cloned speech", PrivatePath:null });
             area.ColumnDefinitions[1].Width = new(inline ? inspectorWidth : 0);
             area.ColumnSpacing = inline ? Token("ColumnGap") : 0;
             editor.Padding=tiny ? new(8,0,8,0) : new(8);
@@ -542,6 +545,7 @@ public sealed partial class MainWindow
                 SpeechState.WrongLanguage when detected == ScriptLanguage.Other => "This script needs a supported language. Your text is preserved.",
                 SpeechState.WrongLanguage => $"{detected} detected   ·   Selected voice is {voice?.Language}. Choose a matching voice.",
                 SpeechState.ChooseVoice when Personal(profile)=>"Choose Tiny Swara or Piper for this profile.",
+                SpeechState.ChooseVoice when profile!=null=>"Choose Original voice or a reference with confirmed permission.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",
                 SpeechState.MissingPack when vm.Voice=="bilingual" => !Has("swara") && !Has("en") ?
                     "Install Tiny Swara and Piper in AI models." : !Has("en") ? "Install Piper in AI models." : "Install Tiny Swara in AI models.",

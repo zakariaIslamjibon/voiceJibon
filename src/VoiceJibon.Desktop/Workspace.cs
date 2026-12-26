@@ -158,7 +158,11 @@ public sealed partial class MainWindow
     {
         Safe(async () =>
         {
-            if (i.Kind == "reference") { profile = i.Id; Go("Create speech"); }
+            if (i.Kind == "reference")
+            {
+                if(!db.ReferenceAvailable(i.Id)) throw new IOException("This reference needs confirmed permission and a local recording.");
+                profile = i.Id; SaveDraft(); Go("Create speech");
+            }
             else if (i.Script.Length > 0)
             {
                 var existing=Documents.All().FirstOrDefault(d=>d.Takes.Contains(i.Id) && d.Script==i.Script);
@@ -238,7 +242,7 @@ public sealed partial class MainWindow
         editor.TextChanged += (_, _) => { vm.Draft = editor.Text; count.Text = $"{vm.Draft.Length:N0} characters"; save.Stop(); save.Start(); };
         var types = new[] { "en", "bn", "auto", "swara", "swara_m" };
         var lang = Choice("Narrator", ["LJ Speech  ·  English", "MMS  ·  Bengali  (noncommercial)", "Auto  ·  English + Bengali", "Tiny Swara  ·  Bengali female", "Tiny Swara  ·  Bengali male"], Math.Max(0, Array.IndexOf(types, vm.Voice)));
-        var refs = db.Items.Where(x => x.Kind == "reference").OrderByDescending(x => x.Created).ToArray();
+        var refs = ConfirmedReferences();
         var timbre = Choice("Voice profile", new[] { "Original voice" }.Concat(refs.Select(i => i.Title)).ToArray(), Array.FindIndex(refs, i => i.Id == profile) + 1);
         timbre.SelectionChanged += (_, _) => profile = timbre.SelectedIndex == 0 ? null : refs[timbre.SelectedIndex - 1].Id;
         var speed = new Slider { Header = "Speaking speed", Minimum = .6, Maximum = 1.6, StepFrequency = .05, Value = vm.Speed };
@@ -309,6 +313,8 @@ public sealed partial class MainWindow
         }
         if (voice is "swara" or "swara_m" && !Has("swara")) throw new IOException("Install Tiny Swara in AI models first.");
         if (voice is "bn" or "auto" && (!Noncommercial || !Has("bn"))) throw new IOException("Set up Bengali and confirm noncommercial use in AI models.");
+        if(reference!=null && !db.ReferenceAvailable(reference))
+            throw new IOException("Choose an available voice with confirmed permission.");
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
@@ -324,7 +330,9 @@ public sealed partial class MainWindow
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
         i.Id = await Run(caption, new { text, voice, trained, pitch, speed = rate, pause = gap, paragraph_pause=paragraphMs, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
-        if(saveSection!=null || paragraph!=null && projectId!=null)
+        if(reference!=null && !db.ReferenceAvailable(reference))
+            throw new IOException("The reference is no longer available. Review permission before generating again.");
+        if(saveSection!=null || projectId!=null)
         {
             // Commit the sample identity with progress even if the player never opens.
             using var guard=File.Open(i.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
@@ -333,16 +341,15 @@ public sealed partial class MainWindow
             if(saveSection!=null) saveSection(i,settings,scan.PcmHash);
             else if(paragraph is { } part && projectId!=null)
                 Documents.SaveParagraph(i,settings,projectId,part.State,part.Index,scan.PcmHash);
-        }
-        else if(passageSaved!=null && projectId!=null)
-        {
-            Documents.SaveSpeech(i,settings,projectId,(PassageRetry.Key(projectId),""));
-            passageSaved();
+            else if(projectId!=null)
+            {
+                Documents.SaveSpeech(i,settings,projectId,passageSaved==null?null:(PassageRetry.Key(projectId),""),scan.PcmHash);
+                passageSaved?.Invoke();
+            }
         }
         else
         {
             db.Items.Add(i); db.Put("take-" + i.Id, settings);
-            if(projectId!=null && Documents.Read(projectId) is { } project) Documents.Store(project.Attach(i.Id));
         }
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
         if(interruptBeforePreview || paragraph?.Index==interruptParagraphIndex) throw new IOException("Interrupted before playback.");

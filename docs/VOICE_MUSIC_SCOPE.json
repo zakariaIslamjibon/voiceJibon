@@ -1,0 +1,158 @@
+{
+  "groups": {
+    "08": 41,
+    "09": 22,
+    "10": 38,
+    "11": 29,
+    "12": 23,
+    "13": 25,
+    "14": 16,
+    "19": 44,
+    "20": 22,
+    "21": 9,
+    "25": 25
+  },
+  "exclude": {
+    "13": [
+      2,
+      23,
+      24
+    ],
+    "19": [
+      3,
+      4,
+      6,
+      8,
+      26,
+      31,
+      44
+    ],
+    "25": [
+      10,
+      11
+    ]
+  },
+  "include": {
+    "26": [
+      11,
+      12
+    ],
+    "27": [
+      1,
+      8,
+      9,
+      11
+    ],
+    "28": [
+      6,
+      7,
+      8,
+      20,
+      22
+    ]
+  },
+  "additional": [
+    {
+      "id": "CORE-01",
+      "category": "Speech",
+      "name": "First script and selected take recovery",
+      "status": "Verified",
+      "blockers": "None for two original readings, project switch, pair and WAV after a clean restart. A crash during file creation is outside this check.",
+      "evidence": "InterfaceReview.cs and ProductionTests.cs"
+    },
+    {
+      "id": "CORE-02",
+      "category": "Speech",
+      "name": "Saved sample integrity and playback fallback",
+      "status": "Verified",
+      "blockers": "Applies to missing, invalid and known substituted speech WAVs. Older WAVs without a recorded identity cannot be authenticated.",
+      "evidence": "ParagraphReview.cs and ProductionTests.cs"
+    },
+    {
+      "id": "PRIV-01",
+      "category": "Voice rights",
+      "name": "Legacy recording reuse and export restrictions",
+      "status": "Partially Implemented",
+      "blockers": "Withdrawal blocks fresh reference use and raw export. Audit prior checkpoints and separate dataset copies independently.",
+      "evidence": "InterfaceReview.cs and ProductionTests.cs"
+    },
+    {
+      "id": "BD-01",
+      "category": "Bangladesh",
+      "name": "Dates, time and local currency speech",
+      "status": "Partially Implemented",
+      "blockers": "Five prices passed Tiny Swara and Zipformer checks. Regional listening and broader date and money cases remain.",
+      "evidence": "test_bangla_text.py and SPEECH_EVALUATION.md"
+    },
+    {
+      "id": "BD-02",
+      "category": "Bangladesh",
+      "name": "Bengali names and regional vocabulary",
+      "status": "Partially Implemented",
+      "blockers": "Existing project rules need a licensed, reviewed pronunciation corpus."
+    },
+    {
+      "id": "BD-03",
+      "category": "Bangladesh",
+      "name": "Bangladeshi Bengali listener evaluation",
+      "status": "Blocked",
+      "blockers": "Independent authorized native listeners and evaluation material required."
+    },
+    {
+      "id": "BD-04",
+      "category": "Regional voices",
+      "name": "Division and district discovery independent of variety",
+      "status": "Partially Implemented",
+      "blockers": "Eight divisions and 64 districts are searchable. Complete accessibility and selection tests."
+    },
+    {
+      "id": "BD-05",
+      "category": "Regional voices",
+      "name": "Sylheti corpus and evaluation partitions",
+      "status": "Research Required",
+      "blockers": "Obtain licensed speakers and keep held-out speakers separate from training."
+    },
+    {
+      "id": "BD-06",
+      "category": "Regional voices",
+      "name": "Regional model registry and evidence of authenticity",
+      "status": "Blocked",
+      "blockers": "Require independent native-speaker evaluation for each claimed variety."
+    },
+    {
+      "id": "BD-07",
+      "category": "Regional voices",
+      "name": "Community contribution permissions and withdrawal",
+      "status": "Research Required",
+      "blockers": "Review terms, purpose restrictions, consent retention and withdrawal before collection."
+    },
+    {
+      "id": "MUS-01",
+      "category": "Music",
+      "name": "Offline music model selection and installation",
+      "status": "Research Required",
+      "blockers": "Qualify original generation, weights, license, output rights and memory use."
+    },
+    {
+      "id": "REL-01",
+      "category": "Windows",
+      "name": "Physical accessibility and input",
+      "status": "Blocked",
+      "blockers": "Live Bengali IME, Narrator, high contrast, larger text and high DPI on Windows."
+    },
+    {
+      "id": "REL-02",
+      "category": "Windows",
+      "name": "Offline install, upgrade and recovery",
+      "status": "Partially Implemented",
+      "blockers": "Verify on a clean machine. Review runtime redistribution before release."
+    },
+    {
+      "id": "REL-03",
+      "category": "Windows",
+      "name": "Resource-aware local inference",
+      "status": "Partially Implemented",
+      "blockers": "Check low memory, acceleration loss and CPU fallback with compatible packs."
+    }
+  ]
+}

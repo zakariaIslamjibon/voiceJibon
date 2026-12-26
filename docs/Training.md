@@ -1,5 +1,11 @@
 # Voice training on Windows
 
+## Remaining time · 27 December 2026
+
+The Windows training report separates setup, updates, validation and checkpoint saving. Each attempt starts a fresh clock after preparation and baseline validation. The last three complete epochs include validation and checkpoint writes. When the slowest duration is at most 1.4 times the fastest, the engine projects the median across remaining epochs and subtracts current elapsed time. A stall over 1.5 times the median or a projection under a second hides the estimate. Cancellation, completion, failure and a CPU retry after CUDA allocation failure clear the old estimate.
+
+Two local CPU checks used only synthetic Piper speech with the existing OpenVoice converter. Both single-reference and multi-take adaptation stopped after five saved epochs and completed ten more on resume. The first resumed epoch was six. At the start of epoch nine in the multi-take run, the observed estimate was seven seconds and the remaining elapsed time was 6.14 seconds. The single-reference run finished its ten additional epochs in under one second after the first observed update and showed no countdown. These are local timing observations. Longer runs, the native on-screen countdown and actual CUDA fallback need further testing. No speaker quality or full-model training claim follows from these checks.
+
 ## Save training metrics
 
 Open **Training dashboard**, expand **Epoch report and recordings** for the desired checkpoint and choose **Export metrics**. Save a local CSV file. This includes all epochs in the matching report, even if the graph shows only the last ten. The seven columns give epoch, training loss, validation loss, linear peak, percentage near full scale, quiet windows and total validation windows. Missing optional measurements stay empty. Numeric values use a decimal point regardless of Windows language.

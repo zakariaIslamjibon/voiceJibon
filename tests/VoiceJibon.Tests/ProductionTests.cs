@@ -127,6 +127,101 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void TrainingProgressReadsLiveWorkerFieldsAndHidesMissingEstimates()
+    {
+        var live=JsonSerializer.Deserialize<Ticket>("""
+            {"id":"test","state":"running","progress":55,
+            "training":{"epoch":8,"lastEpoch":14,"phase":"Checking validation audio","seconds":13}}
+            """,JsonSerializerOptions.Web)!;
+        Assert.Equal("Checking validation audio   ·   Epoch 8 of 14   ·   About 13 s remaining",live.Training!.Label);
+        Assert.DoesNotContain("remaining",(live.Training with {Seconds=null}).Label);
+        Assert.DoesNotContain("remaining",(live.Training with {Seconds=0}).Label);
+        Assert.Null(JsonSerializer.Deserialize<Ticket>("""{"id":"test","state":"done","progress":100}""",
+            JsonSerializerOptions.Web)!.Training);
+    }
+
+    [Theory]
+    [InlineData("speech",true,true)]
+    [InlineData("speech",false,false)]
+    [InlineData("cloned speech",true,false)]
+    [InlineData("reference",true,false)]
+    public void FirstRenderAdoptsOnlyMatchingOrdinaryTakeAndMovesRetry(string kind,bool matches,bool attach)
+    {
+        var path=At("adopt.db");
+        const string draft="ভোর।\rNext.";
+        var previous=new Item{Kind=kind,Script=matches?draft.ReplaceLineEndings("\n"):"Different."};
+        var generated=new Item{Script=draft,Voice="bilingual"};
+        string id;
+        using(var db=new Library(path))
+        {
+            db.Database.Migrate();
+            var store=new ProjectStore(db);
+            store.Save(draft,"bilingual",DraftOptions.Load("") with {Pause=0,ParagraphPause=410});
+            db.Items.Add(previous);
+            db.Put("draft-take",previous.Id);
+            db.Put(PassageRetry.Key(""),PassageRetry.Create("",draft,"bilingual",5,5));
+            db.Put(ParagraphProgress.Key(""),"saved");
+            id=store.EnsureForRender();
+            Assert.Equal(id,store.EnsureForRender());
+            Assert.Equal(attach,store.Read(id)!.Selected==previous.Id);
+            Assert.Empty(db.Get("draft-take"));
+            Assert.Empty(db.Get(PassageRetry.Key("")));
+            Assert.NotNull(PassageRetry.Load(db.Get(PassageRetry.Key(id)),id,draft,"bilingual",null));
+            Assert.Equal("saved",db.Get(ParagraphProgress.Key(id)));
+            Assert.Empty(db.Get(ParagraphProgress.Key("")));
+            store.SaveSpeech(generated,"settings",id,(PassageRetry.Key(id),""),"pcm");
+        }
+        using var reopened=new Library(path);
+        var saved=Assert.Single(new ProjectStore(reopened).All());
+        Assert.Equal(generated.Id,saved.Selected);
+        Assert.Equal(attach?2:1,saved.Takes.Length);
+        Assert.Equal(0,saved.Options.Pause);
+        Assert.Equal(410,saved.Options.ParagraphPause);
+        Assert.Equal("pcm",reopened.Get(AudioRecovery.Key(generated)));
+        Assert.Empty(reopened.Get(PassageRetry.Key(id)));
+    }
+
+    [Fact]
+    public void TiedReadingsSkipTruncatedAndReplacedFilesAndRecheckPermission()
+    {
+        using var db=new Library(At("ties.db"));
+        db.Database.Migrate();
+        var time=DateTime.UtcNow;
+        var clips=Enumerable.Range(0,4).Select(_=>new Item {Voice="en",Created=time})
+            .OrderBy(i=>i.Id,StringComparer.Ordinal).ToArray();
+        Directory.CreateDirectory(Path.GetDirectoryName(clips[0].FileName)!);
+        try
+        {
+            db.Items.AddRange(clips);
+            foreach(var clip in clips)
+                using(var writer=new WaveFileWriter(clip.FileName,new WaveFormat(22050,1)))
+                    writer.Write(new byte[1024],0,1024);
+            db.Put(AudioRecovery.Key(clips[1]),new string('0',64));
+            File.WriteAllBytes(clips[2].FileName,"RIFF"u8.ToArray());
+            bool Intact(Item item)=>SavedReading.Intact(db,item);
+            var previous=SavedReading.Adjacent(db,clips[3],true,Intact);
+            Assert.True(previous.Skipped);
+            Assert.Equal(clips[0].Id,previous.Sample?.Id);
+            Assert.Equal(clips[3].Id,SavedReading.Adjacent(db,clips[0],false,Intact).Sample?.Id);
+            var reference=clips[3];
+            Assert.False(db.ReferenceAvailable(reference.Id));
+            reference.Kind="reference";
+            reference.Voice="Consent confirmed";
+            db.SaveChanges();
+            Assert.True(db.ReferenceAvailable(reference.Id));
+            Assert.Equal(clips[0].Id,SavedReading.Find(db,"en",Intact).Sample?.Id);
+            using(var other=new Library(At("ties.db")))
+            {
+                other.Items.Find(reference.Id)!.Voice="Withdrawn";
+                other.SaveChanges();
+            }
+            Assert.False(db.ReferenceAvailable(reference.Id));
+            Assert.False(db.ReferenceAvailable("bad-id"));
+        }
+        finally {foreach(var clip in clips) File.Delete(clip.FileName);}
+    }
+
+    [Fact]
     public void SavedReadingFindsNewestAvailableOriginalForTheRequestedVoice()
     {
         using var db=new Library(At("readings.db"));

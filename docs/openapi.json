@@ -259,11 +259,23 @@
             },
             "type": "array",
             "title": "Metrics"
+          },
+          "training": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingFrame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true
           }
         },
         "type": "object",
         "required": [
-          "id"
+          "id",
+          "training"
         ],
         "title": "Job"
       },
@@ -456,6 +468,41 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Order"
+      },
+      "TrainingFrame": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "epoch": {
+            "type": "integer",
+            "title": "Epoch"
+          },
+          "lastEpoch": {
+            "type": "integer",
+            "title": "Lastepoch"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phase",
+          "epoch",
+          "lastEpoch",
+          "seconds"
+        ],
+        "title": "TrainingFrame"
       },
       "ValidationError": {
         "properties": {

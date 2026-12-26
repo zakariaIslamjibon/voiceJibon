@@ -25,6 +25,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: ./scripts/Bootstrap.ps1
       - run: .venv/Scripts/ruff check ai-engine scripts installer
+      - run: .venv/Scripts/python -X utf8 scripts/voice_scope.py --check
       - run: .venv/Scripts/python -m pytest ai-engine -q
       - run: dotnet build VoiceJibon.sln -c Release --no-restore
       - run: dotnet test tests/VoiceJibon.Tests -c Release --no-restore

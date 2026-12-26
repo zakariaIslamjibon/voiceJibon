@@ -103,8 +103,12 @@ public sealed partial class MainWindow : Window
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
             rootLoaded=Age();
 #endif
-            await Task.Run(() => { db.Database.Migrate(); AudioStage.Recover(); });
-            Directory.CreateDirectory(Path.Combine(App.Root, "audio"));
+            var pendingRemovals=await Task.Run(() => {
+                db.Database.Migrate();
+                AudioStage.Recover();
+                Directory.CreateDirectory(Path.Combine(App.Root,"audio"));
+                return TakeRemoval.Recover(db);
+            });
             Root.RequestedTheme = Enum.TryParse<ElementTheme>(db.Get("theme"), out var t) ? t : ElementTheme.Default;
             vm.Draft = db.Get("draft"); vm.Voice = db.Get("voice", "en");
             options = DraftOptions.Load(db.Get("signature-draft"));
@@ -113,6 +117,7 @@ public sealed partial class MainWindow : Window
             RefreshWorkspaceLabel();
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
             Go("Home");
+            if(pendingRemovals>0) Say("A pending recording could not be recovered. Check Audio files before restarting.",true);
             await api.Configure(db.Get("compute") == "gpu");
             var hardware = Hardware.Detect();
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW

@@ -141,9 +141,11 @@ public sealed partial class MainWindow
         }
         try
         {
+            if(i.Kind=="reference" && !db.ReferenceAvailable(i.Id))
+                throw new IOException("Review permission before playing this voice reference.");
             validate?.Invoke(data);
             var known=db.Get(AudioRecovery.Key(i));
-            if(i.PrivatePath==null && i.Kind is "speech" or "edit" && known.Length>0 && known!=data.PcmHash)
+            if(i.PrivatePath==null && i.Kind is "speech" or "cloned speech" or "edit" && known.Length>0 && known!=data.PcmHash)
                 throw new IOException("This recording has changed. Restore the original WAV before selecting it.");
             if(i.Kind!="reference" && known=="" && db.Items.Find(i.Id)!=null)
                 db.Put(AudioRecovery.Key(i),data.PcmHash);
@@ -228,15 +230,15 @@ public sealed partial class MainWindow
         var previous = Quiet("",()=>Safe(()=>Adjacent(-1)),"\uE892","Previous take");
         var next = Quiet("",()=>Safe(()=>Adjacent(1)),"\uE893","Next take");
         var speech = i.Kind is "speech" or "cloned speech";
-        previous.IsEnabled = speech && Narrations.Any(x=>x.Created<i.Created);
-        next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created);
+        previous.IsEnabled = speech && Narrations.Any(x=>x.Created<i.Created || x.Created==i.Created && string.Compare(x.Id,i.Id)<0);
+        next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created || x.Created==i.Created && string.Compare(x.Id,i.Id)>0);
         async Task Adjacent(int direction)
         {
             var database=db.Database.GetDbConnection().DataSource;
             var (take,skipped)=await Task.Run(() =>
             {
                 using var library=new Library(database);
-                return SavedReading.Adjacent(library,i,direction<0,item=>File.Exists(item.FileName));
+                return SavedReading.Adjacent(library,i,direction<0,item=>SavedReading.Intact(library,item));
             });
             if(current!=i || pendingPreview!=null) return;
             if(take==null)
@@ -251,7 +253,7 @@ public sealed partial class MainWindow
         var transport = Group(Orientation.Horizontal,[previous,play,stop,next]);
         transport.Spacing = 4;
         var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
-        if(i.PrivatePath!=null && string.IsNullOrEmpty(i.Script)) export.Visibility=Visibility.Collapsed;
+        if(i.Kind=="reference" || i.PrivatePath!=null && string.IsNullOrEmpty(i.Script)) export.Visibility=Visibility.Collapsed;
         Button fold = null!;
         bool shortWindow=false, autoFold=false;
         void Fold()
@@ -321,6 +323,12 @@ public sealed partial class MainWindow
     {
         if(auditionReader!=null){StopAudition();return;}
         if (reader == null || play == null) return;
+        if(current is {Kind:"reference"} reference && !db.ReferenceAvailable(reference.Id))
+        {
+            ClearPlayer();
+            Say("Playback stopped. This voice reference is unavailable.",true);
+            return;
+        }
         if(output?.PlaybackState==PlaybackState.Stopped) ReleaseCue();
         if(current?.PrivatePath!=null && privateSelection==null) return;
         CheckPrivate();StopPrivate();

@@ -1,6 +1,6 @@
-# Status · 2026-12-25
+# Status · 27 December 2026
 
-The [Signature Windows delivery](docs/design/SIGNATURE_WINDOWS.md) remains the working baseline. All 45 primary surfaces and 45 supporting entries have native implementations. [Corrected desktop source f6e55e7](docs/design/WINDOWS_POLISH.md) passed the scoped release and Windows checks. 45 of 490 workflow requirements meet their recorded local acceptance criteria. The current mandate authorizes functional work without conferring design approval.
+The [active ledger](docs/VOICE_MUSIC.md) covers Voice and Music on Windows. The [Signature foundation](docs/design/SIGNATURE_WINDOWS.md) is frozen. Local tests cover unnamed scripts, saved comparisons, selected exports, history recovery and permission withdrawal. See [Windows evidence](docs/WINDOWS_VALIDATION.md) and [speech measurements](docs/SPEECH_EVALUATION.md). Listener quality, physical accessibility, licensed regional training data and offline music generation remain open.
 
 See [native product status](docs/PROJECT_STATUS.md) for continued development following V9 approval and [Windows validation](docs/WINDOWS_VALIDATION.md) for scope. Earlier entries are historical.
 

@@ -1,8 +1,8 @@
 # Workflow coverage
 
-2026-12-25
+2026-12-27
 
-490 workflow requirements in 28 categories. 45 verified for the stated local scope (9.18%), 213 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 46 verified for the stated local scope (9.39%), 212 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -21,7 +21,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.11 | Speech | [Streaming generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.12 | Speech | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | One partial original-voice batch per project. Reference recordings are excluded from reuse. | C |
 | VJ-08.13 | Speech | [Voice selection](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
-| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Existing original recordings of the requested voice. Missing files can be skipped. | C |
+| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Original readings of the requested voice only. Detect substitutions when the original PCM identity is available. | C |
 | VJ-08.15 | Speech | [Speaking speed](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Piper and Tiny Swara. Six Swara rate renders in test_swara.py. No rate control for MMS or Auto. | C |
 | VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.17 | Speech | [Model-supported stability control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
@@ -40,7 +40,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Scripted turns. Mixed speech uses two distinct local voices. Regeneration replaces a turn in the project. | C |
-| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Select from 100 recent local takes. Destructive deletion remains untested. | C |
+| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md | C |
 | VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg | C |
 | VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring. | C |
@@ -97,7 +97,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-10.24 | Training | [RAM monitoring](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Not started | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
 | VJ-10.25 | Training | [Real training progress](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Local worker reports epoch progress. Final state observed in an isolated desktop run. | D |
 | VJ-10.26 | Training | [Training loss visualization](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Current checkpoint held-out validation metrics and recent loss bars. No speaker similarity rating. | D |
-| VJ-10.27 | Training | [Estimated remaining time](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | 22,816 decoder parameters with held-out take or 224 single-reference weights. See Training.md | D |
+| VJ-10.27 | Training | [Estimated remaining time](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Three stable full epochs per attempt. No estimate for preparation, short or stalled jobs. | D |
 | VJ-10.28 | Training | [Training logs](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Export active epoch metrics as numeric CSV from Training dashboard. No raw worker logs or text-only legacy reports. | D |
 | VJ-10.29 | Training | [Training checkpoints](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | CPU single-reference and multi-take checkpoints with held-out metrics, rotation and cancellation. Legacy files can lack source binding. | D |
 | VJ-10.30 | Training | [Pause and resume where supported](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning) | Partially supported | Resume at completed epochs, same PCM check for new single-reference checkpoints and ordered dataset check for multi-take training. No mid-epoch state. | D |

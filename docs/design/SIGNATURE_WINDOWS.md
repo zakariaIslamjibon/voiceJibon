@@ -4,9 +4,15 @@ Created by Zakaria Islam Jibon
 
 Your Voice. Your Freedom.
 
+## Signature freeze · 27 December 2026
+
+The owner authorized continuation past the review checkpoint without a further design vote. No claim of personal inspection is implied. Retain the ten destinations, waveform identity, semantic resources, 218/68 DIP rail, 1150 DIP breakpoint, collapsible inspector and single playback dock. Maintain this foundation while correcting defects.
+
+Reviewed the 142 prior captures. Removed the duplicate empty recent list and redundant comparison commands, added compact take access and cleared stale conversion comparisons on target changes. The fresh isolated WinUI run covered all ten pages in both themes at five client sizes. All 100 outer views fit horizontally at scale 1.0. Two Bengali lines cleared the dock at both compact heights. Search, navigation, deletion cancellation, edit history and cue retention passed. Device and assistive coverage remains separate.
+
 ## Voice and Music · 26 December 2026
 
-The current owner checkpoint uses the original checkout. Open .local/voice-music/review/Windows/voiceJibonPreview.exe or .local/voice-music/review/index.html there. Keep the local Python environment alongside the source. The interactive preview uses its own preview-data library with existing local packs. Automated review code is excluded from this executable. Do not redistribute that folder. Older previews and broader workspace inventories below are historical.
+The earlier owner checkpoint uses the original checkout. Open .local/voice-music/review/Windows/voiceJibonPreview.exe or .local/voice-music/review/index.html there. Keep the local Python environment alongside the source. The interactive preview uses its own preview-data library with existing local packs. Automated review code is excluded from this executable. Do not redistribute that folder. Older previews and broader workspace inventories below are historical.
 
 The sidebar and search share WorkspaceRoutes. WorkspaceRouteTests covers ordering, aliases, retired entries and the ownership map for the original 45 pages and 45 supporting states. The product review covers these ten destinations independently of the historical functional ledger.
 

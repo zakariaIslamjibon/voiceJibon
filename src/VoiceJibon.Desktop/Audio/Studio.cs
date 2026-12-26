@@ -331,7 +331,7 @@ public sealed partial class MainWindow
             Add(Inspector("Mix or append another recording",Col(Pair(track, delay, true), Row(Btn("Mix tracks", () => Safe(() => Edit($"[1:a]adelay={Media.Sec(delay.Value * 1000)}[b];[0:a][b]amix=inputs=2:duration=longest", clips[track.SelectedIndex].FileName))),
                 Btn("Append", () => Safe(() => Edit("[0:a][1:a]concat=n=2:v=0:a=1", clips[track.SelectedIndex].FileName)))))));
         }
-        var refs = db.Items.AsNoTracking().Where(i => i.Kind == "reference").ToArray();
+        var refs = ConfirmedReferences();
         if (refs.Length > 0)
         {
             var target = Choice("Target voice", refs.Select(i => i.Title).ToArray());

@@ -7,7 +7,7 @@
 
 A local-first Windows studio by **Zakaria Islam Jibon**. Turn scripts into narration, work with authorized voices, transcribe recordings and mix clips without an account or speech API. The app uses native WinUI 3 controls, an English interface and a local inference service with optional GPU support.
 
-**0.2.1 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Feature coverage](docs/FEATURE_PARITY_MATRIX.md) · [Security](SECURITY.md)
+**0.2.1 preview** · [Manual](docs/Manual.md) · [Build from source](docs/Development.md) · [Voice and Music coverage](docs/VOICE_MUSIC.md) · [Security](SECURITY.md)
 
 ![The speech editor and locally generated waveform](docs/screenshots/speech-dark.jpg)
 
@@ -24,15 +24,15 @@ This public preview is source-first. Build on Windows x64 using [the developer g
 | Bengali captions | Bangla Zipformer INT8 | 74 MB | Select Bengali explicitly. CC BY-SA 4.0, review data terms |
 | Other captions and translation | Whisper Tiny Q5 | 33 MB | Review transcription errors. Translation targets English |
 
-**Bengali captions on main.** Install Bangla Zipformer, open Tools, choose Bengali and leave translation off. Auto and translation still use Whisper Tiny and can miss Bengali speech. Review the [measurements](docs/SPEECH_EVALUATION.md) before dubbing or export. The first preview predates this fix.
+**Bengali captions on main.** Install Bangla Zipformer, open Speech to Text, choose Bengali and leave translation off. Auto and translation still use Whisper Tiny and can miss Bengali speech. Review the [measurements](docs/SPEECH_EVALUATION.md) before dubbing or export. The first preview predates this fix.
 
-Select **Auto** with both narrators installed for English and Bengali passages. Rendering, import and recognition stay local. Downloading packs contacts Hugging Face. A manual release check contacts GitHub. There is no mandatory telemetry. See [model terms](THIRD_PARTY_NOTICES.md) before using a model or sharing output.
+Select **Mixed** with Tiny Swara and Piper for Bengali and English passages. Rendering, import and recognition stay local. Downloading packs contacts Hugging Face. A manual release check contacts GitHub. There is no mandatory telemetry. See [model terms](THIRD_PARTY_NOTICES.md) before using a model or sharing output.
 
 ## What works today
 
 See [development controls](docs/DevelopmentRunner.md) for bounded local Codex batches. The development branch also includes a [Python client and CLI](docs/Python.md) for local WAV generation. This developer tool was added after the [first source preview](https://github.com/zakariaIslamjibon/voiceJibon/releases/tag/v0.1.0-preview.1).
 
-* Generate a script, selected passage or paragraph batch. Play, seek and export WAV, MP3, OGG or FLAC.
+* Generate a script, selected passage or paragraph batch. Compare two readings, reopen the selected take and export WAV, MP3, OGG, FLAC, AIFF or Apple Lossless in M4A.
 * Import and record references with consent. [Multi-take voice training](docs/Training.md) adapts 22,816 decoder parameters and saves a speaker embedding, with a separate validation take and checkpoint recovery. Single-reference mode still supports 224 weights. Professional output quality is unverified.
 * Edit mono clips, mix tracks, assemble chapters, correct subtitles and try audio dubbing. These workflows have different levels of testing. [Known limitations](KNOWN_ISSUES.md) list the gaps.
 
@@ -42,7 +42,7 @@ See [development controls](docs/DevelopmentRunner.md) for bounded local Codex ba
 
 Tested on Windows 11 Pro x64, Ryzen 5 2600, 24 GB RAM and a GTX 1650. CPU is the default. [Optional acceleration](docs/Acceleration.md) uses DirectML for supported speech operations and CUDA for fine-tuning on compatible NVIDIA systems. Allow about 1 GB for the app plus models and working audio. Other hardware is unqualified. If the engine stops, use **AI models → Refresh**. If the app fails at launch, verify that voiceJibon.pri and all three XBF files are next to the executable.
 
-The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) includes media generation, visual automation and conversational tools. These are goals. The current preview has no hosted service dependency or proprietary model integration. This independent project is not affiliated with ElevenLabs.
+The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) focuses on Voice and Music. Music import and mixing work locally. Offline music generation and authentic regional models still require qualification. The current preview has no hosted service dependency or proprietary model integration. This independent project is not affiliated with ElevenLabs.
 
 See the [audit](docs/ELEVENLABS_FEATURE_AUDIT.md), [architecture](docs/Architecture.md), [API](docs/API.md), [hardware results](docs/HARDWARE_COMPATIBILITY.md) and [design system](docs/DESIGN_SYSTEM.md).
 

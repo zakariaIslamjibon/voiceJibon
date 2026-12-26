@@ -69,6 +69,7 @@ def train_with_recovery(train, studio, source, order, job, tick):
         if training_device != "CUDA":
             raise
         cuda_blocked = True
+    job._epoch_clock = None
     gc.collect()
     torch.cuda.empty_cache()
     completed = len(job.metrics)

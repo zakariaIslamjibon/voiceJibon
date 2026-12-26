@@ -23,27 +23,29 @@ public sealed partial class MainWindow
         string message=item.Kind=="reference"?"The reference audio and its local checkpoints will be deleted. Existing renders will stay in your library.":
             "The local audio and its saved settings will be deleted. Your open draft will stay unchanged.";
         if(!await Confirm("Delete local copy?",item.Title+"\n\n"+message,"Delete",destructive:true)) return;
-        if(active!=null) throw new IOException("Wait for the current job before deleting.");
+        DeleteConfirmed(item);
+    }
+    void DeleteConfirmed(Item item)
+    {
+        if(active!=null || renderingParagraphs || renderingDub) throw new IOException("Wait for the current job before deleting.");
         if(Documents.Usage(item.Id).Length>0) throw new IOException("This file is now in use.");
         if(db.Items.Find(item.Id) is not { } saved) return;
+        if(item.PrivatePath!=null || saved.Kind!=item.Kind) throw new IOException("Reopen this recording before deleting.");
+        if(saved.Kind is "speech" or "cloned speech")
+        {
+            bool cleaned=TakeRemoval.Delete(db,saved,()=>{
+                if(current?.Id==saved.Id) ClearPlayer();
+                else if(auditionReader?.FileName==saved.FileName) StopAudition();
+            });
+            Go(page);
+            if(!cleaned) Say("History updated. Close any open copy and restart to finish local cleanup.",true);
+            return;
+        }
         if(current?.Id==item.Id) ClearPlayer();
         var checkpoint=new CheckpointHistory(item,db);
         File.Delete(item.FileName);
         if(item.Kind=="reference") checkpoint.DeleteFiles();
-        foreach(var prefix in new[]{"audio-pcm/","sound-patch/","star-audio/","media-type/","take-","captions-","english-captions-","caption-language-","spoken-language-","asr-bn-hints-","dub-model-","dub-model-en-","trained-","loss-","takes-","legacy-","training-pair-","reference-source-","ref-star-"})
-            if(db.Preferences.Find(prefix+item.Id) is Preference preference) db.Preferences.Remove(preference);
-        foreach(var translated in new[]{false,true})
-            if(db.Preferences.Find(DubComparison.Key(CaptionTrack.Key(item.Id,translated))) is { } pairing)
-                db.Preferences.Remove(pairing);
-        if(item.Kind is "audiobook" or "podcast")
-            db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith("assembled/") && p.Value.Contains(item.Id)));
-        if(item.Kind=="speech")
-            db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith("take-pair/") && p.Value.Contains(item.Id)));
-        var originalLines="dub-line/"+CaptionTrack.Key(item.Id,false)+"/";
-        var translatedLines="dub-line/"+CaptionTrack.Key(item.Id,true)+"/";
-        db.Preferences.RemoveRange(db.Preferences.Where(p=>p.Key.StartsWith(originalLines) || p.Key.StartsWith(translatedLines)));
-        if(db.Get("preferred-take")==item.Id && db.Preferences.Find("preferred-take") is Preference preferred)
-            db.Preferences.Remove(preferred);
+        TakeRemoval.RemoveSettings(db,item);
         db.Items.Remove(saved);
         if(profile==item.Id) {profile=null;SaveDraft();} else db.SaveChanges();
         Go(page);
@@ -144,6 +146,27 @@ public sealed partial class MainWindow
             Btn("Compare takes",()=>Safe(Compare),"\uE8FD")),GridLength.Auto),summary,rows);
         Show(true);
     }
+    async Task WithdrawReference(Item item)
+    {
+        if(!await Confirm("Withdraw permission?",item.Title+
+            "\n\nStop playback and block new use of this reference on this PC. The recording, existing renders and checkpoints stay on disk. Review separate dataset permissions in Dataset manager.",
+            "Withdraw permission",destructive:true)) return;
+        DisableReference(item);
+        Go(page);
+    }
+    void DisableReference(Item item)
+    {
+        if(active!=null || renderingParagraphs || renderingDub)
+            throw new IOException("Cancel the active job before withdrawing permission.");
+        if(db.Items.Find(item.Id) is not {Kind:"reference",Voice:"Consent confirmed"} saved)
+            throw new IOException("This reference is no longer active.");
+        saved.Voice="Permission withdrawn";
+        try {db.SaveChanges();}
+        catch {db.Entry(saved).Reload();throw;}
+        if(current?.Id==item.Id) ClearPlayer();
+        if(profile==item.Id) {profile=null;SaveDraft();}
+        if(trainingProfile==item.Id) trainingProfile=null;
+    }
     void Voices()
     {
         Add(Pair(Heading("My voices"),Btn(ClonePage,()=>Go(ClonePage),"\uE720",true)),
@@ -176,13 +199,15 @@ public sealed partial class MainWindow
                     string size=file.Exists?$"{file.Length/1048576d:0.00} MB on this PC":"Audio missing";
                     var label=Col(Label(item.Title,17,true),
                         Label($"{db.Get("reference-source-"+item.Id,"Source not recorded")}   ·   {item.Created:dd MMM yyyy}   ·   {size}",14,false,true),
-                        Label(item.Voice=="Consent confirmed"?"Permission confirmed at import or recording":"Permission status unavailable",13,false,true));
+                        Label(item.Voice=="Consent confirmed"?"Permission confirmed at import or recording":item.Voice=="Permission withdrawn"?"Permission withdrawn":"Permission status unavailable",13,false,true));
                     var playRef=TakeCommand("Play or pause",item,()=>PlayItem(item),"\uE768");
                     var use=Btn("Use in editor",()=>Open(item));
-                    playRef.IsEnabled=use.IsEnabled=file.Exists;
+                    playRef.IsEnabled=use.IsEnabled=file.Exists && db.ReferenceAvailable(item.Id);
                     var actions=Row(playRef,use,Quiet("",()=>{db.Put(key,star?"":"yes");Draw();},star?"\uE735":"\uE734","Toggle favorite "+item.Title),
                         TakeCommand("Rename",item,()=>RenameLocal(item),"\uE70F"),
                         TakeCommand("Delete local reference",item,()=>DeleteLocal(item),"\uE74D"));
+                    if(item.Voice=="Consent confirmed")
+                        label.Children.Add(Quiet("Withdraw permission",()=>Safe(()=>WithdrawReference(item)),"\uE711","Withdraw permission for "+item.Title));
                     rows.Children.Add(Split(label,actions,358));rows.Children.Add(Rule());
                 }
                 if(rows.Children.Count==0) rows.Children.Add(Label("No matching references.",15,false,true));

@@ -150,6 +150,7 @@ def verify(mode, root):
     lib = root / "preview-data" / "voiceJibon"
     folder = lib / "review"
     marker = {
+        "history": "Finished history restart",
         "speaker": "Finished speaker checks",
         "pauses": "Finished pause checks",
         "spoken": "Finished reading checks",
@@ -174,6 +175,26 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
+    if mode == "history":
+        selected = (folder / "speech-ready.txt").read_text(encoding="utf-8-sig").strip()
+        with sqlite3.connect(
+            (lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True
+        ) as db:
+            def pref(key):
+                row = db.execute("SELECT Value FROM Preferences WHERE Key=?", (key,)).fetchone()
+                check(row is not None, "Missing " + key)
+                return row[0]
+
+            active = pref("active-project")
+            project = json.loads(pref("project/" + active))
+            pair = json.loads(pref("take-pair/" + active))
+            check(selected == project["Selected"] == pair["A"] != pair["B"], "Reopened selection")
+            check(project["Takes"] == [selected, pair["B"]], "Original pair")
+        source = take(next(i for i, row in enumerate(rows) if row[0] == selected))
+        for suffix in ("aiff", "m4a"):
+            check((folder / ("reopened." + suffix)).is_file(), suffix + " missing")
+        exports(folder, "reopened", source)
+        return
     if mode == "speaker":
         check([row[1] for row in rows] == [
             "speech", "reference", "cloned speech", "speech", "cloned speech", "dub"
@@ -371,7 +392,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

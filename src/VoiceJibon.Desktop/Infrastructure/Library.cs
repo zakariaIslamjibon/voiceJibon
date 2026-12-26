@@ -18,6 +18,19 @@ public class Item
 }
 internal static class SavedReading
 {
+    internal static bool Intact(Library library,Item item)
+    {
+        if(item.PrivatePath!=null || item.Kind is not ("speech" or "cloned speech") ||
+            !Guid.TryParseExact(item.Id,"N",out _) || !File.Exists(item.FileName)) return false;
+        try
+        {
+            var scan=Media.Scan(item.FileName);
+            var hash=library.Get(AudioRecovery.Key(item));
+            return scan.SampleRate==Track.Rate && scan.seconds>0 && (hash=="" || hash==scan.PcmHash);
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException
+            or FormatException or ArgumentException or OverflowException or NotSupportedException) {return false;}
+    }
     internal static (Item? Sample,bool Skipped) Find(Library library,string voice,Func<Item,bool> available)
     {
         // Stream only this narrator's original readings. Never substitute a reference or a cloned take.
@@ -29,8 +42,8 @@ internal static class SavedReading
     {
         var takes=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" || i.Kind=="cloned speech");
         var candidates=earlier
-            ? takes.Where(i=>i.Created<current.Created).OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id)
-            : takes.Where(i=>i.Created>current.Created).OrderBy(i=>i.Created).ThenBy(i=>i.Id);
+            ? takes.Where(i=>i.Created<current.Created || i.Created==current.Created && string.Compare(i.Id,current.Id)<0).OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id)
+            : takes.Where(i=>i.Created>current.Created || i.Created==current.Created && string.Compare(i.Id,current.Id)>0).OrderBy(i=>i.Created).ThenBy(i=>i.Id);
         return Available(candidates,available);
     }
     static (Item? Sample,bool Skipped) Available(IEnumerable<Item> readings,Func<Item,bool> available)
@@ -67,6 +80,9 @@ public class Library(string? databasePath=null) : DbContext
     }
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = databasePath ?? Path.Combine(App.Root, "library.db") }.ToString());
+    internal bool ReferenceAvailable(string id) =>
+        Guid.TryParseExact(id,"N",out _) && Items.AsNoTracking().SingleOrDefault(i=>i.Id==id &&
+            i.Kind=="reference" && i.Voice=="Consent confirmed") is { } reference && File.Exists(reference.FileName);
     public string Get(string key, string fallback = "") => Preferences.Find(key)?.Value ?? fallback;
     public void Put(string key, string value) => PutTogether((key, value));
     public void PutTogether(params (string Key, string Value)[] changes)

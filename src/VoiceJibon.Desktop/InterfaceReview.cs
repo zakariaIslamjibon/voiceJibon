@@ -11,7 +11,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     async Task ReviewSpeechInterface(string folder,Action<string> mark,Action<string> visit,
-        Func<string,FrameworkElement?,Task> capture,bool restart)
+        Func<string,FrameworkElement?,Task> capture,Func<string,Func<Task>,Task> modal,bool restart)
     {
         const string script="আজ নদীর ধারে সকাল ৮টা। Next stop, Sylhet.";
         var proof=Path.Combine(folder,"speech-ready.txt");
@@ -27,12 +27,68 @@ public sealed partial class MainWindow
             await ResumeSpeech();await Task.Delay(400);
             Ensure(scriptBox?.Text==script && current?.Id==File.ReadAllText(proof) && vm.Voice=="bilingual" &&
                 pause==250 && options.ParagraphPause==550,"Restart script, selected take, voice and pauses");
+            var restored=Documents.Read(Documents.Active)!;
+            var pair=TakePair.Load(db,restored);
+            Ensure(restored.Takes.Length==2 && pair!=null && pair.A==current!.Id &&
+                pair.B==restored.Takes[1] && await pair.Verify(db),"Restart comparison verified both recordings");
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="history-restart")
+            {
+                var ids=File.ReadAllLines(Path.Combine(folder,"history-check.txt"));
+                Ensure(ids.Length==4 && db.Items.Find(ids[0])==null && db.Items.Find(ids[1])==null &&
+                    db.Items.Find(ids[2]) is { } retained && File.Exists(retained.FileName) &&
+                    Media.Scan(retained.FileName).PcmHash==pair!.FirstHash &&
+                    !File.Exists(TakeRemoval.Staged(retained,ids[3])) && db.Get(TakeRemoval.Prefix+retained.Id)=="",
+                    "Restart recovered interrupted WAV, kept deleted rows absent and restored pair");
+                mark("Finished history restart");
+                return;
+            }
             await capture("ReopenedSpeech",null);
+            await modal("ReopenedComparison",Compare);
+            var exported=Path.Combine(folder,"reopened.wav");
+            await ExportTake(current!,session.ExportContext!,exported);
+            Ensure(current!.Id==pair!.A && Media.Scan(exported).PcmHash==pair.FirstHash,"Restart export matched A");
+            foreach(var format in Media.ExportFormats.Where(f=>f!="wav"))
+            {
+                var target=Path.Combine(folder,"reopened."+format);
+                await ExportTake(current!,session.ExportContext!,target);
+                Ensure(current!.Id==pair.A && new FileInfo(target).Length>0,"Restart staged export "+format);
+            }
+            Ensure(!ConfirmedReferences().Any() && db.Items.Any(i=>i.Voice=="Permission withdrawn"),
+                "Restart retained withdrawal");
+            var linked=current!;
+            visit("Generation history");await Task.Delay(320);
+            bool protectedTake=false;
+            try {await DeleteLocal(linked);} catch(IOException) {protectedTake=true;}
+            Ensure(protectedTake && File.Exists(linked.FileName) && current?.Id==pair!.A,"Linked take deletion rejected");
+            var spare=new Item {Title="Temporary reading",Voice=linked.Voice,Script=script};
+            var missing=new Item {Title="Missing reading",Voice=linked.Voice,Script=script};
+            var retainedCopy=new Item {Title="Interrupted reading",Voice=linked.Voice,Script=script};
+            File.Copy(linked.FileName,spare.FileName);
+            db.Items.AddRange(spare,missing,retainedCopy);
+            db.PutTogether(("preferred-take",spare.Id),("take-"+spare.Id,"test"),(AudioRecovery.Key(spare),pair!.FirstHash));
+            await Preview(spare);
+            await modal("CancelTakeRemoval",()=>DeleteLocal(spare));
+            Ensure(File.Exists(spare.FileName) && current?.Id==spare.Id,"Cancel kept history selection");
+            DeleteConfirmed(spare);
+            Ensure(!File.Exists(spare.FileName) && db.Items.Find(spare.Id)==null && current==null &&
+                session.ExportContext==null && db.Get("preferred-take")=="" && db.Get("take-"+spare.Id)=="" &&
+                db.Get(AudioRecovery.Key(spare))=="","Deleted selected spare and cleared player and settings");
+            await Preview(linked);
+            DeleteConfirmed(missing);
+            Ensure(db.Items.Find(missing.Id)==null && current?.Id==pair.A && session.ExportContext?.Id==pair.A &&
+                vm.Draft==script && TakePair.Load(db,restored)==pair,"Missing entry removed without disturbing pair or draft");
+            var token=Guid.NewGuid().ToString("N");
+            db.Put(TakeRemoval.Prefix+retainedCopy.Id,token);
+            File.Copy(linked.FileName,TakeRemoval.Staged(retainedCopy,token));
+            File.WriteAllLines(Path.Combine(folder,"history-check.txt"),[spare.Id,missing.Id,retainedCopy.Id,token]);
+            await capture("TakeHistory",null);
             mark("Finished speech restart");
             return;
         }
         Ensure(freshReview && !db.Items.Any() && Has("swara") && Has("en") && Has("tone"),"Isolated model packs");
-        await UseProject(ScriptProject.New("সকালের নদী · Morning by the river","Speech",script,"bilingual"));
+        vm.Voice="bilingual";visit("Create speech");
+        scriptBox!.Text=script;await Task.Delay(300);
+        Ensure(Documents.Active=="" && vm.Draft==script,"Started in a new unnamed script");
         pause=250;options=options with {ParagraphPause=550};SaveDraft();visit("Create speech");
         rejectReviewRequest=true;
         try{await Generate(script);Ensure(scriptBox?.Text==script && generationFailure!="","Draft after failure");await capture("GenerationError",null);}
@@ -47,6 +103,12 @@ public sealed partial class MainWindow
         Ensure(first.Id!=second.Id && first.Script==script && second.Script==script,"Two mixed readings");
         var other=await Speak("ভোরের আলোয় নদীর পাড়ে পাখিরা গান গায়।",null,narrator:"swara");
         await Preview(first);
+        var owner=Documents.Read(Documents.Active)!;
+        Ensure(owner.Takes.SequenceEqual(new[]{first.Id,second.Id}) && owner.Selected==first.Id,"First document owns both takes");
+        await TakePair.Save(db,owner.Id,first,second,()=>true);
+        await UseProject(ScriptProject.New("Other","Speech","Different script.","en"));
+        await UseProject(Documents.Read(owner.Id)!);
+        Ensure(current?.Id==first.Id && scriptBox?.Text==script,"Switch restored original selection");
         var selected=session.ExportContext!;
         await Audition("swara");
         Ensure(current==first && session.ExportContext==selected && auditionReader!=null && Documents.Read(Documents.Active)?.Selected==first.Id,
@@ -58,6 +120,9 @@ public sealed partial class MainWindow
         SaveDraft();visit("Home");
         var reference=new Item{Kind="reference",Title="Synthetic reference",Voice="Consent confirmed"};
         File.Copy(other.FileName,reference.FileName);db.Items.Add(reference);db.SaveChanges();
+        bool denied=false;
+        try { CheckPrivateExport(reference); } catch(IOException) {denied=true;}
+        Ensure(denied && db.ReferenceAvailable(reference.Id),"Raw reference export blocked");
         void Press(Button button)
         {
             Ensure(button.IsEnabled,AutomationProperties.GetName(button)+" enabled");
@@ -83,6 +148,20 @@ public sealed partial class MainWindow
             output.PlaybackState==PlaybackState.Playing && originalOutput.PlaybackState!=PlaybackState.Playing &&
             File.Exists(first.FileName),"Converted playback replaced original");
         await capture("Converted",null);
+        visit("My voices");await Task.Delay(350);
+        await modal("WithdrawCancel",()=>WithdrawReference(reference));
+        Ensure(db.ReferenceAvailable(reference.Id),"Cancelling withdrawal preserved permission");
+        await PlayItem(reference);
+        DisableReference(reference);
+        Ensure(current==null && !db.ReferenceAvailable(reference.Id) && !ConfirmedReferences().Any() &&
+            File.Exists(reference.FileName) && File.Exists(converted!.FileName),"Withdrawal closed player and preserved files");
+        denied=false;
+        try {await ChangeVoice(first,reference);} catch(IOException) {denied=true;}
+        Ensure(denied,"Withdrawn reference blocked conversion");
+        denied=false;
+        try {await Preview(reference);} catch(IOException) {denied=true;}
+        Ensure(denied && current==null,"Withdrawn reference blocked playback");
+        visit("My voices");await capture("Withdrawn",null);
         ClearPlayer();visit("Music");
         var music=await ImportReviewTone(folder,"Timing bed",220,true);
         var mix=new ProductionStore(db,"mix");

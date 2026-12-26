@@ -12,7 +12,8 @@ internal static class Media
         "aiff"=>"Lossless · AIFF 16-bit PCM",
         "m4a"=>"Lossless · Apple Lossless (ALAC)",
         "wav" or "flac"=>"Lossless",
-        "mp3" or "ogg"=>"Standard encoder settings",
+        "mp3"=>"MP3 · 128 kbps",
+        "ogg"=>"Vorbis · Quality 6",
         _=>throw new IOException("Choose a supported audio format.")
     };
     internal static string FFmpeg()
@@ -47,7 +48,8 @@ internal static class Media
         else if (filter.Length > 0) Args("-af", filter);
         Args("-vn", "-sn", "-dn", "-map_metadata", "-1", "-ac", "1", "-ar", "22050");
         if (generated != null) Args("-metadata", "comment=Generated with voiceJibon");
-        if(ext==".ogg") Args("-c:a","libvorbis");
+        if(ext==".mp3") Args("-c:a","libmp3lame","-b:a","128k");
+        if(ext==".ogg") Args("-c:a","libvorbis","-q:a","6");
         if(ext==".aiff") Args("-c:a","pcm_s16be","-f","aiff");
         if(ext==".m4a") Args("-c:a","alac","-sample_fmt","s16p","-f","ipod");
         Args(temp);

@@ -313,6 +313,12 @@ public sealed class AudioRecoveryTests : IDisposable
         var expected=Media.Scan(original);
         await Media.Render(original,target,default,expectedAudio:expected);
         var saved=File.ReadAllBytes(target);
+        if(extension==".mp3")
+        {
+            Assert.Contains("128 kbps",Media.FormatHint("mp3"));
+            Assert.True(saved.Length>=expected.seconds*16000);
+        }
+        if(extension==".ogg") Assert.Contains("Quality 6",Media.FormatHint("ogg"));
         await Assert.ThrowsAsync<IOException>(()=>Media.Render(other,target,default,expectedAudio:expected));
         Assert.Equal(saved,File.ReadAllBytes(target));
         Assert.Equal(3,Directory.GetFiles(folder).Length);

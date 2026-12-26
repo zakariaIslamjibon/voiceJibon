@@ -205,7 +205,8 @@ public sealed partial class MainWindow
             name!.MaxWidth=250;name.MaxLines=1;name.TextTrimming=TextTrimming.CharacterEllipsis;
             recent.Children.Add(Pair(tile,Label(r.Type+"   ·   "+Modified(r.Date),13,false,true)));
         }
-        if(recent.Children.Count==1) recent.Children.Add(Quiet("Start with a template",()=>Go("Templates"),"\uE8A5"));
+        if(recent.Children.Count==1)return;
+        Add(Rule());
         recent.Spacing=Token("SpaceTiny");
         Add(recent);
     }

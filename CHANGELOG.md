@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Restore unnamed speech projects, the selected reading and a saved comparison. Recover interrupted history deletion safely.
+- Improve Bengali monetary readings. Use explicit MP3 and Vorbis settings on export.
+- Add local permission withdrawal for legacy references and reject raw reference export.
+- Estimate training time from recent stable epochs. Keep the active Windows inventory focused on Voice and Music.
+
 Restore the training graph, epoch report and selected takes with the active checkpoint. Show a warning if its report is unavailable. Trained playback switches off before training and restore.
 
 Studio reports RMS and peak levels, sustained quiet passages and near-full samples. Jump to the longest pause or first high sample without changing trim settings.

@@ -113,6 +113,20 @@ class RunnerChecks(unittest.TestCase):
         self.tasks = dev.read(dev.ROOT / "TASKS.json")
         self.ledger = dev.read(dev.ROOT / "docs/FEATURE_PARITY_MATRIX.json")
 
+    def test_voice_music_excludes_retired_tasks_and_protocol_fallback(self):
+        self.tasks["scope"] = "voice-music"
+        self.tasks["priorities"] = [
+            {"id": "retired", "workflow": "VJ-13.02", "state": "ready", "after": []},
+            {"id": "wanted", "workflow": "VJ-08.14", "state": "ready", "after": []},
+        ]
+        rows = dev.plan(self.tasks, self.ledger)
+        self.assertEqual(rows[0]["id"], "wanted")
+        active = {r["id"] for r in dev.product_rows(self.ledger)}
+        self.assertTrue({"VJ-14.01", "VJ-19.18", "BD-05"} <= active)
+        self.assertTrue({"VJ-13.02", "VJ-19.03", "VJ-15.01", "VJ-28.01"}.isdisjoint(active))
+        self.assertTrue(all(r["workflow"] in active for r in rows))
+        self.assertNotIn("BD-06", [r["workflow"] for r in rows])
+
     def test_scoped_review(self):
         first = self.tasks["priorities"][0]
         self.tasks["scope"] = first["id"]

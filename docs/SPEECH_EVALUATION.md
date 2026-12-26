@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Selected reading and price checks · 27 December 2026
+
+A fresh editor used Tiny Swara and Piper to read a mixed Bengali and English script twice at 1.00× and 1.08×. The selected first take, two recordings, saved comparison, draft and 250/550 ms pauses survived a project switch and process restart. The audition, synthetic OpenVoice conversion and speech mix left the saved script choice intact. The mix WAV matched its separately rendered master.
+
+After restart the desktop exported the same take in six formats. The independent history check in scripts/verify_speech_audio.py read the project, selected ID and comparison from the isolated database. At 22,050 Hz, all files decoded to 83,224 frames. WAV, FLAC, AIFF and ALAC in M4A were sample-exact. MP3 at 128 kbps and OGG Vorbis quality 6 correlated at 0.996275 and 0.987470. On this same take, the previous defaults measured 0.922518 and 0.961221 with the FFmpeg decoder. Higher bit rates can increase file size. These measurements cover signal integrity. Perceived quality needs a listening test.
+
+The Bengali front end recognizes explicit decimal taka amounts, including a trailing currency word with ASCII digits in a mixed line. A local recognition probe dropped the hundred ending in four of five short-form price examples. The longer form retained the hundreds in all five. Only the monetary rendering changed. Fifteen isolated cases checked grouped amounts, decimal fractions, offsets and ambiguous identifiers. In five separate Tiny Swara renders, Zipformer returned the expected full monetary phrase for 125.50, 225.50, 500.50, 700.50 and 360.50. Sample counts were 72,677, 69,149, 70,796, 70,560 and 71,736 respectively. The stored script remains unchanged. Human listening and other engines need independent qualification.
+
 ## Independent pauses, Bengali words and speaker assignment · 25 December 2026
 
 ### Speech timing

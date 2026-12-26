@@ -37,7 +37,7 @@ from server import Order
         ("#10:30", "এক শূন্য তিন শূন্য"),
         ("১০টা ৩০ মিনিট", "দশটা ত্রিশ মিনিট"),
         ("৮টি বিভাগ", "আটটি বিভাগ"),
-        ("৳১,২৫০.৫০", "এক হাজার দুইশ পঞ্চাশ টাকা পঞ্চাশ পয়সা"),
+        ("৳১,২৫০.৫০", "এক হাজার দুইশো পঞ্চাশ টাকা পঞ্চাশ পয়সা"),
         ("৳ 1,00,001.05", "এক লাখ এক টাকা পাঁচ পয়সা"),
         ("৳০.৫", "শূন্য টাকা পঞ্চাশ পয়সা"),
         ("৳১২.০০", "বারো টাকা"),
@@ -132,7 +132,7 @@ def test_bengali_identifier_offsets_and_grouped_phone_numbers():
     assert normalize("ওটিপি: ০০১২৩") == "ওটিপি শূন্য শূন্য এক দুই তিন"
     assert normalize("কোড\n১২৩") == "কোড একশ তেইশ"
     assert normalize("কোড ২০২৬-১২-২৪") == "কোড চব্বিশ ডিসেম্বর দুই হাজার ছাব্বিশ"
-    assert normalize("মূল্য ৳ ১২৩.৫০") == unicodedata.normalize("NFC", "মূল্য একশ তেইশ টাকা পঞ্চাশ পয়সা")
+    assert normalize("মূল্য ৳ ১২৩.৫০") == unicodedata.normalize("NFC", "মূল্য একশো তেইশ টাকা পঞ্চাশ পয়সা")
     assert normalize("কোড ১২৩.৫০") == "কোড একশ তেইশ দশমিক পাঁচ শূন্য"
     assert normalize("১২৩ ৪৫৬") == "একশ তেইশ চারশ ছাপ্পান্ন"
     assert list(chunks("Call 01000 123 456", "auto")) == [("en", "Call 01000 123 456")]
@@ -240,3 +240,64 @@ def test_bangla_number_inference(tmp_path):
         print(text, round(len(signal) / rate, 2), transcript)
         expected = ("পঁচিশ", "তিন কিলোমিটার", "পঁচিশ দশমিক পাঁচ")[i]
         assert expected in unicodedata.normalize("NFC", transcript)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("১০.৫০ টাকা", "দশ টাকা পঞ্চাশ পয়সা"),
+        ("0.05টাকা", "শূন্য টাকা পাঁচ পয়সা"),
+        ("১,২৫,০০০.৫ টাকা", "এক লাখ পঁচিশ হাজার টাকা পঞ্চাশ পয়সা"),
+        ("৳ ৫০০.০০ টাকা", "পাঁচশো টাকা"),
+        ("-১২.০১ টাকা", "ঋণাত্মক বারো টাকা এক পয়সা"),
+        ("১,০০০ টাকা", "এক হাজার টাকা"),
+    ],
+)
+def test_bengali_currency_suffix_and_offsets(text, expected):
+    from narration import pieces
+
+    expected = unicodedata.normalize("NFC", expected)
+    assert normalize(text) == expected
+    line = "Total " + text + "।"
+    assert list(pieces(line, "auto")) == [
+        ("en", "Total", 5),
+        ("bn", expected + " ।", len(line)),
+    ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["০০২.৫০ টাকা", "১০.০৫০ টাকা", "৫.৫০ টাকার", "১২.৪৫\nটাকা", "#১২.৩৪ টাকা",
+     "১০:৩০.৫০ টাকা", "১২,৩৪.৫০ টাকা", "A12.50 টাকা", "১২.৫০% টাকা"],
+)
+def test_currency_never_consumes_ambiguous_groups(text):
+    assert "পয়সা" not in normalize(text)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bangla Zipformer",
+)
+@pytest.mark.parametrize(
+    "value, spoken",
+    [("১২৫.৫০", "একশো পঁচিশ"), ("225.50", "দুইশো পঁচিশ"), ("৫০০.৫০", "পাঁচশো"),
+     ("৭০০.৫০", "সাতশো"), ("৩৬০.৫০", "তিনশো ষাট")],
+)
+def test_currency_synthesis_matches_explicit_words(tmp_path, value, spoken):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    amount = f"বইয়ের দাম {value} টাকা।"
+    words = f"বইয়ের দাম {spoken} টাকা পঞ্চাশ পয়সা ।"
+    assert list(chunks(amount, "bn")) == list(chunks(words, "bn"))
+    path = tmp_path / "price.wav"
+    studio.render(Order(text=amount, voice="swara"), path, lambda _: None)
+    signal, rate = sf.read(path)
+    assert rate == 22050 and np.isfinite(signal).all() and np.std(signal) > 0.005
+    assert len(signal) > rate
+    result = recognize(
+        studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+        lambda _: None, lambda: False,
+    )
+    transcript = " ".join(c["text"] for c in result)
+    print(len(signal), transcript)
+    expected = unicodedata.normalize("NFC", f"{spoken} টাকা পঞ্চাশ পয়সা")
+    assert expected in unicodedata.normalize("NFC", transcript)

@@ -20,7 +20,7 @@ public sealed partial class MainWindow
         var (sample,skipped)=await Task.Run(() =>
         {
             using var library=new Library(database);
-            return SavedReading.Find(library,id,item=>File.Exists(item.FileName));
+            return SavedReading.Find(library,id,item=>SavedReading.Intact(library,item));
         });
         if(request!=auditionRequest || page!=route || current!=before) return;
         if (sample == null)
@@ -60,8 +60,8 @@ public sealed partial class MainWindow
         info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
         if (!use) { Go("AI models"); return; }
-        if(Personal(profile) || voice.Id=="bilingual") profile=null;
-        vm.Voice=voice.Id; db.Put("voice",voice.Id); Go("Create speech");
+        profile=null;
+        vm.Voice=voice.Id; SaveDraft(); Go("Create speech");
     }
     string voiceQuery = "";
     int voiceSort, voiceFilter, voiceStyle;
@@ -174,8 +174,8 @@ public sealed partial class MainWindow
                 })) continue;
                 var use = Btn("Use in speech", () =>
                 {
-                    if(Personal(profile) || v.Id=="bilingual") profile=null;
-                    vm.Voice = v.Id; db.Put("voice",v.Id); Go("Create speech");
+                    profile=null;
+                    vm.Voice = v.Id; SaveDraft(); Go("Create speech");
                 });
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
                     v.Id is "bn" or "auto" && !Noncommercial ? "Review terms" :
@@ -317,7 +317,7 @@ public sealed partial class MainWindow
                 break;
             case 1:
                 Add(Label("Saved references",20,true));
-                var items=db.Items.AsNoTracking().Where(x=>x.Kind=="reference").OrderByDescending(x=>x.Created).Take(30).ToList();
+                var items=ConfirmedReferences().Take(30).ToList();
                 if (items.Count==0) Add(Label("No saved references yet. Record or import a voice you have permission to use.",16,false,true));
                 foreach (var item in items)
                 {

@@ -80,7 +80,7 @@ public sealed partial class MainWindow
     {
         bool resumeVoice=Environment.GetEnvironmentVariable("VJ_CLONE_REVIEW")=="restart" &&
             File.Exists(Path.Combine(App.Root,"review","fixture.txt"));
-        bool resumeEditor=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="speech-restart" &&
+        bool resumeEditor=(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-restart" or "history-restart") &&
             File.Exists(Path.Combine(App.Root,"review","speech-ready.txt"));
         if (!resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
         reviewing = true;
@@ -148,9 +148,9 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
-            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-interface" or "speech-restart")
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-interface" or "speech-restart" or "history-restart")
             {
-                await ReviewSpeechInterface(folder,Mark,Visit,Capture,resumeEditor);
+                await ReviewSpeechInterface(folder,Mark,Visit,Capture,Modal,resumeEditor);
                 return;
             }
             if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="interface")

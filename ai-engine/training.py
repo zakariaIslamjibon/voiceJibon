@@ -5,12 +5,53 @@ Train only the final 32 x 7 convolution against the reference STFT magnitudes.
 """
 
 import hashlib
+import math
+import statistics
+import time
 
 import numpy as np
 import soundfile as sf
 from catalog import Problem, installed
 
 WEIGHT = "model.dec.conv_post.weight"
+
+
+class EpochClock:
+    """Estimate only timed epochs of the current attempt, including validation and saving."""
+
+    def __init__(self, offset, epochs, now=time.monotonic):
+        self.now = now
+        self.end = offset + epochs
+        self.samples = []
+        self.frame = None
+
+    def begin(self, number):
+        recent = self.samples[-3:]
+        typical = None
+        if len(recent) == 3 and min(recent) > 0 and max(recent) <= min(recent) * 1.4:
+            typical = statistics.median(recent)
+        self.frame = (number, self.now(), typical, "Updating weights")
+
+    def phase(self, label):
+        self.frame = (*self.frame[:3], label)
+
+    def completed(self):
+        self.samples.append(self.now() - self.frame[1])
+        self.frame = None
+
+    def snapshot(self):
+        # The HTTP and event readers observe a single immutable worker snapshot.
+        frame = self.frame
+        if frame is None:
+            return None
+        number, started, typical, label = frame
+        elapsed = self.now() - started
+        seconds = None
+        if typical and 0 <= elapsed <= typical * 1.5:
+            remaining = typical * (self.end - number + 1) - elapsed
+            if remaining >= 1:
+                seconds = math.ceil(remaining)
+        return {"phase": label, "epoch": number, "lastEpoch": self.end, "seconds": seconds}
 
 
 def graph(root):
@@ -165,7 +206,9 @@ def train(studio, reference, order, job, tick):
     initial, baseline = evaluate()
     job.report.append(f"Starting validation loss  ·  {initial:.5f}")
     job.report.append("Before training  ·  " + baseline.describe())
+    clock = job._epoch_clock = EpochClock(offset, order.epochs)
     for epoch in range(order.epochs):
+        clock.begin(offset + epoch + 1)
         total = 0
         for i, example in enumerate(train_set):
             tick(
@@ -180,6 +223,7 @@ def train(studio, reference, order, job, tick):
                 params.sub_(order.rate * grad / grad.norm().clamp_min(0.001))
                 params.copy_(base + (params - base).clamp(-0.01, 0.01))
                 params.grad = None
+        clock.phase("Checking validation audio")
         val, diagnostics = evaluate()
         diagnostics.require_usable()
         if not np.isfinite(total + val):
@@ -193,6 +237,7 @@ def train(studio, reference, order, job, tick):
         if not np.array_equal(reference_samples(reference)[1], signature):
             raise Problem("Reference audio changed during training. The last checkpoint was kept.")
         tick(job.progress)
+        clock.phase("Saving checkpoint")
         publish(
             path,
             {
@@ -205,4 +250,5 @@ def train(studio, reference, order, job, tick):
             [],
         )
         job.metrics.append(metric)
+        clock.completed()
     job.report.append(diagnostics.describe())

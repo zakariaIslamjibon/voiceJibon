@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Voice and Music source update · 27 December 2026
+
+Reviewed the reachable history, project diff, synthetic preview captures and existing AGPL, attribution and third-party notices. No new dependencies, redistribution grants or model downloads. No known matches in the transitive NuGet check, Python development, DirectML and CUDA pins or the separate CPU Torch and upstream Torch checks. Package advisories are point-in-time checks. The pre-change history scan covered 106 commits.
+
+Testing used a separate library, permitted local packs, synthetic speech and generated test tones. Logs, screenshots, audio, exported clips, local adaptation checkpoints, test databases, private specifications and binaries are excluded. Source publication does not authorize model or installer distribution. Raw references cannot be exported from the player. Withdrawal does not reach earlier exports or separately authorized copies.
+
 ## Voice and Music desktop scope · 26 December 2026
 
 Only source, tests and handoff records are eligible for this change. The Windows screenshot index, isolated libraries, permitted packs, audio exports and executables stay local. Inspected the synthetic native captures. The private preview check rejected canceled and late results, blocked use after withdrawal and left no ordinary asset. Audition uses a saved ordinary speech item and preserves the selected export target. Existing model terms, notices, dependencies and distribution rights are unchanged.

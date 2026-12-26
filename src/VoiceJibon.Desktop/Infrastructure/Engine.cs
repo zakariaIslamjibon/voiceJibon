@@ -23,7 +23,12 @@ public record Metric(int Epoch, double Loss, double Validation, double? Peak = n
     }
 }
 public record Acceleration(bool Requested, bool DirectML, bool Fallback, string Last, string Training, bool CudaInstalled);
-public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report, Acceleration? Acceleration);
+public record EpochProgress(string Phase,int Epoch,int LastEpoch,int? Seconds)
+{
+    internal string Label => $"{Phase}   ·   Epoch {Epoch} of {LastEpoch}" +
+        (Seconds is > 0 ? $"   ·   About {Seconds} s remaining" : "");
+}
+public record Ticket(string Id, string State, int Progress, string? Error, Cue[]? Cues, Metric[]? Metrics, string[]? Report, Acceleration? Acceleration,EpochProgress? Training=null);
 public record Health(string Device, ModelInfo[] Models, Acceleration? Acceleration);
 public sealed class Engine : IDisposable
 {

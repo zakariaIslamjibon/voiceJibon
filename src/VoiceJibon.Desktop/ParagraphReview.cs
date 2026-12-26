@@ -59,7 +59,12 @@ public sealed partial class MainWindow
         await capture("Resumed",null);
         var missing=new Item { Script="পরীক্ষা", Voice="swara", Title="Unavailable sample" };
         var noFile=new Item { Script="Another reading.", Voice="en", Title="Unavailable English sample" };
-        db.Items.AddRange(missing,noFile);
+        var broken=new Item { Voice="swara", Title="Truncated sample" };
+        var changed=new Item { Voice="swara", Title="Replaced sample" };
+        await File.WriteAllBytesAsync(broken.FileName,"RIFF"u8.ToArray());
+        File.Copy(rendered[0].FileName,changed.FileName);
+        db.Items.AddRange(missing,noFile,broken,changed);
+        db.Put(AudioRecovery.Key(changed),Media.Scan(rendered[2].FileName).PcmHash);
         db.SaveChanges();
         visit("Home");
         visit("Create speech");
@@ -67,12 +72,12 @@ public sealed partial class MainWindow
         await Audition("swara");
         await Task.Delay(340);
         Check(current?.Id==rendered[2].Id && output?.PlaybackState==NAudio.Wave.PlaybackState.Playing &&
-            reader!.CurrentTime.TotalSeconds>0,"Latest available sample played");
+            auditionReader!.CurrentTime.TotalSeconds>0 && auditionReader.FileName==rendered[2].FileName,"Latest available sample played");
         ToggleAudio();
         Check(Note.IsOpen && Note.Message.Contains("earlier"),"Earlier sample identified");
         await capture("EarlierSample",null);
         await Audition("en");
-        Check(current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id && Note.Message.Contains("Asset library"),
+        Check(current?.Id==rendered[2].Id && session.ExportContext?.Id==current.Id && Note.Message.Contains("Audio files"),
             "Absent sample kept the active player and offered recovery");
         var damaged=new Item{ Title="Invalid test file", Voice="swara" };
         await File.WriteAllBytesAsync(damaged.FileName,"RIFF"u8.ToArray());

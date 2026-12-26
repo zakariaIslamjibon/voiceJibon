@@ -11,7 +11,7 @@ import soundfile as sf
 from catalog import Problem
 from safetensors import SafetensorError
 from safetensors.numpy import load_file, save_file
-from training import WEIGHT, graph
+from training import WEIGHT, EpochClock, graph
 
 # Last two convolutions of residual branch 11, followed by the output projection.
 SHAPES = {
@@ -364,7 +364,9 @@ def train_speaker(studio, audio, order, job, tick):
     initial, baseline = evaluate()
     job.report.append(f"Starting validation loss  ·  {initial:.5f}")
     job.report.append("Before training  ·  " + baseline.describe())
+    clock = job._epoch_clock = EpochClock(offset, order.epochs)
     for epoch in range(order.epochs):
+        clock.begin(offset + epoch + 1)
         total = 0
         for i, item in enumerate(train):
             tick(50 + 49 * (epoch * len(train) + i) // (order.epochs * len(train)))
@@ -376,6 +378,7 @@ def train_speaker(studio, audio, order, job, tick):
                     p.sub_(order.rate * p.grad / p.grad.norm().clamp_min(0.001))
                     p.copy_(base[k] + (p - base[k]).clamp(-0.01, 0.01))
                     p.grad = None
+        clock.phase("Checking validation audio")
         val, diagnostics = evaluate()
         diagnostics.require_usable()
         if not np.isfinite(total + val):
@@ -389,6 +392,7 @@ def train_speaker(studio, audio, order, job, tick):
             validation=np.array([val]),
         )
         tick(job.progress)
+        clock.phase("Saving checkpoint")
         metric = {
             "epoch": number,
             "loss": total / len(train),
@@ -400,5 +404,6 @@ def train_speaker(studio, audio, order, job, tick):
         }
         publish(path, state, [*job.metrics, metric], order.dataset)
         job.metrics.append(metric)
+        clock.completed()
     job.report.append(diagnostics.describe())
     job.report.append(f"Validation change  ·  {val - initial:+.5f}  ·  lower is better")

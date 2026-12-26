@@ -117,6 +117,14 @@ READ_DIGITS = re.compile(
     r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d{3}[ \t-]?\d{3}[ \t-]?\d{3}))"
     r"(?![\wঀ-৿%]|[,.:/-]\d)"
 )
+# Keep a decimal amount and the explicit currency word in one model input,
+# including when the amount uses ASCII digits after an English phrase.
+TAKA = re.compile(
+    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
+    r"(?:৳[ \t]{0,8})?(?P<amount>[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|"
+    r"[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})(?:\.\d{1,2})?)"
+    r"[ \t]{0,8}টাকা(?![\wঀ-৿])"
+)
 MONTHS = [
     "জানুয়ারি",
     "ফেব্রুয়ারি",
@@ -171,11 +179,15 @@ def abbreviations(text):
     return SHORT.sub(lambda m: UNITS[m[0]], text)
 
 
-def cardinal(n):
+def cardinal(n, *, currency=False):
     for base, unit in SCALES:
         if n >= base:
             first, rest = divmod(n, base)
-            return cardinal(first) + unit + (" " + cardinal(rest) if rest else "")
+            # The short hundred ending can disappear in locally synthesized prices.
+            if currency and base == 100:
+                unit = "শো"
+            left = cardinal(first, currency=currency) + unit
+            return left + (" " + cardinal(rest, currency=currency) if rest else "")
     return SMALL[n]
 
 
@@ -244,7 +256,7 @@ def spoken(match):
     ):
         body = digits(whole)
     else:
-        body = cardinal(int(whole))
+        body = cardinal(int(whole), currency=taka)
         if taka and not suffix and len(fraction) <= 2:
             coins = int(fraction.ljust(2, "0"))
             tail = f" {cardinal(coins)} পয়সা" if coins else ""
@@ -269,6 +281,8 @@ def normalize(text):
         return ("প্লাস " if number.startswith("+") else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if "টাকা" in text:
+        text = TAKA.sub(lambda m: "৳" + m["amount"], text)
     if ":" in text:
         text = CLOCK.sub(spoken_clock, text)
     return unicodedata.normalize("NFC", " ".join(NUMERAL.sub(spoken, text).split()))

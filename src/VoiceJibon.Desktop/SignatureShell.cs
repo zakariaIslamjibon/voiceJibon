@@ -249,8 +249,8 @@ public sealed partial class MainWindow
         foreach(var (name,route,icon) in new[]{("Projects","Projects","\uE8B7"),("Audio files","Asset library","\uE8B9"),("History","Generation history","\uE81C")})
             shelf.Children.Add(Quiet(name,()=>Go(route),icon));
         var pin=WorkspaceRoutes.Resolve(db.Get("pin"));
-        if(pin!=null && pin!="Home")shelf.Children.Add(Quiet(WorkspaceRoutes.Caption(pin),()=>Go(pin),"\uE735"));
-        Add(Split(lead,shelf,270),Rule());
+        if(pin is not (null or "Home" or "Projects" or "Asset library" or "Generation history"))shelf.Children.Add(Quiet(WorkspaceRoutes.Caption(pin),()=>Go(pin),"\uE735"));
+        Add(Split(lead,shelf,270));
         HomeLists();
         var voices=db.Items.AsNoTracking().Where(i=>i.Kind=="speech")
             .OrderByDescending(i=>i.Created).Select(i=>i.Voice).Take(64).AsEnumerable()

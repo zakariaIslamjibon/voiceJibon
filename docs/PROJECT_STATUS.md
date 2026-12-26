@@ -1,6 +1,6 @@
-# Native product status
+# Voice and Music status
 
-The [corrected native delivery](design/WINDOWS_POLISH.md) is the working baseline. Functional work is authorized independently of design approval. The [inventory](FEATURE_MATRIX.md) accounts for all 45 primary workspaces and 45 supporting entries. The [ledger](FEATURE_PARITY_MATRIX.md) records 45 verified local scopes, 213 partial workflows, 210 unstarted workflows and 22 research items. See [Windows evidence](WINDOWS_VALIDATION.md) and [earlier production work](MEDIA_WORKFLOWS.md). See [speech evidence](SPEECH_EVALUATION.md) for ongoing checks.
+The [active ledger](VOICE_MUSIC.md) covers Voice and Music on Windows. The [Signature foundation](design/SIGNATURE_WINDOWS.md) is frozen. Local tests cover unnamed scripts, saved comparisons, selected exports, history recovery and permission withdrawal. See [Windows evidence](WINDOWS_VALIDATION.md) and [speech measurements](SPEECH_EVALUATION.md). Listener quality, physical accessibility, licensed regional training data and offline music generation remain open.
 
 ## Archive · Native pilot status
 

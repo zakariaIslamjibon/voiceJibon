@@ -2,7 +2,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Automation;
-using System.Diagnostics;
 
 namespace VoiceJibon;
 
@@ -126,7 +125,6 @@ public sealed partial class MainWindow
                 checkpoint.BeforeChange();
                 enabled.IsChecked = enabled.IsEnabled = false;
             }
-            var watch = Stopwatch.StartNew();
             var details = "";
             Metric[] history = [];
             var containerEnabled = dataset.IsHitTestVisible;
@@ -140,8 +138,14 @@ public sealed partial class MainWindow
                 {
                     var metrics = job.Metrics ?? [];
                     details = string.Join("\n", job.Report ?? []);
-                    var eta = job.Progress is > 1 and < 100 ? $"   ·   About {watch.Elapsed.TotalSeconds * (100 - job.Progress) / job.Progress:F0} s remaining" : "";
-                    report.Text = details + eta;
+                    var stage=job.State switch
+                    {
+                        "queued"=>"Waiting for the local engine",
+                        "running" when inspect=>"Analyzing takes",
+                        "running"=>job.Training?.Label ?? "Preparing training",
+                        _=>""
+                    };
+                    report.Text=string.Join("\n",new[]{stage,details}.Where(line=>line.Length>0));
                     if (history.Length == metrics.Length) return;
                     history = metrics;
                     var log = string.Join("\n", metrics.Select(m => m.Summary()));

@@ -2,6 +2,14 @@
 
 A milestone remains open until integration, error handling, accessibility, tests, licensing, documentation and user evidence agree. Maintain a working offline preview between changes.
 
+## Active Voice and Music work
+
+Keep the [Signature foundation](design/SIGNATURE_WINDOWS.md) stable. Prioritize reliable speech and export, personal voice and authorized fine-tuning, Bangladeshi Bengali, a rights-cleared Sylheti pilot, audio production, offline music and production readiness. Use the [desktop inventory](VOICE_MUSIC.md) and [task queue](../TASKS.json). Keep unrelated functionality out of primary navigation. Preserve data and dependencies needed by existing users.
+
+## Historical roadmap
+
+This table records the previous work breakdown. Only entries selected in the current inventory remain active.
+
 | Step | Area | Next acceptance check |
 |---|---|---|
 | 1 | Stabilization | Reproduce local test results from a fresh clone |

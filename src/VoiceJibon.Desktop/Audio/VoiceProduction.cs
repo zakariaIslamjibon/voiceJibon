@@ -79,7 +79,7 @@ public sealed partial class MainWindow
             throw new IOException("Review narrator packs and model terms first.");
         foreach(var c in rows)
         {
-            if(c.Reference!=null && (db.Items.Find(c.Reference) is not {Kind:"reference",Voice:"Consent confirmed"} r || !File.Exists(r.FileName)))
+            if(c.Reference!=null && !db.ReferenceAvailable(c.Reference))
                 throw new IOException("A voice reference is missing. Select a replacement for the affected cue.");
             var language=SignatureSession.Detect(Pronounced(c.Text));
             if(language is ScriptLanguage.Other or ScriptLanguage.Empty || LocalVoice.Get(model)?.Accepts(language)!=true)
@@ -129,10 +129,12 @@ public sealed partial class MainWindow
         var target=Col(SectionTitle("Target voice"));
         if(clips.Length>0) original.Children.Add(SourceChoice(clips,source));
         else original.Children.Add(Label("Import audio or record a performance to begin."));
+        var audition=Row();
         if(source!=null && analysis!=null)
         {
-            original.Children.Add(Accent(SignatureSession.PlaybackTime(analysis.seconds)));
-            original.Children.Add(Btn("Play original",()=>Safe(()=>PlayItem(source)),"\uE768"));
+            audition.Children.Add(Quiet("Play original",()=>Safe(()=>PlayItem(source)),"\uE768"));
+            audition.Children.Add(Accent(SignatureSession.PlaybackTime(analysis.seconds)));
+            original.Children.Add(audition);
         }
         if(!Has("tone"))target.Children.Add(Pair(Label("Conversion requires OpenVoice V2."),Btn("AI models",()=>Go("AI models"))));
         if(voices.Length==0)
@@ -151,11 +153,12 @@ public sealed partial class MainWindow
             var selected=voices[voice.SelectedIndex];
             var converted=await ChangeVoice(source,selected);
             if(page!=ChangePage || !result.IsLoaded) return;
+            audition.Visibility=Visibility.Collapsed;
             result.Children.Clear();
             result.Children.Add(Rule());
             result.Children.Add(SectionHint("Compare recordings",source.Title+"   ·   "+selected.Title));
             result.Children.Add(Row(Btn("Play original",()=>Safe(()=>PlayItem(source))),Btn("Play converted",()=>Safe(()=>PlayItem(converted))),
-                Btn("Open in Studio",()=>Safe(async ()=>{await Preview(converted);Go("Timeline");}))));
+                Btn("Open in Audio Studio",()=>Safe(async ()=>{await Preview(converted);Go("Timeline");}))));
         }),"\uE768",true);
         var reason=Label("",14,false,true);
         void Enable()
@@ -166,7 +169,12 @@ public sealed partial class MainWindow
         }
         confirm.Checked+=(_,_)=>Enable();
         confirm.Unchecked+=(_,_)=>Enable();
-        voice.SelectionChanged+=(_,_)=>{confirm.IsChecked=false;Enable();};
+        voice.SelectionChanged+=(_,_)=>{
+            confirm.IsChecked=false;
+            result.Children.Clear();
+            audition.Visibility=Visibility.Visible;
+            Enable();
+        };
         Enable();
         target.Children.Add(Col(voice,confirm,reason,Row(convert,Btn("My voices",()=>Go("My voices")))));
         Add(Pair(original,target,true,690),result);
@@ -174,7 +182,7 @@ public sealed partial class MainWindow
     async Task<Item> ChangeVoice(Item source,Item target)
     {
         if(source.Kind=="reference" || source.PrivatePath!=null || target.Kind!="reference" ||
-            db.Items.Find(target.Id) is not {Kind:"reference",Voice:"Consent confirmed"} || !File.Exists(target.FileName) || !File.Exists(source.FileName))
+            !db.ReferenceAvailable(target.Id) || !File.Exists(source.FileName))
             throw new IOException("Choose a library clip and an available authorized reference.");
         return await Speak("",target.Id,source);
     }

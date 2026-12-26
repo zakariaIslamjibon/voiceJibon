@@ -1,5 +1,15 @@
 # Milestone log
 
+## Core speech, local rights and training time · 27 December 2026
+
+Signature is frozen. The [active ledger](docs/VOICE_MUSIC.md) selects 293 retained workflows and 14 additional checks. It records 44 locally verified, 180 partially implemented, 72 not started, 3 blocked and 8 requiring research. The historical inventory remains available separately.
+
+The first unnamed render now owns a persistent project. Earlier takes, saved comparisons, permissions and exact selected audio survived relaunch in isolated Windows profiles. Recovery skips bad candidates. Journaled history removal restores a staged take if the row survived. Bengali prices retain the spoken hundreds. The training report now uses completed epochs. See [Windows checks](docs/WINDOWS_VALIDATION.md), [price and export measurements](docs/SPEECH_EVALUATION.md) and [CPU timing](docs/Training.md).
+
+A separate interactive build opened with ten navigation destinations and the local engine running. Release built without warnings. The local runs passed 247 .NET, 124 offline Python and 12 development checks. One network check and 24 optional model or hardware checks were skipped in those suites. Five real price and two synthetic CPU training cases passed separately. A previous interrupted batch left incomplete files and was excluded. No personal data, new weights, production packages or screenshots are included.
+
+Next, run the long mixed narration recovery case in [the task queue](TASKS.json). Real speech quality, regional authenticity, physical assistive devices, GPU timing and offline music generation need additional work.
+
 ## Voice and Music on Windows · 26 December 2026
 
 Owner visual review is pending. [Signature evidence](docs/design/SIGNATURE_WINDOWS.md) tracks ten destinations separately from the historical backend ledger. Matched the baseline speech editor and timeline at 1366 × 768. Captured 100 client views in two themes, five sizes and ten workspaces. The local index links 142 native images. The interactive build launched with its own library, reported a running local engine and exposed all ten destinations to Windows UI Automation. The smoke check navigated from Home through speech, Music, Settings and back.
