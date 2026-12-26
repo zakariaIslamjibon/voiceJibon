@@ -80,6 +80,13 @@ public sealed partial class MainWindow
         if (!ready || inModal || e.Handled || composing || e.KeyStatus.WasKeyDown) return;
         static bool Down(VirtualKey key) => Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(key)
             .HasFlag(CoreVirtualKeyStates.Down);
+        if(e.Key==VirtualKey.Escape && !Down(VirtualKey.Menu) && !Down(VirtualKey.Control) && !Down(VirtualKey.Shift))
+        {
+            if(auditionReader!=null){StopAudition();e.Handled=true;return;}
+            var drawer=DescendantsOf<Expander>(Body).FirstOrDefault(x=>x.IsExpanded);
+            if(drawer!=null){drawer.IsExpanded=false;drawer.Focus(FocusState.Keyboard);e.Handled=true;}
+            return;
+        }
         if (Down(VirtualKey.Menu) || Down(VirtualKey.Shift) || Down(VirtualKey.LeftWindows) || Down(VirtualKey.RightWindows)) return;
         var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
         if (!Down(VirtualKey.Control))

@@ -211,7 +211,7 @@ public sealed partial class MainWindow
                 return await SteadyNoise.Run(db,source.Id,expected,start,end,level,keepNoise,cancel.Token);
             });
             if(page=="Voice isolator" && current?.Id==source.Id) await Preview(copies[0]);
-            Say(keepNoise?"Clean speech and Removed sound saved in Asset library.":"Clean speech saved in Asset library.");
+            Say(keepNoise?"Clean speech and Removed sound saved in Audio files.":"Clean speech saved in Audio files.");
         }
         finally
         {
@@ -325,10 +325,10 @@ public sealed partial class MainWindow
             controls,Rule(),Inspector("Voice separation",Col(
                 PreferenceChoice(key, "Keep", ["Speech", "Background", "Both as separate files"]),
                 Label(missing,14,false,true),UnavailableVoiceAction("Isolate voice",missing))),
-            Btn("Open Audio Studio", () => Go("Studio"), "\uE9D9"));
+            Btn("Open Audio Studio", () => Go("Timeline"), "\uE9D9"));
         label.Visibility=Visibility.Collapsed;
         var source = Col(choice, label, result);
-        Add(Pair(Heading(key), Row(Quiet("Asset library", () => Go("Asset library"), "\uE8B9"),
+        Add(Pair(Heading("Noise reduction"), Row(Quiet("Audio files", () => Go("Asset library"), "\uE8B9"),
             Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true))), Split(source, settings, 320));
     }
 }

@@ -1,6 +1,16 @@
 {
   "version": 1,
+  "scope": "voice-music-ui",
   "priorities": [
+    {
+      "id": "voice-music-ui",
+      "workflow": "VJ-08.01",
+      "goal": "Finish the ten-destination Windows Voice and Music UI. Capture matching baseline and final speech and timeline views. Verify native navigation, editing and isolated audio workflows. Stop at owner visual review. No training.",
+      "after": [],
+      "state": "blocked",
+      "reason": "Owner visual review pending. Open the local Windows preview and screenshot index. Record the owner decision or requested UI corrections before further work. Keep the functional backlog on hold.",
+      "evidence": "docs/design/SIGNATURE_WINDOWS.md and PROGRESS.md, 26 December. Ten native destinations, compact Bengali editor, real local voice and synthetic rights checks. No training or visual approval."
+    },
     {
       "id": "instant-conditioned-voice",
       "workflow": "VJ-09.01",
@@ -552,7 +562,8 @@
       "workflow": "VJ-10.27",
       "goal": "Check the current linear training estimate on real CPU jobs. Separate preparation and weight updates, withhold unstable estimates and reset across retries. Verify cancellation and resume with synthetic fixtures.",
       "after": ["training-log-export"],
-      "state": "ready"
+      "state": "blocked",
+      "reason": "Deferred by the owner until after the Voice and Music visual review."
     }
   ]
 }

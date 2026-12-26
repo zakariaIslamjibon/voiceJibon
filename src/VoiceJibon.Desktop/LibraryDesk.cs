@@ -51,7 +51,18 @@ public sealed partial class MainWindow
         var name=new TextBox{Header="Project name",Text=starter?.Name??type,MaxLength=120};
         var kinds=Choice("Project type",["Speech","Narration","Voiceover","Story","Announcement"],
             type switch {"Narration"=>1,"Voiceover"=>2,_=>starter?.Category switch {"Stories"=>3,"Public service"=>4,null=>0,_=>1}});
-        if(!await Confirm("New project",Col(name,kinds,Label("Your current script stays in Projects. The new script will be saved on this PC.",14,false,true)),"Create")) return;
+        var templates=Choice("Start from",["Blank script",..SpeechTemplates.Select(x=>x.Name)],
+            starter==null?0:Array.IndexOf(SpeechTemplates,starter)+1);
+        templates.SelectionChanged+=(_,_)=>{
+            var selected=templates.SelectedIndex>0?SpeechTemplates[templates.SelectedIndex-1]:null;
+            if(name.Text==(starter?.Name??type))name.Text=selected?.Name??type;
+            starter=selected;
+            kinds.SelectedIndex=selected?.Category switch
+            {
+                "Stories"=>3,"Public service"=>4,null=>type switch {"Narration"=>1,"Voiceover"=>2,_=>0},_=>1
+            };
+        };
+        if(!await Confirm("New script",Col(name,templates,kinds,Label("Your current script stays in Projects. The new script will be saved on this PC.",14,false,true)),"Create")) return;
         if(string.IsNullOrWhiteSpace(name.Text)) throw new IOException("Enter a project name.");
         await UseProject(ScriptProject.New(name.Text.Trim(),(string)kinds.SelectedItem,starter?.Text??"",
             starter is null ? voice??vm.Voice : starter.Language=="Bengali"?"swara":"en"));
@@ -230,7 +241,7 @@ public sealed partial class MainWindow
         foreach(var id in p.Takes.Reverse())
         {
             var file=db.Items.Find(id);
-            var text=file!=null&&File.Exists(file.FileName)?file.Title:"Missing audio · Open Asset library to recover it";
+            var text=file!=null&&File.Exists(file.FileName)?file.Title:"Missing audio · Open Audio files to recover it";
             info.Children.Add(Pair(Label((id==p.Selected?"Selected · ":"")+text),Row(
                 Btn("Choose",()=>{Documents.Store(p with {Selected=id,Modified=DateTime.UtcNow});CloseDetails();}),
                 Btn("Unlink",()=>{pendingUnlink=id;details?.Hide();}))));
@@ -288,13 +299,13 @@ public sealed partial class MainWindow
         var controls=Col();
         controls.Visibility=Visibility.Collapsed;
         var view=Quiet(state.Grid?"List":"Grid",()=>{state.Grid=!state.Grid;Go(key);},state.Grid?"\uEA37":"\uE80A");
-        Add(Pair(Heading(key),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
+        Add(Pair(Heading(WorkspaceRoutes.Caption(key)),Row(view,assets?Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",true):Btn("New project",()=>Safe(()=>NewProject()),"\uE710",true))),
             SearchBar(search,Columns(kind,order,new GridLength(1,GridUnitType.Star),10)),
             collection,
             Pair(Label(assets?"Local audio   ·   Private references stay in My voices":"Editable scripts and standalone recordings",14,false,true),
                 assets?Row(Quiet("Find duplicates",()=>Safe(FindDuplicates),"\uE8C8"),Quiet("My voices",()=>Go("My voices"),"\uE77B")):
                     Row(Quiet("Restore script",()=>Safe(()=>RestoreScript()),"\uE8E5"),
-                        Quiet("Asset library",()=>Go("Asset library"),"\uE8B9"))),controls,rows);
+                        Quiet("Audio files",()=>Go("Asset library"),"\uE8B9"))),controls,rows);
         string Favorite(LibraryRow x)=>x.Document!=null?"star-project/"+x.Document.Id:"star-audio/"+x.Media!.Id;
         HashSet<string> favorites=[];
         controls.Children.Add(Pair(report,Quiet("Show all audio",()=>{

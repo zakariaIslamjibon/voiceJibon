@@ -18,7 +18,7 @@ public sealed partial class MainWindow
     Media.ScanResult? analysis;
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromMilliseconds(150) };
     bool seeking, muted, collapsedAudio;
-    Action? updateWave;
+    Action? updateWave,refreshPlayerPage;
     // Windows picture monitors and the NAudio transport share one listening session.
     readonly HashSet<Windows.Media.Playback.MediaPlayer> picturePlayers = [];
     void PausePictures(Windows.Media.Playback.MediaPlayer? except = null)
@@ -55,8 +55,41 @@ public sealed partial class MainWindow
     Button? play;
     TextBlock? timer;
     CancellationTokenSource? pendingPreview;
+    AudioFileReader? auditionReader;
+    Button? auditionStop;
+    void StopAudition()
+    {
+        if(auditionReader==null)return;
+        var device=output;output=null;
+        device?.Stop();device?.Dispose();
+        auditionReader.Dispose();auditionReader=null;
+        if(auditionStop!=null)Player.Children.Remove(auditionStop);
+        auditionStop=null;
+    }
+    // Borrow the single transport without selecting a take or changing the saved project.
+    void StartAudition(Item sample)
+    {
+        if(sample.Kind!="speech" || sample.PrivatePath!=null || current?.PrivatePath!=null)
+            throw new IOException("Close the private take before playing a voice sample.");
+        StopAudition();StopPrivate();PausePictures();ReleaseCue();
+        output?.Stop();output?.Dispose();output=null;Sync();
+        try
+        {
+            auditionReader=new AudioFileReader(sample.FileName){Volume=muted?0:(float)volume};
+            var device=output=new WaveOutEvent();
+            device.Init(auditionReader);
+            device.PlaybackStopped+=(_,_)=>DispatcherQueue.TryEnqueue(()=>{
+                if(output==device && auditionReader!=null)StopAudition();
+            });
+            auditionStop=Quiet("Stop preview   ·   "+(LocalVoice.Get(sample.Voice)?.Title??"Voice sample"),StopAudition,"\uE71A");
+            Player.Children.Insert(0,auditionStop);
+            device.Play();
+        }
+        catch {StopAudition();throw;}
+    }
     void ClearPlayer()
     {
+        StopAudition();
         pendingPreview?.Cancel();
         pendingPreview=null;
         cuePlayback=null;
@@ -65,6 +98,7 @@ public sealed partial class MainWindow
         output = null; reader = null; scrub = null; play = null; updateWave = null;
         guardVoice.Stop();
         privateSelection?.Stage.Dispose();privateSelection=null;
+        refreshPlayerPage=null;
         Player.Children.Clear();
     }
     static string Time(double sec) => $"{(int)sec / 60:00}:{(int)sec % 60:00}";
@@ -99,7 +133,7 @@ public sealed partial class MainWindow
         catch(Exception ex) when(ex is IOException or FormatException or ArgumentException or InvalidDataException)
         {
             if(scan.IsCancellationRequested) return;
-            throw new IOException("Cannot read this recording. Check the file in Asset library or choose another take.",ex);
+            throw new IOException("Cannot read this recording. Check the file in Audio files or choose another take.",ex);
         }
         finally
         {
@@ -115,6 +149,8 @@ public sealed partial class MainWindow
                 db.Put(AudioRecovery.Key(i),data.PcmHash);
             if(Documents.Read(Documents.Active) is { } open && open.Takes.Contains(i.Id) && open.Selected!=i.Id)
                 Documents.Store(open with {Selected=i.Id});
+            if(Documents.Active=="" && i.Kind=="speech" && i.PrivatePath==null && i.Script==vm.Draft)
+                db.Put("draft-take",i.Id);
             var settings=db.Get("take-" + i.Id, "Settings not recorded");
             ClearPlayer();
             var request=session.Select(i);
@@ -137,6 +173,7 @@ public sealed partial class MainWindow
         {
             if (reader == null || current != i) return;
             reader.Volume = muted ? 0 : (float)volume;
+            if(auditionReader!=null)auditionReader.Volume=reader.Volume;
             mute.Content = new FontIcon { Glyph = muted || volume == 0 ? "\uE74F" : "\uE995", FontSize=17 };
             AutomationProperties.SetName(mute,muted ? "Unmute" : "Mute");
             ToolTipService.SetToolTip(mute,muted ? "Unmute" : "Mute");
@@ -161,7 +198,7 @@ public sealed partial class MainWindow
         strip.Data = Peaks();
         scrub = new Slider { Minimum = 0, Maximum = data.seconds, StepFrequency = .01, Margin = new(0, -10, 0, -6) };
         AutomationProperties.SetName(scrub, "Playback position in seconds");
-        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null && current==i) { ReleaseCue(); reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
+        scrub.ValueChanged += (_, e) => { if (!seeking && reader != null && current==i) { StopAudition(); ReleaseCue(); reader.CurrentTime = TimeSpan.FromSeconds(e.NewValue); Sync(); } };
         var played = new Microsoft.UI.Xaml.Shapes.Path { Style=Design("Wave"), StrokeThickness=2, Data=Peaks() };
         var clip = new RectangleGeometry();
         var overlay = new Viewbox { Stretch=Stretch.Fill, Child=played, Clip=clip };
@@ -187,7 +224,7 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(title,"Selected audio · "+i.Title);
         title.MaxLines = 1; title.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(title,i.Title);
-        var speaker = Label(i.PrivatePath!=null?"OpenVoice V2":LocalVoice.Get(i.Voice)?.Title ?? ClipType(i),13,false,true);
+        var speaker = Label(i.PrivatePath!=null?"OpenVoice V2":i.Kind=="speech"?LocalVoice.Get(i.Voice)?.Title ?? names(i.Voice):MediaType(i),13,false,true);
         var previous = Quiet("",()=>Safe(()=>Adjacent(-1)),"\uE892","Previous take");
         var next = Quiet("",()=>Safe(()=>Adjacent(1)),"\uE893","Next take");
         var speech = i.Kind is "speech" or "cloned speech";
@@ -204,13 +241,13 @@ public sealed partial class MainWindow
             if(current!=i || pendingPreview!=null) return;
             if(take==null)
             {
-                Say("No available recording in this direction. Check missing files in Asset library.");
+                Say("No available recording in this direction. Check missing files in Audio files.");
                 return;
             }
             await Preview(take);
-            if(skipped && current==take) Say("Skipped unavailable recordings. Check Asset library for recovery options.");
+            if(skipped && current==take) Say("Skipped unavailable recordings. Check Audio files for recovery options.");
         }
-        var stop = Quiet("", () => { output?.Stop(); if(reader != null) reader.Position = 0; Sync(); }, "\uE71A", "Stop");
+        var stop = Quiet("", () => { StopAudition(); output?.Stop(); if(reader != null) reader.Position = 0; Sync(); }, "\uE71A", "Stop");
         var transport = Group(Orientation.Horizontal,[previous,play,stop,next]);
         transport.Spacing = 4;
         var export = Quiet("Export", () => Safe(ExportSelected), "\uE896");
@@ -220,13 +257,22 @@ public sealed partial class MainWindow
         void Fold()
         {
             var folded=collapsedAudio || autoFold;
-            wave.Visibility=DisplayIf(!folded);
+            wave.Visibility=DisplayIf(!folded && page!="Timeline");
             scrub.Margin=folded?new(0,-8,0,-8):new(0,-10,0,-6);
             var label = folded ? "Show waveform" : "Hide waveform";
             fold.Content = new FontIcon {Glyph=folded ? "\uE70E" : "\uE70D",FontSize=15};
             AutomationProperties.SetName(fold,label); ToolTipService.SetToolTip(fold,label);
         }
         fold = Quiet("",()=> { collapsedAudio=!(collapsedAudio || autoFold); autoFold=false; Fold(); },"\uE70D","Hide waveform");
+        fold.Visibility=DisplayIf(page!="Timeline");
+        refreshPlayerPage=()=>{
+            fold.Visibility=DisplayIf(page!="Timeline");
+            Fold();
+            var prior=page=="Create speech" && speech && i.Script.ReplaceLineEndings()!=vm.Draft.ReplaceLineEndings();
+            title.Text=(prior?"Earlier take · ":"")+i.Title;
+            AutomationProperties.SetName(title,"Selected audio · "+title.Text);
+        };
+        refreshPlayerPage();
         Fold();
         var tools = Group(Orientation.Horizontal,[mute,level,export,fold,Quiet("",ClearPlayer,"\uE711","Close player")]);
         tools.Spacing = 4;
@@ -273,6 +319,7 @@ public sealed partial class MainWindow
     }
     void ToggleAudio()
     {
+        if(auditionReader!=null){StopAudition();return;}
         if (reader == null || play == null) return;
         if(output?.PlaybackState==PlaybackState.Stopped) ReleaseCue();
         if(current?.PrivatePath!=null && privateSelection==null) return;

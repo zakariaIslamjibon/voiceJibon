@@ -139,15 +139,15 @@ public sealed partial class MainWindow
         var clips=LocalAudio();
         var source=clips.FirstOrDefault(x=>x.Id==(preserveCaptionSource??current?.Id));
         preserveCaptionSource=null;
-        var detail=route==DubPage?"Assign voices and fit each line to its time range.":route==SubtitlePage?"Correct timing and wording before export.":"Transcribe local recordings or translate speech into English.";
-        Add(Pair(Heading(route),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false))));
+        var detail=route==DubPage?"Assign voices and fit each line to its time range.":route==SubtitlePage?"Correct timing and wording before export.":"Transcribe local audio. English translations may be inaccurate. Keep the original transcript.";
+        Add(Pair(Heading(route==SpeechText?"Speech to Text":route),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false))));
         if(clips.Length==0)
         {
-            Add(Advisory(detail,"Import an audio or video file, record a clip or create speech to get started."));
+            Add(Advisory(detail,"Import audio, record a clip or create speech to get started."));
             if(route==SubtitlePage)
-                Add(ProductionPanels(PictureMonitor(localVideo,true),Col(SectionTitle("Timed cues"),
+                Add(Col(SectionTitle("Timed cues"),
                     Label("After import, add the first cue or load existing SubRip, WebVTT or timed JSON subtitles."),
-                    Btn("Video Studio",()=>Go(VideoPage)))));
+                    Btn("Speech to Text",()=>Go(SpeechText))));
             else if(route==DubPage)
                 Add(Pair(Card(SectionHint("Original","Start with the source audio and review the timing of its transcript.")),
                     Card(SectionHint("Dub","Select the language track and assign a narrator for each speaker.")),true),
@@ -172,6 +172,7 @@ public sealed partial class MainWindow
             });
         };
         Add(Pair(picker,variant,true));
+        if(englishTrack) Add(Label("English translation is separate from the original. Review wording and timing before export.",14,false,true));
         var lang=Choice("Spoken language",["Auto","English","Bengali"],Has("asr_bn") && (!Has("asr") || source?.Voice is "bn" or "swara" or "swara_m")?2:0);
         if(source!=null && Array.IndexOf(new[]{"auto","en","bn"},db.Get("spoken-language-"+source.Id)) is int saved && saved>=0) lang.SelectedIndex=saved;
         string Language()=>new[]{"auto","en","bn"}[Math.Max(0,lang.SelectedIndex)];
@@ -201,10 +202,11 @@ public sealed partial class MainWindow
             await RecognizeBatch(chosen,Language(),englishTrack,selectedHints);
         }));
         var packs=Btn("AI models",()=>Go("AI models"));
+        var hintOptions=FoldSet("Word hints",hintPanel);
         void State()
         {
             bool bengali=Language()=="bn" && !englishTrack;
-            hintPanel.Visibility=DisplayIf(bengali);
+            hintOptions.Visibility=DisplayIf(bengali);
             bool ready=Has(bengali?"asr_bn":"asr");
             note.Text=(ready?"":"Install ")+(bengali?"Bangla Zipformer":"Whisper Tiny")+
                 (englishTrack?"   ·   Review the translation before use. Bengali speech can produce unrelated English text.":bengali?"   ·   Bengali captions":"   ·   Select Bengali for better Bengali recognition.");
@@ -212,9 +214,9 @@ public sealed partial class MainWindow
             packs.Visibility=DisplayIf(!ready);
         }
         lang.SelectionChanged+=(_,_)=>State();State();
-        var settings=Col(Pair(lang,Row(run,batch,packs)),hintPanel,note);
+        var settings=Col(Pair(lang,Row(run,batch,packs)),hintOptions,note);
         bool empty=track==null || track.Rows.Length==0;
-        if(route==SpeechText || empty) Add(settings);
+        if(empty) Add(settings);
         else Add(FoldSet("Transcription settings",settings));
         if(track==null || source==null)
         {
@@ -244,7 +246,7 @@ public sealed partial class MainWindow
         if(route!=DubPage) actions.Children.Add(Btn("AI dubbing",()=>OpenCaptions(DubPage,source)));
         if(route!=SpeechText) actions.Children.Add(Btn("Speech to text",()=>OpenCaptions(SpeechText,source)));
         actions.Children.Add(import);
-        var export=Btn("Export captions",()=>Safe(async ()=>{
+        var export=Btn("Export text or captions",()=>Safe(async ()=>{
             flushCaption?.Invoke();
             var snapshot=track.Rows;
             CaptionFiles.Check(snapshot);
@@ -285,7 +287,7 @@ public sealed partial class MainWindow
         if(current?.Id!=source.Id || reader==null) await Preview(source);
         if(current?.Id!=source.Id || reader==null) return;
         CheckPrivate();
-        StopPrivate();
+        StopAudition();StopPrivate();
         if(source.PrivatePath!=null || source.Kind=="reference") throw new IOException("Select a library recording.");
         output?.Stop();
         output?.Dispose();
@@ -561,8 +563,7 @@ public sealed partial class MainWindow
                 left.Children.Insert(0,SignalEditor(source,waveform,start,end,true));
             right.Children.Insert(0,SectionTitle("Cue properties"));
             right.Children.Add(script);
-            right.Children.Add(localVideo==null?Btn("Choose video in Video Studio",()=>Go(VideoPage)):
-                Inspector("Reference video",PictureMonitor(localVideo,true)));
+            right.Children.Add(Btn("Dub audio",()=>OpenCaptions(DubPage,source)));
         }
         else
         {

@@ -22,7 +22,15 @@ public sealed partial class MainWindow
             title.MaxLines=2;
             title.TextTrimming=TextTrimming.CharacterEllipsis;
             var voice=LocalVoice.Get(take.Voice)?.Title ?? names(take.Voice);
-            var info=(!File.Exists(take.FileName) ? "Audio unavailable  ·  " : "")+
+            string duration="";
+            try
+            {
+                using var file=new NAudio.Wave.WaveFileReader(take.FileName);
+                duration=SignatureSession.PlaybackTime(file.TotalTime.TotalSeconds)+"  ·  ";
+            }
+            catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or ArgumentException)
+            {duration="Duration unavailable  ·  ";}
+            var info=duration+(!File.Exists(take.FileName) ? "Audio unavailable  ·  " : "")+
                 (take.Id==preferred ? "Preferred  ·  " : "")+
                 $"{voice}  ·  {take.Created.ToLocalTime():dd MMM yyyy  HH:mm:ss}";
             var line=Col(title,Label(info,13,false,true));
@@ -130,7 +138,7 @@ public sealed partial class MainWindow
                 (false,true) => "B",
                 _ => ""
             };
-            detail.Text = (missing.Length>0 ? $"Audio unavailable for {missing}. Restore the file in Asset library.\n" : "")+
+            detail.Text = (missing.Length>0 ? $"Audio unavailable for {missing}. Restore the file in Audio files.\n" : "")+
                 (b == null ? "No other take uses this exact script. Record another take or include different scripts." :
                 (SignatureSession.SameScript(A(),b) ? "Same script" : "Different scripts") +
                 "\nA   "+Summary(A())+"\nB   "+Summary(b)+

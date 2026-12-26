@@ -25,14 +25,13 @@ public sealed partial class MainWindow
         if(request!=auditionRequest || page!=route || current!=before) return;
         if (sample == null)
         {
-            Say(skipped ? "Saved audio is unavailable. Check Asset library for recovery options or generate another take."
+            Say(skipped ? "Saved audio is unavailable. Check Audio files for recovery options or generate another take."
                 : "No saved sample for this voice. Generate a take to preview it here.");
             return;
         }
-        await Preview(sample);
-        if (request!=auditionRequest || page!=route || current?.Id!=sample.Id) return;
-        ToggleAudio();
-        if (skipped) Say("Latest sample unavailable. Selected an earlier reading by "+(LocalVoice.Get(id)?.Title ?? names(id))+".");
+        if(sample.Kind!="speech" || sample.PrivatePath!=null)return;
+        StartAudition(sample);
+        if(skipped) Say("Playing an earlier available preview. Your export selection is unchanged.");
     }
     Border VoiceMark(LocalVoice voice)
     {
@@ -103,7 +102,7 @@ public sealed partial class MainWindow
         var b = SideBySide("Voice B", other >= 0 ? other : (start+1)%catalog.Length);
         var comparison = Columns(a,b,new GridLength(1,GridUnitType.Star));
         var content = Col(comparison, Rule(),
-            Label("Preview selects the latest saved reading for each voice. The two scripts may differ.",14,false,true));
+            Label("Preview plays the latest saved reading for each voice. The two scripts may differ.",14,false,true));
         await ShowDialog(new ContentDialog { XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme,
             Title="Compare voices", Content=content, CloseButtonText="Close" });
     }
@@ -116,9 +115,11 @@ public sealed partial class MainWindow
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
         Button create=null!;
         create=Quiet("Create voice",()=>Menu(create,(ClonePage,ClonePage),("Voice design","Voice design"),
-            ("Voice remixing","Voice remixing"),("Voice Lab","Voice Lab")),"\uE710");
-        Add(Pair(Heading("Voice library"), Row(create,back),stackBelow:600),
-            Row(Quiet("My voices", () => Go("My voices"), "\uE77B"),
+            ("Voice remixing","Voice remixing"),("Recording guide","Voice Lab")),"\uE710");
+        Add(Pair(Heading("Voice Library"), Row(create,back),stackBelow:600),
+            Row(Quiet("All voices",()=>{voiceQuery="";voiceFilter=voiceStyle=0;Go("Voice library");},"\uE720"),
+                Quiet("Favorites",()=>{voiceFilter=3;voiceQuery="";voiceStyle=0;Go("Voice library");},"\uE735"),
+                Quiet("My voices", () => Go("My voices"), "\uE77B"),
                 Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
                 Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD")));
         ProfileRows(true);
@@ -171,7 +172,7 @@ public sealed partial class MainWindow
                     1 => compatible, 2 => installed, 3 => favorite, 4 => recent.Contains(v.Id),
                     5 => v.Language != "Bengali", 6 => v.Language != "English (US)", 7 => health!=null && !installed, _ => true
                 })) continue;
-                var use = Btn("Use voice", () =>
+                var use = Btn("Use in speech", () =>
                 {
                     if(Personal(profile) || v.Id=="bilingual") profile=null;
                     vm.Voice = v.Id; db.Put("voice",v.Id); Go("Create speech");
@@ -275,7 +276,7 @@ public sealed partial class MainWindow
             labAdvanced=mode.SelectedIndex==1;
             Go("Voice Lab");
         };
-        Add(Pair(Heading("Voice Lab"), Row(Quiet(ClonePage,()=>Go(ClonePage),"\uE720"),mode)));
+        Add(Pair(Heading("Recording guide"), Row(Quiet(ClonePage,()=>Go(ClonePage),"\uE720"),mode)));
         var steps = new[] { "Recording", "My recordings", "Datasets", "Training", "Evaluation", "Model versions", "Regional studies" };
         var links = Row();
         for (int i=0;i<steps.Length;i++)

@@ -186,7 +186,7 @@ public sealed partial class MainWindow
             try{File.Copy(weights,temp,false);File.Move(temp,path,true);}
             finally{File.Delete(temp);}
         }));
-        var advanced = Inspector("Training settings", Col(Pair(epochs,rate,true),resume,
+        var advanced = Inspector("Details", Col(Pair(epochs,rate,true),resume,
             Label("Use a low learning rate for the first pass. Resume requires the original recordings and order.",13,false,true)),labAdvanced);
         var configuration = Col(SectionTitle("Reference recordings"),Pair(selection,mode,true),advice,dataset,readings);
         var run = Col(SectionTitle("Training run"),advanced,Row(train,analyze),report,

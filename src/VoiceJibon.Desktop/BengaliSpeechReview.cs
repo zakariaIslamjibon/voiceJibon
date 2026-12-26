@@ -328,7 +328,7 @@ public sealed partial class MainWindow
         var report=history.Read();
         if(report.Metrics.Length!=1 || report.Metrics[0].Windows is not >0) throw new IOException("Missing validation report.");
         visit(DashboardPage);await Task.Delay(520);
-        DescendantsOf<Expander>(Body).Single(b=>AutomationProperties.GetName(b)=="Epoch report and recordings").IsExpanded=true;
+        DescendantsOf<Expander>(Body).Single(b=>AutomationProperties.GetName(b)=="Details").IsExpanded=true;
         await Task.Delay(450);
         var export=DescendantsOf<Button>(Body).Single(b=>AutomationProperties.GetName(b)=="Export metrics");
         export.StartBringIntoView();await Task.Delay(500);
@@ -412,6 +412,11 @@ public sealed partial class MainWindow
             Locations=["Sylhet / Sylhet"],Clips=[research.Clips.Single() with {Transcript=script}]},"Synthetic coverage check");
         division="Sylhet";district="Sylhet";variety="";
         visit("Regional voices");await Task.Delay(450);
+        var emptyRegion=DescendantsOf<TextBlock>(Body).First(t=>t.Text=="No verified regional voice for this selection");
+        Check(division=="Sylhet" && district=="Sylhet" && Control<Button>("Browse general Bengali voices").IsEnabled,
+            "Sylhet has no verified regional voice");
+        emptyRegion.StartBringIntoView();await Task.Delay(450);
+        await capture("Sylhet",null);
         async Task<string> Inventory()
         {
             Control<Expander>("Regional dataset coverage").IsExpanded=true;

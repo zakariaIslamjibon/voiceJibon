@@ -5,7 +5,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    void ProductionPicker(ProductionStore store,string kind)
+    FrameworkElement ProductionPicker(ProductionStore store,string kind)
     {
         var projects=store.All();
         var currentProject=store.Active;
@@ -42,7 +42,7 @@ public sealed partial class MainWindow
                 ("Restore "+label,()=>Safe(()=>RestoreProduction(category)))));
         }
         actions.VerticalAlignment=VerticalAlignment.Bottom;
-        Add(Pair(pick,actions));
+        return Pair(pick,actions);
     }
     bool HasTake(Chapter row)=>row.Clip is { } id && db.Items.Find(id) is {Kind:not "reference"} i && File.Exists(i.FileName);
     async Task<Chapter[]> RenderSections(ProductionStore store,Production project,Chapter[] chapters,bool podcast,int? only=null)
@@ -187,7 +187,7 @@ public sealed partial class MainWindow
         var render=Btn(podcast?"Render episode":"Render book",()=>Safe(()=>RenderNow(null)),"\uE768",true);
         render.IsEnabled=chapters.Length>0;
         Add(Pair(Heading(route),render));
-        ProductionPicker(store,kind);
+        Add(ProductionPicker(store,kind));
         var completed=chapters.Select(HasTake).ToArray();
         var ready=completed.Count(value=>value);
         var progress=new ProgressBar{Maximum=Math.Max(1,chapters.Length),Value=ready};
@@ -360,10 +360,10 @@ public sealed partial class MainWindow
         jump.Children.Add(Row(Move(-1,"Move up"),Move(1,"Move down"),remove));
         var manuscript=Col(title,text,count);
         right.Children.Add(Row(Quiet("Pronunciation",()=>Go("Settings"),"\uE8D2"),Quiet("View tasks",()=>Go("Background tasks"),"\uE9F5")));
-        var reference=Row(Quiet("Asset library",()=>Go("Asset library"),"\uE8B7"));
+        var reference=Row(Quiet("Audio files",()=>Go("Asset library"),"\uE8B7"));
         if(podcast)
         {
-            reference.Children.Add(Quiet("Add sound effects",()=>Go(SoundPage),"\uE8D6"));
+            reference.Children.Add(Quiet("Open Audio Studio",()=>Go("Timeline"),"\uE8D6"));
             reference.Children.Add(Quiet("Mix music",()=>Go("Timeline"),"\uE9D9"));
         }
         manuscript.Children.Add(Inspector(podcast?"Speaker assignment":"Chapter narration",right,true));

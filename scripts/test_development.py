@@ -113,7 +113,19 @@ class RunnerChecks(unittest.TestCase):
         self.tasks = dev.read(dev.ROOT / "TASKS.json")
         self.ledger = dev.read(dev.ROOT / "docs/FEATURE_PARITY_MATRIX.json")
 
+    def test_scoped_review(self):
+        first = self.tasks["priorities"][0]
+        self.tasks["scope"] = first["id"]
+        first.update(state="ready")
+        self.assertEqual(dev.plan(self.tasks, self.ledger), [first])
+        first.update(state="blocked", reason="Review")
+        self.assertEqual(dev.plan(self.tasks, self.ledger), [])
+        self.tasks["scope"] = "missing"
+        with self.assertRaises(dev.Pause):
+            dev.plan(self.tasks, self.ledger)
+
     def test_plan(self):
+        self.tasks.pop("scope", None)
         rows = dev.plan(self.tasks, self.ledger)
         self.assertTrue(rows)
         self.assertEqual(len({t["id"] for t in rows}), len(rows))
@@ -130,6 +142,7 @@ class RunnerChecks(unittest.TestCase):
         )
 
     def test_dependencies(self):
+        self.tasks.pop("scope", None)
         a, b = self.tasks["priorities"][:2]
         a.update(state="ready", after=[])
         b.update(state="ready", after=[a["id"]])

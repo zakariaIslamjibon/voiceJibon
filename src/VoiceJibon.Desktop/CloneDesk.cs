@@ -220,7 +220,7 @@ public sealed partial class MainWindow
         var render=Btn(clone.Preview==null?"Generate preview":"Regenerate",()=>Safe(GenerateClone),"\uE768",clone.Preview==null);
         render.IsEnabled=ready;
         var compare=Col();
-        var listen=Btn("Play original",()=>{},"\uE768");
+        var listen=Btn("Play reference",()=>{},"\uE768");
         var originals=d.Clips.Where(x=>clone.Selected.Contains(x.Id)).ToArray();
         var original=Choice("Compare with",originals.Select(x=>x.Name).ToArray(),0);
         original.Header=null;

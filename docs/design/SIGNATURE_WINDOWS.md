@@ -4,6 +4,31 @@ Created by Zakaria Islam Jibon
 
 Your Voice. Your Freedom.
 
+## Voice and Music · 26 December 2026
+
+The current owner checkpoint uses the original checkout. Open .local/voice-music/review/Windows/voiceJibonPreview.exe or .local/voice-music/review/index.html there. Keep the local Python environment alongside the source. The interactive preview uses its own preview-data library with existing local packs. Automated review code is excluded from this executable. Do not redistribute that folder. Older previews and broader workspace inventories below are historical.
+
+The sidebar and search share WorkspaceRoutes. WorkspaceRouteTests covers ordering, aliases, retired entries and the ownership map for the original 45 pages and 45 supporting states. The product review covers these ten destinations independently of the historical functional ledger.
+
+| Destination | Evidence in the running Windows app |
+| --- | --- |
+| Home | Empty start, one-action speech creation, new script templates, recent work, missing file and canceled deletion. |
+| Text to Speech | Mixed draft survived a missing pack, a simulated rejection and a library visit. Two local readings, voice audition and selecting the older take kept its export PCM intact. A fresh process restored text, take, voice and 250/550 ms pauses. |
+| Voice Changer | Conversion stayed disabled before permission. Switching from original to converted stopped the earlier output. |
+| Speech to Text | Saved an edited mixed cue at 0.25–2.25 s and preserved the adjacent cue on return from audio dubbing. This used timed fixtures. |
+| Voice Library | Filtered two synthetic profiles, exercised the five-step reference path and reopened a protected profile. |
+| Voice Training | Inspected readiness, separate rights, details and empty checkpoint states. No training or quality judgment. |
+| Regional Voices | Verified the Sylhet empty state, general Bengali alternative and local clip count changing from one to zero on withdrawal. |
+| Music | Brief survived navigation. Imported a permitted test tone as Music. Generation is unavailable. |
+| Audio Studio | Moved, undid, split and reopened tracks. Rendered a separate speech and timing-tone mix. WAV PCM matched the selected mix. |
+| Settings | Opened settings, inspected shortcuts, model access and About entry. No system preference changes. |
+
+The interface run measured 1366 × 768, 1920 × 1080, 904 × 711, 624 × 451 and 624 × 351 DIP clients at scale 1.0 in light and dark. All 100 outer scroll extents fit their viewport. Compact Windows views used a labeled menu, pinned Settings and collapsible controls. At the last two sizes the editor measured 76 and 82 DIP respectively, showing two Bengali lines clear of the player and action dock. The delete prompt defaulted to Cancel and focus returned. Screenshots are local WinUI renders, including matched before and after views at 1366 × 768.
+
+For isolated reproduction follow the preview instructions in [Windows validation](../WINDOWS_VALIDATION.md). In separate empty preview folders run VJ_MEDIA_CHECK set to interface without packs, speech-interface followed by speech-restart on the same synthetic library with approved Tiny Swara, Piper and OpenVoice packs, and profiles with synthetic samples. The existing VJ_CLONE_REVIEW start and restart checks with synthetic fixtures verified default-off permission, canceled and late-result rejection, and blocked playback after withdrawal. Direct WAV and FLAC exports matched PCM. MP3 and OGG were decoded for duration and signal. Each of these four conditioned exports measured 5.224 seconds.
+
+Remaining device checks include physical 125–200% DPI, live Bengali IME, Narrator, Windows contrast themes, larger system text, microphone capture and interactive save pickers. No inference quality, training or owner approval follows from these captures.
+
 ## Owner review · 24 December 2026
 
 The [correction record](WINDOWS_POLISH.md) covers 20 problems addressed in f6e55e7, with measurements from the previous and current previews. The private delivery includes 267 native screenshots and 262 comparisons.

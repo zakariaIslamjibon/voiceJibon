@@ -1,5 +1,11 @@
 # Milestone log
 
+## Voice and Music on Windows · 26 December 2026
+
+Owner visual review is pending. [Signature evidence](docs/design/SIGNATURE_WINDOWS.md) tracks ten destinations separately from the historical backend ledger. Matched the baseline speech editor and timeline at 1366 × 768. Captured 100 client views in two themes, five sizes and ten workspaces. The local index links 142 native images. The interactive build launched with its own library, reported a running local engine and exposed all ten destinations to Windows UI Automation. The smoke check navigated from Home through speech, Music, Settings and back.
+
+Release x64 built with zero warnings or errors. 236 .NET checks passed, one external release-feed test skipped. The isolated engine passed 108 checks with 17 skips. Eleven development checks and Ruff passed. Local model checks were separate. Two bilingual takes, older-take WAV selection, restart, conversion, mix export and permission withdrawal passed using synthetic data. No training or music generation ran. Physical accessibility checks and listener judgments remain open. Stop here for the owner's visual decision. VJ-10.27 remains deferred.
+
 ## Numeric training report · 25 December 2026
 
 VJ-10.28 now exports the active checkpoint metrics to CSV. A native run trained one epoch on 9.30 seconds of local synthetic Bengali speech. The seven numeric values matched the saved report without rounding. Validation loss was 0.19417109340429306 and two held-out windows had signal. This was a direct export to an isolated test path. Interactive save-picker behavior and raw event logs remain open. Release built without warnings, 234 .NET checks passed and the optional external release-feed test was skipped. Next, measure and improve the training time estimate.

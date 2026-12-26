@@ -180,9 +180,13 @@ public sealed partial class MainWindow
             Root.RequestedTheme = (ElementTheme)theme.SelectedIndex;
             db.Put("theme", Root.RequestedTheme.ToString());
         };
-        var options = new[] { "None", "Create speech", "My voices", "AI models", "Projects", SpeechText, SubtitlePage, DubPage, ChangePage, "Timeline", "Podcasts", "Audiobooks", UsagePage };
-        var pin = Choice("Pin to Home", options, Math.Max(0, Array.IndexOf(options, db.Get("pin"))));
-        pin.SelectionChanged += (_, _) => db.Put("pin", pin.SelectedIndex == 0 ? "" : (string)pin.SelectedItem);
+        var options = new[] { "None" }.Concat(WorkspaceRoutes.Main.Skip(1).Select(d=>d.Route))
+            .Concat(new[]{"My voices","AI models","Projects",SubtitlePage,DubPage,"Podcasts","Audiobooks",UsagePage}).ToArray();
+        var pin = Choice("Pin to Home", options.Select(WorkspaceRoutes.Caption).ToArray(),
+            Math.Max(0, Array.IndexOf(options, WorkspaceRoutes.Resolve(db.Get("pin")))));
+        pin.SelectionChanged += (_, _) => {
+            if(pin.SelectedIndex>=0)db.Put("pin",pin.SelectedIndex==0?"":options[pin.SelectedIndex]);
+        };
         var device = Choice("Processing preference", ["CPU", "Prefer GPU with CPU fallback"], api.PreferGpu ? 1 : 0);
         var status = health?.Acceleration;
         var state = status == null ? "Engine status unavailable" :
@@ -207,16 +211,16 @@ public sealed partial class MainWindow
             db.Put("compute", useGpu ? "gpu" : "cpu");
             Say(useGpu ? "GPU preference applied. Check hardware status for availability." : "CPU mode selected.");
         }));
-        Add(SectionTitle("General"),Pair(theme,pin,true),
+        Add(SectionTitle("Appearance and shortcuts"),Pair(theme,pin,true),
             Row(Quiet("Display and contrast",()=>Go("Display and contrast"),"\uE7F4"),
                 Quiet("Keyboard shortcuts",()=>Go("Help"),"\uE765")),
-            Rule(),SectionTitle("Speech and audio"),
+            Rule(),SectionTitle("Audio devices and local models"),
             Pair(Quiet("Microphone and recording",()=>Go("Voice Lab"),"\uE720"),
                 Quiet("Voice packs",()=>Go("AI models"),"\uE950")),
             Label("Playback uses the Windows default output. Adjust volume in the player.",13,false,true));
         var hardware=FoldSet("Hardware and processing",Col( Label(health?.Device ?? "Checking…"), Label(gpuInfo, 14, false, true),
             device, Label(state, 14, true), Label("DirectML can accelerate narration and OpenVoice. CUDA weight updates require the optional runtime. Transcription stays on CPU. Changing devices unloads cached models.", 13, false, true), apply));
-        var storage=FoldSet("Privacy and storage",Col( Label("Recordings, drafts and history stay on this device. Model downloads are optional. No telemetry.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics)))));
+        var storage=FoldSet("Privacy and storage",Col( Label("Drafts and original recordings may be readable on this PC. Model terms do not grant recording rights. Model downloads are optional.", 14, false, true), Row(Btn("Open data folder", () => Folder("")), Btn("Export diagnostics", () => Safe(Diagnostics)))));
         var dict = new TextBox { Header = "Replacement rules", AcceptsReturn = true, Height = 90, PlaceholderText = "One replacement per line, e.g. VJ=voice Jibon", Text = db.Get("dict") };
         dict.LostFocus += (_, _) => db.Put("dict", dict.Text);
         var previews=new CheckBox{Content="Include preview releases",IsChecked=db.Get("preview-feed","yes")=="yes"};

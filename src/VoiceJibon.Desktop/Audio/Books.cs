@@ -52,7 +52,7 @@ public sealed partial class MainWindow
         void CheckSettings()
         {
             if(!track.Current(version) || speed!=vm.Speed || gap!=pause || rules!=db.Get("dict"))
-                throw new IOException("The script or voice settings changed. Saved lines are in Asset library.");
+                throw new IOException("The script or voice settings changed. Saved lines are in Audio files.");
         }
         var tracks = new List<Segment>();
         var temps = new List<string>();

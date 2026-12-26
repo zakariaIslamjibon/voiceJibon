@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Voice and Music desktop scope · 26 December 2026
+
+Only source, tests and handoff records are eligible for this change. The Windows screenshot index, isolated libraries, permitted packs, audio exports and executables stay local. Inspected the synthetic native captures. The private preview check rejected canceled and late results, blocked use after withdrawal and left no ordinary asset. Audition uses a saved ordinary speech item and preserves the selected export target. Existing model terms, notices, dependencies and distribution rights are unchanged.
+
+The transitive NuGet check and development, DirectML and CUDA Python pin audits reported no matching advisories. The separate Torch check covered the CPU build through OSV and the upstream version through PyPI. No training, new model acquisition or package distribution was part of this pass.
+
 ## Epoch CSV · 25 December 2026
 
 The export writes numeric fields and fixed column headers from the report associated with the active weights. It checks the revision after the picker, rejects stale or absent reports and publishes through a temporary file in the destination directory. The file excludes paths, identifiers, speaker names, audio and weights. Only isolated synthetic files and the generated dashboard view were inspected. No dependency or model terms changed.

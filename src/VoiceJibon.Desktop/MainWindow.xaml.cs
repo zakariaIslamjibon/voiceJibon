@@ -14,7 +14,7 @@ public sealed partial class MainWindow : Window
     readonly Session vm = new();
     Health? health;
     CancellationTokenSource? active;
-    bool compact, ready, shortRail, minimalRail;
+    bool compact, ready, shortRail;
     Action? refreshNarrator;
     string gpuInfo = "Checking graphics hardware…";
     string page = "Home";
@@ -27,14 +27,13 @@ public sealed partial class MainWindow : Window
         Body.Spacing = Token(Root.ActualHeight < 520 ? "SpaceSmall" : "SectionGap");
         Job.ColumnSpacing = Token("ColumnGap");
         SearchHint.Visibility = DisplayIf(width >= 1060);
-        WorkspaceButton.Visibility = DisplayIf(width >= 860);
+        WorkspaceButton.Visibility = Visibility.Visible;
+        WorkspaceTitle.Visibility=DisplayIf(width>=785);
+        WorkspaceTitle.MaxWidth=width<975?95:165;
         TaskLabel.Visibility = DisplayIf(width >= 760);
-        bool previousShort = shortRail, previousMinimal=minimalRail;
-        minimalRail=Root.ActualHeight<423;
-        shortRail = Root.ActualHeight < 704;
-        var footer = DisplayIf(!shortRail);
-        if (ready && (previousShort != shortRail || previousMinimal != minimalRail) && SystemNav.Visibility == footer) Sidebar();
-        if (SystemNav.Visibility != footer) { SystemNav.Visibility = footer; if (ready) Sidebar(); }
+        bool previousShort=shortRail;
+        shortRail=Root.ActualHeight<704;
+        if(ready && previousShort!=shortRail) Sidebar();
         SizeWorkspace();
         updateEditorLayout?.Invoke();
     }
@@ -113,8 +112,7 @@ public sealed partial class MainWindow : Window
             profile = options.Profile;
             RefreshWorkspaceLabel();
             ready = true; compact = Root.ActualWidth < Token("NavBreakpoint"); Layout(Root.ActualWidth);
-            var firstVisit = !db.Preferences.Any() && !db.Items.Any();
-            Go(firstVisit ? "First-run setup" : "Home");
+            Go("Home");
             await api.Configure(db.Get("compute") == "gpu");
             var hardware = Hardware.Detect();
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
@@ -152,7 +150,7 @@ public sealed partial class MainWindow : Window
         Log.Error("{Kind} at {Stack}", ex.GetType().Name, ex.StackTrace);
         Say(ex switch
         {
-            FileNotFoundException or DirectoryNotFoundException => "The file is missing. Check its location or restore it in Asset library.",
+            FileNotFoundException or DirectoryNotFoundException => "The file is missing. Check its location or restore it in Audio files.",
             UnauthorizedAccessException => "Access denied. Choose a file or folder you can use.",
             IOException io when (io.HResult & 0xffff) is 39 or 112 => "Storage is full. Free up space and try again.",
             IOException io when (io.HResult & 0xffff) is 32 or 33 => "The file is in use. Close it in other apps and try again.",
@@ -166,7 +164,12 @@ public sealed partial class MainWindow : Window
         Note.Severity = error ? InfoBarSeverity.Error : InfoBarSeverity.Informational;
         RememberNotice(text, error); lastMessage = text; Note.Message = text; Note.IsOpen = true;
     }
-    void Toggle(object s, RoutedEventArgs e) { compact = !compact; Sidebar(); }
+    void Toggle(object s, RoutedEventArgs e)
+    {
+        if(shortRail || Root.ActualWidth<Token("NavBreakpoint"))
+            Menu((Button)s,WorkspaceRoutes.Main.Select(d=>(d.Name,d.Route)).ToArray());
+        else {compact=!compact;Sidebar();}
+    }
     void Cancel(object s, RoutedEventArgs e) => Safe(ReviewCancellation);
     async Task ReviewCancellation()
     {
@@ -202,7 +205,13 @@ public sealed partial class MainWindow : Window
     void Go(string name)
     {
         if (!ready) return;
-        name=name switch {"Tools"=>SpeechText,"Caption review"=>SubtitlePage,_=>name};
+        if(WorkspaceRoutes.Resolve(name) is not { } resolved)
+        {
+            Say("This workspace is no longer available. Your current project has been kept.");
+            return;
+        }
+        name=resolved;
+        ++auditionRequest;StopAudition();
         try {flushCaption?.Invoke();}
         catch(Exception ex){Report(ex);return;}
         flushCaption=null;
@@ -219,9 +228,15 @@ public sealed partial class MainWindow : Window
             if(Note.Severity!=InfoBarSeverity.Error)Note.IsOpen=false;
         }
         bool restore = page != name && name is "Projects" or "Asset library" or "All tools" or "Quickstarts" or "Help" or "Settings" or "Templates" or "AI models";
-        RememberTool(name);
+
         session.Visit(name);
         page = name;
+        refreshPlayerPage?.Invoke();
+        RefreshWorkspaceLabel();
+        if(name=="Create speech" && !string.IsNullOrWhiteSpace(options.Title))WorkspaceTitle.Text=options.Title;
+        if(name=="Timeline")WorkspaceTitle.Text=new ProductionStore(db,"mix").Active.Name;
+        AutomationProperties.SetName(WorkspaceButton,WorkspaceTitle.Text);
+        ToolTipService.SetToolTip(WorkspaceButton,WorkspaceTitle.Text);
         refreshTasks=null; refreshNarrator = null; updateEditorLayout = null;
         composing = false; scriptBox = null; generateButton = null;
         recordingUpdate=null;
@@ -230,7 +245,7 @@ public sealed partial class MainWindow : Window
         BackButton.IsEnabled = session.CanBack;
         Body.MaxWidth = name switch
         {
-            "Create speech" => Token("WritingWidth"),
+            "Create speech" => double.PositiveInfinity,
             "Home" or "Voice library" or "Regional voices" or "Voice Lab" or DatasetPage or ClonePage => Token("WorkspaceWidth"),
             "Studio" or "Timeline" or VideoPage or SpeechText or SubtitlePage or DubPage or "Audiobooks" or
                 "Podcasts" or "Flows" or "Video generation" or "Image generation" or "Lip synchronization" => double.PositiveInfinity,
@@ -268,13 +283,9 @@ public sealed partial class MainWindow : Window
         {
             list.Items.Clear();
             var term=input.Text.Trim();
-            foreach (var n in Workspaces.Match(input.Text).Select(p => p.Name)
-                .Concat(DirectoryTools.Where(t=>t.Name.Contains(input.Text.Trim(),StringComparison.OrdinalIgnoreCase)).Select(t=>t.Name))
-                .Concat(new[] { "Voice library", "Voice Lab", "Help", "Text to speech", "First-run setup", "Background tasks", "Generation history" }
-                    .Where(n => n.Contains(input.Text.Trim(), StringComparison.OrdinalIgnoreCase)))
-                    .Distinct().DistinctBy(n=>n=="Text to speech"?"Create speech":ToolRoute(n))
-                    .OrderByDescending(n=>n.Equals(term,StringComparison.OrdinalIgnoreCase))
-                    .ThenByDescending(n=>n.StartsWith(term,StringComparison.OrdinalIgnoreCase)))list.Items.Add(n);
+            foreach(var n in WorkspaceRoutes.Search(term)
+                .OrderByDescending(n=>n.Equals(term,StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(n=>n.StartsWith(term,StringComparison.OrdinalIgnoreCase)))list.Items.Add(n);
             foreach(var project in projects.Where(p=>p.Name.Contains(input.Text,StringComparison.OrdinalIgnoreCase)).Take(10))
                 list.Items.Add(new ListViewItem{Content=project.Name+"   ·   "+project.Type,Tag=project});
             foreach (var item in db.Items.Where(i => i.Kind!="reference" && i.Title.Contains(input.Text)).OrderByDescending(i => i.Created).Take(12)) list.Items.Add(new ListViewItem { Content = item.Title+"   ·   "+MediaType(item), Tag = item });
@@ -294,7 +305,7 @@ public sealed partial class MainWindow : Window
             if (e.Key == Windows.System.VirtualKey.Down) { e.Handled = true; list.SelectedIndex = 0; list.Focus(FocusState.Keyboard); }
         };
         await ShowDialog(d);
-        if (chosen is string route) Go(route == "Text to speech" ? "Create speech" : ToolRoute(route));
+        if (chosen is string route) Go(route);
         if (chosen is ListViewItem { Tag: ScriptProject p }) Safe(()=>UseProject(p));
         if (chosen is ListViewItem { Tag: Item item }) Open(item);
     }

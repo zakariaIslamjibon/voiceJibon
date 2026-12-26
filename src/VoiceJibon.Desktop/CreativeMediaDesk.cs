@@ -18,9 +18,12 @@ public sealed partial class MainWindow
     void MusicCreationDesk()
     {
         var d=new CreativeDraft(this,"Music");
-        d.Header("Music generation");
+        d.Header("Music");
+        Add(Pair(SectionHint("Music generation is unavailable in this build.",
+            "Write a brief for this session or arrange an existing recording with speech."),
+            Btn("Import music",()=>Safe(()=>Import(false,music:true)),"\uE8E5",true)));
         var music=d.Write("Composition brief","Describe the opening, development and ending of the track.",true);
-        var style=d.Pick("Arrangement","Instrumental","Vocals","Score to picture");
+        var style=d.Pick("Arrangement","Instrumental","Vocals","Timed score","Background");
         var lyrics=d.Write("Lyrics, tempo and section notes","Write each verse or mark time cues on separate lines.",true);
         void SetMode()
         {
@@ -28,24 +31,23 @@ public sealed partial class MainWindow
             lyrics.PlaceholderText=style.SelectedIndex switch
             {
                 1=>"Write verses, choruses and vocal direction.",
-                2=>"Enter scene changes and musical cues in time order.",
+                2=>"Enter section changes and musical cues in time order.",
                 _=>"Add tempo changes, breaks or cues for instruments."
             };
         }
         style.SelectionChanged+=(_,_)=>SetMode();
         SetMode();
-        var sketch=Col(SectionTitle("Composition"),music,lyrics,
+        var sketch=Col(SectionTitle("Composition"),music,Inspector("Arrangement notes and lyrics",lyrics),
             CreativeAudio("score","Reference audio"),Quiet("Browse recordings",()=>Go("Asset library"),"\uE8B9"));
         var settings=Col(SectionTitle("Arrangement"),style,
             Pair(d.Write("Genre","Folk, ambient…"),d.Write("Duration","mm:ss"),true),
             d.Write("Mood","Tone and energy"),d.Write("Instruments","Lead and supporting parts"),
-            Inspector("Production",Col(d.Number("Tempo (BPM)",100,30,300),d.Pick("Meter","4/4","3/4","6/8","Free time"),PendingModel("Composition"))));
-        Add(Split(sketch,settings,340),
-            d.Boundary("Generate music","Music synthesis needs a compatible composition model."),Rule());
+            Pair(d.Number("Tempo (BPM)",100,30,300),d.Pick("Meter","4/4","3/4","6/8","Free time"),true));
+        Add(Split(sketch,settings,340),Rule());
         var tracks=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created)
             .AsEnumerable().Where(i=>i.PrivatePath==null && MediaType(i)=="Music").Take(6).ToArray();
-        Add(Pair(SectionTitle("Saved music"),Quiet("Open timeline",()=>Go("Timeline"),"\uE9D9")));
-        if(tracks.Length==0)Add(Label("Tag a recording as Music in Asset library to listen or export it here.",14,false,true));
+        Add(Pair(SectionTitle("Saved music"),Quiet("Open in Audio Studio",()=>Go("Timeline"),"\uE9D9")));
+        if(tracks.Length==0)Add(Label("Import a music track or tag an existing recording as Music in Audio files.",14,false,true));
         foreach(var item in tracks)
         {
             var play=Btn("Play or pause",()=>Safe(()=>PlayItem(item)),"\uE768");

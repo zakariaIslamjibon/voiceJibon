@@ -1,5 +1,7 @@
 # Resume here
 
+**Owner review pending · 26 December 2026.** Open the isolated Windows preview at `.local/voice-music/review/Windows/voiceJibonPreview.exe` and its local screenshot index at `.local/voice-music/review/index.html` in the original checkout. Record owner feedback before resuming any implementation. Keep VJ-10.27 and unrelated work deferred. No training, downloads or scheduled execution. See the [current evidence](docs/design/SIGNATURE_WINDOWS.md). The priorities below are historical guidance for later authorized work.
+
 Use the current [priority queue](TASKS.json) and [worker evidence](docs/SPEECH_EVALUATION.md). The owner authorized functional work from the Signature D baseline without recording visual approval. Preserve the original audit and private preview. Never migrate the regular library for testing. Use only fresh isolated profiles with authorized packs. Compare the local and remote main commits before publishing focused, reviewed changes. Keep the project under the owner’s control and respect newer directions.
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.

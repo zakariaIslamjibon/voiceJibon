@@ -63,15 +63,30 @@ public sealed partial class MainWindow
             Section("Speaker similarity","Pending independent listener review. Keep the previous version available."),
             Section("Version decision","Hold this example candidate until all four sentences have been reviewed."));
     }
+    FrameworkElement ReviewDialogFrame(ContentDialog dialog)
+    {
+        FrameworkElement target = dialog;
+        for (var element = dialog.Content as FrameworkElement; element != null;
+            element = VisualTreeHelper.GetParent(element) as FrameworkElement)
+        {
+            if (element.ActualWidth > 0 && element.ActualWidth < Root.ActualWidth - 10)
+                target = element;
+            if (element.Name == "BackgroundElement") break;
+        }
+        return target;
+    }
+
     async Task ReviewPilot()
     {
         bool resumeVoice=Environment.GetEnvironmentVariable("VJ_CLONE_REVIEW")=="restart" &&
             File.Exists(Path.Combine(App.Root,"review","fixture.txt"));
-        if (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0) return;
+        bool resumeEditor=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="speech-restart" &&
+            File.Exists(Path.Combine(App.Root,"review","speech-ready.txt"));
+        if (!resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
         reviewing = true;
         Root.IsHitTestVisible = false;
         string folder = Directory.CreateDirectory(Path.Combine(App.Root,"review")).FullName;
-        string log = Path.Combine(folder,resumeVoice?"restart.csv":"measurements.csv");
+        string log = Path.Combine(folder,resumeEditor?"speech-restart.csv":resumeVoice?"restart.csv":"measurements.csv");
         var watch = Stopwatch.StartNew();
         File.WriteAllText(log,"view,widthDIP,heightDIP,scale,extent,viewport,workingMB,layoutMs\n");
         void Mark(string value) => File.AppendAllText(Path.Combine(folder,"checks.txt"),value + "\n");
@@ -120,14 +135,7 @@ public sealed partial class MainWindow
             if (reviewDialog is not { } dialog) { await task; throw new IOException("Missing dialog."); }
             try
             {
-                FrameworkElement target = dialog;
-                for (var element = dialog.Content as FrameworkElement; element != null;
-                    element = VisualTreeHelper.GetParent(element) as FrameworkElement)
-                {
-                    if (element.ActualWidth > 0 && element.ActualWidth < Root.ActualWidth - 10)
-                        target = element;
-                    if (element.Name == "BackgroundElement") break;
-                }
+                var target = ReviewDialogFrame(dialog);
                 if(FocusManager.GetFocusedElement(Root.XamlRoot) is Button focused)
                     Mark($"{name} focus {focused.Content}, default {dialog.DefaultButton}");
                 await Capture(name, target);
@@ -140,6 +148,17 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-interface" or "speech-restart")
+            {
+                await ReviewSpeechInterface(folder,Mark,Visit,Capture,resumeEditor);
+                return;
+            }
+            if(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="interface")
+            {
+                await ReviewInterface(folder,Mark,Visit,Capture,Modal);
+                Mark("Finished interface");
+                return;
+            }
             if (Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "bengali" or "dictionary" or "insert" or "words" or "pair" or "pitch" or "pauses" or "passage" or "spoken" or "speaker" or "profiles" or "metrics" or "noise" or "book" or "paragraphs" or "dialogue" or "final" or "polish" or "layout" or "interaction" or "editors" or "support" or "voice" or "creative")
             {
                 await VerifySignature(Mark, Visit, Capture, Modal);

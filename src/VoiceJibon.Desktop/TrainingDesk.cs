@@ -16,7 +16,7 @@ public sealed partial class MainWindow
     void TrainingDesk(bool dashboard)
     {
         var profiles=ConfirmedReferences();
-        Add(Pair(Heading(page),Row(Btn(dashboard?TrainingPage:DashboardPage,()=>Go(dashboard?TrainingPage:DashboardPage)),Btn("My voices",()=>Go("My voices")))));
+        Add(Pair(Heading(dashboard?DashboardPage:"Voice Training"),Row(Btn(dashboard?TrainingPage:DashboardPage,()=>Go(dashboard?TrainingPage:DashboardPage)),Btn("My voices",()=>Go("My voices")))));
         if(!dashboard)
         {
             void Preparation()
@@ -30,18 +30,21 @@ public sealed partial class MainWindow
                 var requirements=Col(SectionTitle("Before training"),review,target,
                     Label("1   Confirm permission for each recording."),Label("2   Check the voice pack and available storage."),
                     Label("3   Configure training and compare the result."));
-                var disabled=Btn("Start training",()=>{});
-                disabled.IsEnabled=false;
+
                 Add(Rule(),Split(requirements,Col(SectionTitle("Training configuration"),
                     Label("Choose an authorized reference and install OpenVoice V2 to unlock training settings.",muted:true),
-                    disabled,Inspector("Device details",LabHardware())),380));
+                    Inspector("Details",LabHardware())),380));
             }
-            Add(Label("Fine-tune part of the OpenVoice decoder on this PC. Each personal reference needs separate training permission.",15,false,true));
-            if(!Has("tone")) Add(Pair(Label("OpenVoice V2 is required."),Btn("AI models",()=>Go("AI models"))));
+            Add(SectionHint(profiles.Length==0?"Prepare a recording":$"{profiles.Length} available references",
+                "Adapt the OpenVoice decoder on this PC. A reference preview does not train a model."),
+                Row(Quiet("Recording guide",()=>Go("Voice Lab"),"\uE720"),Quiet("Datasets and rights",()=>Go(DatasetPage),"\uE8B7"),
+                    Quiet("Reference preview",()=>Go(ClonePage),"\uE768")),
+                Label("Storage, conversion, training and redistribution need separate permission. Withdrawal cannot recall external copies.",14,false,true));
+            if(!Has("tone")) Add(Pair(Label("OpenVoice V2 is required for training."),Btn("AI models",()=>Go("AI models"))));
             if(profiles.Length==0)
             {
                 Add(SectionHint("Prepare your recordings","Use your own voice or explicit speaker authorization. Choose clear recordings of one person speaking different sentences."),
-                    Row(Btn("Import reference",()=>Safe(()=>Import(true)),"\uE8E5",true),Btn("Voice Lab",()=>Go("Voice Lab"))));
+                    Row(Btn("Import reference",()=>Safe(()=>Import(true)),"\uE8E5",true)));
                 Preparation();
                 return;
             }
@@ -57,7 +60,7 @@ public sealed partial class MainWindow
             Add(Split(Col(SectionTitle("Your first evaluation"),
                 Label("Hold out one recording, complete an epoch and compare two readings of the same sentence. One previous checkpoint can be restored.",15),
                 Btn("Prepare a voice",()=>Go(TrainingPage),"\uE710",true)),
-                LabHardware(),368));
+                Inspector("Details",LabHardware()),368));
         foreach(var (source,history) in trained)
         {
             var saved=history.Read();
@@ -100,12 +103,12 @@ public sealed partial class MainWindow
                     Say("Training metrics exported.");
                 }),"\uE74E"));
             }
-            Add(Rule(),Pair(Label(source.Title,18,true),Accent(state)),Label(detail),Label(backup,14,false,true),
+            Add(Rule(),Pair(Label(source.Title,18,true),Accent(state)),Label(backup,14,false,true),
                 Row(Btn("Configure",()=>{trainingProfile=source.Id;Go(TrainingPage);}),Btn("Play reference",()=>Safe(()=>PlayItem(source))),evaluate));
             var pair=db.Get("training-pair-"+source.Id).Split('|');
             if(pair.Length==2 && db.Items.Find(pair[0]) is Item a && db.Items.Find(pair[1]) is Item b)
                 Add(Row(Label("Last comparison",14,true),Btn("Reference only",()=>Safe(()=>PlayItem(a))),Btn("Fine-tuned",()=>Safe(()=>PlayItem(b)))));
-            Add(Inspector("Epoch report and recordings",graph,labAdvanced));
+            Add(Inspector("Details",Col(Label(detail),graph),labAdvanced));
         }
         Add(Rule(),Pair(SectionHint("Training tasks","View live progress or cancel a running job. A completed epoch can be resumed."),Btn("Background tasks",()=>Go("Background tasks"))));
         if(trained.Length>0) Add(Inspector("Hardware snapshot",LabHardware(),labAdvanced));

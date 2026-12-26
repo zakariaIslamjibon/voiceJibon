@@ -36,7 +36,7 @@ public sealed partial class MainWindow
                 return;
             }
             if ((await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is StorageFile f && page is not (DatasetPage or ClonePage))
-                await Import(false, f.Path,effect:page==SoundPage);
+                await Import(false, f.Path,music:page=="Music generation");
         });
     }
     int inputDevice;
@@ -153,7 +153,7 @@ public sealed partial class MainWindow
         return b;
     }
     Task<bool> Consent() => Confirm("Voice permission", "I own this voice or have explicit permission to clone it. The reference will be stored locally for future generation.", "I confirm");
-    async Task Import(bool reference, string? path = null, bool recorded = false, bool effect = false)
+    async Task Import(bool reference, string? path = null, bool recorded = false, bool effect = false, bool music = false)
     {
         if (reference && !recorded && !await Consent()) return;
         path ??= await Pick(".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".aiff", ".mp4", ".webm", ".mkv");
@@ -175,6 +175,7 @@ public sealed partial class MainWindow
             }
             db.Items.Add(item);
               if (reference) db.Put("reference-source-"+item.Id,recorded ? "Microphone" : "Imported file");
+              else if(music) db.Put("media-type/"+item.Id,"Music");
               else if(effect) {db.Put("media-type/"+item.Id,SoundPage);effectSearch="";effectId=item.Id;}
               else if(recorded) db.Put("media-type/"+item.Id,"Recorded audio");
               else db.SaveChanges();
@@ -182,7 +183,7 @@ public sealed partial class MainWindow
         }
         finally { if (!keep) File.Delete(item.FileName); }
         if (!reference && page == "Flows") flowSource = item.Id;
-        await Preview(item); Go(reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" or "Voice isolator" or "Timeline" ? page : "Studio");
+        await Preview(item); Go(music ? "Music generation" : reference ? "My voices" : page is "Asset library" or SoundPage or SpeechText or SubtitlePage or DubPage or ChangePage or "Flows" or "Voice isolator" or "Timeline" ? page : "Studio");
     }
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();

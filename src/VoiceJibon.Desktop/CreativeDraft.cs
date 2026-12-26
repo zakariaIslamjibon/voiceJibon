@@ -99,7 +99,7 @@ public sealed partial class MainWindow
                 if(file==null)return;
                 await DeveloperFiles.Save(file,payload);
                 window.Say("Brief saved. Only text and settings were exported.");
-            }),"\uE74E",true);
+            }),"\uE74E",key!="Music");
             ToolTipService.SetToolTip(export,"Save readable JSON text and settings without media files");
             var heading=window.Heading(title);
             var actions=Row(save,versions,export);

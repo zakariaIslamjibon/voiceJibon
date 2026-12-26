@@ -91,9 +91,9 @@ public sealed partial class MainWindow
             }
             if (matches.Length == 0)
             {
-                results.Children.Add(Advisory("No validated regional voices",
+                results.Children.Add(Advisory("No verified regional voice for this selection",
                     "The Bengali narrators in the voice library have no verified district accent."));
-                results.Children.Add(Btn("Browse Bengali voices",()=>{filterBengali=true; Go("Voice library");},"\uE720"));
+                results.Children.Add(Btn("Browse general Bengali voices",()=>{filterBengali=true; Go("Voice library");},"\uE720"));
                 foreach (var narrator in LocalVoice.Catalog.Where(v=>v.Id is "swara" or "swara_m" && v.Installed(Has) && saved.Contains(v.Id)))
                     results.Children.Add(Quiet("Preview "+narrator.Title+" · General Bengali",()=>Safe(()=>Audition(narrator.Id)),"\uE768"));
             }
@@ -183,7 +183,7 @@ public sealed partial class MainWindow
         var right=Col(Pair(placeTitle,reset,stackBelow:400),search,Pair(div,place,true),speech,status,results,Inspector("Regional dataset coverage",summary),
             Quiet("Return to editor",()=>Go("Create speech"),"\uE72B"));
         right.Spacing=Token("SpaceSmall");
-        Add(Pair(Heading("Regional voices"),Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE9D9")),
+        Add(Pair(Heading("Regional Voices"),Quiet("Recording guide",()=>Go("Voice Lab"),"\uE9D9")),
             Label("A speech variety can span several districts.",14,false,true),Split(left,right,444));
     }
 }

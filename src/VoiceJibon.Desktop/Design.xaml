@@ -4,12 +4,12 @@
 <SolidColorBrush x:Key="SecondarySurface" Color="#F7F7F8"/>
 <SolidColorBrush x:Key="Paper" Color="#FAFAFA"/>
 <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
-<SolidColorBrush x:Key="Rail" Color="#F1F3F4"/>
+<SolidColorBrush x:Key="Rail" Color="#F3F4F5"/>
 <SolidColorBrush x:Key="Ink" Color="#17181A"/>
 <SolidColorBrush x:Key="Hint" Color="#62666D"/>
 <SolidColorBrush x:Key="AttentionInk" Color="#865104"/>
 <SolidColorBrush x:Key="BlockedInk" Color="#AD242C"/>
-<SolidColorBrush x:Key="Line" Color="#DFE3E6"/>
+<SolidColorBrush x:Key="Line" Color="#E4E5E7"/>
 <SolidColorBrush x:Key="Active" Color="#FFFFFF"/>
 <SolidColorBrush x:Key="AccentInk" Color="#0F766E"/>
 <SolidColorBrush x:Key="SelectedInk" Color="#0F766E"/>
@@ -29,14 +29,14 @@
 </ResourceDictionary>
 <ResourceDictionary x:Key="Default">
 <SolidColorBrush x:Key="SecondarySurface" Color="#222326"/>
-<SolidColorBrush x:Key="Paper" Color="#141517"/>
-<SolidColorBrush x:Key="Surface" Color="#202225"/>
-<SolidColorBrush x:Key="Rail" Color="#191B1E"/>
+<SolidColorBrush x:Key="Paper" Color="#101113"/>
+<SolidColorBrush x:Key="Surface" Color="#1C1D20"/>
+<SolidColorBrush x:Key="Rail" Color="#161719"/>
 <SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
-<SolidColorBrush x:Key="Hint" Color="#C0C5CE"/>
+<SolidColorBrush x:Key="Hint" Color="#A5A9B0"/>
 <SolidColorBrush x:Key="AttentionInk" Color="#F1C075"/>
 <SolidColorBrush x:Key="BlockedInk" Color="#FFA09F"/>
-<SolidColorBrush x:Key="Line" Color="#34373C"/>
+<SolidColorBrush x:Key="Line" Color="#2D3035"/>
 <SolidColorBrush x:Key="Active" Color="#222326"/>
 <SolidColorBrush x:Key="AccentInk" Color="#5EEAD4"/>
 <SolidColorBrush x:Key="SelectedInk" Color="#5EEAD4"/>
@@ -104,7 +104,7 @@
 <x:Double x:Key="ToolHeight">32</x:Double>
 <x:Double x:Key="InspectorWidth">304</x:Double>
 <x:Double x:Key="EditorText">18</x:Double>
-<x:Double x:Key="BengaliText">21</x:Double>
+<x:Double x:Key="BengaliText">23</x:Double>
 <Thickness x:Key="DockPadding">20,8</Thickness>
 <Thickness x:Key="ShortDockPadding">12,4</Thickness>
 <CornerRadius x:Key="DialogCorners">10</CornerRadius>
@@ -117,12 +117,12 @@
 <x:Double x:Key="NavBreakpoint">1150</x:Double>
 <x:Double x:Key="RailWidth">218</x:Double>
 <x:Double x:Key="RailCompact">68</x:Double>
-<x:Double x:Key="SectionGap">16</x:Double>
+<x:Double x:Key="SectionGap">20</x:Double>
 <x:Double x:Key="FieldGap">12</x:Double>
 <x:Double x:Key="ColumnGap">16</x:Double>
-<x:Double x:Key="TitleSize">25</x:Double>
-<x:Double x:Key="IconSize">16</x:Double>
-<Thickness x:Key="DesktopMargin">32,20,32,24</Thickness>
+<x:Double x:Key="TitleSize">27</x:Double>
+<x:Double x:Key="IconSize">17</x:Double>
+<Thickness x:Key="DesktopMargin">36,24,36,24</Thickness>
 <Thickness x:Key="CompactMargin">16,12,16,16</Thickness>
 <DataTemplate x:Key="PlanningNotice">
     <Border Background="{ThemeResource Rail}" Padding="16,12" CornerRadius="8">

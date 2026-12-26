@@ -147,11 +147,14 @@ public sealed partial class MainWindow
         Add(Split(writing,voices,460),Rule());
         Recipes();
     }
+    static readonly ScriptStarter[] SpeechTemplates=ScriptStarter.All
+        .Where(x=>x.Category!="Video" && x.Name!="Advertisement voiceover").ToArray();
     ScriptStarter? selectedStarter;
     void TemplateDesk()
     {
         var query=SearchField("Search templates or sample text",startersView.Query);
-        string[] optionsList=["All categories","Favorites",..ScriptStarter.All.Select(x=>x.Category).Distinct()];
+        var starters=SpeechTemplates;
+        string[] optionsList=["All categories","Favorites",..starters.Select(x=>x.Category).Distinct()];
         var filter=CompactChoice("Category",optionsList,startersView.Order);
         var language=CompactChoice("Language",["All languages","Bengali","English"],startersView.Type switch {"Bengali"=>1,"English"=>2,_=>0});
         var rows=Col();rows.Spacing=3;
@@ -162,7 +165,7 @@ public sealed partial class MainWindow
         {
             rows.Children.Clear();preview.Children.Clear();
             startersView.Query=query.Text;startersView.Order=filter.SelectedIndex;startersView.Type=(string)language.SelectedItem;
-            var match=ScriptStarter.All.Where(t=>(t.Name+" "+t.Text).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)
+            var match=starters.Where(t=>(t.Name+" "+t.Text).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)
                 && (language.SelectedIndex==0||startersView.Type==t.Language)
                 && (filter.SelectedIndex==0||(filter.SelectedIndex==1?db.Get("starter/"+t.Name)=="yes":t.Category==(string)filter.SelectedItem))).ToArray();
             if(match.Length==0){rows.Children.Add(Label("No matching scripts. Try all categories."));return;}
@@ -203,14 +206,7 @@ public sealed partial class MainWindow
             recent.Children.Add(Pair(tile,Label(r.Type+"   ·   "+Modified(r.Date),13,false,true)));
         }
         if(recent.Children.Count==1) recent.Children.Add(Quiet("Start with a template",()=>Go("Templates"),"\uE8A5"));
-        var favorites=Col(Columns(SectionTitle("Favorite tools"),Quiet("Manage",()=>Go("All tools"),"\uE713"),GridLength.Auto));
-        var pin=db.Get("pin");
-        if(routes.ContainsKey(pin)) favorites.Children.Add(Quiet(pin,()=>Go(pin),"\uE735"));
-        var shortcuts=db.Preferences.AsNoTracking().Where(p=>p.Key.StartsWith("tool/")&&p.Value=="yes").Select(p=>p.Key).ToHashSet();
-        foreach(var t in DirectoryTools.Where(t=>shortcuts.Contains("tool/"+t.Name) && t.Name!=pin).Take(5))
-            favorites.Children.Add(Quiet(t.Name,()=>Go(ToolRoute(t.Name)),t.Glyph));
-        if(favorites.Children.Count==1) favorites.Children.Add(Label("Select a star in All tools to pin a shortcut here.",14,false,true));
-        recent.Spacing=favorites.Spacing=Token("SpaceTiny");
-        Add(Split(recent,favorites,320));
+        recent.Spacing=Token("SpaceTiny");
+        Add(recent);
     }
 }

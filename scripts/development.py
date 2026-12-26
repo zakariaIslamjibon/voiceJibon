@@ -85,6 +85,10 @@ def plan(data, ledger):
         if t["state"] == "ready"
         and all(by_id[k]["state"] == "done" for k in t["after"])
     ]
+    # A scoped owner review must not fall through to unrelated ledger items.
+    if "scope" in data:
+        check(data["scope"] in by_id, "Unknown active task")
+        return [t for t in ready if t["id"] == data["scope"]]
     reserved = {t["workflow"] for t in tasks if t["state"] != "done"}
     for row in rows:
         if row["status"] != "Verified" and row["id"] not in reserved:

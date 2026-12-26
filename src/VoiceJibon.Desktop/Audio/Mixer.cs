@@ -39,7 +39,7 @@ public sealed partial class MainWindow
         var project=store.Active;
         var timelineKey=project.Key;
         if(timelineId!=timelineKey){timelineUndo.Clear();timelineRedo.Clear();timelineId=timelineKey;mixCursor=0;mixFocus=0;}
-        ProductionPicker(store,"Mix");
+        var picker=ProductionPicker(store,"Mix");
         var library = db.Items.Where(i => i.Kind != "reference").AsEnumerable().Where(i=>i.PrivatePath == null).ToDictionary(i => i.Id);
         var history=new MixHistory(db,timelineKey);
         var snapshot=history.Current;
@@ -61,15 +61,34 @@ public sealed partial class MainWindow
         try { tracks=MixHistory.Read(snapshot,DurationOf).ToList(); }
         catch(IOException e)
         {
-            tracks=[];Add(recovery);
-            Add(SectionHint("Mix unavailable",e.Message+" The saved mix has been kept."),Btn("Asset library",()=>Go("Asset library")));
+            tracks=[];Add(picker,recovery);
+            Add(SectionHint("Mix unavailable",e.Message+" The saved mix has been kept."),Btn("Audio files",()=>Go("Asset library")));
             return;
         }
         var list = Col();
+        var headers=new StackPanel{Spacing=0,Margin=new Thickness(0,33,0,0)};
+        var showInspector=new Expander{Header="Clip inspector",HorizontalAlignment=HorizontalAlignment.Stretch,
+            HorizontalContentAlignment=HorizontalAlignment.Stretch,Content=list};
+        void FocusLane()
+        {
+            for(int n=0;n<list.Children.Count;n++)
+            {
+                list.Children[n].Visibility=DisplayIf(n==mixFocus);
+                if(headers.Children[n] is StackPanel controls && controls.Children[0] is Button title)
+                    title.Style=Design(n==mixFocus?"Current":"Destination");
+            }
+            if(mixFocus>=0 && mixFocus<tracks.Count)
+            {
+                var title=Label("Clip inspector   ·   "+library[tracks[mixFocus].Id].Title,14,true);
+                title.MaxLines=1;title.TextTrimming=TextTrimming.CharacterEllipsis;
+                showInspector.Header=title;
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(showInspector,title.Text);
+            }
+        }
         var choices = library.Values.Where(i=>File.Exists(i.FileName)).OrderByDescending(i=>i.Created).ToList();
         if (choices.Count == 0)
         {
-            Add(Card(Col(Label("Start an arrangement", 18, true),
+            Add(picker,Card(Col(Label("Start an arrangement", 18, true),
                 Label("Import audio or create narration, then add clips here to set timing, volume and solo tracks."),
                 Row(Btn("Import audio", () => Safe(() => Import(false)), "\uE8E5", true), Btn("Create speech", () => Go("Create speech"))))));
             return;
@@ -85,7 +104,7 @@ public sealed partial class MainWindow
         var map=new Canvas();
         var bed=new Border{Style=Design("Panel"),Padding=new(0),Child=map};
         var lanes=new ScrollViewer {HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
-            HorizontalScrollMode=ScrollMode.Enabled,Content=bed,MaxHeight=330};
+            HorizontalScrollMode=ScrollMode.Enabled,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,Content=bed};
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(lanes,"Timeline tracks. Select a track below to move, trim or split it.");
         var feedback=Label("Drag clips to move, side bars to trim and circles to fade.",13,false,true);
         var cursor=BeatMark(1,2);
@@ -107,7 +126,7 @@ public sealed partial class MainWindow
             mixFocus=index;
             if(chooseTrack!=null)chooseTrack.SelectedIndex=index;
             feedback.Text=$"Track {index+1}   ·   {library[tracks[index].Id].Title}";
-            ((FrameworkElement)list.Children[index]).StartBringIntoView();
+            FocusLane();
         }
         void EditLane(int index,Track next)
         {
@@ -119,7 +138,7 @@ public sealed partial class MainWindow
             map.Children.Clear();
             if(tracks.Count==0||lanes.ActualWidth<=2)return;
             var sources=tracks.Select(t=>DurationOf(t.Id)).ToArray();
-            if(sources.Any(d=>d==null)){feedback.Text="A recording is missing. Restore it from Asset library.";return;}
+            if(sources.Any(d=>d==null)){feedback.Text="A recording is missing. Restore it from Audio files.";return;}
             mixFocus=Math.Clamp(mixFocus,0,tracks.Count-1);
             seconds=Math.Max(.1,tracks.Select((t,i)=>t.Offset+t.Duration(sources[i]!.Value)).Max()*1.05);
             map.Width=Math.Max(2,(lanes.ActualWidth-20)*zoom);
@@ -176,7 +195,7 @@ public sealed partial class MainWindow
         {
             if(choice.SelectedIndex<0 || choice.SelectedIndex>=choices.Count)throw new IOException("Choose an available recording first.");
             var id=choices[choice.SelectedIndex].Id;
-            if(!File.Exists(library[id].FileName))throw new IOException("Restore the recording in Asset library.");
+            if(!File.Exists(library[id].FileName))throw new IOException("Restore the recording in Audio files.");
             tracks.Add(new(id));mixFocus=tracks.Count-1;Commit();Go("Timeline");
         });
         var assets=choices.ToArray();
@@ -199,7 +218,8 @@ public sealed partial class MainWindow
         SelectType();
         scale.ValueChanged += (_, e) => { zoom = e.NewValue; Draw(); };
         add.VerticalAlignment=VerticalAlignment.Bottom;
-        Add(Pair(category,Pair(choice,add),true));
+        var libraryPicker=Pair(category,Pair(choice,add),true);
+        if(tracks.Count==0)Add(picker,libraryPicker);
         if(tracks.Count==0)
         {
             Add(Card(SectionHint("Add the first track","Choose narration, music or a sound effect above. You can move, trim and fade each recording separately.")),recovery);
@@ -210,7 +230,7 @@ public sealed partial class MainWindow
         chooseTrack.SelectionChanged+=(_,_)=>{
             if(chooseTrack.SelectedIndex<0)return;
             mixFocus=chooseTrack.SelectedIndex;
-            Draw();
+            FocusLane();Draw();
         };
         var adjust=Row(Quiet("",()=>Nudge(-.05),"\uE76B","Move 50 ms earlier"),
             Quiet("",()=>Nudge(.05),"\uE76C","Move 50 ms later"),Btn("Split here",SplitHere,"\uE8C6"));
@@ -240,8 +260,12 @@ public sealed partial class MainWindow
         }
         lanes.Loaded+=(_,_)=>Root.PreviewKeyDown+=KeyEdit;
         lanes.Unloaded+=(_,_)=>Root.PreviewKeyDown-=KeyEdit;
-        Add(Pair(Row(Label("Zoom",14,true),scale,snap),Row(back,forward)),lanes,
-            Pair(chooseTrack,Pair(position,adjust),true),feedback);
+        var canvas=Columns(headers,lanes,new GridLength(1,GridUnitType.Star),10);
+        canvas.ColumnDefinitions[0].Width=new GridLength(180);
+        var view=new ScrollViewer{Content=canvas,HorizontalContentAlignment=HorizontalAlignment.Stretch,
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=486};
+        var transport=Pair(Row(Label("Zoom",14,true),scale,snap),Row(back,forward),stackBelow:610);
+        var editTools=Pair(chooseTrack,Pair(position,adjust),true,780);
         Draw();
         for (int i = 0; i < tracks.Count; i++)
         {
@@ -321,15 +345,30 @@ public sealed partial class MainWindow
                 Label("Change the gain gradually across the saved range. Adjustments add to the track gain. Trimming keeps the curve at its original source times.",14,false,true),
                 Pair(opening,closing,true),Row(Btn("Apply ramp",()=>Automate(opening.Value,closing.Value)),clear)));
             range.IsEnabled=automation.IsEnabled=!t.Locked;
-            list.Children.Add(Card(Col(Pair(Col(Label($"{j + 1}   {library[t.Id].Title}", 15, true),Label(TypeOf(library[t.Id]),13,false,true)), Btn("Remove", () => Safe(async () => {
+            string type=TypeOf(library[t.Id]);
+            var title=Btn($"{j+1}   {type}",()=>Select(j));
+            title.HorizontalAlignment=HorizontalAlignment.Stretch;
+            title.Height=32;title.Padding=new(6,0,6,0);
+            var trackName=$"Track {j+1}   ·   {type}   ·   {library[t.Id].Title}";
+            ToolTipService.SetToolTip(title,trackName);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(title,trackName);
+            foreach(var (button,text,tip) in new[]{(mute,"M","Mute"),(solo,"S","Solo"),(pin,"L","Lock")})
+            {
+                button.Content=text;button.MinWidth=0;button.Padding=new(2,0,2,0);
+                ToolTipService.SetToolTip(button,tip);
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button,$"{tip} track {j+1}");
+            }
+            var switches=Group(Orientation.Horizontal,[mute,solo,pin]);switches.Spacing=5;
+            headers.Children.Add(new StackPanel{Height=88,Spacing=4,Children={title,switches}});
+            list.Children.Add(Col(Pair(SectionTitle("Timing and gain"), Btn("Remove", () => Safe(async () => {
                 if(tracks[j].Locked) throw new IOException("Unlock this track before removing it.");
                 if(!await Confirm("Remove track?","Remove this track from the timeline. Its original audio stays in the library.","Remove",destructive:true)) return;
                 tracks.RemoveAt(j); Commit(); Go("Timeline");
-            }))), Pair(Pair(move, gain, true), Row(mute, solo,pin)),range,automation)));
+            }))), Pair(move,gain,true),range,automation));
         }
+        FocusLane();
         var include=new CheckBox{Content="Include captions"};
-        Add(Rule(),Pair(Col(include,Label("Copy saved original and English cues from audible ranges. Voice assignments stay with the source.",14,false,true)),
-            Btn("Render mix", () => Safe(async () =>
+        var render=Btn("Render mix", () => Safe(async () =>
         {
             if (active != null) throw new IOException("Wait for the current operation.");
             var use=MixCaptions.Audible(tracks);
@@ -356,7 +395,31 @@ public sealed partial class MainWindow
                 if(captions.Length>0 && page=="Timeline" && current?.Id==item.Id)OpenCaptions(SubtitlePage,item);
             }
             finally { active = null; Job.Visibility = Visibility.Collapsed; Progress.IsIndeterminate = false; }
-        }), null, true)));
-        Add(SectionTitle("Track controls"),list,recovery);
+        }), null, true);
+        var controls=Col(picker,transport);
+        var mixOptions=FoldSet("Mix and zoom   ·   "+project.Name,controls);
+        var holder=Col(mixOptions);
+        void ArrangeMix()
+        {
+            bool compact=Root.ActualHeight<520;
+            if(compact && mixOptions.Content==null)
+            {
+                holder.Children.Clear();
+                mixOptions.Content=controls;
+                holder.Children.Add(mixOptions);
+            }
+            else if(!compact && mixOptions.Content!=null)
+            {
+                mixOptions.Content=null;
+                holder.Children.Clear();
+                holder.Children.Add(controls);
+            }
+        }
+        void ResizeMix(object sender,SizeChangedEventArgs args)=>ArrangeMix();
+        holder.Loaded+=(_,_)=>Root.SizeChanged+=ResizeMix;
+        holder.Unloaded+=(_,_)=>Root.SizeChanged-=ResizeMix;
+        ArrangeMix();
+        Add(holder,view,Pair(Row(include,render),feedback,stackBelow:760),
+            editTools,showInspector,FoldSet("Add audio to mix",libraryPicker),recovery);
     }
 }

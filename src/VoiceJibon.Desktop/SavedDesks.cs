@@ -60,7 +60,7 @@ public sealed partial class MainWindow
     }
     void GenerationHistory()
     {
-        Add(Pair(Heading("Generation history"),Quiet("Return to editor",()=>Go("Create speech"),"\uE72B")));
+        Add(Pair(Heading("History"),Quiet("Return to editor",()=>Go("Create speech"),"\uE72B")));
         var voices=Narrations.Select(i=>i.Voice).Distinct().OrderBy(x=>x).ToArray();
         if(voices.Length==0)
         {
@@ -140,7 +140,7 @@ public sealed partial class MainWindow
         filter.SelectionChanged+=(_,_)=>Show(true);
         AutomationProperties.SetName(query,"Search takes");
         Add(SearchBar(query,Columns(dates,filter,new GridLength(1,GridUnitType.Star)),432),
-            Columns(selection,Row(Quiet("",()=>Safe(History),"\uE81C","Recent takes"),Quiet("",()=>Go("Asset library"),"\uE8B9","Asset library"),
+            Columns(selection,Row(Quiet("",()=>Safe(History),"\uE81C","Recent takes"),Quiet("",()=>Go("Asset library"),"\uE8B9","Audio files"),
             Btn("Compare takes",()=>Safe(Compare),"\uE8FD")),GridLength.Auto),summary,rows);
         Show(true);
     }
@@ -150,7 +150,7 @@ public sealed partial class MainWindow
             Label("Keep recordings you own or have permission to use. References stay on this PC.",15,false,true));
         var refs=db.Items.AsNoTracking().Where(i=>i.Kind=="reference").OrderByDescending(i=>i.Created).ToArray();
         ProfileRows(false);
-        Add(Label("Personal references",18,true),Row(Quiet("Voice Lab",()=>Go("Voice Lab"),"\uE720"),Quiet("Import reference",()=>Safe(()=>Import(true)),"\uE8E5"),RecordButton(true),
+        Add(Label("Personal references",18,true),Row(Quiet("Recording guide",()=>Go("Voice Lab"),"\uE720"),Quiet("Import reference",()=>Safe(()=>Import(true)),"\uE8E5"),RecordButton(true),
             Quiet("Voice library",()=>Go("Voice library"),"\uE77B")),Rule());
         if(refs.Length==0)
         {

@@ -219,12 +219,19 @@ public sealed partial class MainWindow
     async Task PrivatePlayback(VoiceSet d,VoiceClip clip,Button button)
     {
         if(sets.Busy || mic!=null) return;
+        bool reference=page==ClonePage;
+        void PlaybackLabel(bool playing)
+        {
+            var label=(playing?"Pause":"Play")+(reference?" reference":"");
+            button.Content=label;
+            AutomationProperties.SetName(button,reference?label:label+" "+clip.Name);
+        }
         if(privateOutput!=null && button.Tag!=null)
         {
             sets.Store.CheckAccess(d);
             if(privateOutput.PlaybackState==PlaybackState.Playing)
-            {privateOutput.Pause();button.Content="Play";}
-            else {PausePictures();privateOutput.Play();button.Content="Pause";}
+            {privateOutput.Pause();PlaybackLabel(false);}
+            else {PausePictures();privateOutput.Play();PlaybackLabel(true);}
             return;
         }
         StopPrivate();
@@ -244,8 +251,8 @@ public sealed partial class MainWindow
             wave.CurrentTime=TimeSpan.FromSeconds(controls.Slider.Value);
             if(output?.PlaybackState==PlaybackState.Playing) ToggleAudio();
             PausePictures();privateOutput.Play();
-            button.Tag=clip.Id;button.Content="Pause";
-            resetPrivate=()=>{button.Tag=null;button.Content="Play";controls.Update(0);};
+            button.Tag=clip.Id;PlaybackLabel(true);
+            resetPrivate=()=>{button.Tag=null;PlaybackLabel(false);controls.Update(0);};
             privateClock=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(350)};
             privateClock.Tick+=(_,_)=>{
                 if(checkingPrivate) return;

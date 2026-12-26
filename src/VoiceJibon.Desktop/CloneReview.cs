@@ -195,6 +195,8 @@ public sealed partial class MainWindow
         Verify(current?.PrivatePath!=null && clone.Preview!=null,"Conditioned preview available");
         await Shot("Generated");
         var originalButton=Controls<Button>(Body).First(x=>x.CommandParameter is ValueTuple<Slider,Action<double>>);
+        Verify(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(originalButton)=="Play reference",
+            "Reference comparison labeled separately");
         await PrivatePlayback(d,d.Clips[0],originalButton);await Task.Delay(420);
         Verify(privateReader?.CurrentTime.TotalSeconds>0,"Original comparison playback");
         ToggleAudio();await Task.Delay(670);ToggleAudio();await Shot("Compare");
@@ -206,7 +208,7 @@ public sealed partial class MainWindow
         await Shot("DarkVoices");
         Root.RequestedTheme=ElementTheme.Light;
         visit("My voices");await Shot("MyVoices");
-        visit("All tools");await Shot("Tools");
+        visit("Voice library");await Shot("Library");
         visit(ClonePage);
         clone.Name="নদীর সুর";
         ShowClone(4,store.Get(restricted.Id));await Shot("Expired");

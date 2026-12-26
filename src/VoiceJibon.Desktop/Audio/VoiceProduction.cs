@@ -55,8 +55,8 @@ public sealed partial class MainWindow
         Availability();
         panel.Children.Add(target);
         panel.Children.Add(help);
-        panel.Children.Add(Row(render,line,Btn(VideoPage,()=>Go(VideoPage))));
-        panel.Children.Add(Row(Btn("Original",()=>Safe(()=>PlayItem(source))),Btn("AI models",()=>Go("AI models"))));
+        panel.Children.Add(Row(render,line));
+        panel.Children.Add(Row(Btn("Play original",()=>Safe(()=>PlayItem(source))),Btn("AI models",()=>Go("AI models"))));
         return Availability;
     }
     async Task CompareDubCue(CaptionTrack track,int index,string model)
@@ -99,7 +99,7 @@ public sealed partial class MainWindow
         try
         {
             var take=await Speak(cue.Text,cue.Reference,null,model,$"Line {index+1} · {source.Title}");
-            if(!track.Current(version)) throw new IOException("The transcript changed. The new line is in Asset library.");
+            if(!track.Current(version)) throw new IOException("The transcript changed. The new line is in Audio files.");
             db.PutTogether((key,DubLine.Save(request,take,db.Get(AudioRecovery.Key(take)))),
                 (DubComparison.Key(track.TrackKey),""));
             return cue;
@@ -124,14 +124,22 @@ public sealed partial class MainWindow
         var clips=LocalAudio();
         var source=clips.FirstOrDefault(c=>c.Id==current?.Id);
         var voices=ConfirmedReferences().OrderBy(i=>i.Title).ToArray();
-        Add(Pair(Heading(ChangePage),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5"),RecordButton(false))));
-        Add(Label("Keep the words and timing of a recording while applying the tone of an authorized personal reference.",15,false,true));
-        if(clips.Length>0) Add(SourceChoice(clips,source));
-        else Add(Label("Import audio or record a performance to begin."));
-        if(!Has("tone")) Add(Pair(Label("OpenVoice V2 is required for local conversion."),Btn("AI models",()=>Go("AI models"))));
+        Add(Pair(Heading("Voice Changer"),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5"),RecordButton(false))));
+        var original=Col(SectionTitle("Original"),Label("Choose audio to convert. The original stays in your library.",14,false,true));
+        var target=Col(SectionTitle("Target voice"));
+        if(clips.Length>0) original.Children.Add(SourceChoice(clips,source));
+        else original.Children.Add(Label("Import audio or record a performance to begin."));
+        if(source!=null && analysis!=null)
+        {
+            original.Children.Add(Accent(SignatureSession.PlaybackTime(analysis.seconds)));
+            original.Children.Add(Btn("Play original",()=>Safe(()=>PlayItem(source)),"\uE768"));
+        }
+        if(!Has("tone"))target.Children.Add(Pair(Label("Conversion requires OpenVoice V2."),Btn("AI models",()=>Go("AI models"))));
         if(voices.Length==0)
         {
-            Add(Rule(),SectionHint("Choose a personal reference","Add a recording with the speaker’s permission. Private datasets stay separate from this workflow."),Row(Btn("Import reference",()=>Safe(()=>Import(true))),Btn("My voices",()=>Go("My voices"))));
+            target.Children.Add(Label("Add a reference with the speaker’s permission. Private datasets stay separate."));
+            target.Children.Add(Row(Btn("Import reference",()=>Safe(()=>Import(true)),"\uE8E5",true),Btn("My voices",()=>Go("My voices"))));
+            Add(Pair(original,target,true,690));
             return;
         }
         var voice=Choice("Personal reference",voices.Select(x=>x.Title).ToArray(),-1);
@@ -142,18 +150,26 @@ public sealed partial class MainWindow
             if(source==null || voice.SelectedIndex<0 || confirm.IsChecked!=true) return;
             var selected=voices[voice.SelectedIndex];
             var converted=await ChangeVoice(source,selected);
-            if(page!=ChangePage) return;
+            if(page!=ChangePage || !result.IsLoaded) return;
             result.Children.Clear();
             result.Children.Add(Rule());
             result.Children.Add(SectionHint("Compare recordings",source.Title+"   ·   "+selected.Title));
-            result.Children.Add(Row(Btn("Original",()=>Safe(()=>PlayItem(source))),Btn("Converted",()=>Safe(()=>PlayItem(converted))),
-                Btn("Open in Studio",()=>Safe(async ()=>{await Preview(converted);Go("Studio");}))));
+            result.Children.Add(Row(Btn("Play original",()=>Safe(()=>PlayItem(source))),Btn("Play converted",()=>Safe(()=>PlayItem(converted))),
+                Btn("Open in Studio",()=>Safe(async ()=>{await Preview(converted);Go("Timeline");}))));
         }),"\uE768",true);
-        void Enable()=>convert.IsEnabled=Has("tone") && source!=null && voice.SelectedIndex>=0 && confirm.IsChecked==true;
-        confirm.Click+=(_,_)=>Enable();
+        var reason=Label("",14,false,true);
+        void Enable()
+        {
+            reason.Text=source==null?"Select an original recording.":voice.SelectedIndex<0?"Choose an authorized reference.":
+                confirm.IsChecked!=true?"Confirm conversion permission.":!Has("tone")?"OpenVoice V2 is unavailable.":"Permission confirmed for this conversion.";
+            convert.IsEnabled=Has("tone") && source!=null && voice.SelectedIndex>=0 && confirm.IsChecked==true;
+        }
+        confirm.Checked+=(_,_)=>Enable();
+        confirm.Unchecked+=(_,_)=>Enable();
         voice.SelectionChanged+=(_,_)=>{confirm.IsChecked=false;Enable();};
         Enable();
-        Add(voice,confirm,Row(convert,Btn("My voices",()=>Go("My voices"))),result);
+        target.Children.Add(Col(voice,confirm,reason,Row(convert,Btn("My voices",()=>Go("My voices")))));
+        Add(Pair(original,target,true,690),result);
     }
     async Task<Item> ChangeVoice(Item source,Item target)
     {

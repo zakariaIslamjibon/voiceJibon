@@ -120,7 +120,7 @@ public sealed partial class MainWindow
                 var welcome=Col(SectionTitle("Build your first voice dataset"),
                     Label("Start with a name and permission. Add recordings, check their quality and keep the transcript with each take.",16),
                     Label("Audio stays private on this PC. You can save a draft at any step.",14,false,true),
-                    Quiet("Open Voice Lab",()=>Go("Voice Lab"),"\uE9D9"));
+                    Quiet("Recording guide",()=>Go("Voice Lab"),"\uE9D9"));
                 var guide=Col(SectionTitle("Before you record"),
                     Label("Use one speaker per collection. Check the permitted uses, retention period and any restrictions on sharing.",14,false,true),
                     Label("Geographic origin and speech variety are separate fields.",14,false,true));

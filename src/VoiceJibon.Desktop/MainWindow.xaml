@@ -4,7 +4,7 @@
 <Grid x:Name="Side" Width="{StaticResource RailWidth}" Background="{ThemeResource Rail}" BorderBrush="{ThemeResource Line}" BorderThickness="0,0,1,0" Padding="8,8,8,12" RowSpacing="8">
 <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="0"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0">
-<Button Style="{StaticResource SubtleButtonStyle}" Padding="3" Click="Toggle" ToolTipService.ToolTip="Toggle sidebar" AutomationProperties.Name="Toggle sidebar">
+<Button Style="{StaticResource SubtleButtonStyle}" Padding="3" Click="Toggle" ToolTipService.ToolTip="Navigation" AutomationProperties.Name="Navigation">
 <Path Stroke="{ThemeResource AccentInk}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,11 L2,17 M7,5 L7,23 M12,1 L12,27 M17,9 L17,19 M22,4 L22,24 M27,10 L27,18 M32,12 L32,16"/>
 </Button>
 <TextBlock x:Name="Brand" FontSize="23" CharacterSpacing="-35" VerticalAlignment="Center" Foreground="{ThemeResource Ink}">voice<Run FontWeight="Bold">Jibon</Run></TextBlock>
@@ -19,7 +19,7 @@
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
     <Button x:Name="BackButton" Click="NavigateBack" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Back" ToolTipService.ToolTip="Back (Alt + Left)">
         <FontIcon Glyph="&#xE72B;"/>
@@ -30,7 +30,7 @@
             <FontIcon Glyph="&#xE8B7;" FontSize="18"/><TextBlock x:Name="WorkspaceTitle" MaxWidth="165" TextTrimming="CharacterEllipsis" Text="Local workspace" FontSize="15" FontWeight="SemiBold"/><FontIcon Glyph="&#xE70D;" FontSize="13"/>
         </StackPanel>
     </Button>
-    <Grid x:Name="DragRegion" Grid.Column="2" Background="Transparent" MinWidth="32"/>
+    <Grid x:Name="DragRegion" Grid.Column="2" Background="Transparent" MinWidth="24"/>
     <Button Grid.Column="3" x:Name="Search" Padding="12,8" Click="Find" AutomationProperties.Name="Search or run a command" ToolTipService.ToolTip="Search or run a command (Ctrl + K)">
         <StackPanel Orientation="Horizontal" Spacing="12">
             <FontIcon Glyph="&#xE721;" FontSize="17"/>
@@ -42,9 +42,7 @@
     <Button Grid.Column="4" x:Name="TasksButton" Click="ShowTasks" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Background tasks" ToolTipService.ToolTip="Background tasks">
         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8FD;"/><TextBlock x:Name="TaskLabel" Text="Tasks"/></StackPanel>
     </Button>
-    <Button Grid.Column="5" Click="Notifications" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="Notifications" ToolTipService.ToolTip="Notifications">
-        <FontIcon Glyph="&#xEA8F;"/>
-    </Button>
+
 </Grid>
 <ScrollViewer x:Name="Scroll" Grid.Row="1" HorizontalContentAlignment="Stretch">
 <StackPanel x:Name="Body" HorizontalAlignment="Stretch" Margin="{StaticResource DesktopMargin}" Spacing="{StaticResource SectionGap}"/>

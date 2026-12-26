@@ -394,13 +394,14 @@ public sealed partial class MainWindow
         var voiceActions=Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"),preview);
         var voiceBlock=Col(language,model,details);
         voiceBlock.Spacing=Token("SpaceSmall");
-        var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,pitchPanel,
+        var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,
+            Inspector("Advanced settings",Col(pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
-            Inspector("Advanced settings", Col(PauseRow("Sentence pause",gap),PauseRow("Paragraph pause",paragraph),linked,
+            PauseRow("Sentence pause",gap),PauseRow("Paragraph pause",paragraph),linked,
                 Label("A new line uses only the paragraph pause. Zero adds no silence.",13,false,true),
                 reference,Row(selection,batch),dialogue)),
-            Row(Quiet("History", () => Go("Generation history"), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
+            Row(Quiet("Recent takes", () => Safe(History), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
         inspector.Spacing=Token("SpaceSmall");
 
         var drawer = new Expander { Header = "Voice settings and history", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
@@ -413,7 +414,8 @@ public sealed partial class MainWindow
         var scriptHeader=Columns(title,tools,GridLength.Auto);
         var contents=Col(scriptHeader,divider,editor,setup);
         var panel=Card(contents);
-        var footerText=Row(count,draftIndicator);
+        var earlier=Label("Earlier take selected",13,false,true);
+        var footerText=Row(count,draftIndicator,earlier);
         footerText.VerticalAlignment=VerticalAlignment.Center;
         var footer = Columns(footerText,generate,GridLength.Auto,8);
         footer.MaxWidth = Token("WritingWidth");
@@ -431,8 +433,8 @@ public sealed partial class MainWindow
             if (file != null) await ReplaceDraft(Path.GetFileNameWithoutExtension(file),await Task.Run(() => DocumentReader.Read(file)));
         }
         ActionPanel FileActions() => Row(Quiet("Import text",()=>Safe(ImportScript),"\uE8E5"),
-            Btn("New script",()=>Safe(()=>NewProject()),"\uE710"));
-        var top = Pair(Heading("Text to speech"),FileActions());
+            Quiet("Templates",()=>Go("Templates"),"\uE8A5"),Btn("New script",()=>Safe(()=>NewProject()),"\uE710"));
+        var top = Pair(Heading("Text to Speech"),FileActions());
         var smallActions = FileActions();
         inspector.Children.Insert(0,smallActions);
         Add(top,drawer,area);
@@ -448,15 +450,21 @@ public sealed partial class MainWindow
             if(tiny && scriptHeader.Parent==contents)
             {
                 contents.Children.Remove(scriptHeader);
+                contents.Children.Remove(setup);
                 inspector.Children.Insert(0,scriptHeader);
+                inspector.Children.Insert(0,setup);
             }
             else if(!tiny && scriptHeader.Parent==inspector)
             {
                 inspector.Children.Remove(scriptHeader);
+                inspector.Children.Remove(setup);
                 contents.Children.Insert(0,scriptHeader);
+                contents.Children.Add(setup);
             }
             var narrator=LocalVoice.Get(vm.Voice)?.Title ?? model.SelectedItem as string ?? "Choose voice";
-            voiceSummary.Text=(tiny?"Script and voice": "Voice settings")+"   ·   "+narrator;
+            voiceSummary.Text=tiny && setup.Visibility==Visibility.Visible
+                ? "Review settings   ·   "+guidance.Text
+                : (tiny?"Script and voice":"Voice settings")+"   ·   "+narrator;
             AutomationProperties.SetItemStatus(drawer,narrator);
             divider.Visibility=DisplayIf(!low);
             contents.Spacing=low ? 0 : Token("SpaceTiny");
@@ -466,12 +474,12 @@ public sealed partial class MainWindow
             if (!inline && drawer.Content == null) { right.Children.Clear(); drawer.Content = inspector; }
             drawer.Visibility = DisplayIf(!inline);
             area.ColumnDefinitions[1].Width = new(inline ? inspectorWidth : 0);
-            area.ColumnSpacing = inline ? Token("SectionGap") : 0;
+            area.ColumnSpacing = inline ? Token("ColumnGap") : 0;
             editor.Padding=tiny ? new(8,0,8,0) : new(8);
             double viewport=Scroll.ActualHeight;
             double overhead = tiny ? 76 : low ? 132 : inline ? 184 : 256;
-            if(setup.Visibility == Visibility.Visible)overhead+=Math.Max(84,setup.ActualHeight);
-            editor.Height=Math.Clamp(viewport-overhead,low?68:116,1100);
+            if(!tiny && setup.Visibility == Visibility.Visible)overhead+=Math.Max(84,setup.ActualHeight);
+            editor.Height=Math.Clamp(viewport-overhead,low?76:116,1100);
 
         }
         updateEditorLayout = Adapt;
@@ -502,10 +510,13 @@ public sealed partial class MainWindow
             preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
             pitchPanel.Visibility=DisplayIf(DraftOptions.HasPitch(vm.Voice,profile));
             rate.Visibility = DisplayIf(vm.Voice is "en" or "swara" or "swara_m" or "bilingual");
-            count.Text = $"{System.Globalization.StringInfo.ParseCombiningCharacters(editor.Text).Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
+            refreshPlayerPage?.Invoke();
+            earlier.Visibility=DisplayIf(Root.ActualWidth>=904 && current is {Kind:"speech"} selected &&
+                selected.Script.ReplaceLineEndings()!=editor.Text.ReplaceLineEndings());
+            count.Text = state==SpeechState.Empty ? "Write or import a script" : $"{System.Globalization.StringInfo.ParseCombiningCharacters(editor.Text).Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             privateNotice.Visibility=DisplayIf(Personal(profile));
             details.Text = Personal(profile)?(reference.SelectedItem+" · Private take"):
-                voice == null ? "Select a narrator." : voice.Installed(Has) ? "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
+                voice == null ? "Select a narrator." : voice.Installed(Has) ? detected==ScriptLanguage.Mixed ? "The voice may change between languages." : "Voice pack installed" : health == null ? vm.Status : "Voice pack required";
             var choice=MixedChoice(detected);
             var switchable=Personal(profile)?detected==ScriptLanguage.Mixed && vm.Voice!="swara_mix" && active==null && SupportsPreview("swara_mix"):
                 choice!=null;
