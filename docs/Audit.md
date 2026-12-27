@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Bengali speech and batch progress · 27 December 2026
+
+Reviewed the isolated native progress capture, source, existing license notices and 109 reachable commits before publication. Gitleaks found no secrets. Development Python, DirectML, CUDA, Torch and NuGet advisory checks returned no matching issues. No new dependency, model or license grant. The filter uses the installed NumPy package. The review fixture uses synthetic local speech. Generated audio, hashes, screenshots, recognition logs, databases, weights and applications stay local.
+
 ## Original paragraph recovery · 27 December 2026
 
 Reviewed the existing attribution, third-party licenses, dependency checks, native synthetic output and source changes. No new package or model dependency. The optional local speech receipt is limited to original paragraphs. It records two random identifiers and a file checksum. No transcript, voice data or local path is copied into it. A receipt without a matching saved worker ticket is ineligible. The checksum detects changes and does not authenticate a malicious local writer. Unrelated recordings are never scanned for adoption. Pre-change history scan covered 108 commits. No matching dependency advisory was reported in the Python, Torch or transitive NuGet checks.

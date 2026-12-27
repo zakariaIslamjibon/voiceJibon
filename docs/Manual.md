@@ -6,7 +6,7 @@ Start typing in Text to Speech. Generating the first take saves an unnamed proje
 
 Choose **Export** in the player for WAV, FLAC, AIFF, Apple Lossless (M4A), MP3 at 128 kbps or OGG Vorbis at quality 6. Local exports use mono audio at 22,050 Hz. The compressed MP3 and OGG options can change the waveform.
 
-If an original paragraph batch stops, reopen its project and choose **Script actions → Render paragraphs**. The app checks saved recordings against the script and settings. A completed worker file with matching recovery information can resume without a second generation. Missing or mismatched audio needs a new render. Changing a pronunciation rule or pause can start a new batch. Personal references are excluded from this recovery path.
+If an original paragraph batch stops, reopen its project and choose **Script actions → Render paragraphs**. The progress bar includes previously completed paragraphs. Its percentage reflects paragraph count and progress on the current paragraph. The app checks saved recordings against the script and settings. A completed worker file with matching recovery information can resume without a second generation. Missing or mismatched audio needs a new render. Changing a pronunciation rule or pause can start a new batch. Personal references are excluded from this recovery path.
 
 To keep a place in a long reading, select an original saved speech take and choose **Script actions → Listening bookmarks** or right-click its waveform. Playback pauses. Step back or forward ten seconds, enter a name and choose **Add bookmark**. Select a saved position to jump, rename or remove it. On smaller screens scroll to the name field. Each take stores up to 100 labels locally in the ordinary library. Avoid sensitive names. Removing the take removes its bookmarks. Export still writes the whole selected recording.
 
@@ -37,6 +37,12 @@ Successful transcription saves the list locally with that recording in the ordin
 ## Assign a voice to one speaker
 
 In **AI dubbing**, enter an identical **Speaker label** on each matching cue. Select a confirmed **Voice reference** on one cue. **Apply voice to speaker** lists the number of other cues to change, including search results outside the current view. Only this language track changes. Cancel keeps the first selection. Undo reverses the group action. To remove the reference, select **Source model** and apply again. Render the track to create new audio. Use a single-language narrator for references.
+
+## Read Bengali scripts
+
+In **Text to speech**, select a Bengali or mixed narrator. A sentence pause can follow a Bengali full stop even without a space or after a closing quotation mark. A line break uses the paragraph pause instead. Set the relevant pause to zero to omit added silence. The voice can still pause naturally.
+
+A Bengali timetable such as ১৪:৩০টায় is read as দুপুর দুইটা ত্রিশ মিনিটে. For hours 13 through 23, inferred periods start at 13, 15, 18 and 20. An explicit Bengali period takes precedence. Times from 1 through 12 receive no inferred period. For temperatures use an explicit scale such as ৩২°C or ৯৮.৬ °F. Check specialized units by ear. A bare degree sign does not imply a temperature.
 
 Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
 

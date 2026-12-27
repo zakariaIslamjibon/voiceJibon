@@ -1,5 +1,11 @@
 # Milestone log
 
+## Bengali speech quality and batch completion · 27 December 2026
+
+VJ-08.12 verified for original paragraph generation. The Windows preview kept 25 takes after cancellation, resumed the remaining five and rendered all 30 on a separate dictionary change. Both selected exports matched independently. Added overall progress. See [Windows evidence](docs/WINDOWS_VALIDATION.md).
+
+Improved Tiny Swara conversion, dialogue boundaries, timetable readings and temperature pronunciation. [Speech measurements](docs/SPEECH_EVALUATION.md) separate acoustic checks from listener evaluation. Release built with zero warnings and errors. 277 .NET tests passed with one external skip. 169 Python tests passed with 29 optional skips. 12 development checks passed. Ten selected local model tests passed separately, with the temperature case extended and rerun for 100 degrees. Next investigate Fahrenheit and the remaining first-word discrepancy. Bengali speech and normalization remain partial.
+
 ## Interrupted batch recovery and Bengali measurement units · 27 December 2026
 
 Restored original paragraph output across a controlled interruption before database commit. The saved ticket, request fingerprint and worker file digest must match. The library updates the selected take, retry progress and pending marker together. Tested restart with earlier damaged audio, an unrelated file and transaction rollback. Added six dotted Bengali measurement forms and verified distance and weight examples separately with local synthesis and recognition.

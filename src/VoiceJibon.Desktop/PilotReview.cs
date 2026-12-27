@@ -83,9 +83,11 @@ public sealed partial class MainWindow
         bool resumeEditor=(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-restart" or "history-restart") &&
             File.Exists(Path.Combine(App.Root,"review","speech-ready.txt"));
         var longTest=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        var resumeBatch=(longTest is "batch30-restart" or "batch30-rules") &&
+            File.Exists(Path.Combine(App.Root,"review","batch30.txt"));
         var resumeCommit=(longTest is "paragraph-restart" or "paragraph-damage") && File.Exists(Path.Combine(App.Root,"review","paragraph-proof.txt"));
         var resumeLong=longTest=="reading-restart" && File.Exists(Path.Combine(App.Root,"review","reading-proof.txt"));
-        if (!resumeCommit && !resumeLong && !resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
+        if (!resumeBatch && !resumeCommit && !resumeLong && !resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
         reviewing = true;
         Root.IsHitTestVisible = false;
         string folder = Directory.CreateDirectory(Path.Combine(App.Root,"review")).FullName;
@@ -151,6 +153,11 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(longTest is "batch30" or "batch30-restart" or "batch30-rules")
+            {
+                await CheckLongBatch(folder,Mark,Visit,longTest,Capture);
+                return;
+            }
             if(longTest is "paragraph-gap" or "paragraph-restart" or "paragraph-damage")
             {
                 await CheckParagraphCommit(folder,Mark,Visit,resumeCommit);

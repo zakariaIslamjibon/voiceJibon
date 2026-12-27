@@ -10,6 +10,14 @@ from accelerator import Session
 from catalog import Problem
 from piper_tts.phonemize_espeak import ESPEAK_LOCK, EspeakPhonemizer
 
+# The bundled Bengali phonemizer drops the vowel after /i/ in this unit.
+# Expand only the standalone word at the phoneme boundary, never in the script.
+_CELSIUS = re.compile(r"(?<![\wঀ-৿])সেলসি(?:য়|য়)াস(?![\wঀ-৿])")
+
+
+def phonetic_text(text):
+    return _CELSIUS.sub("সেলসিআস", text).replace("।", ".")
+
 
 class Swara:
     def __init__(self, root):
@@ -29,7 +37,7 @@ class Swara:
 
     def encode(self, text):
         with ESPEAK_LOCK:
-            parts = self.phonemizer.phonemize("bn", text.replace("।", "."))
+            parts = self.phonemizer.phonemize("bn", phonetic_text(text))
         for part in parts:
             ids = [self.vocab["<bos>"]]
             stress = [0]

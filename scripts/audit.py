@@ -172,6 +172,7 @@ verified = {
     "20.22": "Three-turn episode reopened after restart. Windows WAV export matched all 184,689 samples.",
     "08.41": "Lossless AIFF PCM and ALAC M4A. Native Windows picker and decoded WAV comparisons for both formats.",
     "08.34": "Local A/B switching, project-scoped comparison recovery, preference and exact selected WAV export.",
+    "08.12": "Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched.",
     "08.15": "Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV.",
     "08.16": "Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed.",
     "08.37": "Selected 22,050 Hz mono WAV. Native Windows picker, exact PCM and destination protection.",
@@ -296,7 +297,7 @@ for i, f in enumerate(families, 8):
     for n, name in enumerate(scope[str(i)], 1):
         ident = f"{i:02}.{n:02}"
         row_limit = {
-            "08.05": "V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims.",
+            "08.05": "Tiny Swara F and M. Local timetable, temperature, dialogue and conversion tests. One initial word and some temperature units varied in machine transcripts. No listener rating or regional claim.",
             "08.33": "Local take search, date and voice filters, selected export, recovery and guarded deletion.",
             "08.37": "V5 Windows picker completed for two Bengali takes. Exact PCM in both cases. Other Windows environments untested.",
             "08.38": "V5 selected MP3 decoded to 68414 frames. Automated render only. No listening assessment.",
@@ -319,7 +320,7 @@ for i, f in enumerate(families, 8):
             "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
             "08.09": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
             "08.15": "Piper, Tiny Swara and mixed narration. No rate control for MMS or Auto.",
-            "08.25": "Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md.",
+            "08.25": "Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md.",
             "08.26": "Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
             "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
@@ -477,12 +478,19 @@ for i, f in enumerate(families, 8):
                 limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
                 blockers="Large libraries and physical audio checks remain open.",
             )
+        if ident == "08.05":
+            rows[-1].update(
+                testCoverage="Two same-source voice comparisons, 5 test frequencies, 6 local dialogue timings, 5 timetable readings and 8 temperature readings.",
+                evidence="adapters.py, test_bilingual.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md",
+                blockers="Resolve unit recognition variants and obtain independent Bengali listener evaluation.",
+            )
         if ident == "08.12":
             rows[-1].update(
-                testCoverage="Two native launches with a controlled interruption after worker WAV creation and before library commit. Verified original ID, selection, export, rollback, earlier damaged audio and unrelated file preservation.",
-                evidence="PendingParagraph.cs, Projects.cs, PendingParagraphTests.cs, test_paragraph_receipt.py and docs/SPEECH_EVALUATION.md",
-                limitations="One partial original-voice batch per project. Reference recordings are excluded from reuse.",
-                blockers="Recovery tested with a saved worker ticket and matching file. Large batches, physical power loss and failure before the ticket is saved remain unqualified.",
+                workflow="Text to speech → Script actions → Render paragraphs → cancel → reopen project → render again",
+                testCoverage="30 mixed lines, cancellation during 26, 25 hashes preserved, separate changed dictionary run, 2 exact WAV exports. Pre-commit interruption, damaged earlier audio and rollback also tested.",
+                evidence=verified[ident] + " See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md.",
+                limitations="One partial batch per project. Original voices only. No physical power-loss, ticket-free recovery or full-book qualification.",
+                blockers="None for tested original paragraph batches.",
             )
         if ident in ("08.10", "08.32"):
             rows[-1].update(
@@ -540,13 +548,13 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 workflow="Text to speech → Advanced settings → Sentence pause and Paragraph pause",
                 options="Linked or separate, 0 through 2000 ms per boundary. A newline replaces the sentence gap.",
-                testCoverage="CR, LF, CRLF, language switches, chunks, project recovery, silent frame counts and selected PCM in 12 exports.",
+                testCoverage="CR, LF, CRLF, joined Bengali sentences, quotation marks, mixed script, zero gap, long chunks, restart, silent frame counts and selected PCM in 12 exports.",
                 evidence=verified[ident] + " See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md.",
                 limitations="Added silence only. Perceived rhythm and model prosody require listening tests.",
             )
         if ident in ("08.25", "08.26", "08.27"):
             rows[-1].update(
-                testCoverage="Bengali inflected clock times, dates, taka and offsets. Native morning and midnight render. Original text retained.",
+                testCoverage="Bengali clock periods and case endings, dates, taka and offsets. Native morning and midnight render. Five local timetable readings. Explicit temperatures for Bengali narration.",
                 evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
             )
         if ident == "08.26":

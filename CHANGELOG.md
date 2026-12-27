@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Show overall progress during paragraph generation, including restored paragraphs. Reopening the project with unchanged settings retains completed original takes.
+- Improve Bengali readings of joined dialogue, times and temperatures. Filter Tiny Swara output during conversion to 22,050 Hz to preserve high frequencies and suppress aliasing.
+
 - Recover a finished original paragraph after an interruption before library save. Preserve unrelated recordings.
 - Read six additional Bengali measurement spellings without splitting the sentence at abbreviation dots.
 

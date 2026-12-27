@@ -77,6 +77,44 @@ def test_clock_inflection_and_source_offsets(text, expected):
         assert list(pieces(script, language)) == [("bn", spoken, len(script))]
 
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("১৩:০০", "দুপুর একটা"),
+        ("১৪:৩০টায়", "দুপুর দুইটা ত্রিশ মিনিটে"),
+        ("15:00", "বিকেল তিনটা"),
+        ("বিকাল ১৭:০০টায়", "বিকাল পাঁচটায়"),
+        ("সন্ধ্যা ১৮:১৫", "সন্ধ্যা ছয়টা পনেরো মিনিট"),
+        ("১৯:১৫ মিনিটে", "সন্ধ্যা সাতটা পনেরো মিনিটে"),
+        ("20:45-এর", "রাত আটটা পঁয়তাল্লিশ মিনিটের"),
+        ("রাত ২১:১০টায়", "রাত নয়টা দশ মিনিটে"),
+        ("২৩:৫৯", "রাত এগারোটা ঊনষাট মিনিট"),
+        ("১২:০০", "বারোটা"),
+        ("সকাল ৯:০০টায়", "সকাল নয়টায়"),
+    ],
+)
+def test_spoken_24_hour_times_keep_bengali_endings_and_offsets(text, expected):
+    from narration import pieces
+
+    original = f"সভা {text} শুরু হবে।"
+    spoken = unicodedata.normalize("NFC", f"সভা {expected} শুরু হবে।")
+    for voice in ("bn", "auto"):
+        assert list(pieces(original, voice)) == [("bn", spoken, len(original))]
+
+
+def test_24_hour_interpretation_stays_in_bengali_clock_context():
+    from narration import pieces
+
+    for code in ("#14:30", "২১:৬০", "২৪:১০", "১৯:১২:০৩", "A17:45"):
+        assert not any(word in normalize(code) for word in ("সন্ধ্যা", "রাত", "দুপুর", "বিকেল"))
+    english = "The bus leaves at 14:30."
+    assert list(pieces(english, "auto")) == [("en", english, len(english))]
+    mixed = "The bus leaves at 14:30.\r\nট্রেন ১৭:০০টায় ছাড়বে।"
+    spans = list(pieces(mixed, "auto"))
+    assert spans[0] == ("en", english, len(english))
+    assert "বিকেল" in spans[1][1] and spans[1][2] == len(mixed)
+
+
 def test_clock_boundaries_keep_codes_and_plain_english():
     from narration import pieces
 
@@ -354,3 +392,119 @@ def test_currency_synthesis_matches_explicit_words(tmp_path, value, spoken):
     print(len(signal), transcript)
     expected = unicodedata.normalize("NFC", f"{spoken} টাকা পঞ্চাশ পয়সা")
     assert expected in unicodedata.normalize("NFC", transcript)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_bengali_timetable_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for text, expected in [
+        ("আজ সভা ১৪:৩০টায় শুরু হবে।", "দুপুর দুইটা ত্রিশ মিনিটে"),
+        ("ট্রেন ১৭:০০টায় ছাড়বে।", "বিকেল পাঁচটায়"),
+        ("আজ ১৯:১৫ মিনিটে দেখা হবে।", "সন্ধ্যা সাতটা পনেরো মিনিটে"),
+        ("২১:১০টায় বাড়ি ফিরবো।", "রাত নয়টা দশ মিনিটে"),
+        ("আজ সকাল ৯টায় রওনা হব।", "সকাল নয়টায়"),
+    ]:
+        path = tmp_path / "timetable.wav"
+        request = Order(text=text, voice="swara")
+        studio.render(request, path, lambda _: None)
+        signal, rate = sf.read(path)
+        assert request.text == text and rate == 22050 and np.isfinite(signal).all()
+        result = recognize(
+            studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+            lambda _: None, lambda: False,
+        )
+        transcript = " ".join(c["text"] for c in result)
+        print(len(signal), transcript)
+        assert unicodedata.normalize("NFC", expected) in unicodedata.normalize("NFC", transcript)
+
+
+@pytest.mark.parametrize(
+    ("value", "reading"),
+    [
+        ("৩২°C", "বত্রিশ ডিগ্রি সেলসিয়াস"),
+        ("১০০°C", "একশো ডিগ্রি সেলসিয়াস"),
+        ("32.5 ° C", "বত্রিশ দশমিক পাঁচ ডিগ্রি সেলসিয়াস"),
+        ("-৫℃", "ঋণাত্মক পাঁচ ডিগ্রি সেলসিয়াস"),
+        ("৯৮.৬ °F", "আটানব্বই দশমিক ছয় ডিগ্রি ফারেনহাইট"),
+        ("০℉", "শূন্য ডিগ্রি ফারেনহাইট"),
+    ],
+)
+def test_temperature_units_and_offsets(value, reading):
+    from narration import pieces
+
+    text = f"আজ তাপমাত্রা {value}।"
+    expected = unicodedata.normalize("NFC", f"আজ তাপমাত্রা {reading}।")
+    for voice in ("bn", "auto"):
+        assert list(pieces(text, voice)) == [("bn", expected, len(text))]
+
+
+def test_temperature_does_not_hide_unknown_units_or_change_english():
+    from catalog import Problem
+    from narration import pieces
+
+    for value in ("৩২°", "A10°C", "#10°C", "১০°C2", "২°C/min", "৫°K", "১.২.৩°C"):
+        assert "ডিগ্রি" not in normalize(value)
+    for value in ("সকাল ১০°K", "Meter 32°C", "আজ ৩২°Celsius"):
+        with pytest.raises(Problem):
+            list(pieces(value, "bn"))
+    english = "Today it is 72 °F."
+    mixed = english + "\nতাপমাত্রা ৩২°C।"
+    spans = list(pieces(mixed, "auto"))
+    assert spans[0] == ("en", english, len(english))
+    assert spans[1][0] == "bn" and "ডিগ্রি" in spans[1][1] and spans[1][2] == len(mixed)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_bengali_temperature_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    model = studio.load("swara")
+    for text, prefix, unit in [
+        ("আজ ঢাকায় তাপমাত্রা ৩২°C।", "বত্রিশ ডিগ্রি", "সেলসিয়াস"),
+        ("আজ তাপমাত্রা ২৮.৫ °C।", "আটাশ দশমিক পাঁচ ডিগ্রি", "সেলসিয়াস"),
+        ("আজ তাপমাত্রা ১০০°C।", "একশো ডিগ্রি", "সেলসিয়াস"),
+        ("শরীরের তাপমাত্রা ৯৮.৬°F।", "আটানব্বই দশমিক ছয় ডিগ্রি", "ফারেনহাইট"),
+    ]:
+        # Compare the complete spoken unit and the actual model token/stress input
+        # with written Bengali, independently of stochastic synthesis and recognition.
+        words = f"{prefix} {unit}"
+        explicit = text[:text.index("তাপমাত্রা")] + f"তাপমাত্রা {words}।"
+        [(lang, reading)] = chunks(text, "bn")
+        assert lang == "bn" and reading == unicodedata.normalize("NFC", explicit)
+        assert list(model.encode(reading)) == list(model.encode(explicit))
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / "temperature.wav"
+            request = Order(text=text, voice=voice)
+            studio.render(request, path, lambda _: None)
+            signal, rate = sf.read(path)
+            assert request.text == text and rate == 22050 and np.isfinite(signal).all()
+            assert np.std(signal) > 0.005 and np.max(np.abs(signal)) < 1
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in result)
+            heard = unicodedata.normalize("NFC", transcript)
+            complete = unicodedata.normalize("NFC", words) in heard
+            print(voice, len(signal), "full unit", complete, transcript)
+            assert unicodedata.normalize("NFC", prefix) in heard
+            if unit == "সেলসিয়াস":
+                assert complete
+            # Keep reporting the exact Fahrenheit spelling separately.
+            else:
+                assert "ফারেন" in heard
+
+
+def test_swara_preserves_celsius_vowel_only_in_standalone_units():
+    from swara import phonetic_text
+
+    for unit in ("সেলসিয়াস", "সেলসিয়াস"):
+        assert phonetic_text(f"ডিগ্রি {unit}।") == "ডিগ্রি সেলসিআস."
+        assert phonetic_text(f"{unit} থাকবে") == "সেলসিআস থাকবে"
+        for token in (unit + "ে", "a" + unit, unit + "1", "অ" + unit):
+            assert phonetic_text(token) == token

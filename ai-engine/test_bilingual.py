@@ -8,7 +8,7 @@ import numpy as np
 import psutil
 import pytest
 import soundfile as sf
-from adapters import speech_headroom
+from adapters import resample, speech_headroom
 from catalog import Problem, installed
 from narration import pieces
 from pydantic import ValidationError
@@ -33,6 +33,27 @@ def test_adjacent_scripts_and_original_positions():
         ("en", "Windows project"),
         ("bn", "টি"),
     ]
+
+
+def test_swara_rate_preserves_length_level_and_alignment():
+    for length in (0, 1, 2, 159, 160, 161, 319, 320, 321, 48000):
+        wave = resample(np.full(length, 0.25, dtype=np.float32), 24000)
+        assert wave.dtype == np.float32
+        assert len(wave) == (length * 147 + 159) // 160
+        np.testing.assert_array_equal(wave, 0.25)
+    impulse = np.zeros(480, dtype=np.float32)
+    impulse[160] = 1
+    assert np.argmax(resample(impulse, 24000)) == 147
+
+
+@pytest.mark.parametrize("frequency", [1000, 5000, 8000, 9500, 11700])
+def test_swara_band_and_alias_rejection(frequency):
+    def tone(rate):
+        return np.sin(2 * np.pi * frequency * np.arange(rate) / rate)
+
+    actual = resample(tone(24000).astype(np.float32), 24000)[256:-256]
+    expected = tone(22050)[256:-256] if frequency < 11025 else 0
+    np.testing.assert_allclose(actual, expected, atol=0.0005)
 
 
 def test_headroom_preserves_quiet_samples_and_relative_levels():
@@ -249,6 +270,39 @@ def test_pause_boundaries_are_exact_even_across_chunks(tmp_path, pause, paragrap
         expected = (first + sentence + phrase + para + phrase if first is not None
                     else phrase * 2 + para + phrase + sentence + phrase)
         np.testing.assert_array_equal(samples, expected)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Piper packs",
+)
+def test_bengali_dialogue_acoustic_pauses(tmp_path):
+    from adapters import Studio
+
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for index, (text, voice, pause, expected) in enumerate([
+        ("আমাদের গ্রামে একটি নদী আছে।আজ আকাশ পরিষ্কার।", "swara", 420, 420),
+        ("“আমাদের গ্রামে একটি নদী আছে।” আজ আকাশ পরিষ্কার।", "swara", 420, 420),
+        ("তুমি কেমন আছ?আমি ভালো আছি।", "swara", 420, 420),
+        ("নদীর ধারে বৃষ্টি হচ্ছে।We will be home soon.", "bilingual", 420, 420),
+        ("আজ আকাশ পরিষ্কার।কাল বৃষ্টি হবে।", "swara", 0, 0),
+        ("“আজ আকাশ পরিষ্কার।”\r\nকাল বৃষ্টি হবে।", "swara", 420, 650),
+    ]):
+        request = Order(text=text, voice=voice, pause=pause, paragraph_pause=650)
+        path = tmp_path / f"dialogue-{index}.wav"
+        studio.render(request, path, lambda _: None)
+        samples, rate = sf.read(path)
+        assert request.text == text and rate == 22050 and np.isfinite(samples).all()
+        edges = np.diff(np.r_[0, samples == 0, 0])
+        starts, ends = np.flatnonzero(edges > 0), np.flatnonzero(edges < 0)
+        gaps = [(a, b) for a, b in zip(starts, ends) if a and b < len(samples) and b - a > rate // 10]
+        print(index, len(samples), [int(b - a) for a, b in gaps])
+        if expected:
+            (left, right), = gaps
+            assert 0 <= right - left - expected * rate // 1000 <= 8
+            assert np.std(samples[:left]) > 0.001 and np.std(samples[right:]) > 0.001
+        else:
+            assert not gaps
 
 
 def test_paragraph_request_contract():

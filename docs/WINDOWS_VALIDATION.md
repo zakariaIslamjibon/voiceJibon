@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Original paragraph batches · 27 December 2026
+
+Used isolated Windows preview libraries with Tiny Swara and Piper. The batch30 case checked an empty batch, the expanded settings controls, 30 mixed paragraphs with repeated text and a project dictionary. The progress display showed paragraph 26 of 30 at 83 percent. Cancellation during that paragraph preserved 25 distinct ordered takes, their selection and their PCM hashes. The desktop elapsed time was 14.435 s and its process peak was 272.7 MiB.
+
+Two independent launches used that same interrupted state. The batch30-restart case resumed at 26, kept all 25 and produced five more in 8.222 s with a desktop peak of 238.5 MiB. The batch30-rules case changed the project dictionary and restarted at 1. It kept all previous takes and generated 30 new ones in 21.843 s with a desktop peak of 245.5 MiB. Only the second library contained 55 recordings. Timing excludes app launch. These peaks exclude the inference process.
+
+Both launches restored the ordinary progress label, cleared recovery markers, kept the exact paragraph order and exported the last selected take. Independent database and WAV checks in scripts/verify_speech_audio.py (batch30 and batch30-rules) matched 49,573 and 49,829 frames respectively. Sizes are observations, not fixed model lengths. No full-book, physical power loss or personal reference claim.
+
 ## Paragraph recovery across launches · 27 December 2026
 
 Use only the disposable synthetic review build. Run VJ_MEDIA_CHECK=paragraph-gap in a fresh profile with Tiny Swara and Piper. This injects a controlled exception after the second WAV is complete and before the library commit. Preserve the closed profile. Use paragraph-restart on one copy, then run scripts/verify_speech_audio.py paragraph with that preview root. The reopened script, original job IDs, two library items, active project, selected export, unrelated WAV and removal of completed progress all passed.

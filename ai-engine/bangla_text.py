@@ -125,6 +125,19 @@ TAKA = re.compile(
     r"[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})(?:\.\d{1,2})?)"
     r"[ \t]{0,8}টাকা(?![\wঀ-৿])"
 )
+# Only explicit temperature scales. A bare degree symbol may be an angle.
+TEMPERATURE = re.compile(
+    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
+    r"(?P<degrees>[+-]?\d{1,4}(?:\.\d{1,3})?)[ \t]{0,4}"
+    r"(?P<scale>°[ \t]{0,2}[CF]|℃|℉)(?![\wঀ-৿%/+°-])"
+)
+
+
+def spoken_temperature(match):
+    unit = "সেলসিয়াস" if match["scale"].endswith(("C", "℃")) else "ফারেনহাইট"
+    return f"{match['degrees']} ডিগ্রি {unit}"
+
+
 MONTHS = [
     "জানুয়ারি",
     "ফেব্রুয়ারি",
@@ -145,7 +158,8 @@ DAY_FIRST = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
 # same line and avoid expanding fragments of identifiers or longer timestamps.
 CLOCK = re.compile(
     r"(?<![\wঀ-৿#+/-])(?<!\d[.,:])"
-    r"(?P<night>রাত[ \t]{1,8})?(?P<hour>\d{1,2}):(?P<minute>\d{2})"
+    r"(?:(?P<period>ভোর|সকাল|দুপুর|বিকেল|বিকাল|সন্ধ্যা|রাত)[ \t]{1,8})?"
+    r"(?P<hour>\d{1,2}):(?P<minute>\d{2})"
     r"(?:[ \t]{0,8}(?P<ending>-?টা(?:য়|য়|র)?|মিনিট(?:ের?)?|-এর?))?"
     r"(?![\wঀ-৿%]|[,.:/-]\d)"
 )
@@ -209,8 +223,19 @@ def spoken_clock(match):
     if hour > 23 or minute > 59:
         return match[0]  # Leave invalid times to the ordinary digit fallback.
     ending = unicodedata.normalize("NFC", match["ending"] or "").removeprefix("-")
-    night = "রাত " if match["night"] or hour == 0 else ""
-    words = night + cardinal(hour or 12) + "টা"
+    # Read a 24-hour timetable in ordinary Bengali. Keep the author's day part
+    # when supplied, and never infer morning versus evening for hours 1–12.
+    period = match["period"]
+    if not period:
+        if hour == 0 or hour >= 20:
+            period = "রাত"
+        elif hour >= 18:
+            period = "সন্ধ্যা"
+        elif hour >= 15:
+            period = "বিকেল"
+        elif hour >= 13:
+            period = "দুপুর"
+    words = (period + " " if period else "") + cardinal(hour % 12 or 12) + "টা"
     if minute:
         words += f" {cardinal(minute)} মিনিট"
     if ending in ("টায়", "মিনিটে", "এ"):
@@ -265,7 +290,9 @@ def spoken(match):
     ):
         body = digits(whole)
     else:
-        body = cardinal(int(whole), currency=taka)
+        # The short hundred ending can sound like an isolated letter before degrees.
+        degrees = match.string.startswith(" ডিগ্রি ", match.end())
+        body = cardinal(int(whole), currency=taka or degrees)
         if taka and not suffix and len(fraction) <= 2:
             coins = int(fraction.ljust(2, "0"))
             tail = f" {cardinal(coins)} পয়সা" if coins else ""
@@ -290,6 +317,8 @@ def normalize(text):
         return ("প্লাস " if number.startswith("+") else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if any(mark in text for mark in "°℃℉"):
+        text = TEMPERATURE.sub(spoken_temperature, text)
     if "টাকা" in text:
         text = TAKA.sub(lambda m: "৳" + m["amount"], text)
     if ":" in text:

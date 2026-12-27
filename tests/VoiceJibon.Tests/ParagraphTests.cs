@@ -6,6 +6,18 @@ namespace VoiceJibon;
 public class ParagraphTests
 {
     [Fact]
+    public void ProgressIncludesReusedLinesAndStaysBelowCompletionUntilSaved()
+    {
+        var meter=new ParagraphMeter(25,30,25);
+        Assert.Equal("Paragraph 26 of 30 · 83%",meter.Label(0));
+        Assert.Equal(85d,meter.Percent(50));
+        Assert.Equal(meter.Percent(0),meter.Percent(-1));
+        Assert.True(meter.Percent(100)<new ParagraphMeter(26,30,26).Percent(0));
+        Assert.True(new ParagraphMeter(29,30,29).Percent(100)<100);
+        Assert.Equal("Paragraph 1 of 30 · 96%",new ParagraphMeter(0,30,29).Label(0));
+    }
+
+    [Fact]
     public void PitchStaysInTheDraftAndAppliesToOriginalSwaraOnly()
     {
         var legacy=DraftOptions.Load("");

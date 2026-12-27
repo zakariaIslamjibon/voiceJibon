@@ -8,6 +8,7 @@ from bangla_text import (
     READ_DIGITS,
     SHORT,
     TAKA,
+    TEMPERATURE,
     abbreviations,
     digits,
     normalize,
@@ -17,9 +18,17 @@ from catalog import Problem
 LIMIT = 210
 BENGALI = re.compile("[ঀ-৿]")
 LATIN = re.compile("[a-zA-Z]")
-BOUNDARY = re.compile(r"\r\n?|\n|(?<=[.!?।])(?=\s)")
+# Bengali dialogue often omits a space after the danda or ends inside quotes.
+# Keep closing punctuation with the spoken sentence and retain original offsets.
+BOUNDARY = re.compile(
+    r"\r\n?|\n|(?<=[.!?।])(?=\s)"
+    r"|(?<=।)(?=[ঀ-৿A-Za-z0-9“‘])"
+    r"|(?<=[!?])(?=[ঀ-৿])"
+    r"|(?<=[ঀ-৿][!?])(?=[A-Za-z])"
+    r"""|(?<=[।!?])(?P<closing>[”’"')\]}]{1,3})(?=\s|[ঀ-৿A-Za-z0-9“‘])"""
+)
 WORD = re.compile(
-    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
+    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")
@@ -29,7 +38,7 @@ DOCTOR = re.compile(r"(?i)\bDr\.$")
 def sentences(text):
     start = 0
     for match in BOUNDARY.finditer(text):
-        end = match.start()
+        end = match.end() if match["closing"] else match.start()
         if end <= start:
             continue
         if text[end - 1] == "." and not match[0]:
@@ -71,7 +80,7 @@ def sentence_pieces(text, voice):
     """Keep the sentence start stable across switches of language or model windows."""
     if voice == "en" and BENGALI.search(text):
         raise Problem("Choose Auto or Bengali for Bengali text.")
-    if voice == "bn" and LATIN.search(text):
+    if voice == "bn" and LATIN.search(TEMPERATURE.sub("", text)):
         raise Problem("Choose Auto for mixed English and Bengali.")
     for start, end in sentences(text):
         last = (
@@ -86,7 +95,7 @@ def sentence_pieces(text, voice):
             if voice == "auto":
                 lang = (
                     "bn"
-                    if BENGALI.search(word)
+                    if BENGALI.search(word) or (last == "bn" and TEMPERATURE.match(word))
                     else "en"
                     if LATIN.search(word)
                     else last

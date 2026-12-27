@@ -63,6 +63,22 @@
       "workflow": "VJ-08.12",
       "goal": "Exercise at least 30 short mixed original paragraphs across restart, including repeated lines, cancellation and a changed rule. Measure reuse, duplicate prevention, memory, duration and exact selected export. Avoid reusing an old take after an input change.",
       "after": ["paragraph-commit-recovery"],
+      "state": "done",
+      "evidence": "Native 30-line restart and dictionary change. All earlier IDs and PCM preserved. Selected exports matched independently. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bn-timing-and-conversion",
+      "workflow": "VJ-08.05",
+      "goal": "Improve Bengali dialogue timing, timetable pronunciation and 24 kHz conversion. Verify frame counts, both voices, mixed text and real model output separately.",
+      "after": ["batch-endurance"],
+      "state": "done",
+      "evidence": "Six dialogue clips, five timetables, two identical-input conversion comparisons and eight final temperature probes. Machine recognition gaps in docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "bn-unit-pronunciation",
+      "workflow": "VJ-08.25",
+      "goal": "Investigate Fahrenheit pronunciation in both original Bengali voices. Preserve verified Celsius cases. Test held-out sentences with numeric and written units, record complete versus partial recognition and retain source offsets. Keep ambiguous cases unchanged. Continue the next incomplete core Voice workflow if perception needs a listener.",
+      "after": ["bn-timing-and-conversion"],
       "state": "ready"
     },
     {

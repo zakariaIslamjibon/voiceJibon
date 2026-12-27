@@ -3,6 +3,13 @@ using System.Text.Json;
 
 namespace VoiceJibon;
 
+// Paragraph count, not predicted playback time. Include recovered takes in the completed fraction.
+internal readonly record struct ParagraphMeter(int Index,int Total,int Completed)
+{
+    internal double Percent(int workerPercent)=>(100d*Completed+Math.Clamp(workerPercent,0,99))/Total;
+    internal string Label(int workerPercent)=>$"Paragraph {Index+1} of {Total} · {(int)Percent(workerPercent)}%";
+}
+
 // One partial original-voice batch per project. Only the request fingerprint and take IDs are saved.
 internal sealed record ParagraphProgress(string Request, string?[] Takes)
 {

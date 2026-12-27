@@ -11,9 +11,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 |---|---:|
 | Not Started | 72 |
 | In Progress | 0 |
-| Partially Implemented | 179 |
+| Partially Implemented | 178 |
 | Implemented | 0 |
-| Verified | 45 |
+| Verified | 46 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -23,14 +23,14 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.02 | Speech | Expressive speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressive speech |
 | VJ-08.03 | Speech | Emotional speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotional speech |
 | VJ-08.04 | Speech | Multilingual speech | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify multilingual speech |
-| VJ-08.05 | Speech | Bengali speech | Partially Implemented | V7 local Tiny Swara F and M samples cover names, numbers, narration and dialogue. English uses a separate Piper segment. No listener ratings or regional claims. • verify bengali speech |
+| VJ-08.05 | Speech | Bengali speech | Partially Implemented | Resolve unit recognition variants and obtain independent Bengali listener evaluation. |
 | VJ-08.06 | Speech | English speech | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real — None for the tested scope |
 | VJ-08.07 | Speech | Mixed Bengali-English speech | Verified | Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md. — None for the tested scope |
 | VJ-08.08 | Speech | Context-aware speech generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify context-aware speech generation |
 | VJ-08.09 | Speech | Long-form narration | Partially Implemented | Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified. |
 | VJ-08.10 | Speech | Multi-speaker dialogue | Partially Implemented | Listener assessment of speaker continuity and transitions remains open. |
 | VJ-08.11 | Speech | Streaming generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation |
-| VJ-08.12 | Speech | Batch generation | Partially Implemented | Recovery tested with a saved worker ticket and matching file. Large batches, physical power loss and failure before the ticket is saved remain unqualified. |
+| VJ-08.12 | Speech | Batch generation | Verified | Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched. See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md. — None for tested original paragraph batches. |
 | VJ-08.13 | Speech | Voice selection | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice selection |
 | VJ-08.14 | Speech | Voice preview | Partially Implemented | Large libraries and physical audio checks remain open. |
 | VJ-08.15 | Speech | Speaking speed | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. — None for the tested voices and rate pair. No perceived pace or quality score. |
@@ -43,7 +43,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.22 | Speech | Pronunciation dictionaries | Verified | Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. — None for text replacements on the tested original narrator. |
 | VJ-08.23 | Speech | Custom pronunciation | Verified | Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. — None for text replacements on the tested original narrator. |
 | VJ-08.24 | Speech | Phoneme support | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify phoneme support |
-| VJ-08.25 | Speech | Text normalization | Partially Implemented | Valid ISO dates, unambiguous day-first slash dates and clock times for Bengali. Context is limited. See SPEECH_EVALUATION.md. • verify text normalization |
+| VJ-08.25 | Speech | Text normalization | Partially Implemented | Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md. • verify text normalization |
 | VJ-08.26 | Speech | Number normalization | Partially Implemented | Other grouping patterns, ambiguous codes and human listening remain open. |
 | VJ-08.27 | Speech | Abbreviation handling | Partially Implemented | Context-sensitive abbreviations, general name reading and listener assessment remain open. |
 | VJ-08.28 | Speech | Natural pauses | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |

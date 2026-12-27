@@ -1,12 +1,10 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Signature is frozen. Continue with the VJ-08.12 batch-endurance entry. Use an isolated preview library with local original voices and 30 or more short bilingual paragraphs. Include repeated lines and a late cancellation. Check restart, selected export, retained take IDs and a rule change. Measure memory and elapsed time. Keep unlinked and prior audio intact.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Start with bn-unit-pronunciation (VJ-08.25). Investigate Fahrenheit first. Compare Bengali Fahrenheit readings with equivalent numeric spellings in both Tiny Swara voices. Preserve the Celsius fix. Use additional held-out sentences, including a following word after the unit. Log the full recognized unit separately from numeric accuracy, with durations, clipping and unchanged offsets. Never tune the recognizer to force a pass. If a listening decision is needed, move to the next eligible incomplete core Voice workflow.
 
-The controlled pre-commit interruption, earlier damaged take and synthetic restart already passed. See [Windows validation](docs/WINDOWS_VALIDATION.md). Reuse the evidence unless the recovery path changes.
+Reuse the [30-line native recovery evidence](docs/WINDOWS_VALIDATION.md) and [Bengali signal and recognition baseline](docs/SPEECH_EVALUATION.md). Fahrenheit and the first-word discrepancy in the signal comparison remain open. Avoid repeating the batch unless recovery changes.
 
-Long-form cancellation, bookmark recovery on a compact screen and three speed pairs passed. See [speech verification](docs/SPEECH_EVALUATION.md). Keep model and isolated results separate.
-
-The first-script, sample fallback, interrupted deletion, comparison, six-format restart and CPU training timing checks are recorded in [Windows validation](docs/WINDOWS_VALIDATION.md), [speech results](docs/SPEECH_EVALUATION.md) and [training](docs/Training.md). Reuse this evidence unless a related change warrants a repeat. Use only isolated libraries and authorized synthetic fixtures. Never migrate the regular library for testing.
+Keep model runs and isolated tests separate. Use only isolated preview libraries and authorized synthetic fixtures. Never migrate the regular library for testing. Preserve the existing bookmark, speed, deletion, comparison, export, interrupted commit and [training](docs/Training.md) evidence unless related changes require a new test.
 
 Use [TASKS.json](TASKS.json) for priority overrides and dependencies. The first eligible entry takes precedence over ledger order. Use Development-Status.ps1 to locate any interrupted or unintegrated batch on this machine. If a worker is active, avoid editing its files or starting another worker. Inspect changed files, compare the recorded base with main, run focused tests, and reconcile the evidence before integrating. Do not discard incomplete work.
 

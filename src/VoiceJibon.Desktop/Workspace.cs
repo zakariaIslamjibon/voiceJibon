@@ -86,13 +86,15 @@ public sealed partial class MainWindow
         catch (OperationCanceledException) { Say("Cancelled."); }
         catch (Exception ex) { Report(ex); }
     }
-    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null, Action<Ticket>? update = null, Func<Task>? retry = null)
+    async Task<string> Run(string caption, object payload, Action<Ticket>? finished = null, Action<Ticket>? update = null, Func<Task>? retry = null, ParagraphMeter? batch = null)
     {
         if (active != null) throw new IOException("Wait for the current job or cancel it first.");
         Note.IsOpen = false;
         using var token = new CancellationTokenSource();
         active = token; TaskLabel.Text = caption.Split(" · ")[0]; refreshNarrator?.Invoke(); Job.Visibility = Visibility.Visible;
-        Progress.Value = 0; Stage.Text = TaskLabel.Text;
+        Progress.Value = batch?.Percent(0) ?? 0;
+        Stage.Text = batch?.Label(0) ?? TaskLabel.Text;
+        if(batch!=null) AutomationProperties.SetName(Progress,"Paragraph batch progress");
         try
         {
             return await TrackWork(caption, entry => api.Run(payload, j =>
@@ -102,11 +104,21 @@ public sealed partial class MainWindow
                 if (health != null && j.Acceleration != null) health = health with { Acceleration = j.Acceleration };
                 update?.Invoke(j);
                 if (j.State == "done") finished?.Invoke(j);
+                if(batch is { } meter)
+                {
+                    Stage.Text=meter.Label(j.Progress);
+                    Progress.Value=meter.Percent(j.Progress);
+                    return;
+                }
                 Stage.Text = $"{TaskLabel.Text}   {j.Progress}%" + (j.Metrics?.LastOrDefault() is Metric m ? $"   ·   Epoch {m.Epoch}   ·   Loss {m.Loss:F4}   ·   Validation {m.Validation:F4}" : "");
                 Progress.Value = j.Progress;
             }, token.Token), retry);
         }
-        finally { Job.Visibility = Visibility.Collapsed; active = null; TaskLabel.Text = "Tasks"; refreshNarrator?.Invoke(); }
+        finally
+        {
+            if(batch!=null) AutomationProperties.SetName(Progress,"Job progress");
+            Job.Visibility = Visibility.Collapsed; active = null; TaskLabel.Text = "Tasks"; refreshNarrator?.Invoke();
+        }
     }
     partial void Render(string name)
     {
@@ -337,7 +349,8 @@ public sealed partial class MainWindow
                 var pending=PendingParagraph.Begin(db,projectId,part.State,part.Index);
                 var id=await Run(caption,new { text,voice,pitch,speed=rate,pause=gap,paragraph_pause=paragraphMs,
                     paragraph_receipt=pending.Token,noncommercial=Noncommercial },
-                    update:ticket=>pending=pending.Bind(db,ticket.Id));
+                    update:ticket=>pending=pending.Bind(db,ticket.Id),
+                    batch:new ParagraphMeter(part.Index,part.State.Takes.Length,part.State.Takes.Count(t=>t!=null)));
 #if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
                 if(interruptBeforeParagraphCommit==part.Index)throw new IOException("Interrupted before paragraph commit.");
 #endif

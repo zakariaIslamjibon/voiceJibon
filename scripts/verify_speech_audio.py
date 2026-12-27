@@ -151,6 +151,8 @@ def verify(mode, root):
     folder = lib / "review"
     marker = {
         "history": "Finished history restart",
+        "batch30": "Finished long batch restart",
+        "batch30-rules": "Finished long batch rules",
         "paragraph": "Finished paragraph restart",
         "rate": "Finished rate checks",
         "reading": "Finished reading restart",
@@ -178,6 +180,40 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
+    if mode in ("batch30", "batch30-rules"):
+        proof = (folder / "batch30.txt").read_text(encoding="utf-8-sig").splitlines()
+        retained = dict(line.split() for line in proof[1:])
+        changed = mode == "batch30-rules"
+        size = 55 if changed else 30
+        check(len(retained) == 25 and len(rows) == size, "Batch count")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def setting(name):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (name,)).fetchone()[0]
+
+            project = json.loads(setting("project/" + proof[0]))
+            keys = project["Takes"]
+            check(setting("active-project") == proof[0] and keys[-1] == project["Selected"], "Selected take")
+            check(len(keys) == len(set(keys)) == size and keys[:25] == list(retained), "Prior IDs")
+            check(not setting("pending-paragraph/" + proof[0]) and not setting("paragraph-retry/" + proof[0]),
+                  "Retired batch markers")
+            lines = project["Script"].splitlines()
+            check(len(lines) == 30 and lines[0] == lines[6], "Repeated input")
+            check(project["Options"]["ProjectRules"] == ("VJ=সুন্দর বিশাল বাগান" if changed else "VJ=নদী"),
+                  "Project pronunciation dictionary")
+            records = {row[0]: index for index, row in enumerate(rows)}
+            check([rows[records[key]][2] for key in keys[-30:]] == lines, "Script order")
+            frames = 0
+            for key in keys:
+                audio = take(records[key])
+                actual = hashlib.sha256((audio * 32768).astype("<i2").tobytes()).hexdigest().upper()
+                check(actual == setting("audio-pcm/" + key) == retained.get(key, actual), "Stored audio identity")
+                if key in keys[-30:]:
+                    frames += len(audio)
+            if changed:
+                check(not set(keys[-30:]).intersection(retained), "Stale rule reuse")
+        same(audio, read(folder / "batch30-selected.wav"), "Last selected export")
+        print(f"{size} unique files, {frames} frames in current batch, {len(audio)} exact exported frames")
+        return
     if mode == "paragraph":
         proof = (folder / "paragraph-proof.txt").read_text(encoding="utf-8-sig").splitlines()
         project, first, last, other, expected, original = proof
@@ -450,7 +486,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

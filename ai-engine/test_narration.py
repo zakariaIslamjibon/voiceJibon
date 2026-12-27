@@ -29,6 +29,33 @@ def test_pause_groups_follow_sentences_instead_of_model_chunks(break_text):
     assert list(pieces(text, "auto")) == [s[:3] for s in spans]
 
 
+@pytest.mark.parametrize(
+    "first,second",
+    [
+        ("আজ সকাল।", "কাল বিকেল।"),
+        ("আজ সকাল।", "We are here."),
+        ("“আজ সকাল।”", " কাল বিকেল।"),
+        ("“আজ সকাল।”", "“কী সুন্দর!”"),
+        ("তুমি কেমন আছ?", "আমি ভালো আছি।"),
+        ("এখানে আসো!", "Come here."),
+        ("তিনি বললেন, ‘কাল আসব।’", "\r\nআবার দেখা হবে।"),
+        ("ধরো (ভালো হবে।)", "এখন যাও।"),
+    ],
+)
+def test_bengali_joined_dialogue_keeps_original_sentence_ends(first, second):
+    script = first + second
+    chunks = list(sentence_pieces(script, "auto"))
+    assert len(chunks) == 2
+    assert chunks[0][2:] == (len(first), 0)
+    assert chunks[1][2] == len(script) and chunks[1][3] >= len(first)
+    assert chunks[0][1].endswith(first[-1])
+
+
+def test_no_extra_stops_inside_codes_titles_or_language_switches():
+    for text in ["Path?item=4.5", "ডা. কবির ২.৫ কিমি. হাঁটেন।", "নদী Windows থেকে দেখা যায়।", "Really?!"]:
+        assert len({part[3] for part in sentence_pieces(text, "auto")}) == 1
+
+
 def test_progress_counts_original_offsets():
     script = "ডা. রহমান ২৫.৫ কিমি. হেঁটেছেন। Dr. Lee ran. আজ ২৫ টাকা।"
     parts = list(pieces(script, "auto"))

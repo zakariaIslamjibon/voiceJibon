@@ -12,6 +12,123 @@ public sealed partial class MainWindow
     bool interruptBeforePreview;
     int interruptParagraphIndex=-1;
     int interruptBeforeParagraphCommit=-1;
+    async Task CheckLongBatch(string folder,Action<string> mark,Action<string> visit,string mode,
+        Func<string,FrameworkElement?,Task> capture)
+    {
+        void Check(bool valid,string label)
+        {
+            if(!valid)throw new IOException("Failed long batch "+label);
+            mark("Pass "+label);
+        }
+        muted=true;
+        var proof=Path.Combine(folder,"batch30.txt");
+        var audio=Path.Combine(App.Root,"audio");
+        string[] sample=["আমাদের গ্রামে একটি VJ আছে।","We saw the river.","আমি ৩কি.মি. হাঁটলাম। Next stop.",
+            "The morning train arrived.","নদীর ধারে পাখি গান গায়।","ভোরের আলো। It was quiet."];
+        var lines=Enumerable.Range(0,30).Select(n=>sample[n%sample.Length]).ToArray();
+        // Give the worker enough time to receive a cancellation during actual synthesis.
+        lines[25]=string.Join(" ",Enumerable.Repeat("সকাল থেকে বৃষ্টি হচ্ছে। We waited by the river.",14));
+        var draft=string.Join("\r",lines);
+        var changed=mode=="batch30-rules";
+        string Digest(string id)=>Media.Scan(new Item{Id=id}.FileName).PcmHash;
+        void Measure(System.Diagnostics.Stopwatch watch)
+        {
+            using var process=System.Diagnostics.Process.GetCurrentProcess();
+            mark($"Batch elapsed {watch.ElapsedMilliseconds} ms, desktop peak working set {process.PeakWorkingSet64/1048576.0:0.0} MiB");
+        }
+        if(mode=="batch30")
+        {
+            Check(freshReview && !db.Items.Any() && Has("en") && Has("swara"),"Fresh mixed profile");
+            bool Shown(string name)
+            {
+                var slider=DescendantsOf<Slider>(Body).Single(b=>AutomationProperties.GetName(b)==name);
+                for(DependencyObject? node=slider;node!=null;node=Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+                    if(node is UIElement{Visibility:Visibility.Collapsed})return false;
+                return true;
+            }
+            foreach(var voice in new[]{"swara","en","bilingual"})
+            {
+                vm.Voice=voice;visit("Create speech");
+                await Task.Delay(350);
+                var advanced=DescendantsOf<Expander>(Body).Single(c=>AutomationProperties.GetName(c)=="Advanced settings");
+                advanced.IsExpanded=true;
+                await Task.Delay(420);
+                Check(Shown("Speaking speed") && Shown("Voice pitch")==(voice=="swara"),
+                    voice+" supported pitch and speed controls");
+                advanced.IsExpanded=false;
+            }
+            try {await Batch();throw new IOException("Expected empty batch rejection.");}
+            catch(IOException e) when(e.Message.StartsWith("Enter one paragraph"))
+            {Check(!db.Items.Any(),"Empty batch created no files");}
+            scriptBox!.Text=draft;
+            await Task.Delay(350);
+            options=options with {Title="Thirty passages",ProjectRules="VJ=নদী",ParagraphPause=280};
+            pause=120;SaveDraft();
+            Check(ScriptReading(lines[0]).Contains("নদী"),"Original dictionary applied");
+            var watch=System.Diagnostics.Stopwatch.StartNew();
+            var run=Batch();
+            while(!run.IsCompleted && watch.Elapsed<TimeSpan.FromSeconds(105))
+            {
+                if(active!=null && current?.Script==lines[24] && Directory.EnumerateFiles(audio,"*.partial").Any() &&
+                    db.Items.Count()==25)
+                {
+                    Check(Stage.Text.StartsWith("Paragraph 26 of 30") && Progress.Value>=83 && Progress.Value<87 &&
+                        AutomationProperties.GetName(Progress)=="Paragraph batch progress","Visible overall progress at line 26");
+                    await capture("BatchProgress",null);
+                    Check(SignatureSession.ConfirmCancellation(active,active,true),"Requested cancellation during line 26");
+                    break;
+                }
+                await Task.Delay(45);
+            }
+            try {await run;throw new IOException("Expected cancellation on line 26.");}
+            catch(OperationCanceledException){ }
+            Measure(watch);
+            var saved=Documents.Read(Documents.Active)!;
+            Check(saved.Script==draft && saved.Takes.Length==25 && saved.Takes.Distinct().Count()==25 &&
+                saved.Selected==saved.Takes[24] && db.Items.Count()==25 && !Directory.EnumerateFiles(audio,"*.partial").Any(),
+                "25 ordered takes retained without temporary audio");
+            File.WriteAllLines(proof,new[]{saved.Id}.Concat(saved.Takes.Select(id=>id+" "+Digest(id))));
+            mark("Finished long batch cancellation");
+            return;
+        }
+        var prior=File.ReadAllLines(proof);
+        var ids=prior.Skip(1).Select(row=>row.Split(' ')[0]).ToArray();
+        Check(ids.Length==25 && db.Items.Count()==25 && Documents.Active==prior[0],"Restarted interrupted project");
+        await ResumeSpeech();
+        Check(current?.Id==ids[24] && scriptBox?.Text==draft && options.ProjectRules=="VJ=নদী",
+            "Original selection, dictionary and repeated lines reopened");
+        if(changed)
+        {
+            options=options with {ProjectRules="VJ=সুন্দর বিশাল বাগান"};
+            SaveDraft();
+            Check(ScriptReading(lines[0]).Contains("বিশাল বাগান"),"Replacement dictionary applied");
+        }
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        var resumed=Batch();
+        for(int i=0;i<500 && !resumed.IsCompleted && !Stage.Text.StartsWith("Paragraph ");i++)
+            await Task.Delay(30);
+        Check(changed ? Stage.Text.StartsWith("Paragraph 1 of 30") && Progress.Value<4 :
+            Stage.Text.StartsWith("Paragraph 26 of 30") && Progress.Value>=83,"Correct progress after restart");
+        await resumed;
+        Check(AutomationProperties.GetName(Progress)=="Job progress","Restored ordinary progress label");
+        Measure(timer);
+        var project=Documents.Read(prior[0])!;
+        var takes=project.Takes.TakeLast(lines.Length).ToArray();
+        Check(project.Takes.Length==(changed?55:30) && project.Takes.Distinct().Count()==project.Takes.Length &&
+            db.Items.Count()==project.Takes.Length && takes.Select(id=>db.Items.Find(id)!.Script).SequenceEqual(lines),
+            "Exact paragraph order and count");
+        Check(changed ? !takes.Intersect(ids).Any() && Digest(takes[0])!=Digest(ids[0])
+            : takes.Take(25).SequenceEqual(ids),"Only matching requests reused");
+        Check(prior.Skip(1).All(line=>Digest(line.Split(' ')[0])==line.Split(' ')[1]),"Earlier files preserved");
+        Check(project.Selected==takes[^1] && current?.Id==project.Selected && db.Get(PendingParagraph.Key(project.Id))=="" &&
+            db.Get(ParagraphProgress.Key(project.Id))=="" && !Directory.EnumerateFiles(audio,"*.partial").Any() &&
+            !Directory.EnumerateFiles(audio,"*.paragraph").Any(),"Selection and checkpoint cleanup");
+        var file=Path.Combine(folder,"batch30-selected.wav");
+        await ExportTake(current!,session.ExportContext!,file);
+        Check(Media.Scan(file).PcmHash==Digest(takes[^1]),"Selected export matches last paragraph");
+        mark("Finished long batch "+(changed?"rules":"restart"));
+    }
+
     async Task CheckParagraphCommit(string folder,Action<string> mark,Action<string> visit,bool restart)
     {
         void Check(bool valid,string label)
@@ -26,7 +143,27 @@ public sealed partial class MainWindow
         if(!restart)
         {
             Check(freshReview && !db.Items.Any() && Has("en") && Has("swara"),"Empty isolated library");
-            vm.Voice="bilingual";visit("Create speech");
+            bool Shown(string name)
+            {
+                var slider=DescendantsOf<Slider>(Body).Single(b=>AutomationProperties.GetName(b)==name);
+                for(DependencyObject? node=slider;node!=null;node=Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+                    if(node is UIElement{Visibility:Visibility.Collapsed})return false;
+                return true;
+            }
+            foreach(var voice in new[]{"swara","en","bilingual"})
+            {
+                vm.Voice=voice;visit("Create speech");
+                await Task.Delay(350);
+                var advanced=DescendantsOf<Expander>(Body).Single(c=>AutomationProperties.GetName(c)=="Advanced settings");
+                advanced.IsExpanded=true;
+                await Task.Delay(420);
+                Check(Shown("Speaking speed") && Shown("Voice pitch")==(voice=="swara"),
+                    voice+" supported pitch and speed controls");
+                advanced.IsExpanded=false;
+            }
+            try {await Batch();throw new IOException("Expected empty batch rejection.");}
+            catch(IOException e) when(e.Message.StartsWith("Enter one paragraph"))
+            {Check(!db.Items.Any(),"Empty batch created no files");}
             scriptBox!.Text=draft;
             await Task.Delay(350);
             interruptBeforeParagraphCommit=1;

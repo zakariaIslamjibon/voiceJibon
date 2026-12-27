@@ -1,5 +1,15 @@
 # Bilingual speech round trip
 
+## Bengali speech and conversion · 27 December 2026
+
+Local original voices only. Four dialogue inputs previously missed a requested 420 ms break. Joined Bengali sentences, closing quotes, questions and a Bengali to English transition now each yielded 9,261 silent frames at 22,050 Hz. A spaced control already worked. Zero added no gap. A quoted sentence with CRLF used one 650 ms paragraph gap of 14,332 frames. Displayed input and source offsets stay intact.
+
+For ১৪:৩০টায় the local Bengali recognizer changed from চৌদ্দ টা ত্রিশ মিনিটে to দুপুর দুইটা ত্রিশ মিনিটে. The timetable test also recovered the intended phrases at 17:00, 19:15, 21:10 and the unchanged morning reading. These are five local Tiny Swara and Zipformer probes.
+
+The 24 kHz converter uses 147 phases and a 128-tap windowed sinc. At 1, 5, 8 and 9.5 kHz the gain error on synthetic tones was within 0.002 dB, previously about −3.01 dB at 8 kHz. A rejected 11.7 kHz tone measured −96.06 dB versus −4.78 dB. Reused the same saved model output for each A/B pair after independent generations differed. Both versions yielded 86,084 and 72,442 frames for the two voices with unchanged machine transcripts. One voice still returned সকালেই for সকালে. Converting in double precision once reduced filtering time from roughly 16 to 7–8 ms for these clips. Linear interpolation had lower CPU cost.
+
+The bundled Bengali phonemizer dropped a vowel in সেলসিয়াস. Comparing four phrases across two voices, the original spelling produced the full unit in one of eight machine transcripts. The expanded phonetic spelling produced it in eight of eight. The substitution only affects the standalone word at the Tiny Swara phoneme boundary. A separate 100-degree probe exposed a shortened hundred. Using একশো before degrees fixed it. Final tests compared written numbers and symbols at model token level. Both voices returned the full number and Celsius for 32, 28.5 and 100. Both recovered the number and degrees for 98.6 °F but neither consistently returned the full Fahrenheit spelling. Keep this open. Machine recognition cannot establish perceived quality, dialect fidelity or listener preference.
+
 ## Original paragraph restart and Bengali units · 27 December 2026
 
 A fresh isolated Tiny Swara and Piper batch contained one Bengali and one English line. After a controlled interruption the second job already had a complete WAV. A new desktop process resumed the same request. Independent decoding matched all 43,512 frames in the earlier take and all 27,392 frames in the selected export to their respective pre-interruption PCM identities. The first exploratory pair yielded 43,512 and 28,160 frames. Each run was compared to its own source.

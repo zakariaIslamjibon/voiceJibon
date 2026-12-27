@@ -1,5 +1,6 @@
 import json
 import unicodedata
+from functools import lru_cache
 
 import numpy as np
 import soundfile as sf
@@ -19,7 +20,36 @@ def chunks(text, voice):
         yield language, phrase
 
 
+@lru_cache(maxsize=1)
+def _swara_filter():
+    # 24 kHz to 22.05 kHz repeats every 147 outputs and 160 inputs.
+    # Center each filter at the fractional input time to avoid a group delay.
+    fractions = (np.arange(147) * 160 % 147)[:, None] / 147
+    distance = np.arange(-63, 65)[None, :] - fractions
+    weights = np.sinc(distance * 0.875) * np.kaiser(128, 8.6)
+    return weights / weights.sum(axis=1, keepdims=True)
+
+
+def _swara_resample(y):
+    output = np.empty((len(y) * 147 + 159) // 160, dtype=np.float32)
+    if not len(output):
+        return output
+    # Convert once, instead of promoting each sample in all 128 overlapping taps.
+    samples64 = np.asarray(y, dtype=np.float64)
+    windows = np.lib.stride_tricks.sliding_window_view(
+        np.pad(samples64, (63, 64), mode="edge"), 128
+    )
+    # Strided views keep the temporary storage proportional to the clip length.
+    for phase, weights in enumerate(_swara_filter()[: len(output)]):
+        samples = output[phase::147]
+        frames = windows[phase * 160 // 147 :: 160][: len(samples)]
+        samples[:] = np.einsum("ij,j->i", frames, weights)
+    return output
+
+
 def resample(y, rate):
+    if rate == 24000:
+        return _swara_resample(y)
     if rate == 22050:
         return y
     x = np.arange(len(y))
