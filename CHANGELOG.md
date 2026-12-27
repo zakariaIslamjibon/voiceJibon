@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Recover a finished original paragraph after an interruption before library save. Preserve unrelated recordings.
+- Read six additional Bengali measurement spellings without splitting the sentence at abbreviation dots.
+
 - Save named listening positions on original speech, jump after restart and export the complete selected recording.
 - Read legacy speaking speeds across Windows decimal formats. Cancel obsolete reading lookups and stream audio identity checks.
 

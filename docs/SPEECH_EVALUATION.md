@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Original paragraph restart and Bengali units · 27 December 2026
+
+A fresh isolated Tiny Swara and Piper batch contained one Bengali and one English line. After a controlled interruption the second job already had a complete WAV. A new desktop process resumed the same request. Independent decoding matched all 43,512 frames in the earlier take and all 27,392 frames in the selected export to their respective pre-interruption PCM identities. The first exploratory pair yielded 43,512 and 28,160 frames. Each run was compared to its own source.
+
+Dotted forms for distance, mass, length and speed passed six single-sentence and mixed-script offset fixtures plus identifier checks. Separate Tiny Swara synthesis with Bengali Zipformer recognition returned the expected three kilometres and five kilograms in two examples of 83,261 and 56,919 frames. The recognizer split the kilogram compound into two words. The initial exact transcript failed. The acoustic test now accepts that specific space while the text test requires the joined spelling. These measurements do not establish perceived quality or general abbreviation support.
+
 ## Listening positions and speaking speed · 27 December 2026
 
 All inputs were synthetic. These are execution, signal and persistence checks. They do not establish naturalness or intelligibility.

@@ -6,6 +6,8 @@ Start typing in Text to Speech. Generating the first take saves an unnamed proje
 
 Choose **Export** in the player for WAV, FLAC, AIFF, Apple Lossless (M4A), MP3 at 128 kbps or OGG Vorbis at quality 6. Local exports use mono audio at 22,050 Hz. The compressed MP3 and OGG options can change the waveform.
 
+If an original paragraph batch stops, reopen its project and choose **Script actions → Render paragraphs**. The app checks saved recordings against the script and settings. A completed worker file with matching recovery information can resume without a second generation. Missing or mismatched audio needs a new render. Changing a pronunciation rule or pause can start a new batch. Personal references are excluded from this recovery path.
+
 To keep a place in a long reading, select an original saved speech take and choose **Script actions → Listening bookmarks** or right-click its waveform. Playback pauses. Step back or forward ten seconds, enter a name and choose **Add bookmark**. Select a saved position to jump, rename or remove it. On smaller screens scroll to the name field. Each take stores up to 100 labels locally in the ordinary library. Avoid sensitive names. Removing the take removes its bookmarks. Export still writes the whole selected recording.
 
 **Speaking speed** adjusts supported original voices. Reset to 1.00× for natural speed. Generate another take to hear the change. Existing recordings retain their audio.

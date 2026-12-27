@@ -329,6 +329,28 @@ public sealed partial class MainWindow
         var trained = reference != null && (useCheckpoint??(db.Get("trained-" + reference) == "yes"));
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];
+        if(paragraph is { } part && projectId!=null && reference==null && source==null)
+        {
+            var previous=PendingParagraph.Find(db,projectId,part.State,part.Index);
+            if(previous==null || !await previous.Commit(db,part.State,i,settings))
+            {
+                var pending=PendingParagraph.Begin(db,projectId,part.State,part.Index);
+                var id=await Run(caption,new { text,voice,pitch,speed=rate,pause=gap,paragraph_pause=paragraphMs,
+                    paragraph_receipt=pending.Token,noncommercial=Noncommercial },
+                    update:ticket=>pending=pending.Bind(db,ticket.Id));
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+                if(interruptBeforeParagraphCommit==part.Index)throw new IOException("Interrupted before paragraph commit.");
+#endif
+                if(pending.Take!=id || !await pending.Commit(db,part.State,i,settings))
+                    throw new IOException("The completed paragraph could not be verified. Retry rendering paragraphs.");
+            }
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+            if(interruptBeforePreview || part.Index==interruptParagraphIndex)throw new IOException("Interrupted before playback.");
+#endif
+            await Preview(i);
+            if (page is "Home" or "Projects" or "Studio" or "Generation history") Go(page);
+            return i;
+        }
         i.Id = await Run(caption, new { text, voice, trained, pitch, speed = rate, pause = gap, paragraph_pause=paragraphMs, profile = reference, source = source?.Id, consent = reference != null, noncommercial = Noncommercial });
         if(reference!=null && !db.ReferenceAvailable(reference))
             throw new IOException("The reference is no longer available. Review permission before generating again.");
@@ -339,8 +361,6 @@ public sealed partial class MainWindow
             var scan=await Task.Run(()=>Media.Scan(i.FileName));
             if(scan.SampleRate!=Track.Rate) throw new IOException("Unexpected speech sample rate.");
             if(saveSection!=null) saveSection(i,settings,scan.PcmHash);
-            else if(paragraph is { } part && projectId!=null)
-                Documents.SaveParagraph(i,settings,projectId,part.State,part.Index,scan.PcmHash);
             else if(projectId!=null)
             {
                 Documents.SaveSpeech(i,settings,projectId,passageSaved==null?null:(PassageRetry.Key(projectId),""),scan.PcmHash);

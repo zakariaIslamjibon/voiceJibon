@@ -47,6 +47,22 @@
       "workflow": "VJ-08.12",
       "goal": "Exercise an interruption between worker WAV completion and DB commit for a generated paragraph. Recover or quarantine only the identified pending job, preserve previous takes and unrelated WAVs, then verify resume and selected export across restart.",
       "after": ["speaking-speed-restore"],
+      "state": "done",
+      "evidence": "Controlled interruption and native restart with the same worker output, independent WAV decode, earlier damaged audio, stale request rejection and transaction rollback. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bengali-dotted-units",
+      "workflow": "VJ-08.27",
+      "goal": "Read six common dotted measurement forms without introducing false sentence breaks or changing the original editor offsets.",
+      "after": ["paragraph-commit-recovery"],
+      "state": "done",
+      "evidence": "test_bangla_text.py and docs/SPEECH_EVALUATION.md. Six text cases, identifier boundaries and two separate Tiny Swara to Zipformer examples."
+    },
+    {
+      "id": "batch-endurance",
+      "workflow": "VJ-08.12",
+      "goal": "Exercise at least 30 short mixed original paragraphs across restart, including repeated lines, cancellation and a changed rule. Measure reuse, duplicate prevention, memory, duration and exact selected export. Avoid reusing an old take after an input change.",
+      "after": ["paragraph-commit-recovery"],
       "state": "ready"
     },
     {

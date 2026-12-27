@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Paragraph recovery across launches · 27 December 2026
+
+Use only the disposable synthetic review build. Run VJ_MEDIA_CHECK=paragraph-gap in a fresh profile with Tiny Swara and Piper. This injects a controlled exception after the second WAV is complete and before the library commit. Preserve the closed profile. Use paragraph-restart on one copy, then run scripts/verify_speech_audio.py paragraph with that preview root. The reopened script, original job IDs, two library items, active project, selected export, unrelated WAV and removal of completed progress all passed.
+
+Use paragraph-damage only on a separate copy of the interrupted synthetic fixture. It retains a backup of the first recording, truncates the synthetic copy and verifies that the pending second recording is recovered before repairing the first. The native recovery hint and selective repair passed. The independent paragraphs suite also passed cancellation, changed audio, playback and export checks. These checks do not simulate a physical power cut.
+
 ## Long speech and rate recovery · 27 December 2026
 
 Run the isolated review build with the authorized Piper and Tiny Swara packs. Use separate empty libraries for each first launch. Keep all synthetic recordings and captures private.

@@ -1,6 +1,8 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Signature is frozen. Continue with VJ-08.12. Inspect the gap between a completed paragraph WAV and the database save in Workspace.cs and Projects.cs. Use a disposable synthetic library. Interrupt there and inspect the next launch. Scope recovery to the pending job. Keep unrelated WAVs and completed paragraphs intact. Verify the last selected export and avoid duplicate takes.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Signature is frozen. Continue with the VJ-08.12 batch-endurance entry. Use an isolated preview library with local original voices and 30 or more short bilingual paragraphs. Include repeated lines and a late cancellation. Check restart, selected export, retained take IDs and a rule change. Measure memory and elapsed time. Keep unlinked and prior audio intact.
+
+The controlled pre-commit interruption, earlier damaged take and synthetic restart already passed. See [Windows validation](docs/WINDOWS_VALIDATION.md). Reuse the evidence unless the recovery path changes.
 
 Long-form cancellation, bookmark recovery on a compact screen and three speed pairs passed. See [speech verification](docs/SPEECH_EVALUATION.md). Keep model and isolated results separate.
 

@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Original paragraph recovery · 27 December 2026
+
+Reviewed the existing attribution, third-party licenses, dependency checks, native synthetic output and source changes. No new package or model dependency. The optional local speech receipt is limited to original paragraphs. It records two random identifiers and a file checksum. No transcript, voice data or local path is copied into it. A receipt without a matching saved worker ticket is ineligible. The checksum detects changes and does not authenticate a malicious local writer. Unrelated recordings are never scanned for adoption. Pre-change history scan covered 108 commits. No matching dependency advisory was reported in the Python, Torch or transitive NuGet checks.
+
 ## Local speech recovery source review · 27 December 2026
 
 Reviewed the tracked source, reachable history, isolated dialog captures and existing license and attribution files. Gitleaks examined 107 commits before this update. NuGet including transitive dependencies, development Python pins, DirectML, CUDA and separate Torch checks returned no known matching advisory. No new dependencies or model grants. Bookmarks are ordinary local library metadata for original speech and are excluded from the audio export. Personal references and cloned recordings are ineligible. No library, screenshots, generated audio, model files or binaries belong in this source update.

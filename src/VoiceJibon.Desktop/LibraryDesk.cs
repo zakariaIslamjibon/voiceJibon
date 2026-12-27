@@ -37,14 +37,28 @@ public sealed partial class MainWindow
         generationFailure="";
         Go("Create speech");
         if(current?.Id!=p.Selected) ClearPlayer();
+        var partial=p.Options.Profile==null && (db.Get(PendingParagraph.Key(p.Id))!="" ||
+            db.Get(ParagraphProgress.Key(p.Id))!="");
         if(p.Selected is string id)
         {
             if(db.Items.Find(id) is { } clip && File.Exists(clip.FileName))
             {
-                if(current?.Id!=id) await Preview(clip);
+                try {if(current?.Id!=id) await Preview(clip);}
+                catch(IOException) when(partial && clip.Kind=="speech" && Documents.Active==p.Id)
+                {
+                    Say("The selected recording cannot be opened. Choose Render paragraphs to check saved audio and retry missing parts.",true);
+                    return;
+                }
             }
-            else Say("Audio is missing. Restore the original WAV in the audio folder or generate another take.",true);
+            else
+            {
+                Say(partial ? "Audio is missing. Choose Render paragraphs to check saved audio and retry missing parts." :
+                    "Audio is missing. Restore the original WAV in the audio folder or generate another take.",true);
+                return;
+            }
         }
+        if(partial && Documents.Active==p.Id)
+            Say("An unfinished batch is saved. Choose Script actions, then Render paragraphs to check and resume it.");
     }
     async Task NewProject(ScriptStarter? starter=null,string type="Speech",string? voice=null)
     {

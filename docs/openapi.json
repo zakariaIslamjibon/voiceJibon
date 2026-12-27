@@ -389,6 +389,18 @@
             "title": "Pause",
             "default": 180
           },
+          "paragraph_receipt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph Receipt"
+          },
           "paragraph_pause": {
             "anyOf": [
               {

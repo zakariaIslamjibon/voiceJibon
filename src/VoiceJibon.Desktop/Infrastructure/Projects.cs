@@ -44,6 +44,7 @@ public sealed class ProjectStore(Library db)
         var writes=new List<(string Key,string Value)> { ("take-"+take.Id,settings) };
         if(pcm!=null) writes.Add((AudioRecovery.Key(take),pcm));
         if(recovery is { } entryToSave) writes.Add(entryToSave);
+        if(previousParagraphs!=null) writes.Add((PendingParagraph.Key(projectId),""));
         if(Read(projectId) is { } project)
         {
             // An untitled draft may have acquired a project ID after the interruption.
@@ -143,7 +144,7 @@ public sealed class ProjectStore(Library db)
     public void Delete(string id)
     {
         if(Active==id) throw new InvalidOperationException("Open another project before deleting this one.");
-        foreach(var key in new[]{Prefix+id,"star-project/"+id,PassageRetry.Key(id),ParagraphProgress.Key(id),TakePair.Key(id)})
+        foreach(var key in new[]{Prefix+id,"star-project/"+id,PassageRetry.Key(id),ParagraphProgress.Key(id),PendingParagraph.Key(id),TakePair.Key(id)})
             if(db.Preferences.Find(key) is { } row) db.Preferences.Remove(row);
         db.SaveChanges();
     }

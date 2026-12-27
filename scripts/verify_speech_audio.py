@@ -151,6 +151,7 @@ def verify(mode, root):
     folder = lib / "review"
     marker = {
         "history": "Finished history restart",
+        "paragraph": "Finished paragraph restart",
         "rate": "Finished rate checks",
         "reading": "Finished reading restart",
         "speaker": "Finished speaker checks",
@@ -177,6 +178,29 @@ def verify(mode, root):
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
 
+    if mode == "paragraph":
+        proof = (folder / "paragraph-proof.txt").read_text(encoding="utf-8-sig").splitlines()
+        project, first, last, other, expected, original = proof
+        check(all(len(k) == 32 and all(c in "0123456789abcdef" for c in k)
+                  for k in (first, last, other)), "Fixture IDs")
+        check([r[0] for r in rows] == [first, last], "Original take IDs across restart")
+        check([r[2] for r in rows] == ["ভোরের আলোয় পাখি ডাকে।", "We walked to the river."], "Script order")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def pref(name):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (name,)).fetchone()[0]
+
+            current = json.loads(pref("project/" + project))
+            check(pref("active-project") == project and current["Selected"] == last, "Selected take")
+            check(not pref("pending-paragraph/" + project) and not pref("paragraph-retry/" + project),
+                  "Retired progress")
+        a, b = take(0), take(1)
+        for audio, checksum in ((a, original), (b, expected)):
+            check(hashlib.sha256((audio * 32768).astype("<i2").tobytes()).hexdigest().upper() == checksum,
+                  "Original PCM")
+        same(a, read(lib / "audio" / (other + ".wav")), "Unrelated WAV retained")
+        same(b, read(folder / "paragraph-selected.wav"), "Selected WAV after interruption")
+        print(f"Original IDs retained, {len(a)} prior frames, {len(b)} exact recovered frames")
+        return
     if mode == "rate":
         check(len(rows) == 6, "Three original speed pairs")
         for i, name in enumerate(("en", "swara", "bilingual")):
@@ -426,7 +450,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

@@ -11,6 +11,83 @@ public sealed partial class MainWindow
 {
     bool interruptBeforePreview;
     int interruptParagraphIndex=-1;
+    int interruptBeforeParagraphCommit=-1;
+    async Task CheckParagraphCommit(string folder,Action<string> mark,Action<string> visit,bool restart)
+    {
+        void Check(bool valid,string label)
+        {
+            if(!valid)throw new IOException("Failed paragraph commit "+label);
+            mark("Pass "+label);
+        }
+        muted=true;
+        const string draft="ভোরের আলোয় পাখি ডাকে।\rWe walked to the river.";
+        var proof=Path.Combine(folder,"paragraph-proof.txt");
+        var audio=Path.Combine(App.Root,"audio");
+        if(!restart)
+        {
+            Check(freshReview && !db.Items.Any() && Has("en") && Has("swara"),"Empty isolated library");
+            vm.Voice="bilingual";visit("Create speech");
+            scriptBox!.Text=draft;
+            await Task.Delay(350);
+            interruptBeforeParagraphCommit=1;
+            try {await Batch();throw new IOException("Missing paragraph interruption");}
+            catch(IOException e) when(e.Message=="Interrupted before paragraph commit.") { }
+            finally {interruptBeforeParagraphCommit=-1;}
+            var project=Documents.Active;
+            var first=current!;
+            var saved=System.Text.Json.JsonSerializer.Deserialize<PendingParagraph>(db.Get(PendingParagraph.Key(project)))!;
+            var next=new Item{Id=saved.Take!};
+            var unrelated=new Item();
+            File.Copy(first.FileName,unrelated.FileName);
+            Check(File.Exists(saved.Proof) && File.Exists(next.FileName) && !db.Items.Any(i=>i.Id==next.Id) &&
+                db.Items.Count()==1 && first.Id==Documents.Read(project)?.Selected,"WAV completed before database commit");
+            File.WriteAllLines(proof,[project,first.Id,next.Id,unrelated.Id,Media.Scan(next.FileName).PcmHash,
+                Media.Scan(first.FileName).PcmHash]);
+            mark("Finished paragraph interruption");
+            return;
+        }
+        var lines=File.ReadAllLines(proof);
+        var damaged=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK")=="paragraph-damage";
+        if(damaged)
+        {
+            Check(db.Items.Count()==1 && db.Get(PendingParagraph.Key(lines[0])).Contains(lines[2]) &&
+                Documents.Read(lines[0])?.Script==draft,"Synthetic interruption fixture");
+            var file=new Item{Id=lines[1]}.FileName;
+            Check(Media.Scan(file).PcmHash==lines[5],"First fixture identity");
+            File.Move(file,Path.Combine(folder,"first-preserved.wav"));
+            File.WriteAllBytes(file,"RIFF"u8.ToArray());
+        }
+        await ResumeSpeech();
+        if(damaged)
+        {
+            Check(Note.IsOpen && Note.Message.Contains("Render paragraphs"),"Damaged selection offers recovery");
+            await Batch();
+            Check(db.Items.Count()==3 && db.Items.Count(i=>i.Script=="We walked to the river.")==1 &&
+                db.Items.Find(lines[2])?.Script=="We walked to the river." &&
+                Media.Scan(new Item{Id=lines[2]}.FileName).PcmHash==lines[4] &&
+                new FileInfo(new Item{Id=lines[1]}.FileName).Length==4 && db.Get(PendingParagraph.Key(lines[0]))=="" &&
+                db.Get(ParagraphProgress.Key(lines[0]))=="","Reused pending paragraph before repairing earlier audio");
+            mark("Finished paragraph damage");
+            return;
+        }
+        Check(Note.IsOpen && Note.Message.Contains("Render paragraphs"),"Resume guidance shown");
+        Check(scriptBox?.Text==draft && Documents.Active==lines[0] && current?.Id==lines[1],"Draft and first take reopened");
+        await Batch();
+        var selection=current??throw new IOException("Missing recovered selection.");
+        Check(selection.Id==lines[2] && selection.Script==draft.Split('\r')[1] && db.Items.Count()==2 &&
+            Documents.Read(lines[0])!.Takes.SequenceEqual(lines[1..3]) &&
+            Documents.Read(lines[0])!.Selected==selection.Id,"Recovered original worker output exactly once");
+        Check(db.Get(PendingParagraph.Key(lines[0]))=="" && db.Get(ParagraphProgress.Key(lines[0]))=="" &&
+            !Directory.EnumerateFiles(audio,"*.paragraph").Any(),"Receipt and pending marker retired");
+        Check(Directory.EnumerateFiles(audio,"*.wav").Count()==3 && !db.Items.Any(i=>i.Id==lines[3]) &&
+            Media.Scan(new Item{Id=lines[3]}.FileName).PcmHash==lines[5] &&
+            Media.Scan(new Item{Id=lines[1]}.FileName).PcmHash==lines[5],"Previous and unlinked audio unchanged");
+        var target=Path.Combine(folder,"paragraph-selected.wav");
+        await ExportTake(selection,session.ExportContext!,target);
+        Check(Media.Scan(target).PcmHash==lines[4],"Recovered recording exported exactly");
+        mark("Finished paragraph restart");
+    }
+
     async Task VerifyParagraphs(Action<string> mark, Action<string> visit, Func<string,FrameworkElement?,Task> capture)
     {
         if (!freshReview || !reviewing) throw new IOException("Use a fresh paragraph preview.");

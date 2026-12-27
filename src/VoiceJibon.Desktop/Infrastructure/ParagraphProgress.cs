@@ -8,13 +8,18 @@ internal sealed record ParagraphProgress(string Request, string?[] Takes)
 {
     internal static string Key(string project) => "paragraph-retry/"+project;
 
-    internal static ParagraphProgress Open(string saved, string draft, string[] lines, string voice,
-        double speed, int pause, string rules, Func<string,Item?> find, int pitch=0)
+    internal static string Fingerprint(string draft,string voice,double speed,int pause,string rules,int pitch,int? paragraph)
     {
-        // Retain the exact request identity for existing natural-pitch batches.
-        var request=pitch==0 ? JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules}) :
+        // Preserve earlier request identities when sentence and paragraph pauses are linked.
+        var request=paragraph.HasValue ? JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules,pitch,paragraph}) :
+            pitch==0 ? JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules}) :
             JsonSerializer.SerializeToUtf8Bytes(new {draft,voice,speed,pause,rules,pitch});
-        var hash=Convert.ToHexString(SHA256.HashData(request));
+        return Convert.ToHexString(SHA256.HashData(request));
+    }
+    internal static ParagraphProgress Open(string saved, string draft, string[] lines, string voice,
+        double speed, int pause, string rules, Func<string,Item?> find, int pitch=0,int? paragraph=null)
+    {
+        var hash=Fingerprint(draft,voice,speed,pause,rules,pitch,paragraph);
         var result=new ParagraphProgress(hash,new string?[lines.Length]);
         if(string.IsNullOrEmpty(saved)) return result;
         ParagraphProgress? previous;

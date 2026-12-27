@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import os
 import platform
 import queue
@@ -61,6 +62,7 @@ class Order(BaseModel):
     rate: float = Field(default=0.0005, ge=0.00001, le=0.005)
     speed: float = Field(default=1, ge=0.6, le=1.6)
     pause: int = Field(default=180, ge=0, le=3000)
+    paragraph_receipt: Id | None = None
     paragraph_pause: int | None = Field(default=None, ge=0, le=2000, strict=True)
     pitch: int = Field(default=0, ge=-3, le=3, strict=True)
     profile: Id | None = None
@@ -84,6 +86,11 @@ class Order(BaseModel):
                 ):
                     raise ValueError("Enter individual Bengali words without punctuation.")
             self.bengali_hints = list(terms)
+        if self.paragraph_receipt and (
+            self.action != "speech" or self.profile or self.source or self.conditioning
+            or self.trained or self.samples or self.dataset
+        ):
+            raise ValueError("Only original speech supports paragraph recovery.")
         if self.paragraph_pause is not None and (self.action != "speech" or self.source):
             raise ValueError("Paragraph pauses require a text reading.")
         if self.pitch and (
@@ -272,7 +279,24 @@ class Worker:
             try:
                 self.studio.render(order, tmp, tick)
                 tick(99)
-                tmp.replace(tmp.with_suffix(".wav"))
+                # Publish the proof before the WAV. Neither text nor a voice sample belongs in it.
+                receipt = None
+                if order.paragraph_receipt:
+                    token = order.paragraph_receipt
+                    with tmp.open("rb") as data:
+                        checksum = hashlib.file_digest(data, "sha256").hexdigest().upper()
+                    tick(99)
+                    path = self.audio / (token + ".paragraph")
+                    with path.open("x", encoding="ascii") as proof:
+                        proof.write(f"{token}:{job.id}:{checksum}")
+                    receipt = path
+                try:
+                    tick(99)
+                    tmp.replace(tmp.with_suffix(".wav"))
+                except BaseException:
+                    if receipt:
+                        receipt.unlink(missing_ok=True)
+                    raise
             finally:
                 tmp.unlink(missing_ok=True)
         else:

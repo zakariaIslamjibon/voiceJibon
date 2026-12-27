@@ -1,5 +1,11 @@
 # Milestone log
 
+## Interrupted batch recovery and Bengali measurement units · 27 December 2026
+
+Restored original paragraph output across a controlled interruption before database commit. The saved ticket, request fingerprint and worker file digest must match. The library updates the selected take, retry progress and pending marker together. Tested restart with earlier damaged audio, an unrelated file and transaction rollback. Added six dotted Bengali measurement forms and verified distance and weight examples separately with local synthesis and recognition.
+
+Windows Release built without warnings or errors. The isolated runs passed 276 .NET tests with one external check skipped, 134 Python tests with 26 optional skips, 12 development checks and Ruff. [Native recovery](docs/WINDOWS_VALIDATION.md) and [speech results](docs/SPEECH_EVALUATION.md) record the scope. Both workflows remain partial. Next run the longer mixed batch case in TASKS.json.
+
 ## Long readings and speed recovery · 27 December 2026
 
 Added up to 100 named positions per saved original reading. A jump uses the exact audio frame and preserves the selected export. Older and newer take searches and voice auditions can cancel superseded work. Identity checks read PCM blocks without building redundant waveforms. Original speech speed settings survive a Windows decimal separator change.

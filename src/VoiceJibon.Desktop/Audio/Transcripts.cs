@@ -20,10 +20,11 @@ public sealed partial class MainWindow
         var speed=DraftOptions.SpeedFor(voice,vm.Speed);
         var pitch=options.PitchFor(voice,reference);
         var gap=pause;
+        var paragraphGap=options.ParagraphPause;
         var rules=options.RulesKey(db.Get("dict"));
         var key=ParagraphProgress.Key(project);
         var progress=reference==null
-            ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,rules,id=>db.Items.Find(id),pitch)
+            ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,rules,id=>db.Items.Find(id),pitch,paragraphGap)
             : null;
         var reused=0;
         renderingParagraphs=true;
@@ -48,14 +49,19 @@ public sealed partial class MainWindow
                     active=null;
                 }
             }
-            for(int n=0;n<lines.Length;n++)
+            // Recover the pending file before an earlier damaged take can replace its marker.
+            var pending=progress==null ? null : PendingParagraph.Find(db,project,progress);
+            var order=Enumerable.Range(0,lines.Length);
+            if(pending!=null)order=order.Where(index=>index!=pending.Index).Prepend(pending.Index);
+            foreach(var n in order)
             {
                 if(progress?.Takes[n]!=null) continue;
-                if(vm.Voice!=voice || DraftOptions.SpeedFor(voice,vm.Speed)!=speed || options.PitchFor(voice,reference)!=pitch || profile!=reference || gap!=pause || options.RulesKey(db.Get("dict"))!=rules ||
+                if(vm.Voice!=voice || DraftOptions.SpeedFor(voice,vm.Speed)!=speed || options.PitchFor(voice,reference)!=pitch || profile!=reference || gap!=pause || paragraphGap!=options.ParagraphPause || options.RulesKey(db.Get("dict"))!=rules ||
                     Documents.Active!=project || vm.Draft!=draft)
                     throw new IOException("Batch stopped after a script or setting changed. Finished paragraphs are saved.");
                 await Speak(lines[n],reference,projectId:project,pitch:pitch,paragraph:progress==null ? null : (progress,n));
             }
+            if(pending!=null && progress!.Takes[pending.Index]==pending.Take)reused++;
             if(progress!=null && db.Get(key)!="") db.Put(key,"");
             Say(reused==0 ? $"Saved {lines.Length} paragraphs in Projects." :
                 $"Batch complete. Reused {reused} of {lines.Length} paragraphs.");

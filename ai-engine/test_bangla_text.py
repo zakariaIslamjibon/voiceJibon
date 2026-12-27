@@ -167,6 +167,59 @@ def test_bengali_digit_inference(tmp_path):
         assert unicodedata.normalize("NFC", expected) in unicodedata.normalize("NFC", spoken)
 
 
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("পথ ৩কি.মি. লম্বা।", "পথ তিন কিলোমিটার লম্বা।"),
+        ("ওজন ২.৫ কি.গ্রা. হবে।", "ওজন দুই দশমিক পাঁচ কিলোগ্রাম হবে।"),
+        ("আজ ৫কে.জি চাল কিনেছি।", "আজ পাঁচ কিলোগ্রাম চাল কিনেছি।"),
+        ("উচ্চতা ১০ সে.মি. হবে।", "উচ্চতা দশ সেন্টিমিটার হবে।"),
+        ("বৃষ্টি ২৫মি.মি. হয়েছে।", "বৃষ্টি পঁচিশ মিলিমিটার হয়েছে।"),
+        ("গতি ৬০কি.মি./ঘণ্টা।", "গতি ষাট কিলোমিটার প্রতি ঘণ্টা।"),
+    ],
+)
+def test_dotted_measure_units_keep_offsets_and_sentence_boundaries(source, expected):
+    from narration import pieces
+
+    expected = unicodedata.normalize("NFC", expected)
+    assert list(pieces(source, "bn")) == [("bn", expected, len(source))]
+    full = source + "\r\nNext stop."
+    assert list(pieces(full, "auto")) == [
+        ("bn", expected, len(source)), ("en", "Next stop.", len(full))
+    ]
+
+
+def test_dotted_measures_do_not_rewrite_identifiers():
+    from bangla_text import abbreviations
+
+    for text in ["কি.মি.কোড", "চিহ্নকে.জি.", "ABকি.মি.", "কি.মি./নাম", "25 km."]:
+        assert abbreviations(text) == text
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali Zipformer packs",
+)
+def test_dotted_measure_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for index, (text, expected) in enumerate([
+        ("ডা. রহমান প্রতিদিন ৩কি.মি. হাঁটেন।", "তিন কিলোমিটার"),
+        ("আমি আজ ৫ কে.জি. চাল কিনেছি।", "পাঁচ কিলোগ্রাম"),
+    ]):
+        path = tmp_path / f"units-{index}.wav"
+        studio.render(Order(text=text, voice="swara"), path, lambda _: None)
+        signal, rate = sf.read(path)
+        assert rate == 22050 and len(signal) > rate and np.isfinite(signal).all()
+        result = recognize(studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                           lambda _: None, lambda: False)
+        spoken = unicodedata.normalize("NFC", " ".join(c["text"] for c in result))
+        print(index, len(signal), spoken)
+        # Zipformer can split the Bengali compound for kilogram at its morpheme boundary.
+        # The text preparation fixture still requires the standard joined spelling.
+        words = spoken.replace("কিলো গ্রাম", "কিলোগ্রাম").split()
+        assert any(words[i:i + 2] == expected.split() for i in range(len(words)))
+
+
 def test_bengali_measure_boundaries_and_titles():
     from narration import pieces
 

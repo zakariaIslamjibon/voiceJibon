@@ -30,7 +30,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.09 | Speech | Long-form narration | Partially Implemented | Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified. |
 | VJ-08.10 | Speech | Multi-speaker dialogue | Partially Implemented | Listener assessment of speaker continuity and transitions remains open. |
 | VJ-08.11 | Speech | Streaming generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation |
-| VJ-08.12 | Speech | Batch generation | Partially Implemented | Large batches and process loss between worker WAV output and database entry remain unqualified. |
+| VJ-08.12 | Speech | Batch generation | Partially Implemented | Recovery tested with a saved worker ticket and matching file. Large batches, physical power loss and failure before the ticket is saved remain unqualified. |
 | VJ-08.13 | Speech | Voice selection | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify voice selection |
 | VJ-08.14 | Speech | Voice preview | Partially Implemented | Large libraries and physical audio checks remain open. |
 | VJ-08.15 | Speech | Speaking speed | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. — None for the tested voices and rate pair. No perceived pace or quality score. |

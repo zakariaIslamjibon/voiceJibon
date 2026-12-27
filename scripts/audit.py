@@ -479,10 +479,10 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.12":
             rows[-1].update(
-                testCoverage="Actual interrupted batch with intact, truncated and substituted recordings. Verified only affected and unfinished lines rendered. Project adoption and transaction rollback.",
-                evidence="ParagraphProgress.cs, Projects.cs, ParagraphTests.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                testCoverage="Two native launches with a controlled interruption after worker WAV creation and before library commit. Verified original ID, selection, export, rollback, earlier damaged audio and unrelated file preservation.",
+                evidence="PendingParagraph.cs, Projects.cs, PendingParagraphTests.cs, test_paragraph_receipt.py and docs/SPEECH_EVALUATION.md",
                 limitations="One partial original-voice batch per project. Reference recordings are excluded from reuse.",
-                blockers="Large batches and process loss between worker WAV output and database entry remain unqualified.",
+                blockers="Recovery tested with a saved worker ticket and matching file. Large batches, physical power loss and failure before the ticket is saved remain unqualified.",
             )
         if ident in ("08.10", "08.32"):
             rows[-1].update(
@@ -557,8 +557,8 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.27":
             rows[-1].update(
-                testCoverage="Bengali units after integers or decimals, closing punctuation, joined suffix rejection, English sentence and mixed source offsets.",
-                evidence="test_bangla_text.py. Local Swara to Zipformer check of joined Bengali distance and title. See SPEECH_EVALUATION.md.",
+                testCoverage="Bengali unit spelling variants after integers or decimals, six dotted forms, sentence boundaries, identifier rejection, English text and mixed offsets.",
+                evidence="test_bangla_text.py. Local Swara to Zipformer checks for distance and weight with explicit compound segmentation. See SPEECH_EVALUATION.md.",
                 blockers="Context-sensitive abbreviations, general name reading and listener assessment remain open.",
             )
         if ident in ("08.22", "08.23"):
