@@ -1,0 +1,157 @@
+#if VOICEJIBON_UI_TEST && VOICEJIBON_DESIGN_REVIEW
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    async Task CheckLoanwords(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
+    {
+        const string text="আজ আমি office থেকে বাসায় ফিরেছি।";
+        const string spoken="আজ আমি অফিস থেকে বাসায় ফিরেছি।";
+        const string phrase="আজ একটি project update এসেছে।";
+        var proof=Path.Combine(folder,"mixed-project.txt");
+        var selection=Path.Combine(folder,"loanword-selection.txt");
+        void Check(bool ok,string message)
+        {
+            if(!ok)throw new IOException("Failed loanwords "+message);
+            mark("Pass "+message);
+        }
+        async Task Toggle(bool enable)
+        {
+            reviewDialog=null;
+            var run=Pronunciation();
+            for(int n=0;n<50 && reviewDialog==null;n++) await Task.Delay(80);
+            await Task.Delay(450);
+            if(reviewDialog?.Content is not FrameworkElement content) throw new IOException("Missing rules dialog.");
+            var choice=DescendantsOf<CheckBox>(content).Single(x=>x.Content as string=="Use Bengali for common English words");
+            Check(choice.IsChecked==!enable && choice.Visibility==Visibility.Visible,"Project pronunciation state");
+            choice.IsChecked=enable;
+            await Task.Delay(350);
+            Check(DescendantsOf<TextBlock>(content).Any(t=>t.Text==(enable?spoken:text)),"Updated spoken preview");
+            FrameworkElement panel=content;
+            while(panel.Name!="BackgroundElement" && VisualTreeHelper.GetParent(panel) is FrameworkElement parent)
+                panel=parent;
+            if(enable) await capture("BengaliLoanwords",panel);
+            var save=DescendantsOf<Button>(panel).First(b=>b.Name=="PrimaryButton" || b.Content as string=="Save rules");
+            ((IInvokeProvider)new ButtonAutomationPeer(save).GetPattern(PatternInterface.Invoke)).Invoke();
+            await run.WaitAsync(TimeSpan.FromSeconds(12));
+        }
+        muted=true;
+        Check(Has("swara") && Has("en") && !Has("bn"),"Local original voices only");
+        if(!restart)
+        {
+            Check(freshReview && !db.Items.Any() && db.Get("dict")=="","Fresh local project");
+            var project=ScriptProject.New("One familiar word","Speech",text,"bilingual");
+            await UseProject(project);
+            await Task.Delay(450);
+            Check(ScriptReading(text)==text && !options.BengaliLoanwords,"Default keeps both languages");
+            await Toggle(true);
+            Check(ScriptReading(text)==spoken && ScriptReading(phrase)==phrase &&
+                LibraryScriptLanguage()==ScriptLanguage.Bengali && Readiness(text)==SpeechState.Ready &&
+                db.Get("dict")=="" && scriptBox!.Text==text,"Bengali reading with original script and shared rules intact");
+            await Generate(text);
+            Check(current is {Script:text,Voice:"bilingual"} && Documents.Read(project.Id)!.Options.BengaliLoanwords,
+                "Original script saved with spoken preference");
+            var take=current!;
+            File.WriteAllText(proof,project.Id);
+            File.WriteAllLines(selection,[take.Id,Media.Scan(take.FileName).PcmHash]);
+            var control=ScriptProject.New("Written in Bengali","Speech",spoken,"swara");
+            await UseProject(control);
+            await Task.Delay(400);
+            Check(!options.BengaliLoanwords && ScriptReading(text)==text,"Second project independent");
+            await Generate(spoken);
+            Check(current is {Script:spoken,Voice:"swara"} && current.Id!=take.Id &&
+                Media.Scan(current.FileName).seconds==Media.Scan(take.FileName).seconds,
+                "Same duration as a single Bengali Swara rendering");
+            await UseProject(Documents.Read(project.Id)!);
+            await Task.Delay(400);
+            mark("Finished loanwords render");
+            return;
+        }
+        await ResumeSpeech();
+        await Task.Delay(450);
+        var expected=File.ReadAllLines(selection);
+        Check(Documents.Active==File.ReadAllText(proof) && options.BengaliLoanwords && current?.Id==expected[0] &&
+            ScriptReading(text)==spoken && vm.Draft==text,"Reading restored with selected audio");
+        var output=Path.Combine(folder,"loanwords.wav");
+        await ExportTake(current!,session.ExportContext!,output);
+        Check(Media.Scan(output).PcmHash==expected[1],"Restored original Bengali samples");
+        await Toggle(false);
+        Check(!options.BengaliLoanwords && ScriptReading(text)==text && LibraryScriptLanguage()==ScriptLanguage.Mixed &&
+            current?.Id==expected[0] && db.Items.Count()==2,"Bilingual routing restored without changing audio");
+        mark("Finished loanwords restart");
+    }
+
+    async Task CheckMixedReading(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,string mode)
+    {
+        void Check(bool ok,string label)
+        {
+            if(!ok)throw new IOException("Failed mixed reading "+label);
+            mark("Pass "+label);
+        }
+        const string first="আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.";
+        const string last="Weight 5.5 কেজি এবং Distance 100 কিমি।";
+        const string text=first+"\r"+last;
+        var proof=Path.Combine(folder,"mixed-project.txt");
+        var saved=Path.Combine(folder,"mixed-selection.txt");
+        muted=true;
+        Check(Has("swara") && !Has("bn"),"Local Tiny Swara without MMS");
+        if(mode=="mixed-missing")
+        {
+            Check(freshReview && !db.Items.Any() && !Has("en"),"Fresh profile without Piper");
+            var project=ScriptProject.New("A bilingual reading","Speech","","bilingual");
+            await UseProject(project with {Options=project.Options with {Pause=240,ParagraphPause=510}});
+            await Task.Delay(350);
+            scriptBox!.Text=text;
+            await Task.Delay(450);
+            Check(Readiness(text)==SpeechState.MissingPack && !generateButton!.IsEnabled &&
+                DescendantsOf<TextBlock>(Body).Any(x=>x.Text=="Install Piper in AI models."),
+                "Missing Piper explained");
+            await Generate(text);
+            Check(!db.Items.Any() && current==null,"No substitute or audio on missing pack");
+            await capture("MissingPiper",null);
+            var open=DescendantsOf<Button>(Body).Single(x=>AutomationProperties.GetName(x)=="Review voice packs");
+            ((IInvokeProvider)new ButtonAutomationPeer(open).GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(450);
+            Check(page=="AI models" && prioritizePack=="en" && !Has("en") &&
+                Documents.Read(project.Id) is {Script:text,Voice:"bilingual",Selected:null},
+                "Review opened at the required pack and saved the draft");
+            File.WriteAllText(proof,project.Id);
+            mark("Finished mixed missing");
+            return;
+        }
+        var id=File.ReadAllText(proof);
+        await ResumeSpeech();
+        await Task.Delay(400);
+        Check(Has("en") && Documents.Active==id && scriptBox!.Text==text &&
+            vm.Voice=="bilingual" && vm.Draft==text && pause==240 && options.ParagraphPause==510 &&
+            generateButton!.IsEnabled && Readiness(text)==SpeechState.Ready,
+            "Recovered draft, local mixed voice and independent pauses");
+        if(mode=="mixed-render")
+        {
+            Check(!db.Items.Any() && current==null,"No duplicate after pack recovery");
+            await Generate(text);
+            Check(current is {Voice:"bilingual",Script:text,Kind:"speech"} &&
+                Documents.Read(id)!.Selected==current.Id && db.Items.Count()==1,
+                "Mixed generation selected and saved");
+            File.WriteAllLines(saved,[current!.Id,Media.Scan(current.FileName).PcmHash]);
+            await capture("MixedReading",null);
+            mark("Finished mixed render");
+            return;
+        }
+        var expected=File.ReadAllLines(saved);
+        Check(current?.Id==expected[0] && current.Script==text && db.Items.Count()==1 &&
+            Media.Scan(current.FileName).PcmHash==expected[1],"Original recording restored");
+        var output=Path.Combine(folder,"mixed-selected.wav");
+        await ExportTake(current!,session.ExportContext!,output);
+        Check(Media.Scan(output).PcmHash==expected[1],"Reopened export has original samples");
+        mark("Finished mixed restart");
+    }
+}
+#endif

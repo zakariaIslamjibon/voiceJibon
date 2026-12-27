@@ -103,8 +103,40 @@
       "workflow": "VJ-08.04",
       "goal": "Exercise Bengali and English mixed narration with adjacent scripts and numeral boundaries. Check both directions, source positions, unavailable packs, relaunch, exact selected export and actual gaps. Keep both voices and model terms explicit.",
       "after": ["bn-titles-counts"],
+      "state": "done",
+      "evidence": "Three isolated launches through missing Piper, recovery, generation and exact selected WAV. 28 measured switches and 12 paired mixed measurements. See docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bn-project-loanwords",
+      "workflow": "VJ-08.01",
+      "goal": "Keep familiar isolated English words with their Bengali neighbours by explicit project choice. Preserve the source and full English phrases.",
+      "after": ["mixed-language-continuity"],
+      "state": "done",
+      "evidence": "Loanword preview, independent project, all-Bengali control, native restart, exact export and opt-out. No speaker identity or listener claim."
+    },
+    {
+      "id": "mixed-english-titles",
+      "workflow": "VJ-08.25",
+      "goal": "Prevent false sentence pauses inside English names in Bengali and English scripts.",
+      "after": ["bn-project-loanwords"],
+      "state": "done",
+      "evidence": "Nine paired local renders. Six false gaps removed, real breaks unchanged. See test_narration.py."
+    },
+    {
+      "id": "bn-loanword-coverage",
+      "workflow": "VJ-08.05",
+      "goal": "Measure all twelve project loanwords in two Bengali contexts with both original Swara voices and local recognition. Investigate repeated errors with unchanged controls. Keep typed English and pronunciation rules intact.",
+      "after": ["mixed-english-titles"],
+      "state": "done",
+      "evidence": "48 local samples and 30 additional controls. File recovered in six further cases. Email and project spelling variants cross over. No listener score or spelling change."
+    },
+    {
+      "id": "mixed-turn-regeneration",
+      "workflow": "VJ-08.32",
+      "goal": "Verify and correct mixed dialogue turn regeneration across cancellation, project changes and cold restart. Preserve adjacent audio, exact selected take, timing and the previous export on failure.",
+      "after": ["bn-loanword-coverage"],
       "state": "ready",
-      "evidence": "12 paired local readings and six automated routing checks passed for mixed measurements. Next check Windows pack recovery, both language directions, reopen and exported audio."
+      "evidence": "Reuse the existing dialogue and selected export checks. Compare identities and samples in an isolated two-pack project."
     },
     {
       "id": "instant-conditioned-voice",

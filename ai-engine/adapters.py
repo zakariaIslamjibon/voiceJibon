@@ -8,6 +8,7 @@ from accelerator import Session
 from catalog import EN, Problem, installed
 from narration import pieces, sentence_pieces
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
+from speech_join import SpeechFragment
 from swara import Swara
 
 
@@ -199,6 +200,7 @@ class Studio:
                     "swara_mix": "auto",
                     "bilingual": "auto",
                 }.get(req.voice, req.voice)
+                pending = None
                 previous_sentence = None
                 previous_end = 0
                 gap = np.zeros(22050 * req.pause // 1000, np.float32)
@@ -226,6 +228,14 @@ class Studio:
                         audio = self.load(lang).render(text, req.speed)
                     for wave in audio:
                         tick(min(98, count * 99 // len(req.text)))
+                        samples = resample(wave, 24000) if swara else wave
+                        if req.voice == "bilingual":
+                            # Keep just one model window until the next language is known.
+                            fragment = SpeechFragment(samples, lang, sentence, text)
+                            if pending is not None:
+                                pending.connect(fragment)
+                                write(pending.output())
+                            pending = fragment
                         if previous_sentence is not None and sentence != previous_sentence:
                             # Model windows and language fragments share a sentence start.
                             # A line break takes precedence, even after terminal punctuation.
@@ -236,10 +246,13 @@ class Studio:
                             silence = paragraph if newline else gap
                             if len(silence):
                                 out.write(silence)
-                        write(resample(wave, 24000) if swara else wave)
+                        if pending is None:
+                            write(samples)
                         previous_sentence = sentence
                         previous_end = end
                     count = end
                     tick(count * 99 // len(req.text))
+                if pending is not None:
+                    write(pending.output())
             if out.tell() == 0:
                 raise Problem("Enter a sentence or select a longer clip.")

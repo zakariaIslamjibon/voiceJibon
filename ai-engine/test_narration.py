@@ -212,3 +212,30 @@ def test_mixed_measure_respects_words_codes_and_lines():
         assert next(pieces(head + tail, "auto")) == ("en", head, len(head))
     plain = "Weight 5.5 kg."
     assert list(pieces(plain, "auto")) == [("en", plain, len(plain))]
+
+
+@pytest.mark.parametrize("title, expanded", [
+    ("Mr.", "Mister"), ("Mrs.", "Missus"), ("Ms.", "Miz"), ("Prof.", "Professor"),
+])
+def test_english_name_titles_in_bengali_sentences(title, expanded):
+    script = f"আজ {title} Hasan আসবেন।"
+    assert list(sentence_pieces(script, "auto")) == [
+        ("bn", "আজ", 2, 0),
+        ("en", expanded + " Hasan", script.index(" আসবেন"), 0),
+        ("bn", "আসবেন।", len(script), 0),
+    ]
+    line = f"{title}\tহাসান আসবেন।"
+    assert list(pieces(line, "auto")) == [("en", expanded, len(title)), ("bn", "হাসান আসবেন।", len(line))]
+    plain = f"{title} Hasan arrived."
+    assert list(pieces(plain, "en")) == [("en", expanded + " Hasan arrived.", len(plain))]
+
+
+@pytest.mark.parametrize("line", [
+    "Delay 5 ms. Start again.", "Use file.Mr. Ray arrived.", "Mr.\r\nHasan এলেন।",
+    "Prof. 20 জন।", "Ms. lower case.", "Visit /Mr. Hall today.", "MR. Ali এসেছে।",
+])
+def test_title_exceptions_do_not_join_sentences_or_paragraphs(line):
+    parts = list(sentence_pieces(line, "auto"))
+    assert len({p[3] for p in parts}) == 2
+    assert parts[-1][2] == len(line)
+    assert not any(p[1].startswith(("Mister", "Miz", "Professor")) for p in parts)

@@ -306,7 +306,7 @@ public sealed partial class MainWindow
     int pause = 180;
     readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(600) };
     string Pronounced(string text) => PronunciationRules.Apply(text, db.Get("dict"));
-    string ScriptReading(string text) => options.ReadText(text,db.Get("dict"));
+    string ScriptReading(string text) => (options with {Profile=profile}).ReadText(text,db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
         (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null,
         Action<Item,string,string>? saveSection=null, int pitch=0, DraftOptions? reading=null)

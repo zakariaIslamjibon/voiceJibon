@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Mixed narration and pronunciation · 27 December 2026
+
+Five launches across two isolated libraries. In the first, start with Tiny Swara only. Run mixed-missing, provision the approved Piper pack, then run mixed-render and mixed-restart. The missing-pack action opened the required pack. No fallback recording was created. The exact draft, selection and independent pauses survived relaunch. The mixed verifier in scripts/verify_speech_audio.py decoded 240,853 matching frames including 5,292 sentence and 11,245 paragraph frames.
+
+Run loanwords and loanwords-restart with both local packs in a separate empty profile. The English dialog preview kept the typed source, applied the project-only option, left a second project independent and kept two-word English phrases. After restart the loanwords verifier matched the selected WAV against the first hash and all 55,743 stored samples. Disabling the option restored mixed routing without changing the selected recording. See MixedReadingReview.cs. Captures and synthetic audio stay local. Physical speaker and listener checks remain open.
+
 ## Bengali titles and measurements · 27 December 2026
 
 The native titles preview used two original projects with 420 ms sentence and 650 ms paragraph pauses. An incompatible mixed request produced no take. The titles-restart preview reopened both projects with their exact selections, pauses and scripts. Independent database and WAV verification found 158,938 and 104,988 matching frames. The two recordings contained exactly two and one sentence gaps of 9,261 frames respectively. No extra gap occurred within the dotted titles or distance abbreviation. See SPEECH_EVALUATION.md for the recognition results.

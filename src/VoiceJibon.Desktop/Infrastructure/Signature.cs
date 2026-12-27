@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,6 +9,21 @@ public enum ScriptLanguage { Empty, English, Bengali, Mixed, Other }
 public enum SpeechState { Empty, Offline, ChooseVoice, WrongLanguage, MissingPack, Terms, Ready, Working }
 internal static class PronunciationRules
 {
+    // Match a single lowercase loanword between Bengali words on the same line.
+    // The adjoining letters are lookarounds so a second match can share a neighbour.
+    static readonly Regex BetweenBengaliWords=new(
+        @"(?<=[\u0981-\u09CD\u09D7\u09DC-\u09E3])([ \t]+)([a-z]{3,12})(?=[ \t]+[\u0985-\u09B9\u09CE\u09DC-\u09E1])");
+    static readonly Dictionary<string,string> Loanwords=new(StringComparer.Ordinal)
+    {
+        ["office"]="অফিস", ["meeting"]="মিটিং", ["file"]="ফাইল", ["phone"]="ফোন",
+        ["email"]="ইমেইল", ["video"]="ভিডিও", ["online"]="অনলাইন", ["laptop"]="ল্যাপটপ",
+        ["project"]="প্রজেক্ট", ["update"]="আপডেট", ["train"]="ট্রেন", ["coffee"]="কফি"
+    };
+
+    internal static string BengaliLoanwords(string text) =>
+        BetweenBengaliWords.Replace(text,m=>Loanwords.TryGetValue(m.Groups[2].Value,out var word)
+            ? m.Groups[1].Value+word : m.Value);
+
     // WinUI uses CR for new paragraphs. Imported dictionaries can contain CRLF or LF.
     internal static string Apply(string script, string rules,bool scoped=false)
     {
@@ -50,13 +66,22 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
 {
     // Null follows shared rules. An empty private list reads the script as written.
     public string? ProjectRules { get; init; }
-    internal string ReadText(string script,string shared)=>ProjectRules==null?
-        PronunciationRules.Apply(script,shared):PronunciationRules.Apply(script,ProjectRules,true);
+    public bool BengaliLoanwords { get; init; }
+    bool UseLoanwords => BengaliLoanwords && Profile==null;
+    internal string ReadText(string script,string shared)
+    {
+        var spoken=PronunciationRules.Apply(script,ProjectRules??shared,ProjectRules!=null);
+        return UseLoanwords?PronunciationRules.BengaliLoanwords(spoken):spoken;
+    }
     internal ScriptLanguage SpokenLanguage(string script,string shared) =>
         SignatureSession.Detect(ReadText(script,shared));
     internal DraftOptions WithOriginalVoice(LocalVoice voice) =>
         this with { Language=voice.Language,Profile=null };
-    internal string RulesKey(string shared)=>ProjectRules==null?shared:"\0project\0"+ProjectRules;
+    internal string RulesKey(string shared)
+    {
+        var rules=ProjectRules==null?shared:"\0project\0"+ProjectRules;
+        return UseLoanwords?"\0bn-loanwords-v1\0"+rules:rules;
+    }
     public string? Language { get; init; }
     public int Pitch { get; init; }
     // Older projects follow the sentence pause. An explicit zero removes only paragraph gaps.

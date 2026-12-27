@@ -60,7 +60,7 @@ public sealed partial class MainWindow
         }
         return new Border { Style=Design("Identity"), Child=art };
     }
-    ScriptLanguage LibraryScriptLanguage() => options.SpokenLanguage(vm.Draft,db.Get("dict"));
+    ScriptLanguage LibraryScriptLanguage() => (options with {Profile=profile}).SpokenLanguage(vm.Draft,db.Get("dict"));
     void UseOriginalVoice(LocalVoice voice)
     {
         if(active!=null) throw new IOException("Finish or cancel the current operation first.");

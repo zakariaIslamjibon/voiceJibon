@@ -1,5 +1,27 @@
 # Bilingual speech round trip
 
+## Bengali and English inside a sentence · 27 December 2026
+
+Compared the same original Tiny Swara F and Piper samples before and after processing. Twelve mixed readings contained 28 changes inside a sentence. Two single-language controls kept identical samples. To measure the low-energy interval around each join, use 110-sample windows at 22,050 Hz and a standard deviation threshold of 0.01. For level differences, compare the two active sections using a 0.02 threshold. These are signal measurements, not judgements of naturalness.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Mean low-energy interval | 246.6 ms | 131.5 ms |
+| Median interval | 225 ms | 113 ms |
+| Longest interval | 521 ms | 322 ms |
+| Mean absolute active level difference | 1.38 dB | 0.53 dB |
+| Largest difference | 4.22 dB | 1.99 dB |
+
+Only adjacent language changes in the same original mixed sentence are eligible. The engine keeps a margin around detected activity, protects sharp or noisy consonants, limits attenuation and tapers quiet internal edges. It does not crossfade words or mix voices. Distinct timbres and longer residual pauses remain audible risks. The local four-test pack run included the long cancellation and retry case, internal switches, two monolingual controls and exact sentence and paragraph budgets.
+
+A project opt-in read office in Bengali within আজ আমি office থেকে বাসায় ফিরেছি।. The mixed narrator and the direct Bengali spelling produced one Bengali model input each. Both lasted 55,743 frames and both independent Bengali transcripts returned আজ আমি অফিস থেকে বাসায় ফিরেছি. Their waveform correlation was 0.98011. Initial byte equality between two fresh syntheses failed. Repeating exactly the same Swara input twice also produced different samples. The saved take itself must still export exactly.
+
+For each of the twelve mapped words, substituted its Bengali form into তিনি এখন {} কথাটি বললেন। and আমি আজ {} শব্দটি শুনেছি।. Tiny Swara F and M produced 48 finite local recordings. The exact NFC-normalized word appeared as a whitespace-separated token in 43 of 48 Zipformer results (21/24 F, 22/24 M). The exceptions were file once, email twice and project twice. This measures recognition of the target token only. It is not a pronunciation rating.
+
+Thirty further recordings used three different sentences per voice. File matched 6/6. Project matched 3/6 for প্রজেক্ট and 4/6 for প্রোজেক্ট. Email matched 4/6 for ইমেইল and 5/6 for ইমেল. Both project spellings and both email spellings crossed over in recognition. No automatic spelling change was justified by this small comparison. Use project rules to choose a preferred reading.
+
+For nine paired real narrator requests, Mr., Mrs., Ms. and Prof. before names on the same line previously inserted six unwanted 9,261-frame pauses. All six were removed. One real sentence pause remained in the two-sentence fixture. A line break retained 11,686 frames, and a lowercase time unit and filename retained their full stops. The parser preserves source offsets and uses a restricted name pattern. Names and honorific pronunciation still require listening.
+
 ## Mixed language measurement routing · 27 December 2026
 
 Recorded 12 mixed narrator requests before and after the routing change. In six spaced measures an English label formerly pulled the following number into the English voice. Now Tiny Swara reads the number with the Bengali unit, including decimal kilograms, kilometres, metres, millilitres and centimetres. For example Weight 5.5 কেজি and its joined equivalent both sent পাঁচ দশমিক পাঁচ কিলোগ্রাম to Swara. Both versions of the distance example sent একশো কিলোমিটার. Each retained the original source offsets. All six other inputs kept their earlier route, including English-only weight, a product version and an unlabeled count. All 12 final files were finite and below full scale. None contained a 3,000-frame silent run with a 420 ms sentence setting. Bengali recognition recovered the target quantities on the changed examples. English labels were not scored using the Bengali recognizer. Mixed speaker continuity requires listening.

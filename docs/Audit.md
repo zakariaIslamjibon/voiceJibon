@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Mixed reading checks · 27 December 2026
+
+Reviewed the native missing-pack, mixed editor and pronunciation captures with synthetic text. New code uses existing NumPy, Windows controls and original voice packs under their existing terms. No dependencies, model downloads or reference material added. Kept all generated audio, measurements, app libraries and previews outside the publication set. The pre-change scan covered 113 reachable commits without findings. Python CPU and accelerator pins, Torch and transitive NuGet advisory checks passed. Distribution clearance is unchanged.
+
 ## Voice selection and Bengali readings · 27 December 2026
 
 Reviewed the original-voice library path and the isolated native capture showing the previous take. No additional model permissions or dependencies. The title, number and project fixtures use synthetic scripts. Local audio and database proofs stay outside Git. The pre-change history scan covered 111 commits with no secrets reported. The following measurement update uses the same models and dependencies. Its 24 local clips and private comparison data are excluded. Python, accelerator pins, Torch and transitive NuGet checks reported no matching advisory. Existing package distribution and listening limitations remain.

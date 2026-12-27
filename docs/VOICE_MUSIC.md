@@ -11,18 +11,18 @@ Retired workflows and protocol operations are excluded from the active queue.
 |---|---:|
 | Not Started | 72 |
 | In Progress | 0 |
-| Partially Implemented | 176 |
+| Partially Implemented | 175 |
 | Implemented | 0 |
-| Verified | 48 |
+| Verified | 49 |
 | Blocked | 3 |
 | Research Required | 8 |
 
 | ID | Area | Workflow or check | Status | Evidence or remaining check |
 |---|---|---|---|---|
-| VJ-08.01 | Speech | Natural speech generation | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify natural speech generation |
+| VJ-08.01 | Speech | Natural speech generation | Partially Implemented | Two distinct voices. Listener, accent and expressive delivery evaluation remain open. |
 | VJ-08.02 | Speech | Expressive speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressive speech |
 | VJ-08.03 | Speech | Emotional speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotional speech |
-| VJ-08.04 | Speech | Multilingual speech | Partially Implemented | Verify missing pack recovery and selected mixed export after restart. Listener continuity remains open. |
+| VJ-08.04 | Speech | Multilingual speech | Verified | Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV. See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md. — None for these two installed original voices. Shared speaker identity remains open. |
 | VJ-08.05 | Speech | Bengali speech | Partially Implemented | Resolve unit recognition variants and obtain independent Bengali listener evaluation. |
 | VJ-08.06 | Speech | English speech | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real — None for the tested scope |
 | VJ-08.07 | Speech | Mixed Bengali-English speech | Verified | Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md. — None for the tested scope |
@@ -43,7 +43,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.22 | Speech | Pronunciation dictionaries | Verified | Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. — None for text replacements on the tested original narrator. |
 | VJ-08.23 | Speech | Custom pronunciation | Verified | Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. — None for text replacements on the tested original narrator. |
 | VJ-08.24 | Speech | Phoneme support | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify phoneme support |
-| VJ-08.25 | Speech | Text normalization | Partially Implemented | Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md. • verify text normalization |
+| VJ-08.25 | Speech | Text normalization | Partially Implemented | Ambiguous initials, unrecognized titles, names and context-dependent expansions remain open. |
 | VJ-08.26 | Speech | Number normalization | Partially Implemented | Other grouping patterns, ambiguous codes and human listening remain open. |
 | VJ-08.27 | Speech | Abbreviation handling | Verified | Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch. See BengaliSpeechReview.cs, test_narration.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md. — Other meanings, unsupported abbreviations and listener evaluation remain outside this check. |
 | VJ-08.28 | Speech | Natural pauses | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |

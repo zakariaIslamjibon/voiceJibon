@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Smoothed Bengali and English language changes within sentences. Preserved sentence and paragraph pauses and corrected false breaks after common English titles before names.
+- Added a project pronunciation option for twelve common English words in Bengali sentences. Missing mixed voice packs now open at the required model.
+
 - Keep a number and Bengali unit in the same voice after an English label in mixed speech.
 
 - Match Voice Library choices to the spoken text after pronunciation rules. Save the chosen language, preserve the selected recording and flag earlier takes after voice changes.

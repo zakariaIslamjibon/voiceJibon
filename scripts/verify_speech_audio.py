@@ -153,6 +153,8 @@ def verify(mode, root):
         "history": "Finished history restart",
         "temperature": "Finished temperature restart",
         "library-voice": "Finished library selection restart",
+        "loanwords": "Finished loanwords restart",
+        "mixed": "Finished mixed restart",
         "titles": "Finished title restart",
         "batch30": "Finished long batch restart",
         "batch30-rules": "Finished long batch rules",
@@ -182,6 +184,59 @@ def verify(mode, root):
         key = rows[n][0]
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "loanwords":
+        key, digest = (folder / "loanword-selection.txt").read_text(encoding="utf-8-sig").splitlines()
+        project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
+        script = "আজ আমি office থেকে বাসায় ফিরেছি।"
+        check(len(rows) == 2 and rows[0] == (key, "speech", script) and
+              rows[1][2] == script.replace("office", "অফিস"), "Original text and Bengali control")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            project = json.loads(db.execute(
+                "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_id,)
+            ).fetchone()[0])
+            check(db.execute("SELECT Voice FROM Items ORDER BY Created").fetchall() ==
+                  [("bilingual",), ("swara",)], "Independent mixed and Bengali projects")
+        check(not project["Options"]["BengaliLoanwords"] and project["Script"] == script and
+              project["Selected"] == key and project["Takes"] == [key], "Opted back out without changing take")
+        samples = read(folder / "loanwords.wav")
+        same(take(0), samples, "Restored selected loanword recording")
+        check(hashlib.sha256((samples * 32768).astype("<i2").tobytes()).hexdigest().upper() == digest,
+              "Original loanword render hash")
+        reference = take(1)
+        # Independent syntheses of the same phonemes have variable fine structure.
+        check(len(samples) == len(reference), "Duration compared to Bengali control")
+        correlation = np.corrcoef(samples, reference)[0, 1]
+        print(f"Loanwords {len(samples)} exact export frames, Bengali control correlation {correlation:.5f}")
+        check(correlation > 0.9, "Swara control waveform alignment")
+        return
+
+    if mode == "mixed":
+        project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
+        key, digest = (folder / "mixed-selection.txt").read_text(encoding="utf-8-sig").splitlines()
+        script = ("আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.\r"
+                  "Weight 5.5 কেজি এবং Distance 100 কিমি।")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            project = json.loads(db.execute(
+                "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_id,)
+            ).fetchone()[0])
+            check(db.execute("SELECT Value FROM Preferences WHERE Key='active-project'").fetchone()
+                  == (project_id,), "Active mixed project")
+        check(rows == [(key, "speech", script)] and project["Script"] == script, "Original mixed script")
+        check(project["Voice"] == "bilingual" and project["Selected"] == key and project["Takes"] == [key],
+              "Reopened mixed selection")
+        check(project["Options"]["Pause"] == 240 and project["Options"]["ParagraphPause"] == 510,
+              "Retained independent pauses")
+        samples = read(folder / "mixed-selected.wav")
+        same(take(0), samples, "Mixed selected PCM")
+        check(hashlib.sha256((samples * 32768).astype("<i2").tobytes()).hexdigest().upper() == digest,
+              "Original mixed render hash")
+        edges = np.diff(np.r_[0, samples == 0, 0])
+        lengths = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+        gaps = lengths[lengths > 2205].tolist()
+        print(f"Mixed {len(samples)} exact frames, pauses {gaps}")
+        check(gaps == [22050 * ms // 1000 for ms in (240, 510)], "Separate sentence and paragraph pauses")
+        return
 
     if mode == "titles":
         project_ids = (folder / "titles.txt").read_text(encoding="utf-8-sig").splitlines()
@@ -561,7 +616,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

@@ -156,6 +156,7 @@ verified = {
     "09.15": "Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions.",
     "09.16": "Protected tag editing, tag dropdown, exact multiword tags, case matching and reset.",
     "09.21": "WinUI edits name, description, tags and variety with version checks. Protected preview and source permission preserved.",
+    "08.04": "Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV.",
     "08.13": "Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports.",
     "08.27": "Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
@@ -480,12 +481,21 @@ for i, f in enumerate(families, 8):
                 limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
                 blockers="Large libraries and physical audio checks remain open.",
             )
+        if ident == "08.01":
+            rows[-1].update(
+                testCoverage="28 original language switches with identical source audio. Opt-in loanword control with real Swara synthesis, restart and original take export.",
+                evidence="speech_join.py, MixedReadingReview.cs and SPEECH_EVALUATION.md",
+                blockers="Two distinct voices. Listener, accent and expressive delivery evaluation remain open.",
+            )
         if ident == "08.04":
             rows[-1].update(
-                testCoverage="Twelve paired original mixed narrator readings. Decimal and integer measurements, English label, Bengali unit, joined text and source offsets.",
-                evidence="narration.py, test_narration.py and docs/SPEECH_EVALUATION.md",
-                limitations="Original mixed narration uses separate Bengali and English voices. Values follow supported Bengali measurement words.",
-                blockers="Verify missing pack recovery and selected mixed export after restart. Listener continuity remains open.",
+                models="Tiny Swara, Piper",
+                weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
+                options="Mixed, Tiny Swara F + Piper, paragraph and sentence gaps, project pronunciation",
+                testCoverage="Twelve measurement pairs, 28 internal switches, missing Piper, three launches, preserved offsets and exact 240853-frame export.",
+                evidence=verified[ident]+" See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
+                limitations="Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
+                blockers="None for these two installed original voices. Shared speaker identity remains open.",
             )
         if ident == "08.05":
             rows[-1].update(
@@ -574,6 +584,12 @@ for i, f in enumerate(families, 8):
                 testCoverage="Bengali clock periods and case endings, dates, taka and offsets. Native morning and midnight render. Five local timetable readings. Explicit temperatures for Bengali narration.",
                 evidence="bangla_text.py, narration.py and BengaliSpeechReview.cs. See SPEECH_EVALUATION.md.",
             )
+        if ident == "08.25":
+            rows[-1].update(
+                testCoverage="Bengali dates, clocks, prices, temperature and mixed English titles. Compared nine pairs of real readings.",
+                evidence="narration.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
+                blockers="Ambiguous initials, unrecognized titles, names and context-dependent expansions remain open.",
+            )
         if ident == "08.26":
             rows[-1].update(
                 testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, original script and Windows relaunch. Five prices plus nine count phrases in two voices checked by local synthesis and recognition.",
@@ -608,7 +624,7 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 models="Tiny Swara, Piper",
                 weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
-                options="Mixed language, Tiny Swara F + Piper, speed and sentence pause",
+                options="Mixed language, Tiny Swara F + Piper, speed, independent pauses and optional Bengali loanwords",
                 testCoverage="BengaliSpeechReview.cs and test_bilingual.py. Windows Generate through exact selected WAV and an independent long render.",
                 limitations="Only two ordinary voices. No shared speaker identity, naturalness or accent qualification.",
             )

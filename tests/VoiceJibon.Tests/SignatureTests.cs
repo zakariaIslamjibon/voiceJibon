@@ -95,6 +95,41 @@ public class SignatureTests
     }
 
     [Fact]
+    public void FamiliarWordsAreOptInAndRespectPronunciationAndReferenceScope()
+    {
+        const string text="আজ আমি office থেকে বাসায় ফিরেছি।";
+        var original=DraftOptions.Load("");
+        var custom=original with {BengaliLoanwords=true};
+        Assert.Equal(text,original.ReadText(text,""));
+        Assert.Equal("আজ আমি অফিস থেকে বাসায় ফিরেছি।",custom.ReadText(text,""));
+        Assert.Equal(ScriptLanguage.Bengali,custom.SpokenLanguage(text,""));
+        Assert.Equal(ScriptLanguage.Mixed,original.SpokenLanguage(text,""));
+        Assert.Equal("আজ আমি কর্মস্থল থেকে বাসায় ফিরেছি।",custom.ReadText(text,"office=কর্মস্থল"));
+        Assert.Equal(text,(custom with {Profile="ref"}).ReadText(text,""));
+        Assert.Equal("আজ আমি দপ্তর থেকে বাসায় ফিরেছি।",
+            (custom with {ProjectRules="office=দপ্তর"}).ReadText(text,"office=কর্মস্থল"));
+        Assert.Equal("আমি  ফোন করে\tফাইল পাঠাব।",custom.ReadText("আমি  phone করে\tfile পাঠাব।",""));
+        Assert.NotEqual(original.RulesKey(""),custom.RulesKey(""));
+        Assert.Equal(custom,DraftOptions.Load(System.Text.Json.JsonSerializer.Serialize(custom)));
+    }
+
+    [Theory]
+    [InlineData("এই project update দেখুন।")]
+    [InlineData("আজ Office থেকে OFFICE খুলেছি।")]
+    [InlineData("আজ myoffice থেকে office2 লিখুন।")]
+    [InlineData("আগামীকাল office@example.org বা https://office.net দেখুন।")]
+    [InlineData("এখন office-এ যাব।")]
+    [InlineData("আজ\roffice থেকে আসব।")]
+    [InlineData("আজ office\nথেকে আসব।")]
+    [InlineData("আজ ৪ office ৫ দেখুন।")]
+    [InlineData("Enter the office before lunch.")]
+    public void KeepEnglishPhrasesNamesLinksAndBoundaries(string text)
+    {
+        var custom=DraftOptions.Load("") with {BengaliLoanwords=true};
+        Assert.Equal(text,custom.ReadText(text,""));
+    }
+
+    [Fact]
     public void LibraryCompatibilityUsesTheSamePronunciationRulesAsTheEditor()
     {
         var options=DraftOptions.Load("");

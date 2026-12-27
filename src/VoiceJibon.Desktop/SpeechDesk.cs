@@ -76,6 +76,11 @@ public sealed partial class MainWindow
         var hint=Label("",13,false,true);
         var dict = new TextBox { Header = "One rule per line", PlaceholderText = "Dr.=Doctor",
             Text = local?own:shared, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 140 };
+        bool canChoose=project!="" && profile==null;
+        var loanwords=new CheckBox {Content="Use Bengali for common English words",IsChecked=options.BengaliLoanwords,
+            Visibility=DisplayIf(canChoose)};
+        var example=Label("This project only. Applies to single lowercase words like office between Bengali words.",13,false,true);
+        example.Visibility=DisplayIf(canChoose);
         var preview=Label("",15);
         preview.MaxLines=3;
         preview.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -84,10 +89,14 @@ public sealed partial class MainWindow
             var input=scriptBox?.Text ?? vm.Draft;
             hint.Text=local?"These rules replace shared rules for this script. Leave blank to read it as written.":
                 options.ProjectRules!=null?"Saving the shared dictionary clears this project's own rules.":"Shared rules apply wherever the shared dictionary is used.";
-            var spoken=PronunciationRules.Apply(input,dict.Text,local);
+            var proposed=options with {ProjectRules=local?dict.Text:null,Profile=profile,
+                BengaliLoanwords=canChoose && loanwords.IsChecked==true};
+            var spoken=proposed.ReadText(input,dict.Text);
             preview.Text=local && input.Length>0 && spoken.Length==0?"Check the rules and the length of the result.":spoken;
             preview.Visibility=DisplayIf(input.Length>0);
         }
+        loanwords.Checked+=(_,_)=>UpdatePreview();
+        loanwords.Unchecked+=(_,_)=>UpdatePreview();
         dict.TextChanged+=(_,_)=>UpdatePreview();
         scope.SelectionChanged+=(_,_)=>{
             if(local) own=dict.Text;
@@ -98,7 +107,7 @@ public sealed partial class MainWindow
         };
         UpdatePreview();
         var body=Col(Label("Use text=replacement. Rules run in order and leave the saved script unchanged."),
-            scope,hint,dict,Label("Script after replacements",13,true),preview);
+            scope,hint,dict,loanwords,example,Label("Script after replacements",13,true),preview);
         if (await Confirm("Pronunciation", new ScrollViewer {Content=body,MaxHeight=Math.Max(105,Root.ActualHeight-230)}, "Save rules"))
         {
             if(Documents.Active!=project || active!=null || renderingParagraphs)
@@ -108,7 +117,8 @@ public sealed partial class MainWindow
                 throw new IOException("Use up to 128 text=replacement rules and 8,192 characters. Check the spoken result.");
             if(!local) db.Put("dict",dict.Text);
             var before=options;
-            options=options with {ProjectRules=local?dict.Text:null};
+            options=options with {ProjectRules=local?dict.Text:null,
+                BengaliLoanwords=canChoose?loanwords.IsChecked==true:options.BengaliLoanwords};
             try { SaveDraft(); }
             catch { options=before;throw; }
             refreshNarrator?.Invoke();
@@ -374,7 +384,13 @@ public sealed partial class MainWindow
             model.SelectedIndex=Array.FindIndex(candidates,v=>v.Id==selected.Id);
         });
         var guidanceActions = Row(matchVoice,mixedVoice,bengaliPack,Quiet("Find compatible voices", () => { filterForScript = true; Go("Voice library"); }, "\uE721"),
-            Quiet("Review voice packs", () => Go("AI models"), "\uE950"));
+            Quiet("Review voice packs", () =>
+            {
+                var selected=LocalVoice.Get(vm.Voice);
+                if(profile==null && selected!=null && !selected.Installed(Has))
+                    BrowseModels(selected.PackToReview(Has));
+                else Go("AI models");
+            }, "\uE950"));
         var retry = Btn("Retry passage", () =>
         {
             if (scriptBox == editor && failedPassage is { } failed &&

@@ -47,6 +47,22 @@ DOCTOR = re.compile(r"(?i)\bDr\.$")
 NAME_PREFIX = re.compile(r"(?<![\wঀ-৿.#/-])মো\.(?=[ \t]{1,8}[অ-হড়ঢ়য়])")
 
 
+# Substitute only an isolated title followed by a likely name on this line.
+# Lowercase "ms." can mean milliseconds. A full stop inside a path is not a title.
+TITLES = {"Mr.": "Mister", "Mrs.": "Missus", "Ms.": "Miz", "Prof.": "Professor"}
+NAME_START = re.compile(r"[ \t]{1,8}(?:[A-Z][a-z]|[অ-হড়ঢ়য়])")
+
+
+def name_title(text, end):
+    if not NAME_START.match(text, end):
+        return False
+    for title in TITLES:
+        start = end - len(title)
+        if start >= 0 and (start == 0 or text[start - 1].isspace()) and text.startswith(title, start):
+            return True
+    return False
+
+
 def sentences(text):
     start = 0
     for match in BOUNDARY.finditer(text):
@@ -55,7 +71,7 @@ def sentences(text):
             continue
         if text[end - 1] == "." and not match[0]:
             tail = text[max(start, end - 24) : end]
-            if DOCTOR.search(tail) or any(
+            if DOCTOR.search(tail) or name_title(text, end) or any(
                 m.end() == len(tail) for m in SHORT.finditer(tail)
             ):
                 continue
@@ -107,6 +123,8 @@ def sentence_pieces(text, voice):
         part = ""
         offset = start
         for word, left, right in words(text, start, end, voice):
+            if word in TITLES and name_title(text, right):
+                word = TITLES[word]
             lang = voice
             if voice == "auto":
                 lang = (

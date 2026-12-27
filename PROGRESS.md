@@ -1,5 +1,11 @@
 # Milestone log
 
+## Original mixed narration and project pronunciation · 27 December 2026
+
+Completed mixed-language-continuity, bn-project-loanwords, mixed-english-titles and bn-loanword-coverage. Five isolated Windows launches verified missing Piper, saved draft, generation, restore, independent pronunciation opt-in and opt-out and exact exports. The same-source 28-switch comparison reduced mean quiet time from 246.6 to 131.5 ms and mean level difference from 1.38 to 0.53 dB. Nine title pairs kept real pauses and removed six false ones. See [speech evaluation](docs/SPEECH_EVALUATION.md) for the 48 loanword recordings, 30 controls and remaining recognition failures. These checks do not certify a single speaker, accent or naturalness.
+
+Release build clean. Windows tests 299 passed and one release-feed check skipped. Python 206 passed and 32 optional skips. Twelve development checks and four separate installed-model tests passed. See [Windows verification](docs/WINDOWS_VALIDATION.md). Next check mixed dialogue turn regeneration and preservation of adjacent audio.
+
 ## Mixed Bengali measurements · 27 December 2026
 
 VJ-08.04 remains partial. Mixed narration now sends a separated value and explicit Bengali measure to the same voice after an English label. In 12 local paired readings, six targeted routes changed and six controls kept their original segmentation. [Measurements](docs/SPEECH_EVALUATION.md) include the recognition limits. The isolated Python suite passed 191 tests with 31 optional skips. Next verify the Windows mixed workflow with an unavailable English pack, recovery and exact exports.
