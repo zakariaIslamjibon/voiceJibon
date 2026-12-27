@@ -60,6 +60,25 @@ public sealed partial class MainWindow
         }
         return new Border { Style=Design("Identity"), Child=art };
     }
+    ScriptLanguage LibraryScriptLanguage() => options.SpokenLanguage(vm.Draft,db.Get("dict"));
+    void UseOriginalVoice(LocalVoice voice)
+    {
+        if(active!=null) throw new IOException("Finish or cancel the current operation first.");
+        // Recheck at the point of use. A pack can change while a dialog is open.
+        if(!voice.Installed(Has) || voice.Id is "bn" or "auto" && !Noncommercial)
+        {
+            BrowseModels(voice.PackToReview(Has));
+            return;
+        }
+        var next=options.WithOriginalVoice(voice) with { Speed=vm.Speed,Pause=pause };
+        save.Stop();
+        Documents.Save(vm.Draft,voice.Id,next);
+        options=next;
+        profile=null;
+        vm.Voice=voice.Id;
+        generationFailure="";
+        Go("Create speech");
+    }
     async Task VoiceDetail(LocalVoice voice)
     {
         var installed=voice.Installed(Has);
@@ -67,15 +86,14 @@ public sealed partial class MainWindow
         var use=installed && !terms;
         var status=use ? "Installed on this device" : terms ? "Review the noncommercial terms" : "Voice pack required";
         var info=Col(Columns(Col(Label(voice.Title,21,true),Accent(voice.Language+"   /   "+voice.Model)),VoiceMark(voice),GridLength.Auto),
-            Label(status,16,true),Label(voice.Accepts(SignatureSession.Detect(vm.Draft)) ?
+            Label(status,16,true),Label(voice.Accepts(LibraryScriptLanguage()) ?
             "Matches the current script language." : "The draft needs a different language. You can still select this voice and edit the text."));
         if (voice.Id is "swara" or "swara_m") info.Children.Add(Label(voice.Id=="swara" ? "Female voice" : "Male voice"));
         info.Children.Add(Label(VoiceTerms(voice),14,false,true));
         info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
-        if (!use) { Go("AI models"); return; }
-        profile=null;
-        vm.Voice=voice.Id; SaveDraft(); Go("Create speech");
+        if (!use) { BrowseModels(voice.PackToReview(Has)); return; }
+        UseOriginalVoice(voice);
     }
     string voiceQuery = "";
     int voiceSort, voiceFilter, voiceStyle;
@@ -85,7 +103,7 @@ public sealed partial class MainWindow
         var titles = catalog.Select(x=>x.Title).ToArray();
         int start = Math.Max(0, Array.FindIndex(catalog, x=>x.Id==vm.Voice));
         int other = Array.FindIndex(catalog, x=>x.Id!=catalog[start].Id && x.Language==catalog[start].Language);
-        var match = SignatureSession.Detect(vm.Draft);
+        var match = LibraryScriptLanguage();
         var samples = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
         StackPanel SideBySide(string side, int index)
         {
@@ -151,7 +169,7 @@ public sealed partial class MainWindow
         var recent = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").OrderByDescending(i=>i.Created)
             .Select(i=>i.Voice).Take(40).ToArray();
         var samples = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
-        var scriptLanguage = SignatureSession.Detect(vm.Draft);
+        var scriptLanguage = LibraryScriptLanguage();
         void RenderList()
         {
             rows.Children.Clear();
@@ -186,11 +204,7 @@ public sealed partial class MainWindow
                     1 => compatible, 2 => installed, 3 => favorite, 4 => recent.Contains(v.Id),
                     5 => v.Language != "Bengali", 6 => v.Language != "English (US)", 7 => health!=null && !installed, _ => true
                 })) continue;
-                var use = Btn("Use in speech", () =>
-                {
-                    profile=null;
-                    vm.Voice = v.Id; SaveDraft(); Go("Create speech");
-                });
+                var use = Btn("Use in speech", () => UseOriginalVoice(v));
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
                     v.Id is "bn" or "auto" && !Noncommercial ? "Review terms" :
                     compatible ? "Installed" : "Installed · Different script language";

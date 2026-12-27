@@ -508,3 +508,87 @@ def test_swara_preserves_celsius_vowel_only_in_standalone_units():
         assert phonetic_text(f"{unit} থাকবে") == "সেলসিআস থাকবে"
         for token in (unit + "ে", "a" + unit, unit + "1", "অ" + unit):
             assert phonetic_text(token) == token
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_bengali_name_title_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for text in ["আজ মো. করিম ঢাকায় যাবেন।", "জনাব মো. হাসান খুলনায় থাকেন।"]:
+        written = text.replace("মো.", "মোহাম্মদ")
+        assert list(chunks(text, "bn")) == list(chunks(written, "bn"))
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / "name.wav"
+            request = Order(text=text, voice=voice, pause=420)
+            studio.render(request, path, lambda _: None)
+            signal, rate = sf.read(path)
+            assert request.text == text and rate == 22050 and np.isfinite(signal).all()
+            assert np.std(signal) > 0.005 and np.max(np.abs(signal)) < 1
+            edges = np.diff(np.r_[0, signal == 0, 0])
+            gaps = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+            assert not np.any(gaps >= rate * 420 // 1000)
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in result)
+            print(voice, len(signal), transcript)
+            assert "মোহাম্মদ" in transcript
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("১০০ জন", "একশো জন"),
+        ("100টি", "একশোটি"),
+        ("২০০জন", "দুইশোজন"),
+        ("৩০০টি", "তিনশোটি"),
+        ("৫০০ মিটার", "পাঁচশো মিটার"),
+        ("৭০০ কেজি", "সাতশো কিলোগ্রাম"),
+        ("১,৫০০ জন", "এক হাজার পাঁচশো জন"),
+        ("100.5 মি.লি.", "একশো দশমিক পাঁচ মিলিলিটার"),
+        ("১০১ জন", "একশ এক জন"),
+        ("কোড ১০০", "কোড এক শূন্য শূন্য"),
+        ("০১০০", "শূন্য এক শূন্য শূন্য"),
+    ],
+)
+def test_bengali_full_hundreds_and_identifiers(value, expected):
+    from narration import pieces
+
+    text = f"পরিমাণ {value}"
+    for voice in ("bn", "auto"):
+        assert list(pieces(text, voice)) == [("bn", f"পরিমাণ {expected}", len(text))]
+    english = "There are 100 books."
+    assert list(pieces(english, "auto")) == [("en", english, len(english))]
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_bengali_hundreds_inference(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    # The recognizer may write the number in words or digits.
+    for text, readings in [
+        ("আমি 100 মিটার হেঁটেছি।", ("একশো মিটার", "একশ মিটার", "১০০ মিটার")),
+        ("তারা ১০০টি বই কিনেছে।", ("একশোটি", "একশটি", "১০০টি")),
+        ("আজ ২০০ জন যাত্রী এসেছেন।", ("দুইশো", "দুইশ", "২০০")),
+        ("দূরত্ব ৫০০ মিটার।", ("পাঁচশো", "পাঁচশ", "৫০০")),
+        ("গ্রামে ১,৫০০ জন মানুষ আছেন।", ("এক হাজার পাঁচশ", "১,৫০০", "১৫০০")),
+    ]:
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / "hundreds.wav"
+            request = Order(text=text, voice=voice)
+            studio.render(request, path, lambda _: None)
+            signal, rate = sf.read(path)
+            assert request.text == text and rate == 22050 and np.isfinite(signal).all()
+            assert np.std(signal) > 0.005 and np.max(np.abs(signal)) < 1
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in result)
+            print(voice, len(signal), transcript)
+            assert any(reading in transcript for reading in readings)

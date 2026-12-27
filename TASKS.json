@@ -87,6 +87,22 @@
       "workflow": "VJ-08.13",
       "goal": "Verify Voice Library to editor selection in an isolated project. Start in mixed speech, switch to Bengali F and M, protect an incompatible draft, check missing packs, switch projects and reopen with the correct voice, settings and selected take. Reuse native temperature evidence. Check a Bengali first-word contrast separately if the speech path changes.",
       "after": ["bn-unit-pronunciation"],
+      "state": "done",
+      "evidence": "VoiceSelectionReview.cs and independent library-voice verification. Missing pack review preserved the draft. Two projects restored and exported exactly."
+    },
+    {
+      "id": "bn-titles-counts",
+      "workflow": "VJ-08.27",
+      "goal": "Prevent false pauses inside dotted Bengali names. Verify whole hundreds, measures and name titles in both original voices, restart and export.",
+      "after": ["voice-library-handoff"],
+      "state": "done",
+      "evidence": "BengaliSpeechReview.cs, the titles verifier and docs/SPEECH_EVALUATION.md. Two exact exports with three correct pauses. Other number formats remain partial."
+    },
+    {
+      "id": "mixed-language-continuity",
+      "workflow": "VJ-08.04",
+      "goal": "Exercise Bengali and English mixed narration with adjacent scripts and numeral boundaries. Check both directions, source positions, unavailable packs, relaunch, exact selected export and actual gaps. Keep both voices and model terms explicit.",
+      "after": ["bn-titles-counts"],
       "state": "ready"
     },
     {

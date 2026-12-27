@@ -95,6 +95,34 @@ public class SignatureTests
     }
 
     [Fact]
+    public void LibraryCompatibilityUsesTheSamePronunciationRulesAsTheEditor()
+    {
+        var options=DraftOptions.Load("");
+        const string source="আজ VJ নদীর ধারে।";
+        Assert.Equal(ScriptLanguage.Bengali,options.SpokenLanguage(source,"VJ=আমরা"));
+        var scoped=options with {ProjectRules=""};
+        Assert.Equal(ScriptLanguage.Mixed,scoped.SpokenLanguage(source,"VJ=আমরা"));
+        scoped=scoped with {ProjectRules="VJ=ওরা"};
+        Assert.Equal(ScriptLanguage.Bengali,scoped.SpokenLanguage(source,"VJ=River"));
+        Assert.False(LocalVoice.Get("en")!.Accepts(scoped.SpokenLanguage(source,"")));
+        Assert.True(LocalVoice.Get("swara_m")!.Accepts(scoped.SpokenLanguage(source,"")));
+    }
+
+    [Fact]
+    public void SelectingAnOriginalVoiceClearsOnlyTheReferenceAndUpdatesTheLanguage()
+    {
+        var saved=DraftOptions.Load("") with {Profile="old",Language="Mixed",Pitch=2,Speed=1.2,
+            ProjectRules="VJ=নদী",ParagraphPause=0,Position=new(8,4,9)};
+        var bengali=saved.WithOriginalVoice(LocalVoice.Get("swara_m")!);
+        Assert.Equal(saved with {Profile=null,Language="Bengali"},bengali);
+        Assert.Equal(2,bengali.PitchFor("swara_m",null));
+        var mixed=bengali.WithOriginalVoice(LocalVoice.Get("bilingual")!);
+        Assert.Equal(0,mixed.PitchFor("bilingual",null));
+        Assert.Equal("Mixed",mixed.Language);
+        Assert.Equal(bengali,mixed.WithOriginalVoice(LocalVoice.Get("swara")!));
+    }
+
+    [Fact]
     public void GeographyIsManyToManyAndInstallationAloneNeverQualifiesASample()
     {
         var sample = new RegionalVoice("Fixture","Bengali",["Dhaka","Sylhet"],"","","","",false,"bn");

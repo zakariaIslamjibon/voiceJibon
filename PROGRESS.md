@@ -1,5 +1,11 @@
 # Milestone log
 
+## Voice Library, Bengali titles and counts · 27 December 2026
+
+VJ-08.13 verified for the documented original voices. Voice selection now accounts for pronunciation rules and keeps earlier audio. VJ-08.27 verified for supported titles and units. Four selected WAVs matched across two native scenarios. See [Windows verification](docs/WINDOWS_VALIDATION.md).
+
+Corrected unwanted name breaks and dropped hundreds. [Speech evaluation](docs/SPEECH_EVALUATION.md) records eight name comparisons, 18 numeric comparisons and 12 additional recordings. VJ-08.26 remains partial. Release compiled without warnings or errors. 289 .NET checks passed with one skip, 185 Python checks passed with 31 optional skips, 12 development checks passed and 10 targeted model checks passed separately. Next verify both directions of mixed narration under VJ-08.04.
+
 ## Bengali voice selection in Windows · 27 December 2026
 
 Fixed desktop language detection for explicit temperatures. The isolated editor generated two distinct Bengali recordings without an English pack. Relaunch preserved the original script, voice and selected export. [Independent verification](docs/WINDOWS_VALIDATION.md) matched the selected 67,032 frames. Release had zero warnings and errors. 287 .NET checks passed with one external skip. Ruff and the NuGet check passed. No engine changes since the previous isolated and model runs. [Two new model comparisons](docs/SPEECH_EVALUATION.md) found no basis for a global Fahrenheit or morning-word override. The prior GitHub Windows run for c1f262a passed. Next verify the Voice Library handoff across languages and projects.

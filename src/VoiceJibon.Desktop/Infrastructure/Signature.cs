@@ -52,6 +52,10 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     public string? ProjectRules { get; init; }
     internal string ReadText(string script,string shared)=>ProjectRules==null?
         PronunciationRules.Apply(script,shared):PronunciationRules.Apply(script,ProjectRules,true);
+    internal ScriptLanguage SpokenLanguage(string script,string shared) =>
+        SignatureSession.Detect(ReadText(script,shared));
+    internal DraftOptions WithOriginalVoice(LocalVoice voice) =>
+        this with { Language=voice.Language,Profile=null };
     internal string RulesKey(string shared)=>ProjectRules==null?shared:"\0project\0"+ProjectRules;
     public string? Language { get; init; }
     public int Pitch { get; init; }

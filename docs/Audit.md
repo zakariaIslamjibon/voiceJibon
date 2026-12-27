@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Voice selection and Bengali readings · 27 December 2026
+
+Reviewed the original-voice library path and the isolated native capture showing the previous take. No additional model permissions or dependencies. The title, number and project fixtures use synthetic scripts. Local audio and database proofs stay outside Git. The pre-change history scan covered 111 commits with no secrets reported. Python, accelerator pins, Torch and transitive NuGet checks reported no matching advisory. Existing package distribution and listening limitations remain.
+
 ## Temperature selection check · 27 December 2026
 
 Reviewed the new native screenshot and source changes against the clean 110-commit baseline. The test used an isolated Bengali-only library. Existing Python, accelerator and Torch advisory checks apply with unchanged dependency files. Rechecked NuGet. No new dependency, weight or license change. The voice pair, screenshots and project database remain local.

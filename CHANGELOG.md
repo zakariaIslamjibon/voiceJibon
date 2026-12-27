@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Match Voice Library choices to the spoken text after pronunciation rules. Save the chosen language, preserve the selected recording and flag earlier takes after voice changes.
+- Keep dotted Bengali name prefixes with the following name and pronounce exact hundreds more clearly before counts and measurements.
+
 - Allow Bengali voice selection for scripts containing Celsius and Fahrenheit symbols without requiring an English pack.
 
 - Show overall progress during paragraph generation, including restored paragraphs. Reopening the project with unchanged settings retains completed original takes.

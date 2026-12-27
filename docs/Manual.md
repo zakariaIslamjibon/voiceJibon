@@ -38,11 +38,19 @@ Successful transcription saves the list locally with that recording in the ordin
 
 In **AI dubbing**, enter an identical **Speaker label** on each matching cue. Select a confirmed **Voice reference** on one cue. **Apply voice to speaker** lists the number of other cues to change, including search results outside the current view. Only this language track changes. Cancel keeps the first selection. Undo reverses the group action. To remove the reference, select **Source model** and apply again. Render the track to create new audio. Use a single-language narrator for references.
 
+## Select a voice for the current script
+
+Open **Voice Library** and choose **Compatible with script** to filter by the text that will be spoken after pronunciation rules. Choose **Use in speech** to return to the editor with the original narrator and its language. The original draft and existing recordings stay in the project. If the script contains a different language, edit it or select a compatible narrator before generating. **Review packs** opens model setup without changing the active recording.
+
+Selecting another narrator affects the next reading. The player continues to show the selected take until you choose or generate another. In a wide editor, **Earlier take selected** indicates that the recording uses a different script or voice. Confirm the player label before exporting.
+
 ## Read Bengali scripts
 
 In **Text to speech**, select a Bengali or mixed narrator. A sentence pause can follow a Bengali full stop even without a space or after a closing quotation mark. A line break uses the paragraph pause instead. Set the relevant pause to zero to omit added silence. The voice can still pause naturally.
 
 A Bengali timetable such as ১৪:৩০টায় is read as দুপুর দুইটা ত্রিশ মিনিটে. For hours 13 through 23, inferred periods start at 13, 15, 18 and 20. An explicit Bengali period takes precedence. Times from 1 through 12 receive no inferred period. For temperatures use an explicit scale such as ৩২°C or ৯৮.৬ °F. A temperature in a Bengali script works with either Tiny Swara voice without an English pack. Other English words still require a compatible voice. Check specialized units by ear. A bare degree sign does not imply a temperature.
+
+For a Bengali name such as মো. করিম, keep the abbreviation and name on the same line with a space between them. The reading expands the prefix to মোহাম্মদ without inserting a sentence pause. A line break still starts a new paragraph. Exact hundreds in numbers use the longer spoken ending, for example ১০০ জন becomes একশো জন. Labeled short codes keep their individual digits.
 
 Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
 

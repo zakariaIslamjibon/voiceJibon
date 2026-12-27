@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Bengali name titles and exact hundreds · 27 December 2026
+
+Used the same local Tiny Swara F and M packs with Bengali Zipformer before and after changing the speech front end. Four same-line dotted title phrases across two voices previously produced an unintended 9,261-frame gap at 22,050 Hz. After the change none had that gap. The recognizer returned মোহাম্মদ in eight of eight readings, previously zero of eight. Both the existing মোঃ form and the fully spelled name kept their phrase durations in both voices. One transcript still varied in the spelling of Chattogram. The input is a synthetic fixture. No listener score is inferred.
+
+In a separate comparison the short ending of an exact hundred often disappeared before a counter or measure. Nine numeric sentences were read with both voices. The intended quantity was present in 2 of 18 transcripts before and 18 of 18 afterwards, counting equivalent number words and digits. Examples included 100 people, 100 books, 200 passengers, 300 trees, 500 metres, 700 kilograms and 1,500 residents. These are narrow machine transcript checks. Other words and punctuation are outside the score. Compound counts, explicit codes and leading zeros have separate text regressions.
+
+Six new phrases followed the initial comparison. All six name readings across three phrases and both voices recovered the full title. Both voices retained the target quantities for 400, 600, 800 and 900. Both shortened বিদ্যালয়ে in recognition. The new phrases do not establish general accuracy. On actual Windows exports the recognizer returned the project dictionary expansion, both name titles and the distance units. It used মুহাম্মদ in one case and split the words for 200 in another.
+
 ## Bengali contrast checks · 27 December 2026
 
 Compared six written Fahrenheit sentences in both voices, once with the original spelling and once with an explicit consonant join in the isolated test text. The complete contiguous unit appeared in 1 of 12 baseline transcripts and 3 of 12 variants. Many split the word into two. The 98.6 case still missed the end in M. No variant was promoted. All 24 files were finite, with peaks below 0.95. See the earlier symbol and token test for the numeric input. Recognition spelling alone is insufficient grounds for a pronunciation override.

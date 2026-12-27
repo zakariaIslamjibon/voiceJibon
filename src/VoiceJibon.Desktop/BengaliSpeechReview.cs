@@ -12,6 +12,59 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task CheckTitleReading(string folder,Action<string> mark,bool restart)
+    {
+        void Check(bool ok,string label)
+        {
+            if(!ok)throw new IOException("Failed title reading "+label);
+            mark("Pass "+label);
+        }
+        muted=true;
+        const string text="ডা. মো. করিম এসেছেন। আজ ১০০ জন মানুষ এসেছেন। দূরত্ব ৫০০ মিটার।";
+        const string units="মো. হাসান ৩ কি.মি. হেঁটেছেন। তিনি ২০০টি বই এনেছেন।";
+        var proof=Path.Combine(folder,"titles.txt");
+        Check(Has("swara"),"Tiny Swara installed");
+        if(!restart)
+        {
+            Check(freshReview && !db.Items.Any(),"Clean Bengali speech library");
+            var ids=new List<string>();
+            foreach(var (script,voice) in new[]{(text,"swara"),(units,"swara_m")})
+            {
+                var p=ScriptProject.New("Bengali reading","Speech",script,voice);
+                await UseProject(p with {Options=p.Options with {Pause=420,ParagraphPause=650}});
+                await Task.Delay(390);
+                Check(generateButton!.IsEnabled && Readiness(script)==SpeechState.Ready &&
+                    scriptBox!.Text==script && pause==420,"Original title and pause ready");
+                await Generate(script+" River");
+                Check(current==null && db.Items.Count()==ids.Count,"No audio for incompatible input");
+                await Generate(script);
+                Check(current?.Voice==voice && current.Script==script && Documents.Read(p.Id)!.Selected==current.Id,
+                    voice+" original title saved");
+                ids.Add(p.Id);
+            }
+            SaveDraft();
+            File.WriteAllLines(proof,ids);
+            mark("Finished title generation");
+            return;
+        }
+        var projects=File.ReadAllLines(proof);
+        await ResumeSpeech();
+        for(int i=1;i>=0;i--)
+        {
+            if(i==0)await UseProject(Documents.Read(projects[i])!);
+            await Task.Delay(400);
+            var voice=i==0?"swara":"swara_m";
+            var draft=i==0?text:units;
+            Check(Documents.Active==projects[i] && scriptBox!.Text==draft && current?.Script==draft &&
+                current.Voice==voice && pause==420 && options.ParagraphPause==650 &&
+                generateButton!.IsEnabled && db.Items.Count()==2,"Reopened "+voice+" with original punctuation");
+            var target=Path.Combine(folder,"titles-"+voice+".wav");
+            await ExportTake(current!,session.ExportContext!,target);
+            Check(Media.Scan(target).PcmHash==Media.Scan(current!.FileName).PcmHash,"Matched "+voice+" export");
+        }
+        mark("Finished title restart");
+    }
+
     async Task VerifyProjectRules(Action<string> mark,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing || !Has("swara") || !Has("asr_bn"))

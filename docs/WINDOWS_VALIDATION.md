@@ -1,5 +1,15 @@
 # Windows verification · native media tools
 
+## Bengali titles and measurements · 27 December 2026
+
+The native titles preview used two original projects with 420 ms sentence and 650 ms paragraph pauses. An incompatible mixed request produced no take. The titles-restart preview reopened both projects with their exact selections, pauses and scripts. Independent database and WAV verification found 158,938 and 104,988 matching frames. The two recordings contained exactly two and one sentence gaps of 9,261 frames respectively. No extra gap occurred within the dotted titles or distance abbreviation. See SPEECH_EVALUATION.md for the recognition results.
+
+## Voice Library to editor · 27 December 2026
+
+The library-voice preview used a fresh project store with Tiny Swara and Piper. Generated a mixed take, chose a Bengali voice on incompatible text and confirmed that the disabled action created no take. Review packs for absent MMS opened its setup without installing anything or changing the draft, narrator or audio. Switching back to the installed mixed narrator restored readiness.
+
+A second project used a local pronunciation rule to read the Latin token VJ in Bengali. Compatible with script exposed both Bengali voices. The editor retained its pitch, rate, original text and selected F take while M was chosen for the next reading. Inspected the native earlier-take label and the separate player voice. Switching projects restored both sets of options. The library-voice-restart preview reopened the selected M take and exported both projects. Independent database and WAV checks in scripts/verify_speech_audio.py library-voice found three distinct readings with 81,867 mixed frames, 41,866 F frames and 36,221 M frames. Both selected exports matched exactly. No private profile, new model installation or license acceptance was involved.
+
 ## Bengali voice selection with temperature scales · 27 December 2026
 
 The desktop previously counted the C in a temperature as English, preventing a Bengali-only selection. The native temperature preview used just Tiny Swara. Selected Bengali in the language menu and both F and M in the voice menu, then generated the same script containing ৩২°C. The real editor preserved the text and displayed the selected M voice. An English word and an unsupported compound unit still required another choice. The temperature-restart preview reopened the exact script, second voice and selected take. The independent temperature check in scripts/verify_speech_audio.py read the saved database, verified both script and voice identities and decoded 72,677 and 67,032 frames respectively. The exported WAV matched the second take exactly. The first take differed. This covers the editor and its saved selection. Voice Library handoff remains a separate check.

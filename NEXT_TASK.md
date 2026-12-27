@@ -1,8 +1,8 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Begin with voice-library-handoff (VJ-08.13). Exercise the real Voice Library actions for Bengali, mixed speech and an unavailable pack. Verify language, voice, pitch availability, original script, selected export and project restoration. Do not silently replace an incompatible voice or an existing recording.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Begin mixed-language-continuity (VJ-08.04). Inspect ai-engine/narration.py and the bilingual render path. Measure joins in both directions with adjacent words and with a numeral or decimal measure after an English label. Check source offsets, sentence gaps and the voice chosen for each phrase. Test missing packs, cold restart and selected export in an isolated library with Swara and Piper.
 
-Reuse the [native temperature and batch results](docs/WINDOWS_VALIDATION.md). The [speech baseline](docs/SPEECH_EVALUATION.md) records a Fahrenheit split and a first-word discrepancy. Use fresh contexts or a listener decision before adopting phonetic changes. Avoid repeating the prior comparison or tuning the recognizer to force a pass.
+Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 
 Keep model runs and isolated tests separate. Use only isolated preview libraries and authorized synthetic fixtures. Never migrate the regular library for testing. Preserve the existing bookmark, speed, deletion, comparison, export, interrupted commit and [training](docs/Training.md) evidence unless related changes require a new test.
 

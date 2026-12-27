@@ -156,6 +156,8 @@ verified = {
     "09.15": "Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions.",
     "09.16": "Protected tag editing, tag dropdown, exact multiword tags, case matching and reset.",
     "09.21": "WinUI edits name, description, tags and variety with version checks. Protected preview and source permission preserved.",
+    "08.13": "Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports.",
+    "08.27": "Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
     "13.06": "Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub.",
     "08.22": "Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip.",
@@ -321,7 +323,7 @@ for i, f in enumerate(families, 8):
             "08.09": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
             "08.15": "Piper, Tiny Swara and mixed narration. No rate control for MMS or Auto.",
             "08.25": "Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md.",
-            "08.26": "Grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
+            "08.26": "Exact hundreds, grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
             "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
@@ -486,11 +488,11 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.13":
             rows[-1].update(
-                workflow="Text to Speech → Language → Voice and model → Generate speech → reopen → Export",
-                testCoverage="Native Bengali-only F and M selection, exact draft and take recovery, independently decoded selected WAV and incompatible text checks.",
-                evidence="Signature.cs, SignatureTests.cs, ParagraphReview.cs and docs/WINDOWS_VALIDATION.md",
-                limitations="Verified the editor with two original Bengali voices. Personal voice permissions and model terms remain independent.",
-                blockers="Verify Voice Library handoff, unavailable pack recovery and mixed to single-language transitions.",
+                workflow="Voice Library → Compatible with script → Use in speech → Generate speech → reopen → Export",
+                testCoverage="Mixed to Bengali transition, project pronunciation, missing MMS review, incompatible input, pitch availability, selected take retained, two projects, cold restart and independent WAV comparisons.",
+                evidence=verified[ident] + " See VoiceSelectionReview.cs, SignatureTests.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md.",
+                limitations="Original Tiny Swara F and M and mixed Piper. Personal references, regional identity and acceptance of model terms remain independent.",
+                blockers="None for the tested voice choices.",
             )
         if ident == "08.12":
             rows[-1].update(
@@ -567,15 +569,16 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.26":
             rows[-1].update(
-                testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, original script and Windows relaunch. Five prices checked by local synthesis and recognition.",
-                evidence="test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits. Price checks include hundreds and fractional taka.",
+                testCoverage="Grouped numbers, mixed digit scripts, labeled identifiers, offsets, original script and Windows relaunch. Five prices plus nine count phrases in two voices checked by local synthesis and recognition.",
+                evidence="test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits. Numeric hundreds before counters and measures improved in both voices.",
                 blockers="Other grouping patterns, ambiguous codes and human listening remain open.",
             )
         if ident == "08.27":
             rows[-1].update(
-                testCoverage="Bengali unit spelling variants after integers or decimals, six dotted forms, sentence boundaries, identifier rejection, English text and mixed offsets.",
-                evidence="test_bangla_text.py. Local Swara to Zipformer checks for distance and weight with explicit compound segmentation. See SPEECH_EVALUATION.md.",
-                blockers="Context-sensitive abbreviations, general name reading and listener assessment remain open.",
+                testCoverage="Bengali measurement forms, same-line dotted name prefixes, identifier rejection, English text and mixed offsets. Compared eight real voice samples and four controls.",
+                evidence=verified[ident] + " See BengaliSpeechReview.cs, test_narration.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md.",
+                limitations="Supported Bengali titles, number marker, metric units and English Dr. The dotted Bengali name prefix needs a following Bengali word on the same line.",
+                blockers="Other meanings, unsupported abbreviations and listener evaluation remain outside this check.",
             )
         if ident in ("08.22", "08.23"):
             rows[-1].update(

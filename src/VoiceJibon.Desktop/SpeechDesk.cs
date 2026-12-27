@@ -516,7 +516,8 @@ public sealed partial class MainWindow
             rate.Visibility = DisplayIf(DraftOptions.HasSpeed(vm.Voice));
             refreshPlayerPage?.Invoke();
             earlier.Visibility=DisplayIf(Root.ActualWidth>=904 && current is {Kind:"speech"} selected &&
-                selected.Script.ReplaceLineEndings()!=editor.Text.ReplaceLineEndings());
+                (selected.Voice!=vm.Voice || profile!=null ||
+                 selected.Script.ReplaceLineEndings()!=editor.Text.ReplaceLineEndings()));
             count.Text = state==SpeechState.Empty ? "Write or import a script" : $"{System.Globalization.StringInfo.ParseCombiningCharacters(editor.Text).Length:N0} characters" + (generationFailure.Length>0 ? "   ·   Retry" : state == SpeechState.Ready ? "   ·   Ready" : state == SpeechState.Working ? "   ·   Working" : "");
             privateNotice.Visibility=DisplayIf(Personal(profile));
             details.Text = Personal(profile)?(reference.SelectedItem+" · Private take"):

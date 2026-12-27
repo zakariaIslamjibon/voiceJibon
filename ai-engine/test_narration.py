@@ -160,3 +160,25 @@ def test_cancel_during_audio_and_recover(tmp_path):
                 assert any(0 < p < 98 for p in progress)
                 assert sf.info(final).duration > 10
                 print("recovered duration", sf.info(final).duration)
+
+
+@pytest.mark.parametrize("title", ["মো. ", "মো.\t", "মো.  ", "মোঃ "])
+def test_bengali_name_title_stays_in_one_sentence(title):
+    before = f"ডা. {title}করিম আসবেন।"
+    text = before + " We are waiting."
+    for voice in ("bn", "auto"):
+        assert list(sentence_pieces(before, voice)) == [
+            ("bn", "ডাক্তার মোহাম্মদ করিম আসবেন।", len(before), 0)
+        ]
+    assert list(sentence_pieces(text, "auto")) == [
+        ("bn", "ডাক্তার মোহাম্মদ করিম আসবেন।", len(before), 0),
+        ("en", "We are waiting.", len(text), len(before)),
+    ]
+
+
+def test_dotted_name_prefix_respects_identifiers_and_paragraphs():
+    for text in ["ডেমো. করিম", "নাম.মো. করিম", "#মো. করিম", "মো. ১২", "মো."]:
+        assert all("মোহাম্মদ" not in phrase for _, phrase, _ in pieces(text, "bn"))
+    script = "মো.\r\nকরিম আসবেন।"
+    spans = list(sentence_pieces(script, "auto"))
+    assert len(spans) == 2 and spans[0][1] == "মো." and spans[-1][2] == len(script)

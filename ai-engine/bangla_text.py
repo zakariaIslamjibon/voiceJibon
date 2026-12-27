@@ -206,8 +206,9 @@ def cardinal(n, *, currency=False):
     for base, unit in SCALES:
         if n >= base:
             first, rest = divmod(n, base)
-            # The short hundred ending can disappear in locally synthesized prices.
-            if currency and base == 100:
+            # The short ending can disappear before a counter or measure.
+            # Keep compound counts unchanged unless this is a price or temperature.
+            if base == 100 and (currency or not rest):
                 unit = "শো"
             left = cardinal(first, currency=currency) + unit
             return left + (" " + cardinal(rest, currency=currency) if rest else "")

@@ -33,6 +33,9 @@ WORD = re.compile(
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")
 DOCTOR = re.compile(r"(?i)\bDr\.$")
+# A title and a following Bengali name form one phrase. Do not consume a
+# paragraph boundary, a filename component or a suffix inside another word.
+NAME_PREFIX = re.compile(r"(?<![\wঀ-৿.#/-])মো\.(?=[ \t]{1,8}[অ-হড়ঢ়য়])")
 
 
 def sentences(text):
@@ -82,6 +85,10 @@ def sentence_pieces(text, voice):
         raise Problem("Choose Auto or Bengali for Bengali text.")
     if voice == "bn" and LATIN.search(TEMPERATURE.sub("", text)):
         raise Problem("Choose Auto for mixed English and Bengali.")
+    # Reuse the existing মোঃ expansion. Both spellings have the same length,
+    # so marks and retries continue to point into the unmodified draft.
+    if "মো." in text:
+        text = NAME_PREFIX.sub("মোঃ", text)
     for start, end in sentences(text):
         last = (
             "bn"

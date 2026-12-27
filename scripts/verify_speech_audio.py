@@ -152,6 +152,8 @@ def verify(mode, root):
     marker = {
         "history": "Finished history restart",
         "temperature": "Finished temperature restart",
+        "library-voice": "Finished library selection restart",
+        "titles": "Finished title restart",
         "batch30": "Finished long batch restart",
         "batch30-rules": "Finished long batch rules",
         "paragraph": "Finished paragraph restart",
@@ -180,6 +182,60 @@ def verify(mode, root):
         key = rows[n][0]
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "titles":
+        project_ids = (folder / "titles.txt").read_text(encoding="utf-8-sig").splitlines()
+        checks = [
+            ("swara", "ডা. মো. করিম এসেছেন। আজ ১০০ জন মানুষ এসেছেন। দূরত্ব ৫০০ মিটার।", 2),
+            ("swara_m", "মো. হাসান ৩ কি.মি. হেঁটেছেন। তিনি ২০০টি বই এনেছেন।", 1),
+        ]
+        check(len(rows) == len(project_ids) == len(checks), "Two original readings")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            for i, (voice, script, pauses) in enumerate(checks):
+                key, kind, saved = rows[i]
+                check(kind == "speech" and saved == script, "Original abbreviations")
+                project = json.loads(db.execute(
+                    "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_ids[i],)
+                ).fetchone()[0])
+                check(project["Script"] == script and project["Voice"] == voice, "Reopened draft")
+                check(project["Selected"] == key and project["Takes"] == [key], "Selected take only")
+                samples = read(folder / ("titles-" + voice + ".wav"))
+                same(take(i), samples, voice + " selected PCM")
+                edges = np.diff(np.r_[0, samples == 0, 0])
+                lengths = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+                gaps = lengths[lengths > 2205].tolist()
+                print(f"{voice} {len(samples)} exact frames, pauses {gaps}")
+                check(gaps == [22050 * 420 // 1000] * pauses, voice + " sentence pauses")
+        return
+
+    if mode == "library-voice":
+        a, b, mixed, female, male = (folder / "voice-choices.txt").read_text(
+            encoding="utf-8-sig"
+        ).splitlines()
+        check(len(rows) == 3 and [row[0] for row in rows] == [mixed, female, male], "Three ordered takes")
+        check(all(row[1] == "speech" for row in rows), "Only original speech")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def pref(key):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (key,)).fetchone()[0]
+
+            left, right = (json.loads(pref("project/" + key)) for key in [a, b])
+            check(pref("active-project") == a, "Final mixed project")
+            voices = db.execute("SELECT Voice FROM Items ORDER BY Created").fetchall()
+        check(voices == [("bilingual",), ("swara",), ("swara_m",)], "Voice choices")
+        check(left["Voice"] == "bilingual" and left["Options"]["Language"] == "Mixed", "Mixed settings")
+        check(left["Takes"] == [mixed] and left["Selected"] == mixed, "Mixed selection")
+        check(right["Voice"] == "swara_m" and right["Options"]["Language"] == "Bengali", "Bengali settings")
+        check(right["Takes"] == [female, male] and right["Selected"] == male, "Bengali selection")
+        check(right["Options"]["Pitch"] == 1 and right["Options"]["Speed"] == 1.1, "Delivery settings")
+        check(right["Options"]["ProjectRules"] == "VJ=আমরা", "Pronunciation rule")
+        check(rows[0][2] == left["Script"] == "আজ নদীর ধারে বৃষ্টি হচ্ছে। We will wait here.", "Mixed text")
+        check(rows[1][2] == rows[2][2] == right["Script"] == "আজ VJ নদীর ধারে হাঁটব।", "Original text")
+        signals = [take(i) for i in range(3)]
+        check(not np.array_equal(signals[1], signals[2]), "Distinct Swara readings")
+        same(signals[0], read(folder / "library-mixed.wav"), "Mixed export")
+        same(signals[2], read(folder / "library-bengali.wav"), "Bengali export")
+        print(f"Mixed, F, M frames: {[len(y) for y in signals]}. Two exact selected WAVs.")
+        return
 
     if mode == "temperature":
         proof = (folder / "temperatures.txt").read_text(encoding="utf-8-sig").splitlines()
@@ -505,7 +561,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)
