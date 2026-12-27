@@ -147,6 +147,8 @@ internal sealed partial class ScriptBackup
     {
         long budget=MaxAudio;
         using var ordered=manifest.Production is {Master:true}?IncrementalHash.CreateHash(HashAlgorithmName.SHA256):null;
+        long elapsedMs=0;
+        byte[]? silence=null;
         for(int i=0;i<manifest.Clips.Length;i++)
         {
             var clip=manifest.Clips[i];
@@ -160,6 +162,11 @@ internal sealed partial class ScriptBackup
             budget-=size;
             if(pending==null) CopyPcm(reader.BaseStream,size,null,clip.Hash,token,master?null:ordered);
             else pending.Stage(reader.BaseStream,size,clip,token,master?null:ordered);
+            if(ordered!=null && i<manifest.Clips.Length-2)
+            {
+                int frames=Sequence.PauseFrames(manifest.Production!.Sections[i].PauseAfterMs,ref elapsedMs);
+                if(frames>0) ordered.AppendData(silence??=new byte[88200],0,frames*2);
+            }
         }
         if(reader.BaseStream.Position!=reader.BaseStream.Length) throw new IOException("Unexpected data in the backup.");
     }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added optional speaker pauses to episodes and their backups. Preserved selected turns across cancellation, late results, project changes and relaunch.
+- Kept supported Bengali name initials together after titles and rejected damaged WAVs before replacing active playback.
+
 - Smoothed Bengali and English language changes within sentences. Preserved sentence and paragraph pauses and corrected false breaks after common English titles before names.
 - Added a project pronunciation option for twelve common English words in Bengali sentences. Missing mixed voice packs now open at the required model.
 

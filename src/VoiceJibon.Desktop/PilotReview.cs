@@ -83,6 +83,7 @@ public sealed partial class MainWindow
         bool resumeEditor=(Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK") is "speech-restart" or "history-restart") &&
             File.Exists(Path.Combine(App.Root,"review","speech-ready.txt"));
         var longTest=Environment.GetEnvironmentVariable("VJ_MEDIA_CHECK");
+        var resumeTurn=(longTest is "turn-restart" or "turn-pauses" or "turn-pauses-restart") && File.Exists(Path.Combine(App.Root,"review","turn-selection.txt"));
         var resumeMixed=(longTest is "mixed-render" or "mixed-restart" or "loanwords-restart") &&
             File.Exists(Path.Combine(App.Root,"review","mixed-project.txt"));
         var resumeTitles=longTest=="titles-restart" &&
@@ -95,7 +96,7 @@ public sealed partial class MainWindow
             File.Exists(Path.Combine(App.Root,"review","batch30.txt"));
         var resumeCommit=(longTest is "paragraph-restart" or "paragraph-damage") && File.Exists(Path.Combine(App.Root,"review","paragraph-proof.txt"));
         var resumeLong=longTest=="reading-restart" && File.Exists(Path.Combine(App.Root,"review","reading-proof.txt"));
-        if (!resumeMixed && !resumeTitles && !resumeLibrary && !resumeTemperature && !resumeBatch && !resumeCommit && !resumeLong && !resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
+        if (!resumeTurn && !resumeMixed && !resumeTitles && !resumeLibrary && !resumeTemperature && !resumeBatch && !resumeCommit && !resumeLong && !resumeEditor && (!freshReview && !resumeVoice || db.Items.Any() || vm.Draft.Length != 0)) return;
         reviewing = true;
         Root.IsHitTestVisible = false;
         string folder = Directory.CreateDirectory(Path.Combine(App.Root,"review")).FullName;
@@ -161,6 +162,16 @@ public sealed partial class MainWindow
         try
         {
             Root.RequestedTheme = ElementTheme.Light;
+            if(longTest is "turn-pauses" or "turn-pauses-restart")
+            {
+                await VerifyTurnPauses(folder,Mark,Visit,Capture,longTest=="turn-pauses-restart");
+                return;
+            }
+            if(longTest is "turn" or "turn-restart")
+            {
+                await VerifyTurnRecovery(folder,Mark,Visit,resumeTurn);
+                return;
+            }
             if(longTest is "loanwords" or "loanwords-restart")
             {
                 await CheckLoanwords(folder,Mark,Capture,longTest=="loanwords-restart");

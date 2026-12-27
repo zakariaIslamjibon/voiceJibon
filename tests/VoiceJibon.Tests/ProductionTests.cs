@@ -51,6 +51,57 @@ public sealed class ProductionTests : IDisposable
         Assert.Equal("Earlier",db.Get("take-"+late.Id));
     }
 
+    [Theory]
+    [InlineData("book")]
+    [InlineData("podcast")]
+    public void SwitchingProductionsPreservesPriorTurnAndAssembly(string kind)
+    {
+        using var db=new Library(At("switched.db"));
+        db.Database.Migrate();
+        var store=new ProductionStore(db,kind);
+        var key=store.Active.Key;
+        var rows=new[]{"Opening","Middle","Ending"}.Select(t=>new Chapter(t,t,Clip:Guid.NewGuid().ToString("N"))).ToArray();
+        store.Save(key,[],rows);
+        var data=new Media.ScanResult([.5f],3,.13,0,null,0,0,.2,new string('b',64),.1,22050);
+        var before=new Item{Kind=kind=="book"?"audiobook":"podcast"};
+        ProductionAudio.Save(db,store,key,rows,before,data);
+        var receipt=db.Get(ProductionAudio.Key(key));
+        store.Create("Another project",true);
+        var next=store.Active.Key;
+        var late=new Item{Voice="en",Script="Middle"};
+        Assert.Throws<IOException>(()=>store.SaveSection(key,rows,1,late,"Late",data.PcmHash));
+        Assert.Equal("Late",db.Get("take-"+late.Id));
+        Assert.Equal(data.PcmHash,db.Get(AudioRecovery.Key(late)));
+        Assert.Throws<IOException>(()=>ProductionAudio.Save(db,store,key,rows,new Item{Kind=before.Kind},data));
+        Assert.Equal(receipt,db.Get(ProductionAudio.Key(key)));
+        Assert.Empty(db.Get(ProductionAudio.Key(next)));
+        Assert.Equal(rows,store.Read(key));
+        Assert.Equal(rows,store.Read(next));
+        store.Open(key);
+        var retry=new Item{Voice="en",Script="Middle"};
+        var saved=store.SaveSection(key,rows,1,retry,"Retry",data.PcmHash);
+        Assert.Equal(retry.Id,saved[1].Clip);
+        Assert.Equal(rows[0],saved[0]);
+        Assert.Equal(rows[2],saved[2]);
+        Assert.Equal(rows,store.Read(next));
+    }
+
+    [Fact]
+    public void InterTurnFrameBudgetCarriesRemaindersAndRejectsInvalidDelay()
+    {
+        long elapsed=0;
+        Assert.Equal(0,Sequence.PauseFrames(0,ref elapsed));
+        Assert.Equal(3307,Sequence.PauseFrames(150,ref elapsed));
+        Assert.Equal(7718,Sequence.PauseFrames(350,ref elapsed));
+        Assert.Equal(44100,Sequence.PauseFrames(2000,ref elapsed));
+        Assert.Throws<IOException>(()=>Sequence.PauseFrames(-1,ref elapsed));
+        Assert.Throws<IOException>(()=>Sequence.PauseFrames(2001,ref elapsed));
+        Assert.Equal(2500,elapsed);
+        int total=0;
+        for(int i=0;i<500;i++)total+=Sequence.PauseFrames(50,ref elapsed);
+        Assert.Equal(551250,total);
+    }
+
     [Fact]
     public void SavedProductionHasSignalWarningsAndRejectsSilentOrStaleAudio()
     {

@@ -1,4 +1,3 @@
-using NAudio.Wave;
 using System.Security.Cryptography;
 
 namespace VoiceJibon;
@@ -29,7 +28,7 @@ internal static class DuplicateAudio
             try
             {
                 using var held=File.Open(file.Path,FileMode.Open,FileAccess.Read,FileShare.Read);
-                using var wave=new WaveFileReader(held);
+                using var wave=Media.OpenWave(held,token);
                 var digest=Media.PcmIdentity(wave,hash,buffer,token);
                 if(file.Expected.Length!=0 && file.Expected!=digest)
                 { skipped++;continue; }

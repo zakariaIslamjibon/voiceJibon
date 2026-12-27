@@ -9,6 +9,178 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task VerifyTurnPauses(string folder,Action<string> mark,Action<string> visit,
+        Func<string,FrameworkElement?,Task> capture,bool restart)
+    {
+        void Check(bool ok,string label)
+        {
+            if(!ok)throw new IOException("Failed timing check "+label);
+            mark("Pass "+label);
+        }
+        var proof=Path.Combine(folder,"turn-timing.txt");
+        var selection=File.ReadAllLines(Path.Combine(folder,"turn-selection.txt"));
+        var store=new ProductionStore(db,"podcast");
+        var episode=store.Active;
+        muted=true;
+        visit("Podcasts");
+        await Task.Delay(550);
+        var rows=store.Read(episode.Key);
+        Slider? Gap()=>DescendantsOf<Slider>(Body).SingleOrDefault(c=>AutomationProperties.GetName(c)=="Pause after turn (ms)");
+        async Task Select(int index)
+        {
+            var box=DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Turn");
+            box.SelectedIndex=index;
+            await Task.Delay(500);
+        }
+        if(restart)
+        {
+            var saved=File.ReadAllLines(proof);
+            Check(episode.Key==saved[0] && rows.Select(t=>t.PauseAfterMs).SequenceEqual(new[]{150,350,0}) &&
+                Gap()?.Value==350,"Reopened independent speaker pauses");
+            await OpenProductionAudio(store,episode.Key,rows,true);
+            Check(current?.Id==saved[1] && Media.Scan(current.FileName).PcmHash==saved[2],"Reopened timed episode");
+            await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"timed-reopened.wav"));
+            await Select(1);
+            Gap()!.Value=0;
+            await Select(0);
+            Gap()!.Value=0;
+            await Task.Delay(200);
+            var reset=store.Read(episode.Key);
+            Check(reset.All(t=>t.PauseAfterMs==0) && ProductionAudio.Find(db,episode.Key,reset,true)==null,
+                "Reset invalidated only the timed assembly");
+            await RenderSections(store,episode,reset,true);
+            await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"timed-reset.wav"));
+            mark("Finished timing restart");
+            return;
+        }
+        Check(episode.Key==selection[0] && rows.Length==3 && Gap()?.Value==0 &&
+            ProductionAudio.Find(db,episode.Key,rows,true)?.Id==selection[4],"Gapless recording remains available");
+        var count=db.Items.Count();
+        Gap()!.Value=150;
+        await Task.Delay(200);
+        Check(ProductionAudio.Find(db,episode.Key,store.Read(episode.Key),true)==null,
+            "Prior assembly unavailable after timing edit");
+        await Select(1);
+        Check(Gap()?.Value==0,"Second turn independent");
+        Gap()!.Value=350;
+        await Task.Delay(200);
+        Gap()!.StartBringIntoView(new BringIntoViewOptions{VerticalAlignmentRatio=.65});
+        await Task.Delay(400);
+        await capture("SpeakerPause",null);
+        await Select(2);
+        Check(Gap()==null,"No trailing gap on final turn");
+        await Select(1);
+        var timed=store.Read(episode.Key);
+        Check(timed.Select(c=>c.PauseAfterMs).SequenceEqual(new[]{150,350,0}) &&
+            timed.Select(c=>c.Clip).SequenceEqual(rows.Select(c=>c.Clip)),"Two pauses kept the original turns");
+        await RenderSections(store,episode,timed,true);
+        Check(current?.Kind=="podcast" && db.Items.Count()==count+1,"Only assembly created");
+        var mix=current!;
+        var hash=Media.Scan(mix.FileName).PcmHash;
+        await ExportTake(mix,session.ExportContext!,Path.Combine(folder,"timed.wav"));
+        await ExportSections(store,episode,timed,true,Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory,"separate")).FullName);
+        var backup=Path.Combine(folder,"timed.vjb");
+        ScriptBackup.CaptureProduction(db,episode,"podcast").Write(backup,default);
+        using var pending=ScriptBackup.Read(backup,default,"podcast");
+        var added=pending.CommitProduction(db,default);
+        var copy=store.Read(added.Key);
+        var restored=ProductionAudio.Find(db,added.Key,copy,true);
+        Check(copy.Select(c=>c.PauseAfterMs).SequenceEqual(new[]{150,350,0}) && restored!=null &&
+            restored.Id!=mix.Id && Media.Scan(restored.FileName).PcmHash==hash,"Independent timed backup restored");
+        store.Open(episode.Key);
+        File.WriteAllLines(proof,[episode.Key,mix.Id,hash,added.Key]);
+        mark("Finished timing render");
+    }
+
+    async Task VerifyTurnRecovery(string folder,Action<string> mark,Action<string> visit,bool restart)
+    {
+        void Check(bool pass,string name)
+        {
+            if(!pass) throw new IOException("Failed turn check "+name);
+            mark("Pass "+name);
+        }
+        var proof=Path.Combine(folder,"turn-selection.txt");
+        var store=new ProductionStore(db,"podcast");
+        var episode=store.Active;
+        muted=true;
+        visit("Podcasts");
+        await Task.Delay(400);
+        if(restart)
+        {
+            var expected=File.ReadAllLines(proof);
+            var restored=store.Read(episode.Key);
+            Check(episode.Key==expected[0] && restored.Select(t=>t.Clip).SequenceEqual(expected.Skip(1).Take(3)),
+                "Restored three selected turns");
+            await OpenProductionAudio(store,episode.Key,restored,true);
+            Check(current?.Id==expected[4] && Media.Scan(current.FileName).PcmHash==expected[5],
+                "Restored selected assembly");
+            var prior=reader;
+            var bad=new Item{Title="Incomplete WAV",Voice="swara"};
+            var bytes=await File.ReadAllBytesAsync(current!.FileName);
+            // Remove a complete sample. The remaining content still has even byte length.
+            try
+            {
+                await File.WriteAllBytesAsync(bad.FileName,bytes[..^2]);
+                bool refusedPreview=false;
+                try { await Preview(bad); }
+                catch(IOException) { refusedPreview=true; }
+                Check(refusedPreview && prior!=null && reader==prior && current?.Id==expected[4] &&
+                    session.ExportContext?.Id==expected[4],"Incomplete WAV preserved the player and selected export");
+            }
+            finally { File.Delete(bad.FileName); }
+            await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"turn-reopened.wav"));
+            Check(store.Read(expected[6]).Length==0,"Other episode still empty");
+            mark("Finished turn restart");
+            return;
+        }
+        Check(freshReview && !db.Items.Any() && Has("swara") && Has("en"),"Isolated two-pack project");
+        Chapter[] script=[
+            new("Host","Good morning and welcome.","en"),
+            new("Guest","আজ আমাদের project update নিয়ে কথা হবে। Please stay with us.","bilingual"),
+            new("Host","ধন্যবাদ। আবার দেখা হবে।","swara")];
+        store.Save(episode.Key,[],script);
+        var rows=await RenderSections(store,episode,script,true);
+        var original=current!;
+        var path=Path.Combine(folder,"turn-original.wav");
+        await ExportTake(original,session.ExportContext!,path);
+        var hash=Media.Scan(path).PcmHash;
+        bool Intact()=>store.Read(episode.Key).SequenceEqual(rows) && current?.Id==original.Id &&
+            ProductionAudio.Find(db,episode.Key,rows,true)?.Id==original.Id && Media.Scan(path).PcmHash==hash;
+        var cancelled=RenderSections(store,episode,rows,true,1);
+        Check(active!=null,"Turn request in flight");
+        active!.Cancel();
+        bool stopped=false;
+        try { await cancelled; }
+        catch(OperationCanceledException) { stopped=true; }
+        Check(stopped && Intact(),"Cancelled replacement kept old episode and selected audio");
+        int count=db.Items.Count();
+        var late=RenderSections(store,episode,rows,true,1);
+        Check(active!=null,"Replacement started before project change");
+        store.Create("Second episode");
+        var other=store.Active;
+        visit("Podcasts");
+        bool refused=false;
+        try { await late; }
+        catch(IOException ex) when(ex.Message.Contains("unattached take")) { refused=true; }
+        Check(refused && Intact() && store.Read(other.Key).Length==0 && db.Items.Count()==count+1,
+            "Late result saved separately without replacing playback or either project");
+        store.Open(episode.Key);
+        visit("Podcasts");
+        await Task.Delay(420);
+        var replacement=await RenderSections(store,episode,rows,true,1);
+        Check(replacement[0]==rows[0] && replacement[2]==rows[2] && replacement[1].Clip!=rows[1].Clip &&
+            HasTake(rows[1]) && ProductionAudio.Find(db,episode.Key,replacement,true)==null,
+            "Only middle turn changed and old assembly no longer current");
+        var final=await RenderSections(store,episode,replacement,true);
+        Check(final.SequenceEqual(replacement) && current?.Kind=="podcast" && current.Id!=original.Id &&
+            Media.Scan(path).PcmHash==hash,"Reassembly reused every recording");
+        var selected=current!;
+        await ExportTake(selected,session.ExportContext!,Path.Combine(folder,"turn-revised.wav"));
+        File.WriteAllLines(proof,[episode.Key,final[0].Clip!,final[1].Clip!,final[2].Clip!,selected.Id,
+            Media.Scan(selected.FileName).PcmHash,other.Key,rows[1].Clip!,original.Id]);
+        mark("Finished turn render");
+    }
+
     async Task VerifyBookRecovery(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing) throw new IOException("Use a fresh book review.");

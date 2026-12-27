@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Mixed turn recovery and independent pauses · 27 December 2026
+
+Four launches of a separate Windows preview, using original Piper and Tiny Swara packs. Run the turn, turn-restart, turn-pauses and turn-pauses-restart checks in order. Run the turn verifier in scripts/verify_speech_audio.py before changing the timing, and the timed verifier after the final launch. Keep separate exports outside the private library. An initial attempt inside that library was correctly refused.
+
+Cancelling a replacement preserved playback. Switching episodes during inference saved the late recording to the library without changing either project. The next successful render replaced only the guest. A WAV missing a final 16-bit sample was rejected on restart and the previous selection still exported exactly. The original sections measured 33,792, 96,082 and 54,067 frames. After regeneration the middle section had 96,230 frames. The assembled WAV contained 184,089 frames before and after relaunch.
+
+The speaker control added 150 ms and 350 ms. Fractional samples carried forward, yielding 3,307 then 7,718 silent frames at 22,050 Hz. All 195,114 samples matched independently assembled PCM, including the restored backup and reopened export. Separate turn files contained exactly the unpadded speech. Resetting to zero produced the previous 184,089 samples without another synthesis. No trailing gap was added. Review coverage includes the native slider, not physical-device or listener qualification.
+
 ## Mixed narration and pronunciation · 27 December 2026
 
 Five launches across two isolated libraries. In the first, start with Tiny Swara only. Run mixed-missing, provision the approved Piper pack, then run mixed-render and mixed-restart. The missing-pack action opened the required pack. No fallback recording was created. The exact draft, selection and independent pauses survived relaunch. The mixed verifier in scripts/verify_speech_audio.py decoded 240,853 matching frames including 5,292 sentence and 11,245 paragraph frames.

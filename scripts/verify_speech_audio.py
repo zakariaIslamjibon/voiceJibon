@@ -153,6 +153,8 @@ def verify(mode, root):
         "history": "Finished history restart",
         "temperature": "Finished temperature restart",
         "library-voice": "Finished library selection restart",
+        "timed": "Finished timing restart",
+        "turn": "Finished turn restart",
         "loanwords": "Finished loanwords restart",
         "mixed": "Finished mixed restart",
         "titles": "Finished title restart",
@@ -184,6 +186,72 @@ def verify(mode, root):
         key = rows[n][0]
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "timed":
+        episode, mix, digest, copy = (folder / "turn-timing.txt").read_text(encoding="utf-8-sig").splitlines()
+        selected = (folder / "turn-selection.txt").read_text(encoding="utf-8-sig").splitlines()
+        check(episode == selected[0], "Original episode")
+        index = {key: i for i, (key, _, _) in enumerate(rows)}
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def pref(key):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (key,)).fetchone()[0]
+
+            original, restored = (json.loads(pref(key)) for key in (episode, copy))
+            copy_mix, reset = (json.loads(pref("assembled/" + key))["Id"] for key in (copy, episode))
+        check([t["PauseAfterMs"] for t in original] == [0, 0, 0], "Reset timing")
+        check([t["PauseAfterMs"] for t in restored] == [150, 350, 0], "Restored timing")
+        check([t["Clip"] for t in original] == selected[1:4], "Original turns preserved")
+        check(len({mix, copy_mix, reset, selected[4]}) == 4, "Independent assemblies")
+        parts = [take(index[key]) for key in selected[1:4]]
+        files = sorted((root / "separate").rglob("*.wav"))
+        check(len(files) == 3, "Three separate exports")
+        for part, section, file in zip(parts, restored, files, strict=True):
+            check(section["Clip"] not in selected, "Restored independent turn ID")
+            same(part, take(index[section["Clip"]]), "Restored original PCM")
+            same(part, read(file), "Separate WAV stays unpadded")
+        timed = np.concatenate([parts[0], np.zeros(3307), parts[1], np.zeros(7718), parts[2]])
+        for key in (mix, copy_mix):
+            same(timed, take(index[key]), "Assembled PCM and inter-turn timing")
+        for name in ("timed.wav", "timed-reopened.wav"):
+            same(timed, read(folder / name), name)
+        check(hashlib.sha256((timed * 32768).astype("<i2").tobytes()).hexdigest().upper() == digest,
+              "Verified timed export hash")
+        plain = np.concatenate(parts)
+        same(plain, read(folder / "timed-reset.wav"), "No remaining added silence")
+        same(plain, take(index[reset]), "Reset master")
+        same(plain, read(folder / "turn-revised.wav"), "Original export retained")
+        print(f"Timed {len(timed)} frames, gaps 3307 and 7718, reset {len(plain)} exact frames")
+        return
+
+    if mode == "turn":
+        episode, left, middle, right, master, digest, other, old_middle, old_master = (
+            folder / "turn-selection.txt"
+        ).read_text(encoding="utf-8-sig").splitlines()
+        index = {key: i for i, (key, _, _) in enumerate(rows)}
+        check(len({left, middle, right, master, old_middle, old_master}) == 6, "Distinct turn and master IDs")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            def pref(key):
+                return db.execute("SELECT Value FROM Preferences WHERE Key=?", (key,)).fetchone()[0]
+
+            check(pref("production/podcast/active") == episode and json.loads(pref(other)) == [],
+                  "Episode switch did not attach the late result")
+            turns = json.loads(pref(episode))
+            check([t["Clip"] for t in turns] == [left, middle, right], "Selected turn order")
+            check([t["Voice"] for t in turns] == ["en", "bilingual", "swara"], "Per-turn voices")
+            check(json.loads(pref("assembled/" + episode))["Id"] == master, "Reopened assembly")
+        check(rows[index[old_middle]][2] == rows[index[middle]][2] == turns[1]["Text"], "Unchanged guest script")
+        check(sum(script == turns[1]["Text"] for _, _, script in rows) >= 3, "Late take saved separately")
+        for name, guest, mix in (("original", old_middle, old_master), ("revised", middle, master),
+                                 ("reopened", middle, master)):
+            parts = [take(index[k]) for k in (left, guest, right)]
+            samples = read(folder / ("turn-" + name + ".wav"))
+            same(samples, np.concatenate(parts), name + " sample order and timing")
+            same(samples, take(index[mix]), name + " saved episode")
+            if name == "reopened":
+                check(hashlib.sha256((samples * 32768).astype("<i2").tobytes()).hexdigest().upper() == digest,
+                      "Reopened master checksum")
+            print(f"{name} {list(map(len, parts))} -> {len(samples)} exact frames")
+        return
 
     if mode == "loanwords":
         key, digest = (folder / "loanword-selection.txt").read_text(encoding="utf-8-sig").splitlines()
@@ -616,7 +684,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("timed", "turn", "loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

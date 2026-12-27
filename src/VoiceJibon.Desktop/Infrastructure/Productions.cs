@@ -5,6 +5,8 @@ namespace VoiceJibon;
 
 public sealed record Chapter(string Title,string Text,string Voice="en",string? Profile=null,string? Clip=null,bool Locked=false)
 {
+    public int PauseAfterMs { get; init; }
+
     internal async Task<bool> NeedsRender(Library db,int index,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -20,7 +22,8 @@ public sealed record Chapter(string Title,string Text,string Voice="en",string? 
     internal Chapter Edit(string title,string text,string voice,string? profile)
     {
         if(Locked) throw new IOException("Unlock this section before making changes.");
-        return new(title,text,voice,profile,Text==text && Voice==voice && Profile==profile?Clip:null);
+        return this with {Title=title, Text=text, Voice=voice, Profile=profile,
+            Clip=Text==text && Voice==voice && Profile==profile?Clip:null};
     }
     internal void CheckLanguage(int index,string rules)
     {
@@ -144,7 +147,9 @@ internal sealed class ProductionStore
             snapshot[index].Locked || snapshot[index].Text!=take.Script || snapshot[index].Voice!=take.Voice)
             throw new IOException("Check the selected section and voice.");
         var store=new ProjectStore(db);
-        if(!Read(key).SequenceEqual(snapshot))
+        // A late render belongs in the library, never over the selected take in
+        // an episode or book the user left while synthesis was running.
+        if(Active.Key!=key || !Read(key).SequenceEqual(snapshot))
         {
             store.SaveSpeech(take,settings,"",pcm:pcm);
             throw new IOException("The project changed. The unattached take is in Asset library.");

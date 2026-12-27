@@ -4,7 +4,7 @@ namespace VoiceJibon;
 
 internal sealed partial class ScriptBackup
 {
-    internal sealed record Section(string Title,string Text,string Voice,bool Locked,bool Rendered);
+    internal sealed record Section(string Title,string Text,string Voice,bool Locked,bool Rendered,int PauseAfterMs=0);
     internal sealed record ProductionInfo(string Kind,Section[] Sections,int Position,bool Master);
 
     internal static ScriptBackup CaptureProduction(Library db,Production project,string kind)
@@ -37,7 +37,7 @@ internal sealed partial class ScriptBackup
         else if(ProductionAudio.Order(rows)!="" && db.Get(ProductionAudio.Key(project.Key))!="")
             throw new IOException("The saved master is unavailable or out of date. Render it again before backing up.");
         int.TryParse(db.Get("section/"+project.Key),out int position);
-        var info=new ProductionInfo(kind,rows.Select(r=>new Section(r.Title,r.Text,r.Voice,r.Locked,r.Clip!=null)).ToArray(),
+        var info=new ProductionInfo(kind,rows.Select(r=>new Section(r.Title,r.Text,r.Voice,r.Locked,r.Clip!=null,r.PauseAfterMs)).ToArray(),
             Math.Clamp(position,0,Math.Max(0,rows.Length-1)),master!=null);
         var manifest=new Manifest(kind,"","en",DraftOptions.Load("") with {Title=project.Name},[..clips],-1,-1,-1,info);
         Validate(manifest);
@@ -55,6 +55,7 @@ internal sealed partial class ScriptBackup
         foreach(var section in info.Sections)
         {
             if(section is not {Title:not null,Text:not null} || LocalVoice.Get(section.Voice)==null ||
+                section.PauseAfterMs is <0 or >2000 || info.Kind!="podcast" && section.PauseAfterMs!=0 ||
                 !section.Rendered && (section.Locked || info.Master))
                 throw new IOException("Check the voice and recording of each section.");
             if(!section.Rendered) continue;
@@ -84,7 +85,7 @@ internal sealed partial class ScriptBackup
             var p=new Production(prefix+Guid.NewGuid().ToString("N"),label);
             int index=0;
             var rows=info.Sections.Select(s=>new Chapter(s.Title,s.Text,s.Voice,null,
-                s.Rendered?items[index++].Id:null,s.Locked)).ToArray();
+                s.Rendered?items[index++].Id:null,s.Locked){PauseAfterMs=s.PauseAfterMs}).ToArray();
             var prefs=new List<Preference>
             {
                 new(p.Key,JsonSerializer.Serialize(rows)),

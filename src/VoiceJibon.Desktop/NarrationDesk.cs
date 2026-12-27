@@ -48,6 +48,7 @@ public sealed partial class MainWindow
     async Task<Chapter[]> RenderSections(ProductionStore store,Production project,Chapter[] chapters,bool podcast,int? only=null)
     {
         if(chapters.Length==0) throw new IOException("Add a section first.");
+        if(store.Active.Key!=project.Key) throw new IOException("Reopen the project before rendering.");
         if(active!=null) throw new IOException("Wait for the current job or cancel it first.");
         var indexes=new List<int>();
         if(only is int section)
@@ -91,16 +92,17 @@ public sealed partial class MainWindow
         }
         foreach(var i in indexes)
         {
-            if(!store.Read(project.Key).SequenceEqual(chapters))throw new IOException("The project changed. Finished audio is in the library.");
+            if(store.Active.Key!=project.Key || !store.Read(project.Key).SequenceEqual(chapters))throw new IOException("The project changed. Finished audio is in the library.");
             var c=chapters[i];
             await Speak(c.Text,c.Profile,null,c.Voice,c.Title,saveSection:(take,settings,pcm)=>
                 chapters=store.SaveSection(project.Key,chapters,i,take,settings,pcm));
         }
         if(only==null)
         {
-            if(!store.Read(project.Key).SequenceEqual(chapters))
+            if(store.Active.Key!=project.Key || !store.Read(project.Key).SequenceEqual(chapters))
                 throw new IOException("The project changed. Reopen it before assembling audio.");
-            var files=chapters.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName)).ToArray();
+            var files=chapters.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName,
+                PauseAfterMs:podcast?c.PauseAfterMs:0)).ToArray();
             await Combine(files,project.Name,podcast?"podcast":"audiobook",(store,project.Key,chapters));
         }
         return chapters;
@@ -278,9 +280,12 @@ public sealed partial class MainWindow
         playTake.IsEnabled=HasTake(entry);
         var renderOne=Btn("Render "+unit.ToLowerInvariant(),()=>Safe(()=>RenderNow(at)));
         var locked=new CheckBox{Content="Lock this "+unit.ToLowerInvariant(),IsChecked=entry.Locked};
+        var turnGap=new Slider {Minimum=0, Maximum=2000, StepFrequency=50, Value=entry.PauseAfterMs};
+        AutomationProperties.SetName(turnGap,"Pause after turn (ms)");
         void Enable()
         {
             var unlocked=locked.IsChecked!=true;
+            turnGap.IsEnabled=unlocked;
             title.IsReadOnly=text.IsReadOnly=!unlocked;voice.IsEnabled=lang.IsEnabled=renderOne.IsEnabled=unlocked;
         }
         Enable();
@@ -289,6 +294,7 @@ public sealed partial class MainWindow
             if(editing || !text.IsLoaded || chapters[at].Locked || page!=route || store.Active.Key!=key || lang.SelectedIndex<0)return;
             var c=chapters[at];
             var changed=c.Edit(title.Text,text.Text,narrators[lang.SelectedIndex],voice.SelectedIndex<0?c.Profile:voice.SelectedIndex==0?null:refs[voice.SelectedIndex-1].Id);
+            if(podcast && at<chapters.Length-1) changed=changed with {PauseAfterMs=(int)turnGap.Value};
             if(c==changed)return;
             var next=chapters.ToArray();next[at]=changed;
             store.Save(key,chapters,next);chapters=next;
@@ -300,7 +306,7 @@ public sealed partial class MainWindow
             progress.Value=finished;
             status.Text=$"{finished} of {chapters.Length} rendered   ·   Saved on this PC";
             if(titleChanged||changedStatus)Outline();
-            if(c.Clip!=changed.Clip) SavedAudio();
+            if(c.Clip!=changed.Clip || c.PauseAfterMs!=changed.PauseAfterMs) SavedAudio();
             Count();
         }
         void Update()=>Safe(()=>{Save();return Task.CompletedTask;});
@@ -342,6 +348,15 @@ public sealed partial class MainWindow
         var right=Col(SectionTitle(podcast?"Speaker":"Narrator"),lang,voice,mixedHint,locked,Row(renderOne,playTake));
         if(podcast)
         {
+            if(at<chapters.Length-1)
+            {
+                var value=Accent($"{turnGap.Value:0} ms");
+                turnGap.ValueChanged+=(_,e)=>{value.Text=$"{e.NewValue:0} ms";Update();};
+                var timing=Col(Columns(Label("Pause after turn",14,true),value,GridLength.Auto),turnGap);
+                timing.Spacing=0;
+                right.Children.Add(timing);
+                right.Children.Add(Label("Render the episode to hear this pause. Individual turns stay unchanged.",13,false,true));
+            }
             right.Children.Add(Btn("Apply to this speaker",()=>Safe(async ()=>{
                 Save();
                 var next=Chapter.AssignSpeaker(chapters,at,db.Get("dict"));

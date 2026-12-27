@@ -11,7 +11,13 @@ internal sealed record ProductionAudio(string Id,string Sequence,string Pcm)
     internal static string Order(Chapter[] sections)
     {
         if(sections.Length==0 || sections.Any(c=>!Guid.TryParseExact(c.Clip,"N",out _))) return "";
-        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(sections.Select(c=>c.Clip))));
+        // Retain the identity of all old gapless masters. The final turn has
+        // no following speaker, even if it was moved from earlier in the script.
+        var gaps=sections.Take(sections.Length-1).Select(c=>c.PauseAfterMs).ToArray();
+        var clips=sections.Select(c=>c.Clip);
+        var data=gaps.Any(ms=>ms!=0)?JsonSerializer.SerializeToUtf8Bytes(new {clips,gaps}):
+            JsonSerializer.SerializeToUtf8Bytes(clips);
+        return Convert.ToHexString(SHA256.HashData(data));
     }
 
     internal static string Report(Media.ScanResult data)
@@ -29,7 +35,7 @@ internal sealed record ProductionAudio(string Id,string Sequence,string Pcm)
     internal static void Save(Library db,ProductionStore store,string project,Chapter[] sections,Item mix,Media.ScanResult data)
     {
         var order=Order(sections);
-        if(order=="" || !store.Read(project).SequenceEqual(sections))
+        if(order=="" || store.Active.Key!=project || !store.Read(project).SequenceEqual(sections))
             throw new IOException("The production changed. Reopen it before assembling.");
         if(mix.Kind is not ("audiobook" or "podcast") || mix.PrivatePath!=null)
             throw new IOException("Choose a complete book or episode.");

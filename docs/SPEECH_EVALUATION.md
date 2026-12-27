@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Titled Bengali initials and local WAV checks · 27 December 2026
+
+Compared eleven synthetic scripts before and after the change with Tiny Swara F and M, yielding 22 pairs. Two to three Bengali letter names after supported titles stay with a same-line name. For example, ডা. এ. কে. রহমান no longer receives sentence pauses after each initial. Periods become equal-length spaces in the spoken copy only. The number of 9,261-frame gaps fell from 36 to 8. That removed 28 unintended 420 ms pauses while retaining the controls, real sentence breaks and 11,686-frame paragraph gaps. One title-free abbreviation and a split-line case deliberately kept their original boundaries.
+
+The separate installed-model check used three additional scripts in both voices. The first had no inserted break, the second retained one 420 ms pause and the third one 530 ms paragraph pause. The recognizer returned আরিছ for আর এস and হে কে এম for এ কে এম in two female-voice readings. The male-voice readings retained the indicated initials in these two examples. No change to the recognizer, original spelling or listener rating follows from this test.
+
+PCM checks reject missing samples, invalid data sizes, duplicate data, inconsistent byte rates and block alignment. A padded metadata chunk and a valid extensible PCM file retained the original digest. A non-PCM subtype was rejected. A native player check retained the selected recording after a truncated file. These checks cover local audio integrity and signal levels. They do not measure perceptual quality.
+
 ## Bengali and English inside a sentence · 27 December 2026
 
 Compared the same original Tiny Swara F and Piper samples before and after processing. Twelve mixed readings contained 28 changes inside a sentence. Two single-language controls kept identical samples. To measure the low-energy interval around each join, use 110-sample windows at 22,050 Hz and a standard deviation threshold of 0.01. For level differences, compare the two active sections using a 0.02 threshold. These are signal measurements, not judgements of naturalness.

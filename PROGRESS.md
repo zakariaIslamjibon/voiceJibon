@@ -1,5 +1,13 @@
 # Milestone log
 
+## Mixed turn recovery, timing and Bengali initials · 27 December 2026
+
+A cancelled turn kept the previous selection. After switching episodes the late take stayed separate in the library. Replacing only the bilingual guest kept both adjacent recordings. Independent Windows exports verified 183,941 original frames, 184,089 revised frames and 195,114 frames after two optional speaker pauses. A restored backup, cold restart, three unpadded turns and timing reset matched the intended samples. See [native checks](docs/WINDOWS_VALIDATION.md).
+
+The Bengali name pass removed 28 false sentence gaps in paired local renders. Automatic recognition still varied on some initials. Six additional readings preserved real breaks. A valid extensible PCM fixture initially failed. The reader now checks its PCM subtype even when the audio library exposes raw extra format bytes. See [measurements](docs/SPEECH_EVALUATION.md).
+
+Release build succeeded without warnings. 310 Windows tests passed and one optional feed check was skipped. 221 isolated Python tests passed with 33 optional skips. Twelve development checks and two separate local model tests passed. Next eligible work covers Bengali numbers at language boundaries.
+
 ## Original mixed narration and project pronunciation · 27 December 2026
 
 Completed mixed-language-continuity, bn-project-loanwords, mixed-english-titles and bn-loanword-coverage. Five isolated Windows launches verified missing Piper, saved draft, generation, restore, independent pronunciation opt-in and opt-out and exact exports. The same-source 28-switch comparison reduced mean quiet time from 246.6 to 131.5 ms and mean level difference from 1.38 to 0.53 dB. Nine title pairs kept real pauses and removed six false ones. See [speech evaluation](docs/SPEECH_EVALUATION.md) for the 48 loanword recordings, 30 controls and remaining recognition failures. These checks do not certify a single speaker, accent or naturalness.

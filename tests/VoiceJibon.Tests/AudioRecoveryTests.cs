@@ -43,6 +43,65 @@ public sealed class AudioRecoveryTests : IDisposable
         Assert.Throws<InvalidDataException>(()=>Media.MatchesSpeechPcm(path,"",default));
     }
 
+    [Theory]
+    [InlineData("sample removed")]
+    [InlineData("truncated chunk")]
+    [InlineData("partial sample")]
+    [InlineData("duplicate data")]
+    [InlineData("byte rate")]
+    [InlineData("alignment")]
+    public void RefuseDamagedContainersBeforePreviewReuseOrAssembly(string damage)
+    {
+        var file=Wave(345);
+        var bytes=File.ReadAllBytes(file);
+        var offset=bytes.AsSpan().IndexOf("data"u8);
+        Assert.True(offset>32);
+        switch(damage)
+        {
+            case "sample removed": bytes=bytes[..^2]; break;
+            case "truncated chunk": BitConverter.GetBytes(44102).CopyTo(bytes,offset+4);break;
+            case "partial sample": BitConverter.GetBytes(44099).CopyTo(bytes,offset+4);break;
+            case "duplicate data":
+                bytes=[..bytes,.."data"u8,..BitConverter.GetBytes(2),1,0];
+                BitConverter.GetBytes(bytes.Length-8).CopyTo(bytes,4);
+                break;
+            case "byte rate": BitConverter.GetBytes(22050).CopyTo(bytes,28);break;
+            case "alignment": bytes[32]=4;break;
+        }
+        File.WriteAllBytes(file,bytes);
+        Assert.Throws<InvalidDataException>(()=>Media.Scan(file));
+        Assert.Throws<InvalidDataException>(()=>Media.MatchesSpeechPcm(file,"",default));
+        Assert.Equal(1,DuplicateAudio.Scan([new("broken",file,"")],default).Skipped);
+        var output=Path.Combine(folder,"episode.wav");
+        Assert.Throws<InvalidDataException>(()=>Sequence.Assemble([new(Wave()),new(file)],output,default));
+        Assert.False(File.Exists(output));
+        Assert.False(File.Exists(output+".partial"));
+    }
+
+    [Fact]
+    public void PreserveOddLengthPaddedMetadataAndExtendedPcm()
+    {
+        var file=Wave(700);
+        var digest=Media.Scan(file).PcmHash;
+        var pcm=File.ReadAllBytes(file);
+        var offset=pcm.AsSpan().IndexOf("data"u8);
+        byte[] tagged=[..pcm[..offset],.."JUNK"u8,..BitConverter.GetBytes(3),1,2,3,0,..pcm[offset..]];
+        BitConverter.GetBytes(tagged.Length-8).CopyTo(tagged,4);
+        File.WriteAllBytes(file,tagged);
+        Assert.True(Media.MatchesSpeechPcm(file,digest,default));
+        Assert.Equal(digest,Media.Scan(file).PcmHash);
+        using(var writer=new WaveFileWriter(file,new WaveFormatExtensible(22050,16,1)))
+            writer.WriteSamples(Enumerable.Repeat((short)700,22050).ToArray(),0,22050);
+        Assert.Equal(digest,Media.Scan(file).PcmHash);
+        Assert.True(Media.MatchesSpeechPcm(file,digest,default));
+        var extended=File.ReadAllBytes(file);
+        var subtype=extended.AsSpan().IndexOf(new Guid("00000001-0000-0010-8000-00aa00389b71").ToByteArray());
+        Assert.True(subtype>32);
+        extended[subtype]=3; // IEEE float is not a PCM16 recording.
+        File.WriteAllBytes(file,extended);
+        Assert.Throws<InvalidDataException>(()=>Media.Scan(file));
+    }
+
     [Fact]
     public void DuplicatesCheckRateAndPcmWithoutTrustingPriorDigests()
     {

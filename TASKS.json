@@ -135,8 +135,40 @@
       "workflow": "VJ-08.32",
       "goal": "Verify and correct mixed dialogue turn regeneration across cancellation, project changes and cold restart. Preserve adjacent audio, exact selected take, timing and the previous export on failure.",
       "after": ["bn-loanword-coverage"],
+      "state": "done",
+      "evidence": "Both neighbouring recordings retained. Cancellation, late completion on a different project, restored selection and exact 184089-frame WAV verified. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "dialogue-turn-pauses",
+      "workflow": "VJ-08.10",
+      "goal": "Keep per-turn timing independent of the selected recordings and preserve it across assembly, backup, restore and restart.",
+      "after": ["mixed-turn-regeneration"],
+      "state": "done",
+      "evidence": "Three original turns with two pauses produced 195114 exact frames. Isolated exports were unpadded. Reset restored all 184089 samples."
+    },
+    {
+      "id": "pcm-selection-integrity",
+      "workflow": "VJ-08.36",
+      "goal": "Reject malformed local WAVs while preserving the previous player, selected export and valid extended PCM.",
+      "after": ["mixed-turn-regeneration"],
+      "state": "done",
+      "evidence": "AudioRecoveryTests.cs, DialogueReview.cs and docs/SPEECH_EVALUATION.md. Covered malformed headers and data, extended PCM and a short physical file."
+    },
+    {
+      "id": "bn-titled-initials",
+      "workflow": "VJ-08.25",
+      "goal": "Keep same-line Bengali initials with titles and names without dropping real sentence boundaries or shifting the saved script.",
+      "after": ["mixed-english-titles"],
+      "state": "done",
+      "evidence": "28 false gaps removed across 22 paired renders. Six additional readings preserved sentence and paragraph gaps. Recognition remains variable."
+    },
+    {
+      "id": "bn-grouped-number-context",
+      "workflow": "VJ-08.26",
+      "goal": "Check grouped quantities and labelled codes at Bengali and English switches. Compare typical and ambiguous cases with both local Bengali voices. Preserve identifiers and source offsets.",
+      "after": ["bn-titled-initials"],
       "state": "ready",
-      "evidence": "Reuse the existing dialogue and selected export checks. Compare identities and samples in an isolated two-pack project."
+      "evidence": "Reuse existing number, price and measurement evidence. Test held-out examples and log recognition independently from playback."
     },
     {
       "id": "instant-conditioned-voice",

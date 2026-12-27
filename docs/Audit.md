@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Turn recovery and speech integrity · 27 December 2026
+
+Reviewed the isolated speaker pause capture, original-voice fixtures and source diff. No dependencies, voice permissions or license changes. Python CPU and accelerator pins, Torch and transitive NuGet advisory checks passed. The pre-change scan covered 114 reachable commits without findings. Local test recordings, models, personal data, backups, generated packages and test profiles remain outside the source publication. Windows distribution remains subject to the existing release gates.
+
 ## Mixed reading checks · 27 December 2026
 
 Reviewed the native missing-pack, mixed editor and pronunciation captures with synthetic text. New code uses existing NumPy, Windows controls and original voice packs under their existing terms. No dependencies, model downloads or reference material added. Kept all generated audio, measurements, app libraries and previews outside the publication set. The pre-change scan covered 113 reachable commits without findings. Python CPU and accelerator pins, Torch and transitive NuGet advisory checks passed. Distribution clearance is unchanged.

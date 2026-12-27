@@ -164,6 +164,46 @@ public sealed class ScriptBackupTests : IDisposable
     }
 
     [Fact]
+    public void EpisodeBackupIncludesInterTurnSilenceWithoutChangingSourceRecordings()
+    {
+        var store=new ProductionStore(db,"podcast");
+        var episode=store.Active;
+        var rows=project.Takes.Take(2).Select(id=>new Chapter("Speaker",project.Script,"swara",Clip:id)).ToArray();
+        var original=ProductionAudio.Order(rows);
+        rows[1]=rows[1] with {PauseAfterMs=2000};
+        Assert.Equal(original,ProductionAudio.Order(rows));
+        rows[0]=rows[0] with {PauseAfterMs=350};
+        Assert.NotEqual(original,ProductionAudio.Order(rows));
+        Assert.Equal(350,rows[0].Edit("Other",project.Script,"swara_m",null).PauseAfterMs);
+        store.Save(episode.Key,[],rows);
+        var mix=new Item{Kind="podcast",Title=episode.Name,Voice="Mono"};
+        files.Add(mix.FileName);
+        Sequence.Assemble(rows.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName,
+            PauseAfterMs:c.PauseAfterMs)),mix.FileName,default);
+        using(var file=new WaveFileReader(mix.FileName))
+            Assert.Equal(2L*(35041*2+7717),file.Length);
+        var scan=Media.Scan(mix.FileName);
+        ProductionAudio.Save(db,store,episode.Key,rows,mix,scan);
+        ScriptBackup.CaptureProduction(db,episode,"podcast").Write(Archive,default);
+        using var pending=ScriptBackup.Read(Archive,default,"podcast");
+        var added=pending.CommitProduction(db,default);
+        var copy=store.Read(added.Key);
+        files.AddRange(copy.Select(c=>db.Items.Find(c.Clip!)!.FileName));
+        var restored=ProductionAudio.Find(db,added.Key,copy,true)!;
+        files.Add(restored.FileName);
+        Assert.Equal(scan.PcmHash,Media.Scan(restored.FileName).PcmHash);
+        Assert.Equal(new[]{350,2000},copy.Select(c=>c.PauseAfterMs));
+        // An otherwise valid receipt with a stale master must not verify.
+        var edited=new[]{rows[0] with {PauseAfterMs=500},rows[1]};
+        store.Save(episode.Key,rows,edited);
+        var mismatched=new ProductionAudio(mix.Id,ProductionAudio.Order(edited),scan.PcmHash);
+        db.Put(ProductionAudio.Key(episode.Key),System.Text.Json.JsonSerializer.Serialize(mismatched));
+        var bad=Path.Combine(folder,"stale.vjb");
+        Assert.Throws<IOException>(()=>ScriptBackup.CaptureProduction(db,episode,"podcast").Write(bad,default));
+        Assert.False(File.Exists(bad));
+    }
+
+    [Fact]
     public void ProductionRestoreRollsBackIndexAndMissingRecordingOnDatabaseFailure()
     {
         var store=new ProductionStore(db,"podcast");

@@ -47,6 +47,22 @@ DOCTOR = re.compile(r"(?i)\bDr\.$")
 NAME_PREFIX = re.compile(r"(?<![\wঀ-৿.#/-])মো\.(?=[ \t]{1,8}[অ-হড়ঢ়য়])")
 
 
+# Bengali spellings of letter names after a title, e.g. ডা. এ. কে. রহমান.
+# Restrict to two or three initials with a following Bengali name on this line.
+_INITIAL = r"(?:এ|বি|সি|ডি|ই|এফ|জি|এইচ|আই|জে|কে|এল|এম|এন|ও|পি|কিউ|আর|এস|টি|ইউ|ভি|ডব্লিউ|এক্স|ওয়াই|জেড)\."
+TITLED_INITIALS = re.compile(
+    r"(?<![\wঀ-৿.#/-])(?P<title>ডা\.|ড\.|প্রফে\.|মোঃ|ডাক্তার|ডক্টর|অধ্যাপক|জনাব|মোহাম্মদ)[ \t]{1,8}"
+    rf"(?P<letters>{_INITIAL}(?:[ \t]{{0,8}}{_INITIAL}){{1,2}})"
+    r"(?=[ \t]{1,8}[অ-হড়ঢ়য়][ঀ-ৣ]{1,36}(?![\wঀ-৿./-]))"
+)
+
+
+def join_initials(match):
+    # One space per period keeps positions in the original manuscript stable.
+    offset = match.start("letters") - match.start()
+    return match[0][:offset] + match["letters"].replace(".", " ")
+
+
 # Substitute only an isolated title followed by a likely name on this line.
 # Lowercase "ms." can mean milliseconds. A full stop inside a path is not a title.
 TITLES = {"Mr.": "Mister", "Mrs.": "Missus", "Ms.": "Miz", "Prof.": "Professor"}
@@ -114,6 +130,8 @@ def sentence_pieces(text, voice):
     # so marks and retries continue to point into the unmodified draft.
     if "মো." in text:
         text = NAME_PREFIX.sub("মোঃ", text)
+    if "." in text and voice != "en":
+        text = TITLED_INITIALS.sub(join_initials, text)
     for start, end in sentences(text):
         last = (
             "bn"

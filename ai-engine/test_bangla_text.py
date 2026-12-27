@@ -592,3 +592,34 @@ def test_bengali_hundreds_inference(tmp_path):
             transcript = " ".join(c["text"] for c in result)
             print(voice, len(signal), transcript)
             assert any(reading in transcript for reading in readings)
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_titled_bengali_initials_keep_true_breaks(tmp_path):
+    """Check model timing separately from the automatic transcript of the name."""
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    cases = [
+        ("আজ ডা. আর. এস. আহমেদ আসবেন।", []),
+        ("ড. এ.কে.এম. নাসির বক্তব্য দেবেন। সবাই শুনবেন।", [9261]),
+        ("জনাব এম. আর. হক এসেছেন।\rএখন সভা শুরু হবে।", [11686]),
+    ]
+    for index, (text, gaps) in enumerate(cases):
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / f"initials-{voice}-{index}.wav"
+            request = Order(text=text, voice=voice, pause=420, paragraph_pause=530)
+            studio.render(request, path, lambda _: None)
+            samples, rate = sf.read(path, dtype="int16")
+            assert request.text == text and rate == 22050 and len(samples) > rate
+            assert samples.std() > 10 and np.max(np.abs(samples.astype(float))) < 32767
+            edges = np.diff(np.r_[0, samples == 0, 0])
+            spans = np.flatnonzero(edges < 0) - np.flatnonzero(edges > 0)
+            actual = spans[spans > 3000].tolist()
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            print(index, voice, len(samples), actual, " ".join(c["text"] for c in result))
+            assert actual == gaps

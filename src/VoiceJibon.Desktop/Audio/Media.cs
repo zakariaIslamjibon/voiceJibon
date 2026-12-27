@@ -140,13 +140,63 @@ internal static class Media
             + (FirstNearFull is double first ? $"\nFirst near-full sample at {first:0.000} s. Listen for distortion before export." : "");
     }
 
+    // The decoder can shorten a data chunk to the physical file length.
+    // Refuse partial PCM before it can become a new playback or export selection.
+    internal static WaveFileReader OpenWave(Stream source,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if(source.Length<12) throw new InvalidDataException("Incomplete WAV header.");
+        using var header=new BinaryReader(source,System.Text.Encoding.UTF8,true);
+        if(header.ReadUInt32()==0x46464952) // RIFF, little endian
+        {
+            long end=header.ReadUInt32()+8L;
+            if(end>source.Length || end<12 || header.ReadUInt32()!=0x45564157) // WAVE
+                throw new InvalidDataException("Incomplete WAV container.");
+            bool data=false;
+            while(source.Position<end)
+            {
+                token.ThrowIfCancellationRequested();
+                if(end-source.Position<8) throw new InvalidDataException("Incomplete WAV chunk.");
+                uint code=header.ReadUInt32();
+                long size=header.ReadUInt32();
+                if(size>end-source.Position) throw new InvalidDataException("Incomplete WAV chunk.");
+                if(code==0x61746164) // data
+                {
+                    if(data || size==0 || size%2!=0) throw new InvalidDataException("Invalid PCM data chunk.");
+                    data=true;
+                }
+                source.Position+=size+(size&1);
+            }
+            if(!data) throw new InvalidDataException("Missing PCM data.");
+        }
+        source.Position=0;
+        var wave=new WaveFileReader(source);
+        var format=wave.WaveFormat;
+        if(!IsPcm(format) || format.Channels!=1 || format.BitsPerSample!=16 ||
+            format.BlockAlign!=2 || format.SampleRate<=0 || format.AverageBytesPerSecond!=2L*format.SampleRate ||
+            wave.Length<2 || wave.Length%2!=0)
+        {
+            wave.Dispose();
+            throw new InvalidDataException("Expected mono 16-bit PCM WAV.");
+        }
+        return wave;
+    }
+
+    static bool IsPcm(WaveFormat format)
+    {
+        if(format.Encoding==WaveFormatEncoding.Pcm) return true;
+        if(format.Encoding!=WaveFormatEncoding.Extensible) return false;
+        // WaveFileReader may expose the WAVEFORMATEXTENSIBLE suffix as raw extra
+        // bytes. Its first two fields are valid bits (2) and channel mask (4).
+        var pcm=new Guid("00000001-0000-0010-8000-00aa00389b71");
+        if(format is WaveFormatExtensible typed) return typed.SubFormat==pcm;
+        return format is WaveFormatExtraData {ExtraSize:>=22, ExtraData.Length:>=22} extra &&
+            new Guid(extra.ExtraData.AsSpan(6,16))==pcm;
+    }
+
     // Library lookups only need the sample identity. Do not rebuild a waveform for every candidate.
     internal static string PcmIdentity(WaveFileReader wave,IncrementalHash hash,byte[] buffer,CancellationToken token)
     {
-        var format=wave.WaveFormat;
-        if(format.Encoding!=WaveFormatEncoding.Pcm || format.BitsPerSample!=16 || format.Channels!=1 ||
-            format.BlockAlign!=2 || wave.Length<2 || wave.Length%2!=0 || format.SampleRate<=0)
-            throw new InvalidDataException("Expected mono 16-bit PCM WAV.");
         long bytes=0;
         while(bytes<wave.Length)
         {
@@ -164,7 +214,8 @@ internal static class Media
     internal static bool MatchesSpeechPcm(string path,string expected,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        using var wave=new WaveFileReader(path);
+        using var source=File.OpenRead(path);
+        using var wave=OpenWave(source,token);
         if(wave.WaveFormat.SampleRate!=Track.Rate)return false;
         using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var digest=PcmIdentity(wave,hash,new byte[65536],token);
@@ -174,11 +225,9 @@ internal static class Media
 
     internal static ScanResult Scan(string path, CancellationToken ct = default)
     {
-        using var f = new WaveFileReader(path);
-        var rate = f.WaveFormat.SampleRate;
-        if (f.WaveFormat.BitsPerSample != 16 || f.WaveFormat.Channels != 1 ||
-            f.Length < 2 || f.Length % 2 != 0 || rate <= 0)
-            throw new IOException("Expected mono 16-bit WAV.");
+        using var source=File.OpenRead(path);
+        using var f=OpenWave(source,ct);
+        var rate=f.WaveFormat.SampleRate;
         using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         var peaks = new float[168];
         var buffer = new byte[32768];

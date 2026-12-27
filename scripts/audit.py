@@ -151,6 +151,9 @@ partial = {
     26: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 15, 18],
 }
 verified = {
+    "08.10": "Local multi-speaker episode with separate original voices, independent pauses, reassembly, restart and restored backup.",
+    "08.32": "Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV.",
+    "08.36": "Local PCM level, peak and quiet-window checks, seek controls, corrupt WAV refusal and preserved playback and export.",
     "08.33": "Local history, project protection, cancellation, deletion, restart recovery and selected export.",
     "09.14": "Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset.",
     "09.15": "Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions.",
@@ -446,10 +449,11 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.36":
             rows[-1].update(
-                testCoverage="Truncated RIFF input preserved active playback and export. Concurrent selection and close checks.",
-                evidence="Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs and docs/SPEECH_EVALUATION.md",
+                testCoverage="Level and pause fixtures, damaged header and payload, incomplete frames, duplicate data, invalid rate metadata, block alignment, valid padded chunks and extensible PCM.",
+                workflow="Open a take → review levels and quiet passages → seek to a warning → export the retained selection",
+                evidence="Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs, DialogueReview.cs, AudioRecoveryTests.cs and docs/SPEECH_EVALUATION.md",
                 limitations="Local PCM checks, signal measurements and decoder errors. No perceptual quality scoring.",
-                blockers="Wider file corruption coverage and listening tests remain open.",
+                blockers="None for these local signal checks. Perceptual listening and true-peak metering are outside the verified scope.",
             )
         if ident == "09.05":
             rows[-1].update(
@@ -521,10 +525,12 @@ for i, f in enumerate(families, 8):
             )
         if ident in ("08.10", "08.32"):
             rows[-1].update(
-                testCoverage="Native three-turn handoff, mixed narrator, locked and substituted guest checks, selective recovery and three PCM comparisons.",
-                evidence="Productions.cs, ProductionTests.cs, DialogueReview.cs and docs/SPEECH_EVALUATION.md",
-                limitations="Scripted turns. Mixed speech uses two distinct local voices. Regeneration replaces a turn in the project.",
-                blockers="Listener assessment of speaker continuity and transitions remains open.",
+                workflow="Podcasts → choose speaker and turn → render turn → set pause → render episode → reopen and export",
+                options="Original English, Bengali and mixed narrators. Independent turn pauses from 0 to 2000 ms.",
+                testCoverage="Three-turn handoff, locked and substituted clips, cancelled and late work, reassembly, unpadded stems, project switch, backup, relaunch, gap reset and exact WAV.",
+                evidence=verified[ident]+" See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md.",
+                limitations="Scripted turns. Two original voices in mixed narration. No guarantee of a shared speaker across languages.",
+                blockers="None for the tested original turns. Listener evaluation and unscripted conversation remain open.",
             )
         if ident in ("08.37", "08.38", "08.39", "08.40"):
             rows[-1].update(
@@ -586,7 +592,7 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.25":
             rows[-1].update(
-                testCoverage="Bengali dates, clocks, prices, temperature and mixed English titles. Compared nine pairs of real readings.",
+                testCoverage="Bengali dates, clocks, prices, temperature, English titles and two to three Bengali initials after a title. Compared 22 original-voice pairs and six additional readings for initials.",
                 evidence="narration.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
                 blockers="Ambiguous initials, unrecognized titles, names and context-dependent expansions remain open.",
             )

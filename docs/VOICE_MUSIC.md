@@ -11,9 +11,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 |---|---:|
 | Not Started | 72 |
 | In Progress | 0 |
-| Partially Implemented | 175 |
+| Partially Implemented | 172 |
 | Implemented | 0 |
-| Verified | 49 |
+| Verified | 52 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -28,7 +28,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.07 | Speech | Mixed Bengali-English speech | Verified | Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md. — None for the tested scope |
 | VJ-08.08 | Speech | Context-aware speech generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify context-aware speech generation |
 | VJ-08.09 | Speech | Long-form narration | Partially Implemented | Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified. |
-| VJ-08.10 | Speech | Multi-speaker dialogue | Partially Implemented | Listener assessment of speaker continuity and transitions remains open. |
+| VJ-08.10 | Speech | Multi-speaker dialogue | Verified | Local multi-speaker episode with separate original voices, independent pauses, reassembly, restart and restored backup. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. — None for the tested original turns. Listener evaluation and unscripted conversation remain open. |
 | VJ-08.11 | Speech | Streaming generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation |
 | VJ-08.12 | Speech | Batch generation | Verified | Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched. See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md. — None for tested original paragraph batches. |
 | VJ-08.13 | Speech | Voice selection | Verified | Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports. See VoiceSelectionReview.cs, SignatureTests.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for the tested voice choices. |
@@ -50,11 +50,11 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.29 | Speech | Emphasis | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emphasis |
 | VJ-08.30 | Speech | Nonverbal expressions where supported | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify nonverbal expressions where supported |
 | VJ-08.31 | Speech | Selective regeneration | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md — None for the tested original-voice scope. Automatic alignment and listening quality remain open. |
-| VJ-08.32 | Speech | Segment regeneration | Partially Implemented | Listener assessment of speaker continuity and transitions remains open. |
+| VJ-08.32 | Speech | Segment regeneration | Verified | Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. — None for the tested original turns. Listener evaluation and unscripted conversation remain open. |
 | VJ-08.33 | Speech | Generation history | Verified | InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md — None for local speech history. Storage device failure and simultaneous application instances remain unqualified. |
 | VJ-08.34 | Speech | Audio comparison | Verified | TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md — None for the tested local comparison scope. Hardware listening is separate. |
 | VJ-08.35 | Speech | Waveform preview | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg — None for the tested scope |
-| VJ-08.36 | Speech | Audio quality analysis | Partially Implemented | Wider file corruption coverage and listening tests remain open. |
+| VJ-08.36 | Speech | Audio quality analysis | Verified | Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs, DialogueReview.cs, AudioRecoveryTests.cs and docs/SPEECH_EVALUATION.md — None for these local signal checks. Perceptual listening and true-peak metering are outside the verified scope. |
 | VJ-08.37 | Speech | WAV export | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md — None for tested local exports. Other input formats and physical listening are outside this scope. |
 | VJ-08.38 | Speech | MP3 export | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md — None for tested local exports. Other input formats and physical listening are outside this scope. |
 | VJ-08.39 | Speech | FLAC export | Verified | Media.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs, scripts/verify_speech_audio.py and docs/SPEECH_EVALUATION.md — None for tested local exports. Other input formats and physical listening are outside this scope. |

@@ -239,3 +239,31 @@ def test_title_exceptions_do_not_join_sentences_or_paragraphs(line):
     assert len({p[3] for p in parts}) == 2
     assert parts[-1][2] == len(line)
     assert not any(p[1].startswith(("Mister", "Miz", "Professor")) for p in parts)
+
+
+@pytest.mark.parametrize("typed, spoken", [
+    ("ডা. এ. কে. রহমান", "ডাক্তার এ কে রহমান"),
+    ("ড. এম. এ. করিম", "ডক্টর এম এ করিম"),
+    ("জনাব এ.বি. সিদ্দিক", "জনাব এ বি সিদ্দিক"),
+    ("মো. এস. এম. হাসান", "মোহাম্মদ এস এম হাসান"),
+    ("অধ্যাপক এ. এস. এম. আলী", "অধ্যাপক এ এস এম আলী"),
+])
+def test_bengali_name_initials_keep_one_phrase_and_source_positions(typed, spoken):
+    first = "আজ " + typed + " আসবেন।"
+    for voice in ("bn", "auto"):
+        assert list(sentence_pieces(first, voice)) == [
+            ("bn", "আজ " + spoken + " আসবেন।", len(first), 0)
+        ]
+    line = first + " Welcome."
+    assert list(sentence_pieces(line, "auto"))[-1] == ("en", "Welcome.", len(line), len(first))
+
+
+@pytest.mark.parametrize("source", [
+    "জনাব এ. বি.", "আলোচনা এ. বি. হাসান", "জনাব এ.\rবি. হাসান", "জনাব এ. বি.\nহাসান",
+    "জনাব এ. বি. ১২৩", "জনাব এম. করিম", "জনাব এ. বি. সি. ডি. হাসান",
+    "#জনাব এ. বি. রায়", "জনাব এ. বি. হাসান.txt", "জনাব এ. বি. example",
+])
+def test_initials_need_a_title_and_same_line_name(source):
+    from narration import TITLED_INITIALS
+
+    assert not TITLED_INITIALS.search(source)
