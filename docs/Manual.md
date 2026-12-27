@@ -42,7 +42,7 @@ In **AI dubbing**, enter an identical **Speaker label** on each matching cue. Se
 
 In **Text to speech**, select a Bengali or mixed narrator. A sentence pause can follow a Bengali full stop even without a space or after a closing quotation mark. A line break uses the paragraph pause instead. Set the relevant pause to zero to omit added silence. The voice can still pause naturally.
 
-A Bengali timetable such as ১৪:৩০টায় is read as দুপুর দুইটা ত্রিশ মিনিটে. For hours 13 through 23, inferred periods start at 13, 15, 18 and 20. An explicit Bengali period takes precedence. Times from 1 through 12 receive no inferred period. For temperatures use an explicit scale such as ৩২°C or ৯৮.৬ °F. Check specialized units by ear. A bare degree sign does not imply a temperature.
+A Bengali timetable such as ১৪:৩০টায় is read as দুপুর দুইটা ত্রিশ মিনিটে. For hours 13 through 23, inferred periods start at 13, 15, 18 and 20. An explicit Bengali period takes precedence. Times from 1 through 12 receive no inferred period. For temperatures use an explicit scale such as ৩২°C or ৯৮.৬ °F. A temperature in a Bengali script works with either Tiny Swara voice without an English pack. Other English words still require a compatible voice. Check specialized units by ear. A bare degree sign does not imply a temperature.
 
 Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
 

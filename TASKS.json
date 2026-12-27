@@ -79,6 +79,14 @@
       "workflow": "VJ-08.25",
       "goal": "Investigate Fahrenheit pronunciation in both original Bengali voices. Preserve verified Celsius cases. Test held-out sentences with numeric and written units, record complete versus partial recognition and retain source offsets. Keep ambiguous cases unchanged. Continue the next incomplete core Voice workflow if perception needs a listener.",
       "after": ["bn-timing-and-conversion"],
+      "state": "done",
+      "evidence": "Comparison completed. No reliable Fahrenheit improvement for both voices. No blanket replacement. Native Bengali voice selection, restart and selected WAV passed. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "voice-library-handoff",
+      "workflow": "VJ-08.13",
+      "goal": "Verify Voice Library to editor selection in an isolated project. Start in mixed speech, switch to Bengali F and M, protect an incompatible draft, check missing packs, switch projects and reopen with the correct voice, settings and selected take. Reuse native temperature evidence. Check a Bengali first-word contrast separately if the speech path changes.",
+      "after": ["bn-unit-pronunciation"],
       "state": "ready"
     },
     {

@@ -184,11 +184,23 @@ public sealed class SignatureSession : ObservableObject
     }
     public static bool SameScript(Item a, Item b) =>
         a.Script.ReplaceLineEndings() == b.Script.ReplaceLineEndings();
+    // Keep the desktop language check aligned with bangla_text.TEMPERATURE.
+    // Only the letter in an explicit temperature scale is language neutral.
+    static readonly System.Text.RegularExpressions.Regex TemperatureScale = new(
+        @"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])[+-]?\d{1,4}(?:\.\d{1,3})?[ \t]{0,4}°[ \t]{0,2}[CF](?![\wঀ-৿%/+°-])");
+
     public static ScriptLanguage Detect(string text)
     {
         bool bn = false, en = false;
-        foreach (char c in text)
+        var scale = text.Contains('°') ? TemperatureScale.Match(text) : null;
+        for (int i = 0; i < text.Length; i++)
         {
+            if (scale is { Success: true } && i == scale.Index + scale.Length - 1)
+            {
+                scale = scale.NextMatch();
+                continue;
+            }
+            char c = text[i];
             if (c is >= '\u0980' and <= '\u09ff') bn = true;
             else if (char.IsAsciiLetter(c)) en = true;
             else if (char.IsLetter(c)) return ScriptLanguage.Other;

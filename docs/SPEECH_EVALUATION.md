@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Bengali contrast checks · 27 December 2026
+
+Compared six written Fahrenheit sentences in both voices, once with the original spelling and once with an explicit consonant join in the isolated test text. The complete contiguous unit appeared in 1 of 12 baseline transcripts and 3 of 12 variants. Many split the word into two. The 98.6 case still missed the end in M. No variant was promoted. All 24 files were finite, with peaks below 0.95. See the earlier symbol and token test for the numeric input. Recognition spelling alone is insufficient grounds for a pronunciation override.
+
+In three pairs of sentences beginning with সকালে and সকালেই, the recognizer returned the intended first word in 11 of 12 readings across two voices. The first voice still added the final vowel before the dew-covered grass phrase. The phonemizer distinguished the two words. No global replacement was made. Listener evaluation remains open.
+
 ## Bengali speech and conversion · 27 December 2026
 
 Local original voices only. Four dialogue inputs previously missed a requested 420 ms break. Joined Bengali sentences, closing quotes, questions and a Bengali to English transition now each yielded 9,261 silent frames at 22,050 Hz. A spaced control already worked. Zero added no gap. A quoted sentence with CRLF used one 650 ms paragraph gap of 14,332 frames. Displayed input and source offsets stay intact.

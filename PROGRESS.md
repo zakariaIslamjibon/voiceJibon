@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali voice selection in Windows · 27 December 2026
+
+Fixed desktop language detection for explicit temperatures. The isolated editor generated two distinct Bengali recordings without an English pack. Relaunch preserved the original script, voice and selected export. [Independent verification](docs/WINDOWS_VALIDATION.md) matched the selected 67,032 frames. Release had zero warnings and errors. 287 .NET checks passed with one external skip. Ruff and the NuGet check passed. No engine changes since the previous isolated and model runs. [Two new model comparisons](docs/SPEECH_EVALUATION.md) found no basis for a global Fahrenheit or morning-word override. The prior GitHub Windows run for c1f262a passed. Next verify the Voice Library handoff across languages and projects.
+
 ## Bengali speech quality and batch completion · 27 December 2026
 
 VJ-08.12 verified for original paragraph generation. The Windows preview kept 25 takes after cancellation, resumed the remaining five and rendered all 30 on a separate dictionary change. Both selected exports matched independently. Added overall progress. See [Windows evidence](docs/WINDOWS_VALIDATION.md).

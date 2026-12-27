@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Allow Bengali voice selection for scripts containing Celsius and Fahrenheit symbols without requiring an English pack.
+
 - Show overall progress during paragraph generation, including restored paragraphs. Reopening the project with unchanged settings retains completed original takes.
 - Improve Bengali readings of joined dialogue, times and temperatures. Filter Tiny Swara output during conversion to 22,050 Hz to preserve high frequencies and suppress aliasing.
 

@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Bengali voice selection with temperature scales · 27 December 2026
+
+The desktop previously counted the C in a temperature as English, preventing a Bengali-only selection. The native temperature preview used just Tiny Swara. Selected Bengali in the language menu and both F and M in the voice menu, then generated the same script containing ৩২°C. The real editor preserved the text and displayed the selected M voice. An English word and an unsupported compound unit still required another choice. The temperature-restart preview reopened the exact script, second voice and selected take. The independent temperature check in scripts/verify_speech_audio.py read the saved database, verified both script and voice identities and decoded 72,677 and 67,032 frames respectively. The exported WAV matched the second take exactly. The first take differed. This covers the editor and its saved selection. Voice Library handoff remains a separate check.
+
 ## Original paragraph batches · 27 December 2026
 
 Used isolated Windows preview libraries with Tiny Swara and Piper. The batch30 case checked an empty batch, the expanded settings controls, 30 mixed paragraphs with repeated text and a project dictionary. The progress display showed paragraph 26 of 30 at 83 percent. Cancellation during that paragraph preserved 25 distinct ordered takes, their selection and their PCM hashes. The desktop elapsed time was 14.435 s and its process peak was 272.7 MiB.

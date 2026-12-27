@@ -1,8 +1,8 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Start with bn-unit-pronunciation (VJ-08.25). Investigate Fahrenheit first. Compare Bengali Fahrenheit readings with equivalent numeric spellings in both Tiny Swara voices. Preserve the Celsius fix. Use additional held-out sentences, including a following word after the unit. Log the full recognized unit separately from numeric accuracy, with durations, clipping and unchanged offsets. Never tune the recognizer to force a pass. If a listening decision is needed, move to the next eligible incomplete core Voice workflow.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Begin with voice-library-handoff (VJ-08.13). Exercise the real Voice Library actions for Bengali, mixed speech and an unavailable pack. Verify language, voice, pitch availability, original script, selected export and project restoration. Do not silently replace an incompatible voice or an existing recording.
 
-Reuse the [30-line native recovery evidence](docs/WINDOWS_VALIDATION.md) and [Bengali signal and recognition baseline](docs/SPEECH_EVALUATION.md). Fahrenheit and the first-word discrepancy in the signal comparison remain open. Avoid repeating the batch unless recovery changes.
+Reuse the [native temperature and batch results](docs/WINDOWS_VALIDATION.md). The [speech baseline](docs/SPEECH_EVALUATION.md) records a Fahrenheit split and a first-word discrepancy. Use fresh contexts or a listener decision before adopting phonetic changes. Avoid repeating the prior comparison or tuning the recognizer to force a pass.
 
 Keep model runs and isolated tests separate. Use only isolated preview libraries and authorized synthetic fixtures. Never migrate the regular library for testing. Preserve the existing bookmark, speed, deletion, comparison, export, interrupted commit and [training](docs/Training.md) evidence unless related changes require a new test.
 

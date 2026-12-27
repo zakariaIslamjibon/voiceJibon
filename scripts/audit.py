@@ -484,6 +484,14 @@ for i, f in enumerate(families, 8):
                 evidence="adapters.py, test_bilingual.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md",
                 blockers="Resolve unit recognition variants and obtain independent Bengali listener evaluation.",
             )
+        if ident == "08.13":
+            rows[-1].update(
+                workflow="Text to Speech → Language → Voice and model → Generate speech → reopen → Export",
+                testCoverage="Native Bengali-only F and M selection, exact draft and take recovery, independently decoded selected WAV and incompatible text checks.",
+                evidence="Signature.cs, SignatureTests.cs, ParagraphReview.cs and docs/WINDOWS_VALIDATION.md",
+                limitations="Verified the editor with two original Bengali voices. Personal voice permissions and model terms remain independent.",
+                blockers="Verify Voice Library handoff, unavailable pack recovery and mixed to single-language transitions.",
+            )
         if ident == "08.12":
             rows[-1].update(
                 workflow="Text to speech → Script actions → Render paragraphs → cancel → reopen project → render again",

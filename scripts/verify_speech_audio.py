@@ -151,6 +151,7 @@ def verify(mode, root):
     folder = lib / "review"
     marker = {
         "history": "Finished history restart",
+        "temperature": "Finished temperature restart",
         "batch30": "Finished long batch restart",
         "batch30-rules": "Finished long batch rules",
         "paragraph": "Finished paragraph restart",
@@ -179,6 +180,24 @@ def verify(mode, root):
         key = rows[n][0]
         check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Take ID")
         return read(lib / "audio" / (key + ".wav"))
+
+    if mode == "temperature":
+        proof = (folder / "temperatures.txt").read_text(encoding="utf-8-sig").splitlines()
+        check(len(rows) == 2 and [row[0] for row in rows] == proof, "Two ordered takes")
+        check(all(row[1:] == ("speech", "আজ ঢাকায় তাপমাত্রা ৩২°C।") for row in rows), "Original script")
+        with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
+            active = db.execute("SELECT Value FROM Preferences WHERE Key='active-project'").fetchone()[0]
+            project = json.loads(db.execute(
+                "SELECT Value FROM Preferences WHERE Key=?", ("project/" + active,)
+            ).fetchone()[0])
+            voices = db.execute("SELECT Voice FROM Items ORDER BY Created").fetchall()
+        check(voices == [("swara",), ("swara_m",)], "Voice order")
+        check(project["Selected"] == proof[-1] and project["Voice"] == "swara_m", "Reopened selection")
+        first, second = take(0), take(1)
+        check(not np.array_equal(first, second), "Different readings")
+        same(second, read(folder / "temperature-selected.wav"), "Selected voice export")
+        print(f"Swara F {len(first)} and M {len(second)} frames. Selected M matched exactly.")
+        return
 
     if mode in ("batch30", "batch30-rules"):
         proof = (folder / "batch30.txt").read_text(encoding="utf-8-sig").splitlines()
@@ -486,7 +505,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

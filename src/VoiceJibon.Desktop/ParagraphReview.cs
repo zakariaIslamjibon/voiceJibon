@@ -12,6 +12,63 @@ public sealed partial class MainWindow
     bool interruptBeforePreview;
     int interruptParagraphIndex=-1;
     int interruptBeforeParagraphCommit=-1;
+    async Task CheckTemperatureVoices(string folder,Action<string> mark,Action<string> visit,
+        Func<string,FrameworkElement?,Task> capture,bool restart)
+    {
+        void Check(bool valid,string name)
+        {
+            if(!valid)throw new IOException("Failed temperature check "+name);
+            mark("Pass "+name);
+        }
+        ComboBox Menu(string name)=>DescendantsOf<ComboBox>(Body).Single(x=>AutomationProperties.GetName(x)==name);
+        var proof=Path.Combine(folder,"temperatures.txt");
+        const string text="আজ ঢাকায় তাপমাত্রা ৩২°C।";
+        muted=true;
+        Check(Has("swara") && !Has("en"),"Bengali pack only");
+        if(!restart)
+        {
+            Check(freshReview && !db.Items.Any(),"Clean isolated library");
+            visit("Create speech");
+            await Task.Delay(420);
+            scriptBox!.Text=text;
+            Menu("Language").SelectedItem="Bengali";
+            await Task.Delay(350);
+            var ids=new List<string>();
+            foreach(var voice in new[]{"swara","swara_m"})
+            {
+                Menu("Voice and model").SelectedItem=LocalVoice.Get(voice)!.Title;
+                await Task.Delay(400);
+                Check(vm.Voice==voice && vm.Draft==text && Readiness(text)==SpeechState.Ready,
+                    voice+" accepts a Bengali temperature");
+                Check(Readiness("আজ 32°C River")==SpeechState.WrongLanguage &&
+                    Readiness("আজ 10°C/min")==SpeechState.WrongLanguage,"Real English still needs a mixed voice");
+                await Generate(text);
+                Check(current?.Voice==voice && current.Script==text && db.Items.Count()==ids.Count+1,
+                    voice+" original reading saved");
+                ids.Add(current!.Id);
+            }
+            SaveDraft();
+            Check(ids.Distinct().Count()==2,"Independent voice takes");
+            File.WriteAllLines(proof,ids);
+            await capture("BengaliTemperature",null);
+            mark("Finished temperature generation");
+            return;
+        }
+        var prior=File.ReadAllLines(proof);
+        await ResumeSpeech();
+        await Task.Delay(400);
+        Check(vm.Draft==text && vm.Voice=="swara_m" && current?.Id==prior[1] && db.Items.Count()==2,
+            "Voice, exact text and selection reopened");
+        Check(Menu("Voice and model").SelectedItem as string=="Tiny Swara M" && Readiness(text)==SpeechState.Ready,
+            "Bengali narrator restored in editor");
+        var file=Path.Combine(folder,"temperature-selected.wav");
+        await ExportTake(current!,session.ExportContext!,file);
+        var chosen=Media.Scan(file).PcmHash;
+        Check(chosen==Media.Scan(current!.FileName).PcmHash && chosen!=Media.Scan(db.Items.Find(prior[0])!.FileName).PcmHash,
+            "Export matches selected voice only");
+        mark("Finished temperature restart");
+    }
+
     async Task CheckLongBatch(string folder,Action<string> mark,Action<string> visit,string mode,
         Func<string,FrameworkElement?,Task> capture)
     {

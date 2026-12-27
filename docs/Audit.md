@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Temperature selection check · 27 December 2026
+
+Reviewed the new native screenshot and source changes against the clean 110-commit baseline. The test used an isolated Bengali-only library. Existing Python, accelerator and Torch advisory checks apply with unchanged dependency files. Rechecked NuGet. No new dependency, weight or license change. The voice pair, screenshots and project database remain local.
+
 ## Bengali speech and batch progress · 27 December 2026
 
 Reviewed the isolated native progress capture, source, existing license notices and 109 reachable commits before publication. Gitleaks found no secrets. Development Python, DirectML, CUDA, Torch and NuGet advisory checks returned no matching issues. No new dependency, model or license grant. The filter uses the installed NumPy package. The review fixture uses synthetic local speech. Generated audio, hashes, screenshots, recognition logs, databases, weights and applications stay local.
