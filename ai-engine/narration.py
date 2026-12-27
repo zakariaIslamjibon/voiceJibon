@@ -5,6 +5,7 @@ import unicodedata
 
 from bangla_text import (
     CLOCK,
+    MEASURE_FORMS,
     READ_DIGITS,
     SHORT,
     TAKA,
@@ -27,8 +28,16 @@ BOUNDARY = re.compile(
     r"|(?<=[ঀ-৿][!?])(?=[A-Za-z])"
     r"""|(?<=[।!?])(?P<closing>[”’"')\]}]{1,3})(?=\s|[ঀ-৿A-Za-z0-9“‘])"""
 )
+# A number followed by an explicit Bengali unit belongs to that voice, even
+# when the previous label is English. Keep unlabelled numbers with their context.
+MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | {"মিটার", "গ্রাম", "লিটার"}
+QUANTITY = (
+    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])[+-]?\d{1,9}(?:\.\d{1,6})?[ \t]{1,8}(?:"
+    + "|".join(map(re.escape, sorted(MEASURE_WORDS, key=len, reverse=True)))
+    + r")"
+)
 WORD = re.compile(
-    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
+    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}|{QUANTITY})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")

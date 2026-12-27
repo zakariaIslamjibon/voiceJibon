@@ -489,7 +489,7 @@
       "category": "Speech",
       "name": "Multilingual speech",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-27",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Multilingual speech within speech",
       "input": "script",
@@ -507,10 +507,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Create speech • see Manual.md",
-      "limitations": "English and Bengali. No emotional conditioning. MMS noncommercial only.",
-      "blockers": "English and Bengali. No emotional conditioning. MMS noncommercial only. • verify multilingual speech",
+      "testCoverage": "Twelve paired original mixed narrator readings. Decimal and integer measurements, English label, Bengali unit, joined text and source offsets.",
+      "evidence": "narration.py, test_narration.py and docs/SPEECH_EVALUATION.md",
+      "limitations": "Original mixed narration uses separate Bengali and English voices. Values follow supported Bengali measurement words.",
+      "blockers": "Verify missing pack recovery and selected mixed export after restart. Listener continuity remains open.",
       "designRef": "C",
       "acceptance": "Multilingual speech • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

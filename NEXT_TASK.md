@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Begin mixed-language-continuity (VJ-08.04). Inspect ai-engine/narration.py and the bilingual render path. Measure joins in both directions with adjacent words and with a numeral or decimal measure after an English label. Check source offsets, sentence gaps and the voice chosen for each phrase. Test missing packs, cold restart and selected export in an isolated library with Swara and Piper.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Continue mixed-language-continuity (VJ-08.04). Engine-level spaced measurement routing has passed. In an isolated Windows preview check both language directions and a draft containing Weight 5.5 কেজি. Start without Piper, verify the draft survives the unavailable language, then use the local approved Piper pack in the isolated library. Reopen, render and export the selected mixed take. Check source offsets, voice settings, mid-sentence gaps and exact PCM. Avoid redoing the paired measurement study unless the engine changes.
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

@@ -182,3 +182,33 @@ def test_dotted_name_prefix_respects_identifiers_and_paragraphs():
     script = "মো.\r\nকরিম আসবেন।"
     spans = list(sentence_pieces(script, "auto"))
     assert len(spans) == 2 and spans[0][1] == "মো." and spans[-1][2] == len(script)
+
+
+@pytest.mark.parametrize(
+    ("label", "amount", "unit", "spoken"),
+    [
+        ("Weight", "5.5", "কেজি", "পাঁচ দশমিক পাঁচ কিলোগ্রাম"),
+        ("Distance", "100", "কিমি", "একশো কিলোমিটার"),
+        ("Length", "500", "মিটার", "পাঁচশো মিটার"),
+        ("Volume", "200", "মি.লি.", "দুইশো মিলিলিটার"),
+        ("Height", "10", "সেমি", "দশ সেন্টিমিটার"),
+    ],
+)
+def test_mixed_measure_follows_its_unit(label, amount, unit, spoken):
+    for space in (" ", "\t", ""):
+        text = f"{label} {amount}{space}{unit}।"
+        assert list(sentence_pieces(text, "auto")) == [
+            ("en", label, len(label), 0),
+            ("bn", spoken + "।", len(text), 0),
+        ]
+
+
+def test_mixed_measure_respects_words_codes_and_lines():
+    for head, tail in [
+        ("Order 12", " বই।"), ("Weight 5.5", " কেজির।"),
+        ("Code #100", " মিটার।"), ("Distance 100", "\r\nকিমি।"),
+        ("Windows 11", "-এ কাজ করি।"),
+    ]:
+        assert next(pieces(head + tail, "auto")) == ("en", head, len(head))
+    plain = "Weight 5.5 kg."
+    assert list(pieces(plain, "auto")) == [("en", plain, len(plain))]

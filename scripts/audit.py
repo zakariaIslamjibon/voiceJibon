@@ -480,6 +480,13 @@ for i, f in enumerate(families, 8):
                 limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
                 blockers="Large libraries and physical audio checks remain open.",
             )
+        if ident == "08.04":
+            rows[-1].update(
+                testCoverage="Twelve paired original mixed narrator readings. Decimal and integer measurements, English label, Bengali unit, joined text and source offsets.",
+                evidence="narration.py, test_narration.py and docs/SPEECH_EVALUATION.md",
+                limitations="Original mixed narration uses separate Bengali and English voices. Values follow supported Bengali measurement words.",
+                blockers="Verify missing pack recovery and selected mixed export after restart. Listener continuity remains open.",
+            )
         if ident == "08.05":
             rows[-1].update(
                 testCoverage="Two same-source voice comparisons, 5 test frequencies, 6 local dialogue timings, 5 timetable readings and 8 temperature readings.",

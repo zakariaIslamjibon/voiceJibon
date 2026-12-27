@@ -103,7 +103,8 @@
       "workflow": "VJ-08.04",
       "goal": "Exercise Bengali and English mixed narration with adjacent scripts and numeral boundaries. Check both directions, source positions, unavailable packs, relaunch, exact selected export and actual gaps. Keep both voices and model terms explicit.",
       "after": ["bn-titles-counts"],
-      "state": "ready"
+      "state": "ready",
+      "evidence": "12 paired local readings and six automated routing checks passed for mixed measurements. Next check Windows pack recovery, both language directions, reopen and exported audio."
     },
     {
       "id": "instant-conditioned-voice",

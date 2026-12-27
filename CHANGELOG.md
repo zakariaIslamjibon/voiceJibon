@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep a number and Bengali unit in the same voice after an English label in mixed speech.
+
 - Match Voice Library choices to the spoken text after pronunciation rules. Save the chosen language, preserve the selected recording and flag earlier takes after voice changes.
 - Keep dotted Bengali name prefixes with the following name and pronounce exact hundreds more clearly before counts and measurements.
 

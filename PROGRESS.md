@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed Bengali measurements · 27 December 2026
+
+VJ-08.04 remains partial. Mixed narration now sends a separated value and explicit Bengali measure to the same voice after an English label. In 12 local paired readings, six targeted routes changed and six controls kept their original segmentation. [Measurements](docs/SPEECH_EVALUATION.md) include the recognition limits. The isolated Python suite passed 191 tests with 31 optional skips. Next verify the Windows mixed workflow with an unavailable English pack, recovery and exact exports.
+
 ## Voice Library, Bengali titles and counts · 27 December 2026
 
 VJ-08.13 verified for the documented original voices. Voice selection now accounts for pronunciation rules and keeps earlier audio. VJ-08.27 verified for supported titles and units. Four selected WAVs matched across two native scenarios. See [Windows verification](docs/WINDOWS_VALIDATION.md).

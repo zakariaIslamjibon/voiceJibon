@@ -52,7 +52,7 @@ A Bengali timetable such as ১৪:৩০টায় is read as দুপুর
 
 For a Bengali name such as মো. করিম, keep the abbreviation and name on the same line with a space between them. The reading expands the prefix to মোহাম্মদ without inserting a sentence pause. A line break still starts a new paragraph. Exact hundreds in numbers use the longer spoken ending, for example ১০০ জন becomes একশো জন. Labeled short codes keep their individual digits.
 
-Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
+In a mixed reading, the Bengali voice reads a number and its supported Bengali unit together, even after an English label such as Weight. Bengali measurements can have a space between the number and the unit or use a joined form. Short forms for kilograms, kilometres, kilometres per hour, centimetres, millimetres and millilitres expand in the spoken text. A period on a recognized short form can stay inside the same sentence. The displayed script keeps the typed form.
 
 For a Bengali reading, use a local mobile number beginning with 01 as a single string or in groups of 5, 3 and 3 digits. The international form uses +880 followed by groups of 4, 3 and 3. Spaces and hyphens are accepted. Short codes of 3 to 8 digits after a Bengali code, PIN or OTP label are read one digit at a time. Review important numbers before using a recording. The saved script keeps its original formatting.
 

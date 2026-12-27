@@ -1,5 +1,9 @@
 # Bilingual speech round trip
 
+## Mixed language measurement routing · 27 December 2026
+
+Recorded 12 mixed narrator requests before and after the routing change. In six spaced measures an English label formerly pulled the following number into the English voice. Now Tiny Swara reads the number with the Bengali unit, including decimal kilograms, kilometres, metres, millilitres and centimetres. For example Weight 5.5 কেজি and its joined equivalent both sent পাঁচ দশমিক পাঁচ কিলোগ্রাম to Swara. Both versions of the distance example sent একশো কিলোমিটার. Each retained the original source offsets. All six other inputs kept their earlier route, including English-only weight, a product version and an unlabeled count. All 12 final files were finite and below full scale. None contained a 3,000-frame silent run with a 420 ms sentence setting. Bengali recognition recovered the target quantities on the changed examples. English labels were not scored using the Bengali recognizer. Mixed speaker continuity requires listening.
+
 ## Bengali name titles and exact hundreds · 27 December 2026
 
 Used the same local Tiny Swara F and M packs with Bengali Zipformer before and after changing the speech front end. Four same-line dotted title phrases across two voices previously produced an unintended 9,261-frame gap at 22,050 Hz. After the change none had that gap. The recognizer returned মোহাম্মদ in eight of eight readings, previously zero of eight. Both the existing মোঃ form and the fully spelled name kept their phrase durations in both voices. One transcript still varied in the spelling of Chattogram. The input is a synthetic fixture. No listener score is inferred.

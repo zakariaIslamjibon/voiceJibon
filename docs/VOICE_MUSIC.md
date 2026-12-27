@@ -22,7 +22,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.01 | Speech | Natural speech generation | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify natural speech generation |
 | VJ-08.02 | Speech | Expressive speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressive speech |
 | VJ-08.03 | Speech | Emotional speech | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotional speech |
-| VJ-08.04 | Speech | Multilingual speech | Partially Implemented | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify multilingual speech |
+| VJ-08.04 | Speech | Multilingual speech | Partially Implemented | Verify missing pack recovery and selected mixed export after restart. Listener continuity remains open. |
 | VJ-08.05 | Speech | Bengali speech | Partially Implemented | Resolve unit recognition variants and obtain independent Bengali listener evaluation. |
 | VJ-08.06 | Speech | English speech | Verified | Portable English text to waveform • docs/screenshots/speech-dark.jpg and test_real — None for the tested scope |
 | VJ-08.07 | Speech | Mixed Bengali-English speech | Verified | Two-pack Tiny Swara and Piper narration, cancellation, retry, history and selected WAV. See SPEECH_EVALUATION.md. — None for the tested scope |
