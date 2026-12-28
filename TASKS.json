@@ -287,8 +287,16 @@
         "workflow": "VJ-08.26",
         "goal": "Check English phrases separately on mixed original and converted speech, including short words between Bengali clauses.",
         "after": ["bn-reference-word-controls"],
+        "state": "done",
+        "evidence": "Local Whisper controls, fixed PCM edges, quoted native export and independent pauses. Cross-language naturalness and listener scores remain open."
+      },
+      {
+        "id": "bdt-quoted-amounts",
+        "workflow": "VJ-08.26",
+        "goal": "Keep a quoted or parenthesized BDT amount in the surrounding Bengali speech. Preserve English-only text, punctuation, source offsets and invalid input.",
+        "after": ["mixed-english-control"],
       "state": "ready",
-        "evidence": "Compare phrase-only and in-context controls with the installed English-capable recognizer. Use synthetic speech, record recognition limits and avoid personal references."
+        "evidence": "Compare against bare BDT and taka-sign controls in Windows and the installed local model. Reject mismatched or nested wrappers."
     },
     {
       "id": "instant-conditioned-voice",

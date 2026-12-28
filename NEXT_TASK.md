@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-english-control (VJ-08.26). Check the local Whisper pack and compare meeting, The Reading Room, train and longer English phrases in isolation and at Bengali switches. Compare original and converted windows separately. Use synthetic speech and keep all consent checks. Do not use Bengali-only recognition to grade English. Keep ফিরব and ছোট্ট open for fresh controls. See [speech measurements](docs/SPEECH_EVALUATION.md) and [mixed private restart](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bdt-quoted-amounts (VJ-08.26). Check paired wrappers around Bengali BDT prices, Windows language detection, source offsets and native export. Preserve the English route. Keep ফিরব and ছোট্ট open for new contexts. See [speech measurements](docs/SPEECH_EVALUATION.md) and [mixed private restart](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

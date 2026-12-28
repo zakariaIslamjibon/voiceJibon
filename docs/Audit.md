@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## English switches and quoted pauses · 28 December 2026
+
+Reviewed model input handling, isolated native editor capture, logging and tests. Only synthetic material was used. No model, package, dependency, distribution term or grant change. CPU, DirectML, CUDA, Torch and NuGet advisory checks passed. Reachable history reported 126 commits without findings. Private audio, local diagnostics, models and screen captures stay outside version control.
+
 ## Mixed reference phrase control · 28 December 2026
 
 Reviewed the adapter, test coverage and synthetic Windows capture. Same authorized local engines and existing licenses. CPU, DirectML, CUDA, Torch and NuGet checks passed. Reachable-history scan reported 125 commits without findings. No reference material, private data or runtime files are included.

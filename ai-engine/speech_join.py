@@ -10,6 +10,7 @@ _MARGIN = 5
 _NORMAL_CUT = 20
 _MAX_CUT = 40
 _RAMP = np.sin(np.linspace(0, np.pi / 2, 66, dtype=np.float32)) ** 2
+_ONSET = np.sin(np.linspace(0, np.pi / 2, 12, dtype=np.float32)) ** 2
 _WINDOW = np.hanning(4 * _FRAME)
 
 
@@ -24,7 +25,7 @@ def _speech_band(samples, count):
     return np.sqrt(power.sum(axis=1) * 2 / (len(_WINDOW) * np.sum(_WINDOW**2)))
 
 
-def _padding(samples, swara_onset=False):
+def _padding(samples, swara_onset=False, *, english=False):
     """Return removable leading frames of low-level padding, in samples."""
     count = min(_MARGIN + _MAX_CUT, len(samples) // _FRAME)
     if count <= _MARGIN:
@@ -52,7 +53,16 @@ def _padding(samples, swara_onset=False):
         extra = slice(_NORMAL_CUT, first - _MARGIN)
         if np.any(level[extra] >= 0.003) or np.any(peak[extra] >= 0.018):
             first = _MARGIN + _NORMAL_CUT
-    return min(max(0, first - _MARGIN) * _FRAME, len(samples) // 4)
+    cut = min(max(0, first - _MARGIN) * _FRAME, len(samples) // 4)
+    if english and cut:
+        # Keep a weak sustained consonant that precedes the main vowel.
+        # Restrict the guard to what would actually be cut, with one frame
+        # of headroom. Do not extend an already protected weak tail.
+        weak = level[:first] >= 0.003
+        runs = np.flatnonzero(weak[:-1] & weak[1:])
+        if runs.size and runs[0] * _FRAME < cut:
+            cut = max(0, int(runs[0]) - 1) * _FRAME
+    return cut
 
 
 def _gain(samples):
@@ -86,8 +96,11 @@ class SpeechFragment:
         if not (self.left or self.right) or len(y) < 12 * _FRAME or not np.isfinite(y).all():
             return y
         # Do not shorten the deliberate pause following a clause.
-        start = _padding(y, swara_onset=self.language == "bn" and not self.converted) if self.left else 0
-        tail = _padding(y[::-1]) if self.right and not self.phrase.endswith((",", ";", ":", "…", "—")) else 0
+        english = self.language == "en"
+        start = _padding(y, swara_onset=self.language == "bn" and not self.converted,
+                         english=english) if self.left else 0
+        clause = self.phrase.rstrip("”’\"')]}").endswith((",", ";", ":", "…", "—"))
+        tail = _padding(y[::-1], english=english) if self.right and not clause else 0
         if self.converted:
             # The converter can soften consonants. Keep about 80 ms at an
             # onset and 120 ms at a word ending when that much is available.
@@ -95,9 +108,12 @@ class SpeechFragment:
             tail = max(0, tail - 7 * _FRAME)
         result = y[start:len(y) - tail].copy()
         result *= _gain(y)
-        # Taper only quiet inner edges. No overlap of spoken words or added gap.
+        # A converted turn can start on a nonzero sample. Ease just
+        # the first half millisecond without shortening or moving the word.
         if self.left and np.max(np.abs(result[:len(_RAMP)])) < 0.04:
             result[:len(_RAMP)] *= _RAMP
+        elif self.left and self.converted and abs(result[0]) > 0.015:
+            result[:len(_ONSET)] *= _ONSET
         if self.right and np.max(np.abs(result[-len(_RAMP):])) < 0.04:
             result[-len(_RAMP):] *= _RAMP[::-1]
         return result

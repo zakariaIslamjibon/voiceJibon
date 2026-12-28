@@ -498,7 +498,7 @@ for i, f in enumerate(families, 8):
                 models="Tiny Swara, Piper",
                 weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
                 options="Mixed, Tiny Swara F + Piper, paragraph and sentence gaps, project pronunciation",
-                testCoverage="43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export.",
+                testCoverage="43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export. Fixed-window comparison across 30 switches on each route.",
                 evidence=verified[ident]+" See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
                 limitations="Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
                 blockers="None for these two installed original voices. Shared speaker identity remains open.",
@@ -583,7 +583,7 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 workflow="Text to speech → Advanced settings → Sentence pause and Paragraph pause",
                 options="Linked or separate, 0 through 2000 ms per boundary. A newline replaces the sentence gap.",
-                testCoverage="CR, LF, CRLF, joined Bengali sentences, quotation marks, mixed script, zero gap, long chunks, restart, silent frame counts and selected PCM in 12 exports.",
+                testCoverage="CR, LF, CRLF, joined Bengali sentences, quoted English stops, mixed script, zero gap, long chunks, restart, silent frame counts and selected PCM in 12 exports.",
                 evidence=verified[ident] + " See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md.",
                 limitations="Added silence only. Perceived rhythm and model prosody require listening tests.",
             )
@@ -603,6 +603,12 @@ for i, f in enumerate(families, 8):
                 testCoverage="Indian and western groupings, BDT before and after an amount, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
                 evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
                 blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
+            )
+        if ident == "12.05":
+            rows[-1].update(
+                testCoverage="English, automatic, Bengali translation and automatic again on one cached Whisper model. Ten fixed bilingual clips compared for warnings and target recognition.",
+                evidence="recognition.py, test_roundtrip.py and docs/SPEECH_EVALUATION.md",
+                limitations="Automatic detection chooses a language per window. Short mixed clips can be misclassified.",
             )
         if ident == "08.27":
             rows[-1].update(

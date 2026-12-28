@@ -35,7 +35,7 @@ BOUNDARY = re.compile(
     r"|(?<=।)(?=[ঀ-৿A-Za-z0-9“‘])"
     r"|(?<=[!?])(?=[ঀ-৿])"
     r"|(?<=[ঀ-৿][!?])(?=[A-Za-z])"
-    r"""|(?<=[।!?])(?P<closing>[”’"')\]}]{1,3})(?=\s|[ঀ-৿A-Za-z0-9“‘])"""
+    r"""|(?<=[.।!?])(?P<closing>[”’"')\]}]{1,3})(?=\s|[ঀ-৿A-Za-z0-9“‘])"""
 )
 # A number followed by an explicit Bengali unit belongs to that voice, even
 # when the previous label is English. Keep unlabelled numbers with their context.
@@ -84,12 +84,16 @@ TITLES = {"Mr.": "Mister", "Mrs.": "Missus", "Ms.": "Miz", "Prof.": "Professor"}
 NAME_START = re.compile(r"[ \t]{1,8}(?:[A-Z][a-z]|[অ-হড়ঢ়য়])")
 
 
-def name_title(text, end):
-    if not NAME_START.match(text, end):
+def name_title(text, end, following=None):
+    if not NAME_START.match(text, end if following is None else following):
         return False
     for title in TITLES:
         start = end - len(title)
-        if start >= 0 and (start == 0 or text[start - 1].isspace()) and text.startswith(title, start):
+        if start < 0 or not text.startswith(title, start):
+            continue
+        if start == 0 or text[start - 1].isspace() or (
+            following is not None and following > end and text[start - 1] in "“‘\"'([{"
+        ):
             return True
     return False
 
@@ -100,9 +104,10 @@ def sentences(text):
         end = match.end() if match["closing"] else match.start()
         if end <= start:
             continue
-        if text[end - 1] == "." and not match[0]:
-            tail = text[max(start, end - 24) : end]
-            if DOCTOR.search(tail) or name_title(text, end) or any(
+        mark = match.start()
+        if mark > start and text[mark - 1] == "." and (match["closing"] or not match[0]):
+            tail = text[max(start, mark - 24) : mark]
+            if DOCTOR.search(tail) or name_title(text, mark, end) or any(
                 m.end() == len(tail) for m in SHORT.finditer(tail)
             ):
                 continue

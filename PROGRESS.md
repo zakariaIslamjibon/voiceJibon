@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed English controls and quote timing · 28 December 2026
+
+Completed mixed-english-control. Fixed sentence and clause handling at closing quotes, protected quiet English edges and eased abrupt converted onsets in both directions. The cached Whisper automatic selection resets correctly. See [measurements](docs/SPEECH_EVALUATION.md) and [native restart and six exports](docs/WINDOWS_VALIDATION.md). Isolated Python passed 308 with 40 optional skips. The separate speech group passed 54 with three skips. Next check quoted BDT amounts with original script offsets.
+
 ## Bengali phrase onset after English · 28 December 2026
 
 VJ-08.25. Localized a change to the first two words of a mixed reference fragment beginning with একটু দেরিতে and a following word. [Measured](docs/SPEECH_EVALUATION.md) 10/14 to 14/14 exploratory matches, then 12/12 with both forms in new contexts. No converter or manuscript changes. Passed 293 isolated tests with 38 optional skips and 46 in the local speech group with two skips. Rechecked all six formats on a new private Windows profile. Next isolate English switch accuracy under VJ-08.26.

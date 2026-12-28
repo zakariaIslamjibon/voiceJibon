@@ -40,6 +40,11 @@ def test_pause_groups_follow_sentences_instead_of_model_chunks(break_text):
         ("এখানে আসো!", "Come here."),
         ("তিনি বললেন, ‘কাল আসব।’", "\r\nআবার দেখা হবে।"),
         ("ধরো (ভালো হবে।)", "এখন যাও।"),
+        ("“Take your time.”", " আমরা অপেক্ষা করছি।"),
+        ('"Take your time."', "আমরা আছি।"),
+        ("(The train is here.)", "\r\nএখন যান।"),
+        ("‘We paid 25.50.’", " এবার চলো।"),
+        ("[“Please check.”]", " তারপর বলুন।"),
     ],
 )
 def test_bengali_joined_dialogue_keeps_original_sentence_ends(first, second):
@@ -54,6 +59,14 @@ def test_bengali_joined_dialogue_keeps_original_sentence_ends(first, second):
 def test_no_extra_stops_inside_codes_titles_or_language_switches():
     for text in ["Path?item=4.5", "ডা. কবির ২.৫ কিমি. হাঁটেন।", "নদী Windows থেকে দেখা যায়।", "Really?!"]:
         assert len({part[3] for part in sentence_pieces(text, "auto")}) == 1
+
+
+@pytest.mark.parametrize("text", [
+    "“Dr.” Roy আজ আসবেন।", "“ডা.” করিম আসবেন।", "“Mr.” Ray ফোন করবেন।",
+    "দূরত্ব “৫ কিমি.” এবং সময় ২ ঘণ্টা।", "Use “file.2” for code 1.5 today.",
+])
+def test_quoted_abbreviations_do_not_add_a_gap(text):
+    assert len({p[3] for p in sentence_pieces(text, "auto")}) == 1
 
 
 def test_progress_counts_original_offsets():

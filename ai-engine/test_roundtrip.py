@@ -5,6 +5,7 @@ import os
 import time
 import unicodedata
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -55,6 +56,49 @@ def test_word_edits():
     assert distance(words("a b c"), words("b c e")) == 2
     assert distance(words("কথা।"), words("কথা")) == 0
     assert distance(words("বাংলা"), words("Bangla")) == 1
+
+
+def test_language_reset_on_cached_decoder(tmp_path):
+    calls = []
+
+    def transcribe(data, **kwargs):
+        calls.append((kwargs["language"], kwargs["translate"], kwargs["detect_language"]))
+        assert kwargs["no_context"] and not kwargs["abort_callback"]()
+        return [SimpleNamespace(t0=0, t1=5, text="Test")]
+
+    studio = Studio(tmp_path)
+    studio.cache["asr"] = SimpleNamespace(transcribe=transcribe)
+    wav = tmp_path / "fixture.wav"
+    sf.write(wav, np.zeros(22050, dtype="float32"), 22050)
+    for lang, translate in [("en", False), ("auto", False), ("bn", True), ("auto", False)]:
+        order = Order(action="transcribe", source="a"*32, language=lang, translate=translate)
+        recognize(studio, wav, order, lambda _: None, lambda: False)
+    assert calls == [("en", False, False), ("", False, False), ("bn", True, False), ("", False, False)]
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Whisper, Piper and Tiny Swara packs",
+)
+def test_installed_automatic_language_after_translation(tmp_path, capfd):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    paths = {}
+    for voice, text in [("en", "We have a meeting in the morning."),
+                        ("swara", "আজ সকালে নদীর পাশে বসে পাখির ডাক শুনেছি।")]:
+        paths[voice] = tmp_path / (voice + ".wav")
+        studio.render(Order(text=text, voice=voice), paths[voice], lambda _: None)
+    model = None
+    for lang, translation in [("en", False), ("auto", False), ("bn", True), ("auto", False)]:
+        wav = paths["swara" if translation else "en"]
+        order = Order(action="transcribe", source="a"*32, language=lang, translate=translation)
+        cues = recognize(studio, wav, order, lambda _: None, lambda: False)
+        if model is None:
+            model = studio.cache["asr"]
+        assert model is studio.cache["asr"]
+        assert all(0 <= row["start"] < row["end"] <= sf.info(wav).duration for row in cues)
+        if not translation:
+            assert "meeting" in words(" ".join(row["text"] for row in cues))
+    assert "unknown language" not in capfd.readouterr().err.lower()
 
 
 @pytest.mark.skipif(

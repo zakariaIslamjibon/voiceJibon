@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Quoted English sentence at a language change · 28 December 2026
+
+After a cold restart the isolated Windows profile with two synthetic references read “Take your time.” followed by Bengali. The editor retained both quotes. WAV, FLAC, AIFF and ALAC passed source PCM checks. MP3 and Ogg passed signal and duration checks. The 219,193-frame WAV at 22,050 Hz contained 5,292, 11,245 and 5,292 zero frames. Cancellation and withdrawal discarded results. Staging held no WAV on exit. An installed-pack test checked zero sentence and paragraph pauses independently.
+
 ## Mixed reference phrase control · 28 December 2026
 
 Repeated the mixed private scenario below in a fresh isolated library after the pronunciation adjustment. Confirmed the original text in the editor after generating. All six export tests passed at 9.951 seconds. The WAV contained 219,413 frames with 5,292, 11,245 and 5,292 zero frames at the requested breaks. Cancellation and withdrawal checks passed again. No private WAV remained in staging after exit.

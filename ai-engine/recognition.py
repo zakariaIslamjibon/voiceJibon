@@ -218,7 +218,10 @@ def recognize(studio, path, req, tick, aborted):
             )
             for s in model.transcribe(
                 data,
-                language=req.language,
+                # pywhispercpp persists options on a cached decoder. The empty
+                # language requests detection without looking up a code "auto".
+                language="" if req.language == "auto" else req.language,
+                detect_language=False,
                 translate=req.translate,
                 abort_callback=aborted,
                 no_context=True,

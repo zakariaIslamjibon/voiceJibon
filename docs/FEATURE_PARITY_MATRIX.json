@@ -506,7 +506,7 @@
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review"
       ],
       "status": "Verified",
-      "testCoverage": "43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export.",
+      "testCoverage": "43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export. Fixed-window comparison across 30 switches on each route.",
       "evidence": "Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV. See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
       "limitations": "Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
       "blockers": "None for these two installed original voices. Shared speaker identity remains open.",
@@ -1207,7 +1207,7 @@
       "category": "Speech",
       "name": "Natural pauses",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-27",
+      "verificationDate": "2026-12-28",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Natural pauses within speech",
       "input": "script",
@@ -1225,7 +1225,7 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Verified",
-      "testCoverage": "CR, LF, CRLF, joined Bengali sentences, quotation marks, mixed script, zero gap, long chunks, restart, silent frame counts and selected PCM in 12 exports.",
+      "testCoverage": "CR, LF, CRLF, joined Bengali sentences, quoted English stops, mixed script, zero gap, long chunks, restart, silent frame counts and selected PCM in 12 exports.",
       "evidence": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md.",
       "limitations": "Added silence only. Perceived rhythm and model prosody require listening tests.",
       "blockers": "None for the tested scope",
@@ -4235,7 +4235,7 @@
       "category": "Recognition",
       "name": "Automatic language detection",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/speech-to-text",
-      "verificationDate": "2026-12-20",
+      "verificationDate": "2026-12-28",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Automatic language detection within recognition",
       "input": "recording",
@@ -4252,9 +4252,9 @@
         "CC BY-SA 4.0, review base and dataset terms"
       ],
       "status": "Partially supported",
-      "testCoverage": "Acceptance suite outstanding",
-      "evidence": "Partial path in Tools • see Manual.md",
-      "limitations": "Segment accuracy varies, no speaker model",
+      "testCoverage": "English, automatic, Bengali translation and automatic again on one cached Whisper model. Ten fixed bilingual clips compared for warnings and target recognition.",
+      "evidence": "recognition.py, test_roundtrip.py and docs/SPEECH_EVALUATION.md",
+      "limitations": "Automatic detection chooses a language per window. Short mixed clips can be misclassified.",
       "blockers": "Segment accuracy varies, no speaker model • verify automatic language detection",
       "designRef": "G",
       "acceptance": "Automatic language detection • Correct mixed text and reopen saved cues. Test the named case with recording, inspect timed transcript independently and check invalid input, cancellation and recovery where applicable."

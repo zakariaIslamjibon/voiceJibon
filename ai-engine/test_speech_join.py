@@ -30,6 +30,32 @@ def test_only_internal_switches_change_and_keep_margins():
     np.testing.assert_array_equal(last.output()[-4400:], raw[-4400:])
 
 
+@pytest.mark.parametrize("converted", [False, True])
+def test_english_weak_word_edges_and_quoted_clauses(converted):
+    body = voice()[4400:-4400]
+    soft = (0.006 * np.sin(2 * np.pi * 180 * np.arange(220 * 14) / 22050)).astype("float32")
+    raw = np.concatenate([soft, body, soft[::-1]])
+    result = SpeechFragment(raw, "en", 0, "morning", True, True, converted).output()
+    assert len(result) == len(raw)
+    np.testing.assert_array_equal(result[66:-66], raw[66:-66])
+    for phrase in ["“Please wait,”", '"Check:"', "(Listen…)", "‘Next—’", "“Ready;”]"]:
+        raw = voice()
+        result = SpeechFragment(raw, "en", 0, phrase, right=True, converted=converted).output()
+        assert len(result) == len(raw)
+
+
+@pytest.mark.parametrize("language, phrase", [("en", "meeting"), ("bn", "বলুন")])
+def test_hard_converted_switch_preserves_word_and_outer_edges(language, phrase):
+    raw = voice()[4400:-4400].copy()
+    raw[0] = 0.06
+    joined = SpeechFragment(raw, language, 0, phrase, left=True, converted=True).output()
+    assert joined[0] == 0 and raw[0] == 0.06
+    np.testing.assert_array_equal(joined[12:], raw[12:])
+    assert SpeechFragment(raw, language, 0, phrase, converted=True).output() is raw
+    unconverted = SpeechFragment(raw, language, 0, phrase, left=True).output()
+    np.testing.assert_array_equal(unconverted, raw)
+
+
 def test_preserve_sentences_same_language_short_fragments_and_clauses():
     raw = voice()
     first = SpeechFragment(raw, "en", 0, "please")
@@ -152,3 +178,36 @@ def test_real_internal_switches(tmp_path, monkeypatch):
             offset += length
         assert not list(pauses) and offset == len(samples)
         print("Switches", switches, "frames", len(samples))
+
+
+@pytest.mark.skipif(os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+                    reason="Requires local Tiny Swara and Piper")
+def test_quoted_english_sentence_has_one_selected_pause(tmp_path, monkeypatch):
+    from adapters import Studio
+    from server import Order
+
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    output = SpeechFragment.output
+    lengths = []
+
+    def observe(fragment):
+        result = output(fragment)
+        assert not fragment.left and not fragment.right
+        lengths.append(len(result))
+        return result
+
+    monkeypatch.setattr(SpeechFragment, "output", observe)
+    for separator, pause, paragraph, frames in [
+        (" ", 240, 510, 5292), (" ", 0, 510, 0),
+        ("\r\n", 240, 510, 11245), ("\r\n", 240, 0, 0),
+    ]:
+        lengths.clear()
+        text = "“Take your time.”" + separator + "আমরা অপেক্ষা করছি।"
+        req = Order(text=text, voice="bilingual", pause=pause, paragraph_pause=paragraph)
+        path = tmp_path / "quotes.wav"
+        studio.render(req, path, lambda _: None)
+        pcm, rate = sf.read(path, dtype="int16")
+        assert rate == 22050 and len(lengths) == 2 and req.text == text
+        assert sum(lengths) + frames == len(pcm)
+        assert not pcm[lengths[0]:lengths[0] + frames].any()
+        assert pcm[:lengths[0]].any() and pcm[-lengths[1]:].any()

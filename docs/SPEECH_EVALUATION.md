@@ -1,5 +1,15 @@
 # Bilingual speech round trip
 
+## English words at mixed boundaries · 28 December 2026
+
+Whisper Tiny Q5_1 found all five targets (meeting, The Reading Room, train, Take your time and Please check) in complete English sentences on both routes. For isolated windows it found 4/5 original and 2/5 converted. Adding 5,512 quiet samples per side for diagnosis only gave 4/5 and 3/5. The full mixed scripts scored 4/5 and 2/5. Recognition can mistake Bengali for unrelated speech. No global Piper settings were changed to fit the recognizer.
+
+The five English controls lost no leading samples at the join. Converted controls also lost no trailing samples. Take your time was its own sentence and was already misrecognized before joining. Two successive low-level English frames in a proposed cut now protect weak sounds. At an abrupt converted language change a 12-sample ramp eases the onset without moving any word.
+
+Compared identical model windows from 14 synthetic scripts with the join code at 27213b2. Across 30 converted switches the largest absolute adjacent-sample step at a boundary fell from 0.05986 to 0.00763 on a scale of -1 to 1. Four onsets changed. Converted durations were unchanged. Across 30 original switches one coffee shop ending retained 880 additional samples. This measures discontinuities only. Speaker similarity and naturalness still require human evaluation.
+
+The cached Whisper decoder resets the language on every call, including after translation. An empty language requests detection without looking up auto as an identifier. The ten mixed inputs produced identical transcripts to the prior run with zero unknown-language warnings, down from ten. Some detections were still incorrect.
+
 ## First word after an English turn · 28 December 2026
 
 The train example retained একটু before conversion. The converted window alone was transcribed as হেডটা, before any switch treatment. Four more conversions of that same synthetic input recovered একটু only once. A zero-noise converter trial repeated exactly but gave একটা. No converter setting was changed. Across eight unrelated phrases beginning with একটু the original and both conversions matched 8/8 and 16/16. ফিরব and ছোট্ট often returned ফিরবো and ছোট even in the source. The alternate ছোট্টো did not consistently recover the intended form. These spellings were left alone.
