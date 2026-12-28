@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Mixed measures with Bengali endings · 28 December 2026
+
+Two fresh test profiles covered missing Piper, saved draft, pack recovery, generation, restart and selected export. The manuscript combined English labels, 1,250.5 কেজির, 1,00,000 মিটারের, ৮০ km/h, 5 kg-এর and a grouped OTP. The first export matched all 442,910 original frames. After adding the code and quantity boundary tests a new generation matched its own 444,010 frames. Each retained 5,292 and 11,245 silent frames at the configured sentence and paragraph boundaries. Exactness compares a saved take to its export. Independent generations may differ in length.
+
 ## Saved narrator previews · 28 December 2026
 
 The isolated Release test used 12,000 equal timestamps and 2,048 characters per row. The search visited 3,999 matching original readings before loading the chosen manuscript. No skipped chapter text or tracked entity reached the callback. Cancellation on the thirtieth candidate stopped a possible match. A retry returned the newest eligible sample.

@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Speed and distance controls · 28 December 2026
+
+In four new contexts per value with both original Swara voices, Zipformer returned পাঁচশো পঁচিশ for 525 metres in 8 of 8 recordings. Kept that reading unchanged. The recognizer returned আশি for 80 km/h in 3 of 8 recordings. The male voice often produced an আশিয়া transcript. Putting the time unit first retained this error in all six male controls.
+
+In a further comparison of six scripts in two voices, a phonetic join recovered the target number in 12 of 12 readings and a comma in 1 of 12. The selected change removes the space token between the two stressed words only in the expanded speed phrase আশি কিলোমিটার প্রতি ঘণ্টা. The draft, normalization output and source offsets remain intact.
+
+On four unseen Bengali scripts with both voices, the target আশি কিলোমিটার appeared in 3 of 8 baseline and 8 of 8 revised transcripts. Four separately rendered mixed scripts retained the phrase in all four before and after. Only the Bengali target was scored. A separate installed-pack test exercised 16 recordings, including shortened measures with suffixes. The recognizer sometimes separated কিলো গ্রামের or printed ২৫০ as digits. These diagnostics cannot establish perceived fluency, speaker identity or accent.
+
 ## Metric symbols and spoken hundreds · 28 December 2026
 
 In 15 before and after local Swara F and Piper readings, the number of within-sentence language switches fell from 22 to 5. Sixteen further readings covered eight Bengali measure scripts with both original Swara voices. The expanded model text matched the explicit Bengali controls. In a separate installed-pack check the encoded input also matched for 250 mL, a distance with a grammatical ending and 80 km/h.

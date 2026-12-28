@@ -7,9 +7,9 @@ from bangla_text import (
     CLOCK,
     CODE_SEPARATOR,
     CODE_VALUE,
-    FULL_MEASURES,
-    MEASURE_FORMS,
+    INFLECTED_QUANTITY,
     MEASURE_NUMBER,
+    MEASURE_WORDS,
     METRIC,
     NUMBER_END,
     NUMBER_START,
@@ -37,14 +37,6 @@ BOUNDARY = re.compile(
 )
 # A number followed by an explicit Bengali unit belongs to that voice, even
 # when the previous label is English. Keep unlabelled numbers with their context.
-MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | {"মিটার", "গ্রাম", "লিটার"}
-# Full unit names have regular vowel endings. A short spelling with a
-# suffix may be ambiguous, so leave it in the ordinary word path.
-MEASURE_WORDS.update(
-    unit + ending
-    for unit in FULL_MEASURES
-    for ending in ("ে", "ের")
-)
 QUANTITY = (
     rf"""{NUMBER_START}["“‘(]?{MEASURE_NUMBER}[ \t]{{1,8}}(?:"""
     + "|".join(map(re.escape, sorted(MEASURE_WORDS, key=len, reverse=True)))
@@ -57,7 +49,8 @@ ENGLISH_CODE = (
 ENGLISH_DIGITS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 WORD = re.compile(
     rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
-    rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
+    rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern})"
+    rf"[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")

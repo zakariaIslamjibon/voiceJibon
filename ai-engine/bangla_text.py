@@ -128,32 +128,18 @@ FULL_MEASURES = {
 MEASURE_FOLLOWS = re.compile(
     r"[ \t]{0,8}(?:" + "|".join(sorted(FULL_MEASURES)) + r")(?:ের?)?(?![\wঀ-৿])"
 )
-METRIC_UNIT = r"(?:kg|km/h|km|cm|mm|ml|mL)(?=[।,!?;.:]{0,4}(?:\s|$))"
+METRIC_UNIT = r"(?:km/h|(?:kg|km|cm|mm|ml|mL)(?:-এর?)?)(?=[।,!?;.:]{0,4}(?:\s|$))"
 METRIC = re.compile(rf"(?<!\S)(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_UNIT})")
 
 
 def spoken_metric(match):
-    return match["measure"] + " " + METRIC_NAMES[match["unit"]]
+    unit, _, ending = match["unit"].partition("-")
+    suffix = {"": "", "এ": "ে", "এর": "ের"}[ending]
+    return match["measure"] + " " + METRIC_NAMES[unit] + suffix
 
 
-# A separator is meaningful only with an explicit label. Never infer a code
-# from a bare pair of counts, a calendar date or a split across two lines.
-CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
-CODE_VALUE = (
-    r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
-    rf"(?![ \t]{{1,8}}{METRIC_UNIT})"
-)
 NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
 NUMBER_END = r"(?![\wঀ-৿%]|[,.:/-]\d)"
-# Keep these spans intact before narration splits words. Match explicit code labels
-# and complete local or international mobile forms, never groups across newlines.
-READ_DIGITS = re.compile(
-    rf"{NUMBER_START}(?:(?P<label>(?:কোড|পিন|ওটিপি)(?:[ \t]{{1,4}}নম্বর)?)"
-    rf"{CODE_SEPARATOR}(?P<code>{CODE_VALUE})"
-    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d"
-    r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})))"
-    + NUMBER_END
-)
 # Keep a decimal amount and the explicit currency word in one model input,
 # including when the amount uses ASCII digits after an English phrase.
 TAKA = re.compile(
@@ -223,6 +209,37 @@ MEASURES = (
     "কি.মি.", "কি.গ্রা.", "কে.জি.", "সে.মি.", "মি.মি.", "কি.মি./ঘণ্টা",
 )
 MEASURE_FORMS = {form: UNITS[unit] for unit in MEASURES for form in (unit, unit.removesuffix("."))}
+# The ending changes with the expanded noun, e.g. কেজির → কিলোগ্রামের.
+# Only expand one of these complete forms after an explicit quantity.
+INFLECTED_MEASURES = {
+    short + ending: MEASURE_FORMS[short] + expanded
+    for short in ("কেজি", "কিমি", "সেমি", "মিমি")
+    for ending, expanded in (("র", "ের"), ("তে", "ে"))
+}
+INFLECTED_QUANTITY = re.compile(
+    rf"(?<!\S)(?P<count>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<short>"
+    + "|".join(map(re.escape, sorted(INFLECTED_MEASURES)))
+    + r")(?=[।,!?;.:]{0,4}(?:\s|$))"
+)
+MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | FULL_MEASURES
+MEASURE_WORDS.update(unit + ending for unit in FULL_MEASURES for ending in ("ে", "ের"))
+# Match a complete unit in either script before interpreting the number as
+# a labelled code. A comma or a new line separates a real code from the unit.
+_UNIT_AFTER_CODE = "|".join(map(re.escape, sorted(MEASURE_WORDS | set(INFLECTED_MEASURES))))
+CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
+CODE_VALUE = (
+    r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
+    rf"(?![ \t]{{1,8}}(?:{METRIC_UNIT}|(?:{_UNIT_AFTER_CODE})(?=[।,!?;.:]{{0,4}}(?:\s|$))))"
+)
+# Keep explicit code labels and complete local or international mobile
+# forms intact before narration splits words. Never span a new line.
+READ_DIGITS = re.compile(
+    rf"{NUMBER_START}(?:(?P<label>(?:কোড|পিন|ওটিপি)(?:[ \t]{{1,4}}নম্বর)?)"
+    rf"{CODE_SEPARATOR}(?P<code>{CODE_VALUE})"
+    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d"
+    r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})))"
+    + NUMBER_END
+)
 UNITS.update(MEASURE_FORMS)
 SHORT = re.compile(
     r"(?:(?<![\wঀ-৿])(?:"
@@ -234,6 +251,7 @@ SHORT = re.compile(
 
 
 def abbreviations(text):
+    text = INFLECTED_QUANTITY.sub(lambda m: m["count"] + " " + INFLECTED_MEASURES[m["short"]], text)
     return SHORT.sub(lambda m: UNITS[m[0]], text)
 
 

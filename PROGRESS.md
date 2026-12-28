@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed speed and quantity readings · 28 December 2026
+
+VJ-08.26 and VJ-08.25 now preserve Bengali case endings across short units, distinguish a unit from a code label and narrow a Swara phonetic change to the spoken 80 km/h phrase. The held-out speed target improved from 3/8 to 8/8 across the two original Bengali voices. Four mixed targets were retained. See [speech controls](docs/SPEECH_EVALUATION.md) and [Windows checks](docs/WINDOWS_VALIDATION.md). Release build clean, 337 Windows tests passed with one optional skip, 262 isolated Python checks passed with 35 skips. Tested the installed voices and recognition separately. Quoted metric symbols remain open.
+
 ## Saved voice preview · 28 December 2026
 
 VJ-08.14 now streams candidate identities without loading skipped manuscripts. Preview and adjacent lookup stop on cancellation. Original voice preview excludes clone and reference rows. The 12,000-row isolated test and native 4,096-row extension preserved the selected take. Three WAVs matched independently. See [Windows evidence](docs/WINDOWS_VALIDATION.md). Release build clean, 333 Windows tests passed and the optional release feed skipped. Next compare held-out Bengali measures in both voices.

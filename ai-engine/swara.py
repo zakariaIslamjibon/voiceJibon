@@ -13,9 +13,14 @@ from piper_tts.phonemize_espeak import ESPEAK_LOCK, EspeakPhonemizer
 # The bundled Bengali phonemizer drops the vowel after /i/ in this unit.
 # Expand only the standalone word at the phoneme boundary, never in the script.
 _CELSIUS = re.compile(r"(?<![\wঀ-৿])সেলসি(?:য়|য়)াস(?![\wঀ-৿])")
+# In this speed phrase the gap between /i/ and /k/ produced an extra
+# syllable in local readbacks. A phonetic hyphen keeps both stressed words
+# and removes only their space token. Keep counts and other units unchanged.
+_EIGHTY_KPH = re.compile(r"(?<![\wঀ-৿])আশি কিলোমিটার(?= প্রতি ঘণ্টা(?![\wঀ-৿]))")
 
 
 def phonetic_text(text):
+    text = _EIGHTY_KPH.sub("আশি-কিলোমিটার", text)
     return _CELSIUS.sub("সেলসিআস", text).replace("।", ".")
 
 

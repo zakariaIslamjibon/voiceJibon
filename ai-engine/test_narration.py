@@ -192,6 +192,13 @@ def test_dotted_name_prefix_respects_identifiers_and_paragraphs():
         ("Length", "500", "মিটার", "পাঁচশো মিটার"),
         ("Volume", "200", "মি.লি.", "দুইশো মিলিলিটার"),
         ("Height", "10", "সেমি", "দশ সেন্টিমিটার"),
+        ("Weight", "5.5", "কেজির", "পাঁচ দশমিক পাঁচ কিলোগ্রামের"),
+        ("Length", "10", "কিমিতে", "দশ কিলোমিটারে"),
+        ("Width", "৩", "সেমির", "তিন সেন্টিমিটারের"),
+        ("Depth", "৩০", "মিমিতে", "ত্রিশ মিলিমিটারে"),
+        ("Limit", "5", "kg-এর", "পাঁচ কিলোগ্রামের"),
+        ("Distance", "10", "km-এ", "দশ কিলোমিটারে"),
+        ("Volume", "২৫০", "mL-এর", "দুইশো পঞ্চাশ মিলিলিটারের"),
     ],
 )
 def test_mixed_measure_follows_its_unit(label, amount, unit, spoken):
@@ -205,7 +212,7 @@ def test_mixed_measure_follows_its_unit(label, amount, unit, spoken):
 
 def test_mixed_measure_respects_words_codes_and_lines():
     for head, tail in [
-        ("Order 12", " বই।"), ("Weight 5.5", " কেজির।"),
+        ("Order 12", " বই।"), ("Weight 5.5", " কেজিরও।"),
         ("Code #100", " মিটার।"), ("Distance 100", "\r\nকিমি।"),
         ("Windows 11", "-এ কাজ করি।"),
     ]:
@@ -216,6 +223,8 @@ def test_mixed_measure_respects_words_codes_and_lines():
 
 @pytest.mark.parametrize("source, reading", [
     ("1,200 কেজি", "এক হাজার দুইশো কিলোগ্রাম"),
+    ("1,234 কেজির দাম", "এক হাজার দুইশো চৌত্রিশ কিলোগ্রামের দাম"),
+    ("1,234 kg-এর দাম", "এক হাজার দুইশো চৌত্রিশ কিলোগ্রামের দাম"),
     ("1,23,456 মিটার", "এক লাখ তেইশ হাজার চারশো ছাপ্পান্ন মিটার"),
     ("১২,৩৪,৫৬৭ গ্রাম", "বারো লাখ চৌত্রিশ হাজার পাঁচশো সাতষট্টি গ্রাম"),
     ("1,00,০০০.৫০\tকিমি", "এক লাখ দশমিক পাঁচ শূন্য কিলোমিটার"),
@@ -238,7 +247,7 @@ def test_grouped_measure_does_not_take_a_partial_number_or_an_identifier():
     for amount in ["#1,234", "01,234", "A1,234", "12,34", "1,234,56", "4/1,000", "1,234.1234567"]:
         head = f"Check {amount}"
         assert next(pieces(head + " মিটার।", "auto")) == ("en", head, len(head))
-    for tail in [" books.", " কেজির দাম।", "\r\nমিটার।", " কেজিA", " বই।"]:
+    for tail in [" books.", " কেজিরই দাম।", "\r\nমিটার।", " কেজিA", " বই।"]:
         assert next(pieces("Total 1,234" + tail, "auto"))[1].startswith("Total 1,234")
     assert list(pieces("Call 010 2345 6789.", "auto")) == [("en", "Call 010 2345 6789.", 19)]
 
@@ -275,7 +284,8 @@ def test_metric_symbols_keep_context_and_boundaries():
     for text in ["Length 2 km.", "Weight 1,250 kg.", "The distance is 5km."]:
         assert list(pieces(text, "auto")) == [("en", text, len(text))]
     for bad in ["A20kg", "#10 kg", "01,200 kg", "2,5 kg", "2 kg/s", "3 km/h/s", "10 m",
-                "12 cm.txt", "0.5\r\nkm", "5 ML", "10kg2", "২৫kgdata", "১০kg-এর"]:
+                "12 cm.txt", "0.5\r\nkm", "5 ML", "10kg2", "২৫kgdata", "১০kg-এরও",
+                "১০kg-এর.txt", "৫ km/h-এর", "৪ kg-এও", "১২ kg-\r\nএর", "০১ kg-এর"]:
         with pytest.raises(Problem):
             list(pieces("আজ " + bad, "bn"))
     first = "আজ ২ km হাঁটি।"
@@ -287,6 +297,23 @@ def test_metric_symbols_keep_context_and_boundaries():
         ("bn", "প্যাকেট।", len(script), len(first)+2),
     ]
     assert next(pieces("আজ ১২৩ জন", "auto"))[1] == "আজ একশ তেইশ জন"
+
+
+@pytest.mark.parametrize("unit,spoken", [
+    ("মিটার", "মিটার"), ("কেজি", "কিলোগ্রাম"), ("কেজির", "কিলোগ্রামের"),
+    ("kg-এর", "কিলোগ্রামের"), ("কিলোমিটারে", "কিলোমিটারে"),
+])
+def test_explicit_quantity_beats_a_label_without_consuming_a_separate_code(unit, spoken):
+    draft = f"Code 123 {unit}।"
+    assert list(pieces(draft, "auto")) == [
+        ("en", "Code", 4),
+        ("bn", "একশো তেইশ " + spoken + "।", len(draft)),
+    ]
+    line = f"কোড ১২৩ {unit}।"
+    assert list(pieces(line, "bn")) == [("bn", "কোড একশো তেইশ " + spoken + "।", len(line))]
+    for separator in [", ", "\r\n"]:
+        script = "কোড ১২৩" + separator + unit + "।"
+        assert next(pieces(script, "auto"))[1].startswith("কোড এক দুই তিন")
 
 
 def test_labelled_digit_switches_keep_script_offsets_and_real_boundaries():

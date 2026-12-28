@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-speed-count-context (VJ-08.26). Compare new 80 km/h and 525 m sentences with their explicit Bengali equivalents and both original Swara voices. Include mixed switches. Use the [previous readings](docs/SPEECH_EVALUATION.md) as controls and preserve the manuscript.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-quoted-quantities (VJ-08.26). Compare quoted and parenthesized metric symbols with their unquoted controls in the Windows detector and speech engine. Check English context, adjacent punctuation, malformed pairs and script positions. Reuse the [speed and distance controls](docs/SPEECH_EVALUATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

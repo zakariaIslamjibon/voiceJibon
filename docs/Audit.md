@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Bengali speed and measure endings · 28 December 2026
+
+Reviewed mixed narration and missing pack captures, synthetic transcripts, source changes and test fixtures. Local model, profile, waveform and image files remain excluded. CPU, CUDA, DirectML, Torch and NuGet checks passed. The pre-commit history scan reported 118 commits scanned with no findings. No dependencies, distribution terms or training rights changed.
+
 ## Saved original voice lookup · 28 December 2026
 
 Reviewed the preview capture and source changes. Synthetic stress data stays in a separate test profile. The original narrator filter excludes references and clones before file lookup. No new dependencies or licensing changes. CPU, DirectML, CUDA, Torch and NuGet checks passed. The pre-commit history scan reported 117 commits scanned and no findings. No local audio, databases, model packs or screenshots are included.

@@ -56,7 +56,9 @@ In a mixed reading, the Bengali voice reads a number and its supported Bengali u
 
 In a mixed sentence, an explicit Bengali unit keeps the grouped number with the unit. For example, in Weight 1,250 কেজি only Weight needs the English voice. Both 100,000 and 1,00,000 work. A bare order number, a malformed group or a number on a different line does not acquire the unit's voice.
 
-With Bengali narration, type kg, km, km/h, cm, mm, ml or mL directly after a number or separated by a space. The reader expands them in Bengali. English phrases such as Weight 15 kg stay in English in Mixed mode. Full Bengali unit names can take a case ending, as in 1,200 মিটারের. Spell out ambiguous units such as m, unusual rates and short forms with suffixes. Check the recording of any important quantity.
+With Bengali narration, type kg, km, km/h, cm, mm, ml or mL directly after a number or separated by a space. The reader expands them in Bengali. English phrases such as Weight 15 kg stay in English in Mixed mode. Use a Bengali ending to read the quantity in Bengali, as in 5 kg-এর or 10 km-এ. These two endings work with the listed symbols except km/h.
+
+Full Bengali unit names can take a case ending, as in 1,200 মিটারের. After a number, কেজি, কিমি, সেমি and মিমি also accept র and তে. A number followed directly by a recognized unit takes precedence over a code label. Use a comma or a new line to separate a real code from the next unit. Spell out ambiguous units such as m, unusual rates and other endings. Check the recording of any important quantity.
 
 For a Bengali mobile number beginning with 01, use a single string or groups of 5–3–3 or 3–4–4 digits. After +880 use 4–3–3 or 2–4–4. Use spaces or hyphens. Codes with an explicit Bengali code, PIN or OTP label support 3 to 8 digits or two equal groups of 2, 3 or 4. Mixed sentences also recognize English PIN, OTP, Code and Passcode labels. Check important digits before using a recording. The original script stays unchanged.
 

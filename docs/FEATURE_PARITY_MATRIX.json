@@ -1137,7 +1137,7 @@
       "status": "Partially supported",
       "testCoverage": "Bengali dates, clocks, prices, temperature, English titles, initials and regular measure endings. Fifteen mixed reading pairs and 16 direct Bengali metric readings.",
       "evidence": "narration.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
-      "limitations": "Dates, clock periods, temperatures, selected metric symbols and full Bengali units with regular case endings. Other forms remain ambiguous.",
+      "limitations": "Dates, clock periods, temperatures, selected metric symbols and regular endings on full and short Bengali units. Other forms remain ambiguous.",
       "blockers": "Ambiguous abbreviations, compound identifiers, proper names and other context-dependent expansions remain open.",
       "designRef": "C",
       "acceptance": "Text normalization • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
@@ -1165,10 +1165,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Indian and western groupings, Bengali units after English labels, code and mobile groups, source positions, pronunciation preview and native restart.",
-      "evidence": "test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten target digit sequences recognized across two Swara voices. The independent native export matched all samples.",
+      "testCoverage": "Indian and western groupings, Bengali units after English labels, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
+      "evidence": "test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten digit sequences across both Swara voices. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
       "limitations": "Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
-      "blockers": "Unlabelled codes, abbreviated unit endings, other phone layouts and listener assessment remain open.",
+      "blockers": "Quoted symbols, unlabelled codes, other phone layouts and listener assessment remain open.",
       "designRef": "C",
       "acceptance": "Number normalization • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

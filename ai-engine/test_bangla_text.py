@@ -204,6 +204,11 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
         ("পাত্রে ২৫০ mL পানি আছে।", "পাত্রে দুইশো পঞ্চাশ মিলিলিটার পানি আছে।"),
         ("আজ ১,০০০ মিটারের পর ৫ km হাঁটব।", "আজ এক হাজার মিটারের পর পাঁচ কিলোমিটার হাঁটব।"),
         ("গতি ৮০ km/h রাখুন।", "গতি আশি কিলোমিটার প্রতি ঘণ্টা রাখুন।"),
+        ("এখন ট্রেনের গতি ৮০ km/h হবে।", "এখন ট্রেনের গতি আশি কিলোমিটার প্রতি ঘণ্টা হবে।"),
+        ("আজ সর্বোচ্চ গতি 80 km/h।", "আজ সর্বোচ্চ গতি আশি কিলোমিটার প্রতি ঘণ্টা।"),
+        ("সেতুটি ৫২৫ মিটার লম্বা।", "সেতুটি পাঁচশো পঁচিশ মিটার লম্বা।"),
+        ("পাত্র ২৫০ mL-এর।", "পাত্র দুইশো পঞ্চাশ মিলিলিটারের।"),
+        ("আজ ৫ কেজির প্যাকেট নিন।", "আজ পাঁচ কিলোগ্রামের প্যাকেট নিন।"),
     ]:
         for route in ("auto", "bn"):
             assert list(chunks(source, route)) == [("bn", explicit)]
@@ -221,8 +226,12 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
             )
             transcript = " ".join(c["text"] for c in result)
             print(voice, len(audio), transcript)
-            if "২৫০" in source:
+            if source.startswith("পাত্রে ২৫০"):
                 assert "দুইশো পঞ্চাশ মিলিলিটার" in transcript
+            if "km/h" in source:
+                assert "আশি কিলোমিটার" in transcript.split("প্রতি")[0]
+            if "৫২৫" in source:
+                assert "পাঁচশো পঁচিশ মিটার" in transcript
 
 
 @pytest.mark.skipif(
@@ -577,6 +586,23 @@ def test_bengali_temperature_inference(tmp_path):
             # Keep reporting the exact Fahrenheit spelling separately.
             else:
                 assert "ফারেন" in heard
+
+
+def test_eighty_speed_join_stays_inside_the_bengali_phonemizer():
+    from narration import pieces
+    from swara import phonetic_text
+
+    value = "আশি কিলোমিটার প্রতি ঘণ্টা"
+    for short in ("৮০ km/h", "80km/h", "৮০ কিমি/ঘণ্টা"):
+        draft = f"Traffic update গতি {short} রাখুন।"
+        assert list(pieces(draft, "auto")) == [
+            ("en", "Traffic update", len("Traffic update")),
+            ("bn", "গতি " + value + " রাখুন।", len(draft)),
+        ]
+    assert phonetic_text("গতি " + value + "।") == "গতি আশি-কিলোমিটার প্রতি ঘণ্টা."
+    for unchanged in ["আশি কিলোমিটার", "আশি কিলোগ্রাম", "ঊন" + value,
+                      "প্রায়" + value, value + "য়", "আশি\nকিলোমিটার প্রতি ঘণ্টা"]:
+        assert phonetic_text(unchanged) == unchanged
 
 
 def test_swara_preserves_celsius_vowel_only_in_standalone_units():
