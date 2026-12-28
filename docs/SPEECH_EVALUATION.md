@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Project pronunciation and price punctuation · 28 December 2026
+
+Swara female and male produced the same model inputs as the corresponding taka-sign controls across five paired price forms. Local Bengali Zipformer found চায়ের দাম পঁচিশ টাকা পঞ্চাশ পয়সা in 10/10. Isolation tests cover malformed amounts, unsupported pairs, source positions and English sentences.
+
+Two contexts per candidate and two original Swara voices gave 38/40 exact target words for ten candidates. The misses were আজবাস and ব্যাঙ্ক. In two fresh contexts per remaining candidate the score was 31/32 with মিসেজ for মেসেজ. Keep bus, bank and message out of automatic substitution. The seven retained words scored 28/28 in each set. These are selection results, not an independent accuracy estimate. Project rules and an explicit choice take priority over defaults.
+
+Three local paired controls used the original mixed text and an explicitly Bengali spelling of the selected words. Within-sentence language changes fell from six to zero in each pair, while a standalone English sentence retained English synthesis. The Bengali recognizer misheard that English sentence. Listen separately for pace, pronunciation, voice changes and intelligibility. The experiment does not rate naturalness or validate a personal voice.
+
 ## English words at mixed boundaries · 28 December 2026
 
 Whisper Tiny Q5_1 found all five targets (meeting, The Reading Room, train, Take your time and Please check) in complete English sentences on both routes. For isolated windows it found 4/5 original and 2/5 converted. Adding 5,512 quiet samples per side for diagnosis only gave 4/5 and 3/5. The full mixed scripts scored 4/5 and 2/5. Recognition can mistake Bengali for unrelated speech. No global Piper settings were changed to fit the recognizer.

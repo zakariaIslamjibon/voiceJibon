@@ -291,12 +291,28 @@
         "evidence": "Local Whisper controls, fixed PCM edges, quoted native export and independent pauses. Cross-language naturalness and listener scores remain open."
       },
       {
-        "id": "bdt-quoted-amounts",
-        "workflow": "VJ-08.26",
-        "goal": "Keep a quoted or parenthesized BDT amount in the surrounding Bengali speech. Preserve English-only text, punctuation, source offsets and invalid input.",
-        "after": ["mixed-english-control"],
+      "id": "bdt-quoted-amounts",
+      "workflow": "VJ-08.26",
+      "goal": "Keep a quoted or parenthesized BDT amount in the surrounding Bengali speech. Preserve English-only text, punctuation, source offsets and invalid input.",
+      "after": ["mixed-english-control"],
+      "state": "done",
+      "evidence": "Five matching pairs, 10/10 local price readbacks, Windows restart and six exports. See docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bengali-loanwords-expanded",
+      "workflow": "VJ-08.04",
+      "goal": "Reduce within-sentence switches for seven familiar terms with optional Bengali readings and project-specific recovery.",
+      "after": ["bdt-quoted-amounts"],
+      "state": "done",
+      "evidence": "56/56 target words across two sets, guarded paragraph recovery, independent project and 252959-frame native restart export."
+    },
+    {
+      "id": "bn-quantity-ranges",
+      "workflow": "VJ-08.26",
+      "goal": "Read a whole Bengali measurement range such as ৩–৫ km or ২৫–৩০ মিনিট in one language with one shared unit.",
+      "after": ["bengali-loanwords-expanded"],
       "state": "ready",
-        "evidence": "Compare against bare BDT and taka-sign controls in Windows and the installed local model. Reject mismatched or nested wrappers."
+      "evidence": "Reproduced a spurious English km segment. Check offsets, code and date exclusions, English preservation, native export and local model output."
     },
     {
       "id": "instant-conditioned-voice",

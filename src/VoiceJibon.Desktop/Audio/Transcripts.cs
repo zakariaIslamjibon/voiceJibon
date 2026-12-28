@@ -21,10 +21,11 @@ public sealed partial class MainWindow
         var pitch=options.PitchFor(voice,reference);
         var gap=pause;
         var paragraphGap=options.ParagraphPause;
-        var rules=options.RulesKey(db.Get("dict"));
+        var shared=db.Get("dict");
+        var rules=options.RulesKey(shared);
         var key=ParagraphProgress.Key(project);
         var progress=reference==null
-            ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,rules,id=>db.Items.Find(id),pitch,paragraphGap)
+            ? ParagraphProgress.Open(db.Get(key),draft,lines,voice,speed,gap,options.ParagraphRulesKey(draft,shared),id=>db.Items.Find(id),pitch,paragraphGap)
             : null;
         var reused=0;
         renderingParagraphs=true;

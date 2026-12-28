@@ -20,8 +20,17 @@ internal static class PronunciationRules
         ["project"]="প্রজেক্ট", ["update"]="আপডেট", ["train"]="ট্রেন", ["coffee"]="কফি"
     };
 
-    internal static string BengaliLoanwords(string text) =>
-        BetweenBengaliWords.Replace(text,m=>Loanwords.TryGetValue(m.Groups[2].Value,out var word)
+    static readonly Dictionary<string,string> AdditionalWords=new(StringComparer.Ordinal)
+    {
+        ["ticket"]="টিকিট", ["school"]="স্কুল", ["station"]="স্টেশন", ["report"]="রিপোর্ট",
+        ["class"]="ক্লাস", ["card"]="কার্ড", ["park"]="পার্ক"
+    };
+
+    static string? Lookup(string stem,bool extended) =>
+        Loanwords.GetValueOrDefault(stem) ?? (extended?AdditionalWords.GetValueOrDefault(stem):null);
+
+    internal static string BengaliLoanwords(string text,bool extended=true) =>
+        BetweenBengaliWords.Replace(text,m=>Lookup(m.Groups[2].Value,extended) is { } word
             ? m.Groups[1].Value+word : m.Value);
 
     // Only a complete lower-case stem and an explicit Bengali ending.
@@ -33,11 +42,11 @@ internal static class PronunciationRules
         @"(?<value>[0-9০-৯]{2}[ \t-][0-9০-৯]{2}|[0-9০-৯]{3}[ \t-][0-9০-৯]{3}|[0-9০-৯]{4}[ \t-][0-9০-৯]{4}|[0-9০-৯]{3,8})" +
         @"(?=$|[\s।,!?;:]|\.(?=\s|$))(?!(?:[.,:]|[ \t]+)[0-9০-৯])(?<after>[ \t]{1,8}[অ-হড়ঢ়য়])?)");
 
-    internal static string BengaliMixedForms(string text)
+    internal static string BengaliMixedForms(string text,bool extended=true)
     {
         var expanded=Inflected.Replace(text,m=>{
             var stem=m.Groups[1].Value;
-            if(!Loanwords.TryGetValue(stem,out var word)) return m.Value;
+            if(Lookup(stem,extended) is not { } word) return m.Value;
             var ending=m.Groups[2].Value;
             return word+((stem,ending) switch {
                 ("meeting","এ")=>"য়ে", ("meeting","এর")=>"য়ের",
@@ -104,8 +113,21 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     internal string ReadText(string script,string shared)
     {
         var spoken=PronunciationRules.Apply(script,ProjectRules??shared,ProjectRules!=null);
-        if(UseMixedForms) spoken=PronunciationRules.BengaliMixedForms(spoken);
-        return UseLoanwords?PronunciationRules.BengaliLoanwords(spoken):spoken;
+        return ApplyReading(spoken,true);
+    }
+    string ApplyReading(string spoken,bool extended)
+    {
+        if(UseMixedForms) spoken=PronunciationRules.BengaliMixedForms(spoken,extended);
+        return UseLoanwords?PronunciationRules.BengaliLoanwords(spoken,extended):spoken;
+    }
+    // Keep earlier paragraph checkpoints unless the spoken text actually
+    // changes. Compute once per batch, outside the per-paragraph loop.
+    internal string ParagraphRulesKey(string script,string shared)
+    {
+        var key=RulesKey(shared);
+        if(!UseLoanwords && !UseMixedForms) return key;
+        var spoken=PronunciationRules.Apply(script,ProjectRules??shared,ProjectRules!=null);
+        return ApplyReading(spoken,false)==ApplyReading(spoken,true)?key:"\0bn-words-v2\0"+key;
     }
     internal ScriptLanguage SpokenLanguage(string script,string shared) =>
         SignatureSession.Detect(ReadText(script,shared));
@@ -253,18 +275,19 @@ public sealed class SignatureSession : ObservableObject
     static readonly System.Text.RegularExpressions.Regex TemperatureScale = new(
         @"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])[+-]?\d{1,4}(?:\.\d{1,3})?[ \t]{0,4}°[ \t]{0,2}[CF](?![\wঀ-৿%/+°-])");
 
-    // Mirror bangla_text.METRIC. Only skip the unit letters. The numeral
+    // Mirror bangla_text.paired_amount. Only skip the unit letters. The numeral
     // itself can be the only Bengali content in a short draft.
     const string MeasureWhole=@"[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})";
     const string MoneyAmount=MeasureWhole+@"(?:\.\d{1,2})?";
+    const string AmountStart=@"(?<!\S)(?:(?<paren>\()|(?<curly>“)|(?<single>‘)|(?<plain>"")|(?<apostrophe>'))?";
+    const string AmountEnd=@"(?(paren)\))(?(curly)”)(?(single)’)(?(plain)"")(?(apostrophe)')(?=[।,!?;.:]{0,4}(?:\s|$))";
     static readonly Regex TakaCode=new(
-        @"(?<!\S)(?:(?<code>BDT)[ \t]{1,8}"+MoneyAmount+"|"+MoneyAmount+
-        @"[ \t]{1,8}(?<code>BDT))(?:[ \t]{1,8}টাকা)?(?=[।,!?;.:]{0,4}(?:\s|$))");
+        AmountStart+@"(?:(?<code>BDT)[ \t]{1,8}"+MoneyAmount+"|"+MoneyAmount+
+        @"[ \t]{1,8}(?<code>BDT))(?:[ \t]{1,8}টাকা)?"+AmountEnd);
     static readonly Regex MetricUnit=new(
-        @"(?<!\S)(?:(?<paren>\()|(?<curly>“)|(?<single>‘)|(?<plain>"")|(?<apostrophe>'))?" +
-        MeasureWhole +
+        AmountStart + MeasureWhole +
         @"(?:\.\d{1,6})?[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)" +
-        @"(?(paren)\))(?(curly)”)(?(single)’)(?(plain)"")(?(apostrophe)')(?=[।,!?;.:]{0,4}(?:\s|$))");
+        AmountEnd);
 
     public static ScriptLanguage Detect(string text)
     {

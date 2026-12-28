@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Price and project word options · 28 December 2026
+
+Release x64 built with zero warnings and errors. The Windows suite passed 369 with one optional feed check skipped. In an isolated library the native Pronunciation dialog displayed ticket and station-এ as টিকিট and স্টেশনে after applying the two options. Verified saved original script, shared rules, independent second project, selected take after restart and return to bilingual routing. The export matched all 252959 selected frames. Correlation with an independent Bengali control was 0.97317.
+
+A separate synthetic reference run used “BDT ২৫.৫০” and “Take your time.” across a paragraph boundary. Restart preserved the selection. WAV, AIFF, FLAC and ALAC decoded to the source PCM. Ogg and MP3 passed duration and signal checks. WAV contained 219265 frames at 22050 Hz with 5292, 11245 and 5292 gap frames. Cancellation and withdrawal left no staged audio. No personal samples were used.
+
 ## Quoted English sentence at a language change · 28 December 2026
 
 After a cold restart the isolated Windows profile with two synthetic references read “Take your time.” followed by Bengali. The editor retained both quotes. WAV, FLAC, AIFF and ALAC passed source PCM checks. MP3 and Ogg passed signal and duration checks. The 219,193-frame WAV at 22,050 Hz contained 5,292, 11,245 and 5,292 zero frames. Cancellation and withdrawal discarded results. Staging held no WAV on exit. An installed-pack test checked zero sentence and paragraph pauses independently.

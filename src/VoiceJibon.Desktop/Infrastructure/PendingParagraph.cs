@@ -100,7 +100,7 @@ internal sealed record PendingParagraph(string Project,string Request,int Index,
             var script=project.Script.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
             if(script.Length!=progress.Takes.Length || item.Script!=script[Index] ||
                 Request!=ParagraphProgress.Fingerprint(project.Script,project.Voice,
-                    DraftOptions.SpeedFor(project.Voice,options.Speed),options.Pause,options.RulesKey(db.Get("dict")),
+                    DraftOptions.SpeedFor(project.Voice,options.Speed),options.Pause,options.ParagraphRulesKey(project.Script,db.Get("dict")),
                     options.PitchFor(project.Voice,null),options.ParagraphPause))
                 throw new IOException("The paragraph text or settings changed. Retry the current script.");
             item.Id=id;

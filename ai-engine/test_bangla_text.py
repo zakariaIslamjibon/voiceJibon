@@ -616,6 +616,27 @@ def test_iso_taka_context_and_original_positions(amount):
     assert normalize("BDT ২৫ টাকা").count("টাকা") == 1
 
 
+@pytest.mark.parametrize("left,right", [("(", ")"), ("“", "”"), ("‘", "’"), ('"', '"'), ("'", "'")])
+def test_paired_bdt_keeps_currency_context(left, right):
+    from narration import pieces
+
+    for value in ["BDT ২৫.৫০", "২৫.৫০ BDT", "BDT\t২৫.৫০ টাকা"]:
+        form = left + value + right
+        expected = normalize(left + "৳২৫.৫০" + right)
+        assert normalize(form) == expected
+        draft = f"আজ {form} তারপর"
+        for language in ["bn", "auto"]:
+            assert list(pieces(draft, language)) == [("bn", f"আজ {expected} তারপর", len(draft))]
+        mixed = f"Price {form}, ready."
+        assert list(pieces(mixed, "auto")) == [
+            ("en", "Price", 5), ("bn", expected + ",", mixed.index(",") + 1),
+            ("en", "ready.", len(mixed)),
+        ]
+    english = f"Total {left}BDT 25.50{right}."
+    assert list(pieces(english, "auto")) == [("en", english, len(english))]
+    assert normalize(f"{left}1,00,000.05 BDT{right}") == normalize(f"{left}৳1,00,000.05{right}")
+
+
 def test_iso_taka_respects_english_amounts_and_bad_groups():
     from catalog import Problem
     from narration import pieces
@@ -628,7 +649,9 @@ def test_iso_taka_respects_english_amounts_and_bad_groups():
             ("en", "Price", 5), ("bn", normalize("৳১২৫.৫০") + " আজ।", len(text)),
         ]
     for bad in ["BDT 01.25", "BDT 10.123", "bdt 50", "XBDT 10", "BDT 1,25", "1,00 BDT",
-                "BDT\n25", "BDT 25.txt", "৫ BDT.csv", "A125 BDT", "BDT125", "BDT ২%"]:
+                "BDT\n25", "BDT 25.txt", "৫ BDT.csv", "A125 BDT", "BDT125", "BDT ২%",
+                "“BDT 25)", "(BDT 25", "((BDT 25))", "(25 BDT).txt", "‘BDT\n২৫’",
+                "A(BDT 25)", "(25 BDT)-id", "(BDT 25.125)", "‘12 BDT”"]:
         with pytest.raises(Problem):
             list(pieces("আজ " + bad, "bn"))
 

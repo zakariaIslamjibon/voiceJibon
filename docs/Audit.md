@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Project vocabulary and price handling · 28 December 2026
+
+Reviewed source changes, paragraph recovery and synthetic editor and pronunciation captures. No dependency, license, model grant or packaging change. CPU, DirectML, CUDA, Torch and NuGet advisory checks found no matches. The pinned Python checks still recommend full hashes. Reachable history passed across 127 commits before integration. No local audio, model, screenshot or generated package belongs in this change.
+
 ## English switches and quoted pauses · 28 December 2026
 
 Reviewed model input handling, isolated native editor capture, logging and tests. Only synthetic material was used. No model, package, dependency, distribution term or grant change. CPU, DirectML, CUDA, Torch and NuGet advisory checks passed. Reachable history reported 126 commits without findings. Private audio, local diagnostics, models and screen captures stay outside version control.

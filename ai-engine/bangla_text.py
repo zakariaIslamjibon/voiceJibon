@@ -131,14 +131,21 @@ MEASURE_FOLLOWS = re.compile(
 METRIC_SYMBOL = r"(?:km/h|(?:kg|km|cm|mm|ml|mL)(?:-এর?)?)"
 METRIC_END = r"(?=[।,!?;.:]{0,4}(?:\s|$))"
 METRIC_UNIT = METRIC_SYMBOL + METRIC_END
-# Only accept a matching pair around the entire quantity. The closer must
-# precede the normal word boundary so that (5 kg).txt stays untouched.
-METRIC = re.compile(
-    r"""(?<!\S)(?P<opening>(?P<paren>\()|(?P<curly>“)|(?P<single>‘)|(?P<plain>")|(?P<apostrophe>'))?"""
-    rf"(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_SYMBOL})"
-    r"""(?P<closing>(?(paren)\))(?(curly)”)(?(single)’)(?(plain)")(?(apostrophe)'))"""
-    + METRIC_END
-)
+
+
+def paired_amount(body, prefix=""):
+    # Each branch is also embedded in narration.WORD. Keep group names
+    # distinct and match only one complete pair before the word boundary.
+    pairs = (("paren", "(", ")"), ("curly", "“", "”"), ("single", "‘", "’"),
+             ("plain", '"', '"'), ("apostrophe", "'", "'"))
+    opening = "|".join(f"(?P<{prefix}{key}>{re.escape(left)})" for key, left, _ in pairs)
+    closing = "".join(f"(?({prefix}{key}){re.escape(right)})" for key, _, right in pairs)
+    return re.compile(
+        rf"(?<!\S)(?P<{prefix}opening>{opening})?{body}(?P<{prefix}closing>{closing}){METRIC_END}"
+    )
+
+
+METRIC = paired_amount(rf"(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_SYMBOL})")
 
 
 def spoken_metric(match):
@@ -155,9 +162,9 @@ SPACED_PERCENT = re.compile(
 # Keep a decimal amount and the explicit currency word in one model input,
 # including when the amount uses ASCII digits after an English phrase.
 MONEY = rf"[+-]?{WHOLE}(?:\.\d{{1,2}})?"
-BDT = re.compile(
-    rf"(?<!\S)(?:BDT[ \t]{{1,8}}(?P<after_bdt>{MONEY})|(?P<before_bdt>{MONEY})[ \t]{{1,8}}BDT)"
-    rf"(?:[ \t]{{1,8}}টাকা)?{METRIC_END}"
+BDT = paired_amount(
+    rf"(?:BDT[ \t]{{1,8}}(?P<after_bdt>{MONEY})|(?P<before_bdt>{MONEY})[ \t]{{1,8}}BDT)"
+    r"(?:[ \t]{1,8}টাকা)?", "bdt_"
 )
 TAKA = re.compile(
     rf"{NUMBER_START}(?:৳[ \t]{{0,8}})?(?P<amount>{MONEY})"
@@ -398,7 +405,10 @@ def normalize(text):
 
     text = READ_DIGITS.sub(read_digits, text)
     if "BDT" in text:
-        text = BDT.sub(lambda m: "৳" + (m["after_bdt"] or m["before_bdt"]), text)
+        text = BDT.sub(
+            lambda m: (m["bdt_opening"] or "") + "৳" + (m["after_bdt"] or m["before_bdt"]) + m["bdt_closing"],
+            text,
+        )
     if "%" in text:
         text = SPACED_PERCENT.sub(lambda m: m["percent"] + "%", text)
     if text and any(c in text for c in "kcm"):

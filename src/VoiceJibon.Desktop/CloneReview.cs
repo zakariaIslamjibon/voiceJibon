@@ -71,7 +71,7 @@ public sealed partial class MainWindow
                 pause=240;
                 options=options with {Pause=pause,ParagraphPause=510};
             }
-            scriptBox!.Text=mixed?"আজকের meeting একটু দেরিতে শুরু হবে। চায়ের দাম BDT ২৫.৫০।\r“Take your time.” গাড়িতে থাকলে চিন্তা করবেন না।":CloneSession.Scripts[2];
+            scriptBox!.Text=mixed?"আজকের meeting একটু দেরিতে শুরু হবে। চায়ের দাম “BDT ২৫.৫০”।\r“Take your time.” গাড়িতে থাকলে চিন্তা করবেন না।":CloneSession.Scripts[2];
             await Shot("Editor");
             var elapsed=Stopwatch.StartNew();
             await Generate(scriptBox.Text);

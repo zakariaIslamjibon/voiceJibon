@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali words and quoted prices · 28 December 2026
+
+Completed bdt-quoted-amounts and bengali-loanwords-expanded. Both Bengali voices read the five price forms. Seven common words can now stay with the surrounding Bengali voice when enabled. Original text, project separation and earlier unaffected paragraph keys survive. [Speech checks](docs/SPEECH_EVALUATION.md) and [native export](docs/WINDOWS_VALIDATION.md) cover separate model and Windows runs. Isolated Python passed 313 with 40 optional skips. Windows passed 369 with one optional skip. Next address the English switch in ৩–৫ km.
+
 ## Mixed English controls and quote timing · 28 December 2026
 
 Completed mixed-english-control. Fixed sentence and clause handling at closing quotes, protected quiet English edges and eased abrupt converted onsets in both directions. The cached Whisper automatic selection resets correctly. See [measurements](docs/SPEECH_EVALUATION.md) and [native restart and six exports](docs/WINDOWS_VALIDATION.md). Isolated Python passed 308 with 40 optional skips. The separate speech group passed 54 with three skips. Next check quoted BDT amounts with original script offsets.

@@ -77,6 +77,14 @@ public class SignatureTests
     [InlineData("আজ ১,২০০ kg আর ১০cm।","swara","swara",false,SpeechState.Ready)]
     [InlineData("চায়ের দাম BDT 25.50 আর ১,২৫০ BDT।","swara","swara",false,SpeechState.Ready)]
     [InlineData("BDT ১২৫.৫০","swara_m","swara",false,SpeechState.Ready)]
+    [InlineData("দাম “BDT ২৫.৫০” বা (25.50 BDT)।","swara","swara",false,SpeechState.Ready)]
+    [InlineData("‘১,২৫০ BDT’","swara_m","swara",false,SpeechState.Ready)]
+    [InlineData("আজ \"BDT 25 টাকা\" আর 'BDT 45'।","swara","swara",false,SpeechState.Ready)]
+    [InlineData("Total (BDT 25.50).","en","en",false,SpeechState.Ready)]
+    [InlineData("দাম “BDT 25.50)","swara","swara",false,SpeechState.WrongLanguage)]
+    [InlineData("দাম ((BDT 25))","swara","swara",false,SpeechState.WrongLanguage)]
+    [InlineData("দাম ‘25 BDT’.csv","swara","swara",false,SpeechState.WrongLanguage)]
+    [InlineData("দাম (BDT 25.50) sale","swara","swara",false,SpeechState.WrongLanguage)]
     [InlineData("Total BDT 25.50","en","en",false,SpeechState.Ready)]
     [InlineData("দাম BDT 1,20","swara","swara",false,SpeechState.WrongLanguage)]
     [InlineData("দাম ২৫ BDT.txt","swara","swara",false,SpeechState.WrongLanguage)]
@@ -155,6 +163,50 @@ public class SignatureTests
     {
         var custom=DraftOptions.Load("") with {BengaliLoanwords=true};
         Assert.Equal(text,custom.ReadText(text,""));
+    }
+
+    [Theory]
+    [InlineData("ticket","টিকিট")]
+    [InlineData("station","স্টেশন")]
+    [InlineData("park","পার্ক")]
+    [InlineData("class","ক্লাস")]
+    [InlineData("school","স্কুল")]
+    [InlineData("report","রিপোর্ট")]
+    [InlineData("card","কার্ড")]
+    public void AdditionalWordsRespectProjectChoiceAndRecovery(string stem,string word)
+    {
+        var plain=DraftOptions.Load("");
+        var words=plain with {BengaliLoanwords=true};
+        var forms=plain with {BengaliMixedForms=true};
+        string script=$"আজ {stem} দেখেছি।";
+        string inflected=$"আজ {stem}-এর কথা বলব।";
+        Assert.Equal(script,plain.ReadText(script,""));
+        Assert.Equal($"আজ {word} দেখেছি।",words.ReadText(script,""));
+        Assert.Equal($"আজ {word}ের কথা বলব।",forms.ReadText(inflected,""));
+        Assert.Equal(inflected,words.ReadText(inflected,""));
+        Assert.Equal(script,forms.ReadText(script,""));
+        Assert.Equal(script,(words with {Profile="private"}).ReadText(script,""));
+        Assert.NotEqual(words.RulesKey(""),words.ParagraphRulesKey(script,""));
+        Assert.NotEqual(forms.RulesKey(""),forms.ParagraphRulesKey(inflected,""));
+        Assert.Equal(forms.RulesKey(""),forms.ParagraphRulesKey(script,""));
+        Assert.Equal(words.RulesKey(""),words.ParagraphRulesKey(inflected,""));
+        var local=words with {ProjectRules=stem+"=অন্য"};
+        Assert.Equal("আজ অন্য দেখেছি।",local.ReadText(script,""));
+        Assert.Equal(local.RulesKey(""),local.ParagraphRulesKey(script,""));
+    }
+
+    [Fact]
+    public void ExpandedWordsKeepExistingParagraphsAndEnglishPhrases()
+    {
+        var options=DraftOptions.Load("") with {BengaliLoanwords=true,BengaliMixedForms=true};
+        const string original="আজ office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন।";
+        Assert.Equal(options.RulesKey(""),options.ParagraphRulesKey(original,""));
+        const string phrase="আগে school bus দেখুন। আজ Station থেকে ticket.com খুলুন। আজ card\rদেখান।";
+        Assert.Equal(phrase,options.ReadText(phrase,""));
+        Assert.Equal(options.RulesKey(""),options.ParagraphRulesKey(phrase,""));
+        const string script="আজ school থেকে station-এ গিয়ে ticket কিনেছি।";
+        Assert.Equal("আজ স্কুল থেকে স্টেশনে গিয়ে টিকিট কিনেছি।",options.ReadText(script,""));
+        Assert.Equal(ScriptLanguage.Bengali, options.SpokenLanguage(script,""));
     }
 
     [Fact]

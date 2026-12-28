@@ -498,7 +498,7 @@ for i, f in enumerate(families, 8):
                 models="Tiny Swara, Piper",
                 weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
                 options="Mixed, Tiny Swara F + Piper, paragraph and sentence gaps, project pronunciation",
-                testCoverage="43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export. Fixed-window comparison across 30 switches on each route.",
+                testCoverage="43 paired switches in 24 readings, missing Piper, exact 381658-frame mixed metric export and 30 switches on each route. Seven additional optional words, project separation, paragraph keys and 252959-frame restart export.",
                 evidence=verified[ident]+" See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
                 limitations="Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
                 blockers="None for these two installed original voices. Shared speaker identity remains open.",
@@ -600,7 +600,7 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.26":
             rows[-1].update(
-                testCoverage="Indian and western groupings, BDT before and after an amount, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
+                testCoverage="Indian and western groupings, BDT before and after an amount in five paired wrappers with 10/10 price readbacks, Bengali units after English labels, hyphenated endings, code versus quantity, mobile groups, source positions, speed readbacks and native restart.",
                 evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
                 blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
             )
