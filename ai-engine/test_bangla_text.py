@@ -215,6 +215,8 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
         ("আজ ৫ কেজির প্যাকেট নিন।", "আজ পাঁচ কিলোগ্রামের প্যাকেট নিন।"),
         ("গতি “৮০ km/h” রাখুন।", "গতি “ আশি কিলোমিটার প্রতি ঘণ্টা” রাখুন।"),
         ("পাত্র (২৫০ mL-এর)।", "পাত্র ( দুইশো পঞ্চাশ মিলিলিটারের)।"),
+        ("আজ ২৫ % ছাড়।", "আজ পঁচিশ শতাংশ ছাড়।"),
+        ("এবার ২.৫ % বেশি।", "এবার দুই দশমিক পাঁচ শতাংশ বেশি।"),
     ]:
         for route in ("auto", "bn"):
             assert list(chunks(source, route)) == [("bn", explicit)]
@@ -238,6 +240,10 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
                 assert "আশি কিলোমিটার" in transcript.split("প্রতি")[0]
             if "৫২৫" in source:
                 assert "পাঁচশো পঁচিশ মিটার" in transcript
+            if "২৫ %" in source:
+                assert "পঁচিশ শতাংশ" in transcript or "২৫ শতাংশ" in transcript
+            if "২.৫ %" in source:
+                assert "দুই দশমিক পাঁচ শতাংশ" in transcript
 
 
 @pytest.mark.skipif(
@@ -253,6 +259,8 @@ def test_local_grouped_identifier_readings(tmp_path):
             ("আমার কোড ২৩৪ ৫৬৭।", "দুই তিন চার পাঁচ ছয় সাত"),
             ("ফোন ০১০ ২৩৪৫ ৬৭৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
             ("ফোন +৮৮০ ১০ ২৩৪৫ ৬৭৮৯।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ফোন (+৮৮০) ১০ ২৩৪৫ ৬৭৮৯।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ফোন +880 (10) 2345-6789।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
             ("ওটিপি ২৩-৪৫ দিন।", "দুই তিন চার পাঁচ"),
         ]):
             order = Order(voice=voice, text=source)

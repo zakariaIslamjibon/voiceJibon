@@ -15,6 +15,7 @@ from bangla_text import (
     NUMBER_START,
     READ_DIGITS,
     SHORT,
+    SPACED_PERCENT,
     TAKA,
     TEMPERATURE,
     abbreviations,
@@ -49,7 +50,7 @@ ENGLISH_CODE = (
 ENGLISH_DIGITS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 WORD = re.compile(
     rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
-    rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern})"
+    rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern}|{SPACED_PERCENT.pattern})"
     rf"[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
@@ -111,7 +112,7 @@ def sentences(text):
 
 
 def english_digits(value):
-    sign = "plus " if value.startswith("+") else ""
+    sign = "plus " if value.startswith(("+", "(+")) else ""
     return sign + " ".join(ENGLISH_DIGITS[int(c)] for c in value if c.isdecimal())
 
 

@@ -239,8 +239,16 @@
       "workflow": "VJ-08.26",
       "goal": "Test alternate mobile groupings including a parenthesized +880 prefix in Bengali and English contexts. Keep incomplete groups, arithmetic, dates, identifiers and original positions safe.",
       "after": ["mixed-book-recovery"],
+      "state": "done",
+      "evidence": "Fourteen synthetic digit readings, nine mixed phone renders, source offsets, malformed group checks, four percentage controls and independent isolated regression tests. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "bn-discount-context",
+      "workflow": "VJ-08.25",
+      "goal": "Compare the words around percentages in full Bengali and mixed sentences, including the final consonant in the word for discount. Keep literal phrases and valid identifiers intact.",
+      "after": ["bn-international-phone-context"],
       "state": "ready",
-      "evidence": "Compare synthetic numbers against the existing contiguous and grouped mobile controls with both local Swara voices. Do not use real contacts."
+      "evidence": "The quantity matched but both recognition transcripts varied on the final word. Compare independent contexts before considering any targeted change."
     },
     {
       "id": "instant-conditioned-voice",

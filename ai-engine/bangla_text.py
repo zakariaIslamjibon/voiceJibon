@@ -149,6 +149,9 @@ def spoken_metric(match):
 
 NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
 NUMBER_END = r"(?![\wঀ-৿%]|[,.:/-]\d)"
+SPACED_PERCENT = re.compile(
+    rf"{NUMBER_START}(?P<percent>{MEASURE_NUMBER})[ \t]{{1,8}}%{METRIC_END}"
+)
 # Keep a decimal amount and the explicit currency word in one model input,
 # including when the amount uses ASCII digits after an English phrase.
 TAKA = re.compile(
@@ -230,7 +233,7 @@ INFLECTED_QUANTITY = re.compile(
     + "|".join(map(re.escape, sorted(INFLECTED_MEASURES)))
     + r")(?=[।,!?;.:]{0,4}(?:\s|$))"
 )
-MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | FULL_MEASURES
+MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | FULL_MEASURES | {"শতাংশ", "শতাংশের"}
 MEASURE_WORDS.update(unit + ending for unit in FULL_MEASURES for ending in ("ে", "ের"))
 # Match a complete unit in either script before interpreting the number as
 # a labelled code. A comma or a new line separates a real code from the unit.
@@ -238,15 +241,23 @@ _UNIT_AFTER_CODE = "|".join(map(re.escape, sorted(MEASURE_WORDS | set(INFLECTED_
 CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
 CODE_VALUE = (
     r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
-    rf"(?![ \t]{{1,8}}(?:{METRIC_UNIT}|(?:{_UNIT_AFTER_CODE})(?=[।,!?;.:]{{0,4}}(?:\s|$))))"
+    rf"(?![ \t]{{1,8}}(?:{METRIC_UNIT}|(?:%|{_UNIT_AFTER_CODE}){METRIC_END}))"
 )
 # Keep explicit code labels and complete local or international mobile
 # forms intact before narration splits words. Never span a new line.
+_COUNTRY = r"[8৮][8৮][0০]"
+_MOBILE_TAIL = r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})"
+# Require a plus sign for a parenthesized country or network prefix. A
+# bare three-digit value in parentheses is not itself a dialing prefix.
+_INTERNATIONAL = (
+    rf"(?:\(\+{_COUNTRY}\)[ \t-]?[1১]\d{_MOBILE_TAIL}"
+    rf"|\+{_COUNTRY}[ \t]?\([1১]\d\)[ \t-]?\d{{4}}[ \t-]?\d{{4}})"
+    r"(?![ \t]+\d)(?=[।,!?;.:]{0,4}(?:\s|$))"
+)
 READ_DIGITS = re.compile(
     rf"{NUMBER_START}(?:(?P<label>(?:কোড|পিন|ওটিপি)(?:[ \t]{{1,4}}নম্বর)?)"
     rf"{CODE_SEPARATOR}(?P<code>{CODE_VALUE})"
-    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d"
-    r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})))"
+    rf"|(?P<mobile>{_INTERNATIONAL}|(?:[0০]|\+?{_COUNTRY}[ \t-]?)[1১]\d{_MOBILE_TAIL}))"
     + NUMBER_END
 )
 UNITS.update(MEASURE_FORMS)
@@ -378,9 +389,11 @@ def normalize(text):
         if match["label"]:
             return match["label"] + " " + digits(match["code"]) + " "
         number = match["mobile"]
-        return ("প্লাস " if number.startswith("+") else "") + digits(number) + " "
+        return ("প্লাস " if number.startswith(("+", "(+")) else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if "%" in text:
+        text = SPACED_PERCENT.sub(lambda m: m["percent"] + "%", text)
     if text and any(c in text for c in "kcm"):
         text = METRIC.sub(spoken_metric, text)
     if any(mark in text for mark in "°℃℉"):

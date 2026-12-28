@@ -328,7 +328,7 @@ for i, f in enumerate(families, 8):
             "08.09": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
             "08.15": "Piper, Tiny Swara and mixed narration. No rate control for MMS or Auto.",
             "08.25": "Dates, clock periods, temperatures, selected metric symbols and regular endings on full and short Bengali units. Other forms remain ambiguous.",
-            "08.26": "Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
+            "08.26": "Grouped measures, decimals, spaced percentages, taka, poisha, domestic and international mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
             "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
             "09.03": "Multi-take decoder adaptation and held-out audio diagnostics. No human voice similarity score. See Training.md.",
@@ -601,7 +601,7 @@ for i, f in enumerate(families, 8):
         if ident == "08.26":
             rows[-1].update(
                 testCoverage="Indian and western groupings, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
-                evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten digit sequences across both Swara voices. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
+                evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
                 blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
             )
         if ident == "08.27":

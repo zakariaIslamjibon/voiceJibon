@@ -1166,8 +1166,8 @@
       ],
       "status": "Partially supported",
       "testCoverage": "Indian and western groupings, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
-      "evidence": "test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten digit sequences across both Swara voices. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
-      "limitations": "Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
+      "evidence": "test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
+      "limitations": "Grouped measures, decimals, spaced percentages, taka, poisha, domestic and international mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
       "blockers": "Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
       "designRef": "C",
       "acceptance": "Number normalization • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."

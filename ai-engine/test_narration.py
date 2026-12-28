@@ -344,6 +344,71 @@ def test_explicit_quantity_beats_a_label_without_consuming_a_separate_code(unit,
         assert next(pieces(script, "auto"))[1].startswith("কোড এক দুই তিন")
 
 
+@pytest.mark.parametrize("phone", [
+    "(+880) 10 2345 6789", "(+880)1023456789", "(+880)-1023-456-789",
+    "+880 (10) 2345-6789", "+880(10)23456789", "(+880)\t10-2345-6789",
+])
+def test_complete_international_prefix_keeps_one_reading_and_plus(phone):
+    from bangla_text import normalize
+
+    bengali = phone.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+    control = "প্লাস আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"
+    for number in [phone, bengali]:
+        assert normalize(number) == control
+        draft = f"ফোন {number} এখন।"
+        assert list(pieces(draft, "auto")) == [("bn", "ফোন " + control + " এখন।", len(draft))]
+    text = f"Call {phone} এখন।"
+    assert list(pieces(text, "auto")) == [
+        ("en", "Call plus eight eight zero one zero two three four five six seven eight nine", text.index(" এখন")),
+        ("bn", "এখন।", len(text)),
+    ]
+    plain = "Call " + phone + "."
+    # The spoken phrase folds horizontal whitespace. Offsets always use the draft.
+    assert list(pieces(plain, "auto")) == [("en", plain.replace("\t", " "), len(plain))]
+    switched = "Call " + bengali + " এখন।"
+    assert list(pieces(switched, "auto")) == [
+        ("en", "Call", 4), ("bn", control + " এখন।", len(switched)),
+    ]
+
+
+@pytest.mark.parametrize("value", ["২৫", "2.50", "১,২৫০", "-৩.০৭", "+১২"])
+def test_bengali_spaced_percent_preserves_quantity_and_offsets(value):
+    from bangla_text import normalize
+
+    for separator in [" ", "\t", "  "]:
+        text = f"আজ {value}{separator}% হবে।"
+        compact = f"আজ {value}% হবে।"
+        expected = normalize(compact)
+        assert "শতাংশ" in expected and "%" not in expected and normalize(text) == expected
+        assert list(pieces(text, "auto")) == [("bn", expected, len(text))]
+    for unit in ["শতাংশ", "শতাংশের"]:
+        draft = "Offer 25 " + unit + " বেশি।"
+        assert list(pieces(draft, "auto")) == [
+            ("en", "Offer", 5), ("bn", "পঁচিশ " + unit + " বেশি।", len(draft)),
+        ]
+
+
+def test_spaced_percent_does_not_swallow_an_identifier_or_cross_a_line():
+    from bangla_text import SPACED_PERCENT
+
+    for bad in ["ID123 %", "0.3.4 %", "৩\n%", "#২৫ %", "২৫ %%", "৫ %data", "২,৩ %", "১২ %/s"]:
+        assert not SPACED_PERCENT.search(bad)
+    plain = "Sales 25 % today."
+    assert list(pieces(plain, "auto")) == [("en", plain, len(plain))]
+    draft = "কোড ১২৩ % হবে।"
+    assert list(pieces(draft, "bn")) == [("bn", "কোড একশ তেইশ শতাংশ হবে।", len(draft))]
+
+
+def test_partial_or_attached_international_prefix_is_not_a_mobile():
+    from bangla_text import READ_DIGITS
+
+    for number in ["(+880)", "(880) 10 2345 6789", "(+880) 10 2345 678", "(+880) 10 2345 67890",
+                   "(+880) 10 2345 6789 1", "(+880)\n10 2345 6789", "(+880) 10 2026-12-24",
+                   "+880 (10 2345 6789", "+880 (20) 2345 6789", "ID(+880) 10 2345 6789",
+                   "(+880) 10 2345 6789.txt", "3+(+880) 10 2345 6789", "+880 (10) 2345 6789/2"]:
+        assert not READ_DIGITS.search(number)
+
+
 def test_labelled_digit_switches_keep_script_offsets_and_real_boundaries():
     first = "আজ OTP: ১২৩ ৪৫৬ দিন।"
     second = "PIN 34-56 লিখুন।"

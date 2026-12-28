@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-international-phone-context (VJ-08.26). Compare a synthetic parenthesized +880 prefix and alternative spacing with the contiguous mobile in bangla_text.py and narration.py. Verify both digit sets and language switches, partial groups, original offsets, isolated tests and separate local speech checks. Reuse the [mixed book recovery results](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-discount-context (VJ-08.25). Compare the final word in আজ ২৫ % ছাড়। with alternate sentence positions and English lead-ins on both Swara voices. Reuse [known controls](docs/SPEECH_EVALUATION.md). Preserve source text and avoid adapting to a single recognizer. Keep the [mixed book recovery results](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

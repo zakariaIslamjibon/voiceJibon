@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## International number forms · 28 December 2026
+
+Only synthetic mobile patterns and generated readings were used. No contacts, credentials, local model data, profiles or audio are staged. No new screenshots, dependencies or licenses. Reviewed the source changes and the existing history scan reporting 121 commits scanned without findings. CPU, DirectML, CUDA, Torch and NuGet checks passed.
+
 ## Audiobook recovery · 28 December 2026
 
 Reviewed the saved audio checks and the test-only book workflow. The test used original local packs and synthetic chapter text in an isolated library, without a personal profile or screenshots. The file contention test held only a synthetic export. The history scan reported 120 commits scanned without findings. CPU, DirectML, CUDA, Torch and NuGet checks passed. No new dependencies, licenses, model files or user data in the patch.

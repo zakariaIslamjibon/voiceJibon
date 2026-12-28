@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## International phone prefixes and spaced percentages · 28 December 2026
+
+The synthetic (+880) prefix previously became a cardinal amount in Bengali. The two original Swara voices retained all target digits in seven cases each. The same international sequence with plain, parenthesized country and parenthesized network prefixes retained the plus in all six Bengali transcripts. Nine further local mixed renders covered an English lead-in, a Bengali lead-in and Bengali numerals after English. Within each set of three the model inputs matched and there was exactly one language switch. Render lengths varied. English pronunciation was not rated.
+
+In both Bengali voices the local recognizer retained 25 percent as words or numerals and 2.5 percent as words. In আজ ২৫ % ছাড়। the last word was transcribed as ছাড়ো or ছাড়ে. No change was made to that word. Short percentages, decimal precision, script positions, identifiers, broken groups and line boundaries have separate text checks.
+
 ## Punctuation around a complete measure · 28 December 2026
 
 Five synthetic Bengali phrases containing a quoted or parenthesized Latin unit previously switched twice per phrase and failed in Bengali-only mode. The same five inputs now each produce one Bengali span. Five matching punctuation pairs around ৫ kg produced the same local Swara token and stress sequences as the full Bengali control. The installed test rendered ten measure scripts with both voices, including quoted speed and parenthesized volume. Both quoted speed recordings retained আশি কিলোমিটার in local recognition. These checks do not measure preference or speaker similarity.

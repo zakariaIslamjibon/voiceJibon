@@ -62,7 +62,9 @@ Full Bengali unit names can take a case ending, as in 1,200 মিটারে�
 
 You can enclose the entire quantity in parentheses or matching single or double quotes, straight or curly. Keep the number and symbol on the same line. For example, আজ “৫ kg” চাল নিন stays in Bengali. Weight (5 kg) stays in English.
 
-For a Bengali mobile number beginning with 01, use a single string or groups of 5–3–3 or 3–4–4 digits. After +880 use 4–3–3 or 2–4–4. Use spaces or hyphens. Codes with an explicit Bengali code, PIN or OTP label support 3 to 8 digits or two equal groups of 2, 3 or 4. Mixed sentences also recognize English PIN, OTP, Code and Passcode labels. Check important digits before using a recording. The original script stays unchanged.
+For a Bengali mobile number beginning with 01, use a single string or groups of 5–3–3 or 3–4–4 digits. After +880 use 4–3–3 or 2–4–4. Use spaces or hyphens. You may put +880 in parentheses or enclose the next two digits in parentheses before two groups of four. Keep the entire number on one line. Codes with an explicit Bengali code, PIN or OTP label support 3 to 8 digits or two equal groups of 2, 3 or 4. Mixed sentences also recognize English PIN, OTP, Code and Passcode labels. Check important digits before using a recording. The original script stays unchanged.
+
+In Bengali text, ২৫% and ২৫ % both read as পঁচিশ শতাংশ. In a mixed script, use an explicit Bengali unit as in Offer 25 শতাংশ to keep the quantity with the Bengali voice.
 
 In **Pronunciation**, turn on **Read Bengali word endings, PIN and OTP in Bengali** to keep terms such as office-এ, meeting-এর and file-টি in the Bengali voice. Uppercase PIN and OTP need a digit sequence and Bengali context. This project option is separate from common English words. Dictionary replacements run first. The option starts off and is unavailable with a personal reference. Check **Script after replacements** before saving. Switching the option off does not remove a take.
 

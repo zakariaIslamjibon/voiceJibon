@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed phone and percentage readings · 28 December 2026
+
+VJ-08.26 now keeps the plus sign and individual digits for two parenthesized international mobile layouts. A spaced percentage retains the Bengali unit. Explicit শতাংশ follows the number across an English label. Passed 281 isolated Python tests with 35 optional skips. Separate installed checks included 14 digit sequences, nine mixed renders, percentages, retry and audio joins. See [speech evidence](docs/SPEECH_EVALUATION.md). Next investigate recognition of the final word after a discount.
+
 ## Audiobook restart and master reuse · 28 December 2026
 
 VJ-08.09 now checks a saved book against the title, chapter recordings, order and master audio before reusing it. Only seven chapters remained after an interrupted twelve-chapter production. Locked output, retry, a second restart and deliberate master substitution passed in an isolated native profile. Three exports matched independently. Release build clean, 347 Windows tests passed with one optional feed skip. See [Windows evidence](docs/WINDOWS_VALIDATION.md). Next check international mobile formats at language boundaries.
