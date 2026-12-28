@@ -1,8 +1,8 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-phrase-cadence (VJ-08.01). Compare both original Tiny Swara narrators with the same Piper phrase. Start with the existing speech join tests and stored windows. Keep the verified Core Voice edition, its separate library and the four selected-range export checks intact.
+Use the [roadmap](docs/IMPLEMENTATION_ROADMAP.md), [active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-phrase-cadence (VJ-08.01). Reuse the six fixed English pairs, twelve original renders and existing spelling controls. Check please wait and science fair in new Bengali contexts on both original Swara voices. Preserve complete English sentences and avoid automatic replacements without supporting evidence.
 
-For mixed-phrase-cadence (VJ-08.01), measure short English phrases between Bengali clauses on each voice route using the same stored synthetic windows. Check speech gaps and weak consonants around coffee shop before changing any pause or trim. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md). Keep ফিরব unchanged unless new evidence distinguishes the spoken forms.
+Check soft consonants and converted speech separately before changing any pause or trim. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md). Keep ফিরব unchanged unless new evidence distinguishes the spoken forms.
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

@@ -352,7 +352,7 @@
       "goal": "Measure within-sentence pauses at short English phrases in Bengali narration and protect quiet initial and final consonants.",
       "after": ["bn-small-word"],
       "state": "ready",
-      "evidence": "Compare fixed windows for coffee shop and fresh English phrases. Separate original and converted results, and distinguish model silence from requested sentence breaks."
+      "evidence": "Twelve original renders and six fixed English PCM pairs measured. Check held-out please wait and science fair controls, soft consonants and converted speech separately. See docs/SPEECH_EVALUATION.md."
     },
     {
       "id": "instant-conditioned-voice",

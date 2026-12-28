@@ -1,5 +1,11 @@
 # Milestone log
 
+## Core Voice roadmap and fixed-phrase comparison · 29 December 2026
+
+The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) now separates the usable local edition, outstanding Core Voice checks and release dependencies. Both Windows runs for `0619247` and `25ec127` succeeded. No new capability was counted from the roadmap update.
+
+Measured twelve mixed readings. Six additional controlled pairs shared identical English PCM. Two local example projects restored through the application backup reader in an isolated database. Each kept the original script, two recordings, the comparison pair and project pronunciation rules. Keep the examples private. See [speech evidence](docs/SPEECH_EVALUATION.md) for the next comparison.
+
 ## Selected speech emphasis · 29 December 2026
 
 Added local 2, 4 and 6 dB emphasis to full original speech takes in Audio cleanup. Explicit waveform bounds avoid guessing spoken word timing. Each edit keeps the original and saves a separate full-length take. All four native readings passed undo, redo, restart and sample comparisons. [Measurements](docs/WINDOWS_VALIDATION.md) cover both mixed narrators, Bengali and English. Windows tests passed 389 with one optional skip. Continue with bilingual phrase cadence.

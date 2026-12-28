@@ -1,5 +1,15 @@
 # Bilingual speech round trip
 
+## Fixed English phrases between Bengali clauses · 29 December 2026
+
+Six original synthetic sentences used coffee shop, small cup, please wait, first class, science fair and stop sign. Tiny Swara F and M with Piper produced twelve mixed readings. Each had three fragments and the final frame count equalled their sum. No configured sentence or paragraph pause was inserted at a language change. Independent renders of the English phrase varied in length.
+
+For the controlled comparison, reuse the same English model window per phrase and vary only the Bengali narrator. All six English PCM pairs were identical after export. Across 24 switches the adjacent boundary samples matched. A quiet frame required standard deviation below 0.003, absolute peak below 0.0135 and first-difference deviation below 0.0015 in a 220-sample frame at 22,050 Hz. Count consecutive quiet frames outward on both sides of each join. Combined low activity ranged from 0 to 70 ms. These values depend on the thresholds and do not establish perceptual silence or speaker continuity.
+
+Separate local examples used project-specific Bengali spellings for coffee shop, small cup, first class and stop sign. On each voice, the four mixed sentences had eight language changes. With the spelling rules each sentence used a single Bengali fragment. The rules affect pronunciation and can change meaning in other contexts. In exploratory playback, please wait and science fair were less clear with the first spelling candidates. Neither was included in the example dictionaries. No global dictionary, voice setting or trimming threshold changed.
+
+Next, compare the held-out contexts for those two phrases against the existing controls. Use the same English windows when testing changes to pause handling. Keep original and converted readings separate. Check soft consonants before shortening any interval.
+
 ## Core Voice mixed reading · 29 December 2026
 
 The native editor rendered the same synthetic script three times with Tiny Swara M and Piper. The script included a Bengali sentence containing ছোট্ট, an English ticket instruction and a Bengali ২৫–৩০ minute range. The original text and three takes survived a cold restart.
