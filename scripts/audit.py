@@ -161,7 +161,9 @@ verified = {
     "09.21": "WinUI edits name, description, tags and variety with version checks. Protected preview and source permission preserved.",
     "08.04": "Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV.",
     "08.13": "Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports.",
-    "08.14": "Preview an intact saved original reading for the requested voice, with fallback, cancellation and preservation of the selected export.",
+    "08.14": "Preview an intact saved original reading or a matching offline Core sample. Preserve the selected export.",
+    "08.19": "Six editable reading styles. Mixed narration, reset, manual changes, take restoration and exact WAV export.",
+    "09.13": "Assign and filter multiple categories per original voice. Save, cancel and reopen the library.",
     "08.27": "Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
     "13.06": "Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub.",
@@ -462,6 +464,31 @@ for i, f in enumerate(families, 8):
                 blockers="A licensed local text-to-voice identity model and evaluation are still required.",
                 evidence="The existing narrator path is tested in SpeechDubReview.cs. Identity generation is unavailable.",
             )
+        if ident == "08.19":
+            rows[-1].update(
+                workflow="Text to speech → Reading style → Generate speech → History → Export",
+                options="Natural, Conversation, Storytelling, Calm, Lively, News and manual adjustment.",
+                models="Tiny Swara, Piper",
+                weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
+                testCoverage="Preset matching, three timed mixed readings, original pitch, linked pauses, manual changes and restart.",
+                evidence=verified[ident] + " See CoreVoiceReview.cs, VoiceReadingTests.cs and SPEECH_EVALUATION.md.",
+                limitations="Speed and pauses on supported voices. Pitch on original standalone Tiny Swara only. No neural emotion model.",
+                blockers="None for the tested presets. Perceived expressiveness needs listening tests.",
+            )
+        if ident == "09.13":
+            rows[-1].update(
+                input="Original voice and selected categories",
+                output="Local category preferences and filtered list",
+                workflow="Voice Library → Categories → Save categories → Filter voices",
+                options="Narration, Dialogue, News, Learning, Audiobooks and Podcasts",
+                models="No inference",
+                dependencies="WinUI, local library",
+                weightLicense=["Not applicable"],
+                testCoverage="Multiple assignments, cancellation, filtered membership and restart.",
+                evidence=verified[ident] + " See CoreVoiceReview.cs, VoiceReadingTests.cs and WINDOWS_VALIDATION.md.",
+                limitations="Original voices only. Private profiles stay separate.",
+                blockers="None for local original voice categories.",
+            )
         if ident == "08.15":
             rows[-1].update(
                 workflow="Create speech → Speaking speed → Generate speech → Projects → Export",
@@ -483,9 +510,9 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 workflow="Text to Speech → Preview → stop sample → export the selected take",
                 testCoverage="12,000 tied rows, cancellation and retry, missing, truncated and substituted WAVs, absent candidates, adjacent playback, 4,096 extra native rows and three exact exports.",
-                evidence=verified[ident] + " See Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md.",
-                limitations="Saved original readings of the requested voice only. Substitution detection requires a recorded PCM identity. No physical listening test.",
-                blockers="None for the saved sample workflow. Preview before the first recording and physical output checks remain open.",
+                evidence=verified[ident] + " Five first-use previews and saved reading preference after restart. See CoreVoiceReview.cs, Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md.",
+                limitations="Five bundled samples in the local Core edition. Substitution detection for saved audio requires a recorded PCM identity.",
+                blockers="None for tested playback. Physical listening checks remain open.",
             )
         if ident == "08.01":
             rows[-1].update(
@@ -497,7 +524,7 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 models="Tiny Swara, Piper",
                 weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
-                options="Mixed, Tiny Swara F + Piper, paragraph and sentence gaps, project pronunciation",
+                options="Mixed, Tiny Swara F or M with Piper, paragraph and sentence gaps, project pronunciation",
                 testCoverage="43 paired switches in 24 readings, missing Piper, exact 381658-frame mixed metric export and 30 switches on each route. Seven additional optional words, project separation, paragraph keys and 252959-frame restart export.",
                 evidence=verified[ident]+" See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
                 limitations="Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",

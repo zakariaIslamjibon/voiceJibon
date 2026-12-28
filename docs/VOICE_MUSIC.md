@@ -9,11 +9,11 @@ Retired workflows and protocol operations are excluded from the active queue.
 
 | Status | Entries |
 |---|---:|
-| Not Started | 72 |
+| Not Started | 70 |
 | In Progress | 0 |
 | Partially Implemented | 171 |
 | Implemented | 0 |
-| Verified | 53 |
+| Verified | 55 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -32,12 +32,12 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.11 | Speech | Streaming generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation |
 | VJ-08.12 | Speech | Batch generation | Verified | Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched. See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md. — None for tested original paragraph batches. |
 | VJ-08.13 | Speech | Voice selection | Verified | Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports. See VoiceSelectionReview.cs, SignatureTests.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for the tested voice choices. |
-| VJ-08.14 | Speech | Voice preview | Verified | Preview an intact saved original reading for the requested voice, with fallback, cancellation and preservation of the selected export. See Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for the saved sample workflow. Preview before the first recording and physical output checks remain open. |
+| VJ-08.14 | Speech | Voice preview | Verified | Preview an intact saved original reading or a matching offline Core sample. Preserve the selected export. Five first-use previews and saved reading preference after restart. See CoreVoiceReview.cs, Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for tested playback. Physical listening checks remain open. |
 | VJ-08.15 | Speech | Speaking speed | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. — None for the tested voices and rate pair. No perceived pace or quality score. |
 | VJ-08.16 | Speech | Pitch control | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |
 | VJ-08.17 | Speech | Model-supported stability control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported stability control |
 | VJ-08.18 | Speech | Model-supported similarity control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported similarity control |
-| VJ-08.19 | Speech | Style control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify style control |
+| VJ-08.19 | Speech | Style control | Verified | Six editable reading styles. Mixed narration, reset, manual changes, take restoration and exact WAV export. See CoreVoiceReview.cs, VoiceReadingTests.cs and SPEECH_EVALUATION.md. — None for the tested presets. Perceived expressiveness needs listening tests. |
 | VJ-08.20 | Speech | Expressiveness control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify expressiveness control |
 | VJ-08.21 | Speech | Emotion control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emotion control |
 | VJ-08.22 | Speech | Pronunciation dictionaries | Verified | Shared and project-specific rules, script preview, project switch, cold launch and independent backup round trip. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. — None for text replacements on the tested original narrator. |
@@ -72,7 +72,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-09.10 | Voices | Voice quality evaluation | Partially Implemented | Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary. • verify voice quality evaluation |
 | VJ-09.11 | Voices | Voice similarity evaluation | Not Started | Reference timbre only, similarity needs listening tests • verify voice similarity evaluation |
 | VJ-09.12 | Voices | Voice library | Partially Implemented | Native library and My voices expose linked profiles. No cloud service or shared library. • verify voice library |
-| VJ-09.13 | Voices | Voice categories | Not Started | Reference timbre only, similarity needs listening tests • verify voice categories |
+| VJ-09.13 | Voices | Voice categories | Verified | Assign and filter multiple categories per original voice. Save, cancel and reopen the library. See CoreVoiceReview.cs, VoiceReadingTests.cs and WINDOWS_VALIDATION.md. — None for local original voice categories. |
 | VJ-09.14 | Voices | Voice search | Verified | Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset. See DatasetTests.cs and BengaliSpeechReview.cs. — None for the tested scope |
 | VJ-09.15 | Voices | Voice favorites | Verified | Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions. See DatasetTests.cs and BengaliSpeechReview.cs. — None for the tested scope |
 | VJ-09.16 | Voices | Voice tagging | Verified | Protected tag editing, tag dropdown, exact multiword tags, case matching and reset. See DatasetTests.cs and BengaliSpeechReview.cs. — None for the tested scope |

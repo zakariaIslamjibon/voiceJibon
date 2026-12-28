@@ -69,19 +69,25 @@ public sealed partial class MainWindow
     // Borrow the single transport without selecting a take or changing the saved project.
     void StartAudition(Item sample)
     {
-        if(sample.Kind!="speech" || sample.PrivatePath!=null || current?.PrivatePath!=null)
+        if(sample.Kind!="speech" || sample.PrivatePath!=null)
+            throw new IOException("Use an original reading for the voice preview.");
+        PlayAudition(sample.Voice,sample.FileName);
+    }
+    void PlayAudition(string voice,string file)
+    {
+        if(current?.PrivatePath!=null)
             throw new IOException("Close the private take before playing a voice sample.");
         StopAudition();StopPrivate();PausePictures();ReleaseCue();
         output?.Stop();output?.Dispose();output=null;Sync();
         try
         {
-            auditionReader=new AudioFileReader(sample.FileName){Volume=muted?0:(float)volume};
+            auditionReader=new AudioFileReader(file){Volume=muted?0:(float)volume};
             var device=output=new WaveOutEvent();
             device.Init(auditionReader);
             device.PlaybackStopped+=(_,_)=>DispatcherQueue.TryEnqueue(()=>{
                 if(output==device && auditionReader!=null)StopAudition();
             });
-            auditionStop=Quiet("Stop preview   ·   "+(LocalVoice.Get(sample.Voice)?.Title??"Voice sample"),StopAudition,"\uE71A");
+            auditionStop=Quiet("Stop preview   ·   "+(LocalVoice.Get(voice)?.Title??"Voice sample"),StopAudition,"\uE71A");
             Player.Children.Insert(0,auditionStop);
             device.Play();
         }

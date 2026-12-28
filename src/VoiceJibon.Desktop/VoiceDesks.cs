@@ -30,6 +30,12 @@ public sealed partial class MainWindow
         catch(OperationCanceledException) when(request.IsCancellationRequested){return null;}
         finally {if(pendingReadingLookup==request)pendingReadingLookup=null;}
     }
+    static string? Demo(string id) => LocalVoice.DemoFile(id,AppContext.BaseDirectory);
+    void PlayDemo(string id)
+    {
+        var path=Demo(id)??throw new IOException("This sample is unavailable. Check your local installation.");
+        PlayAudition(id,path);
+    }
     async Task Audition(string id)
     {
         var before=current;
@@ -39,6 +45,11 @@ public sealed partial class MainWindow
         var (sample,skipped)=result;
         if (sample == null)
         {
+            if(!skipped && Demo(id)!=null)
+            {
+                PlayDemo(id);
+                return;
+            }
             Say(skipped ? "Saved audio is unavailable. Check Audio files for recovery options or generate another take."
                 : "No saved sample for this voice. Generate a take to preview it here.");
             return;
@@ -90,7 +101,9 @@ public sealed partial class MainWindow
             "Matches the current script language." : "The draft needs a different language. You can still select this voice and edit the text."));
         if (voice.Id is "swara" or "swara_m") info.Children.Add(Label(voice.Id=="swara" ? "Female voice" : "Male voice"));
         info.Children.Add(Label(VoiceTerms(voice),14,false,true));
-        info.Children.Add(Label("Preview plays your latest saved local take, when available.",14,false,true));
+        info.Children.Add(Label(Demo(voice.Id)!=null ?
+            "Preview plays your latest saved reading or the included voice sample." :
+            "Preview plays your latest saved local take, when available.",14,false,true));
         if (!await Confirm("Voice details",info,use ? "Use voice" : "Review packs","Close")) return;
         if (!use) { BrowseModels(voice.PackToReview(Has)); return; }
         UseOriginalVoice(voice);
@@ -123,8 +136,14 @@ public sealed partial class MainWindow
                 about.Children.Add(Label(voice.Installed(Has) ? "Installed" : health==null ? vm.Status : "Pack required"));
                 if (match != ScriptLanguage.Empty)
                     about.Children.Add(Label(voice.Accepts(match) ? "Matches script" : "Different script language"));
+                if (Demo(voice.Id)!=null)
+                {
+                    var demo=Quiet("Play voice sample",()=>Safe(()=>{PlayDemo(voice.Id);return Task.CompletedTask;}),"\uE768");
+                    AutomationProperties.SetName(demo,"Play voice sample for "+voice.Title);
+                    about.Children.Add(demo);
+                }
                 if (samples.Contains(voice.Id)) about.Children.Add(play);
-                else about.Children.Add(Label("No saved sample", 14, false, true));
+                else if(Demo(voice.Id)==null) about.Children.Add(Label("No saved sample", 14, false, true));
             }
             narrator.SelectionChanged += (_, _) => BindVoice();
             BindVoice();
@@ -134,17 +153,53 @@ public sealed partial class MainWindow
         var b = SideBySide("Voice B", other >= 0 ? other : (start+1)%catalog.Length);
         var comparison = Columns(a,b,new GridLength(1,GridUnitType.Star));
         var content = Col(comparison, Rule(),
-            Label("Preview plays the latest saved reading for each voice. The two scripts may differ.",14,false,true));
-        await ShowDialog(new ContentDialog { XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme,
-            Title="Compare voices", Content=content, CloseButtonText="Close" });
+            Label(catalog.Any(v=>Demo(v.Id)!=null) ?
+                "Voice samples use the same words within a language. Saved readings may use different scripts." :
+                "Preview plays the latest saved reading for each voice. The two scripts may differ.",14,false,true));
+        try
+        {
+            await ShowDialog(new ContentDialog { XamlRoot=Root.XamlRoot, RequestedTheme=Root.RequestedTheme,
+                Title="Compare voices", Content=content, CloseButtonText="Close" });
+        }
+        finally { StopAudition(); }
     }
-    string VoiceTerms(LocalVoice v) => v.Id=="bilingual" ?
+    string VoiceTerms(LocalVoice v) => LocalVoice.IsPair(v.Id) ?
         string.Join(" · ", new[]{"swara","en"}.Select(id=>health?.Models.FirstOrDefault(m=>m.Id==id)?.License ?? "Review pack terms in AI models")) :
         v.Id=="auto" ? "Piper + MMS · Noncommercial only" :
         health?.Models.FirstOrDefault(m=>m.Id==v.Pack)?.License ?? "Check model terms before use";
+    async Task EditCategories(Action refresh)
+    {
+        var catalog=LocalVoice.Catalog;
+        var selected=catalog.Select(v=>VoiceCategories.Read(db.Get(VoiceCategories.Key(v.Id))).ToHashSet()).ToArray();
+        var voice=Choice("Original voice",catalog.Select(v=>v.Title).ToArray(),
+            Math.Max(0,Array.FindIndex(catalog,v=>v.Id==vm.Voice)));
+        var list=Col();
+        list.Spacing=2;
+        void Bind()
+        {
+            list.Children.Clear();
+            if(voice.SelectedIndex<0) return;
+            var choices=selected[voice.SelectedIndex];
+            foreach(string name in VoiceCategories.Names)
+            {
+                var box=new CheckBox{Content=name,IsChecked=choices.Contains(name)};
+                box.Checked+=(_,_)=>choices.Add(name);
+                box.Unchecked+=(_,_)=>choices.Remove(name);
+                list.Children.Add(box);
+            }
+        }
+        voice.SelectionChanged+=(_,_)=>Bind();
+        Bind();
+        if(!await Confirm("Voice categories",Col(voice,
+            Label("Choose one or more categories for each original voice. Find them under Filter voices.",14,false,true),
+            list),"Save categories")) return;
+        db.PutTogether(catalog.Select((v,i)=>(VoiceCategories.Key(v.Id),VoiceCategories.Encode(selected[i]))).ToArray());
+        refresh();
+    }
     void VoiceBrowser()
     {
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
+        var categoriesButton=Quiet("Categories",()=>{},"\uE8B7");
         Button create=null!;
         create=Quiet("Create voice",()=>Menu(create,(ClonePage,ClonePage),("Voice design","Voice design"),
             ("Voice remixing","Voice remixing"),("Recording guide","Voice Lab")),"\uE710");
@@ -153,14 +208,16 @@ public sealed partial class MainWindow
                 Quiet("Favorites",()=>{voiceFilter=3;voiceQuery="";voiceStyle=0;Go("Voice library");},"\uE735"),
                 Quiet("My voices", () => Go("My voices"), "\uE77B"),
                 Quiet("Regional voices", () => Go("Regional voices"), "\uE774"),
-                Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD")));
+                Quiet("Compare voices", () => Safe(CompareLibraryVoices), "\uE8FD"),
+                categoriesButton));
         ProfileRows(true);
         if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; voiceStyle=0; }
         var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
         var order = Choice("Sort voices",["Recommended","Name A–Z","Installed first","Recently used"],voiceSort);
         order.Header=null;
         AutomationProperties.SetName(query, "Search voices");
-        var filters = Choice("", ["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali","Pack required"], voiceFilter);
+        string[] standardFilters=["All voices","Compatible with script","Installed","Favorites","Recently used","English","Bengali","Pack required"];
+        var filters = Choice("", [..standardFilters,..VoiceCategories.Names], voiceFilter);
         filters.Header = null; AutomationProperties.SetName(filters,"Filter voices");
         var styles = CompactChoice("Voice type", ["All types","Female · Swara","Male · Swara","Mixed speech"], voiceStyle);
         filterBengali = filterForScript = false;
@@ -197,8 +254,12 @@ public sealed partial class MainWindow
                 bool installed = v.Installed(Has);
                 bool favorite = favorites.Contains("star-"+v.Id);
                 var compatible = v.Accepts(scriptLanguage);
-                if (voiceStyle switch { 1 => v.Id!="swara", 2 => v.Id!="swara_m", 3 => v.Language!="Mixed", _ => false }) continue;
-                if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
+                if (voiceStyle switch { 1 => v.Id is not ("swara" or "bilingual"), 2 => v.Id is not ("swara_m" or "bilingual_m"), 3 => v.Language!="Mixed", _ => false }) continue;
+                var categories=VoiceCategories.Read(db.Get(VoiceCategories.Key(v.Id)));
+                int category=filters.SelectedIndex-standardFilters.Length;
+                if(category>=0 && !categories.Contains(VoiceCategories.Names[category])) continue;
+                string categoryText=string.Join(" · ",categories);
+                if (!(v.Title+" "+v.Language+" "+v.Model+" "+VoiceTerms(v)+" "+categoryText).Contains(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)) continue;
                 if (!(filters.SelectedIndex switch
                 {
                     1 => compatible, 2 => installed, 3 => favorite, 4 => recent.Contains(v.Id),
@@ -210,6 +271,7 @@ public sealed partial class MainWindow
                     compatible ? "Installed" : "Installed · Different script language";
                 var name = Label(v.Title,17,true);
                 var identity = Col(name,Label(v.Language+"   /   "+v.Model,14,false,true));
+                if(categories.Length>0) identity.Children.Add(Label(categoryText,13,false,true));
                 identity.Spacing = 3;
                 if(v.Id is "auto" or "bn")identity.Children.Add(Label("Noncommercial only",13,false,true));
                 var details = Columns(VoiceMark(v),identity,new GridLength(1,GridUnitType.Star),14);
@@ -217,8 +279,10 @@ public sealed partial class MainWindow
                 var status = v.Id==vm.Voice ? "Selected   ·   "+state : state;
                 var badge = installed ? Accent(status,13) : Label(status,13,false,true);
                 var more = Quiet("",()=>Safe(()=>VoiceDetail(v)),"\uE946","Details for "+v.Title);
-                var audition = Quiet("", () => Safe(() => Audition(v.Id)), "\uE768", "Play latest saved sample for "+v.Title);
-                audition.IsEnabled = samples.Contains(v.Id);
+                bool saved=samples.Contains(v.Id);
+                var audition = Quiet("", () => Safe(() => Audition(v.Id)), "\uE768",
+                    (saved?"Play latest saved sample for ":"Play voice sample for ")+v.Title);
+                audition.IsEnabled = saved || Demo(v.Id)!=null;
                 if(!audition.IsEnabled)
                 {
                     ToolTipService.SetToolTip(audition,"Generate a reading to enable preview.");
@@ -275,7 +339,8 @@ public sealed partial class MainWindow
         styles.SelectionChanged += (_,_) => RenderList();
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
-        Add(rows, Label("Preview plays your latest saved reading. Open voice details for license terms.",13,false,true));
+        categoriesButton.Click+=(_,_)=>Safe(()=>EditCategories(RenderList));
+        Add(rows, Label("Preview uses a saved reading or an included voice sample. Open voice details for license terms.",13,false,true));
         RenderList();
     }
     // Only reviewed regional releases belong here. A general language pack is not a regional release.

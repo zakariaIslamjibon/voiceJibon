@@ -77,8 +77,14 @@ public sealed class Engine : IDisposable
                 WorkingDirectory = packaged ? Path.GetDirectoryName(exe)! : source!
             };
             info.Environment["VJ_ACCELERATION"] = PreferGpu ? "gpu" : "cpu";
-#if VOICEJIBON_UI_TEST
+#if VOICEJIBON_UI_TEST || VOICEJIBON_CORE
             info.Environment["LOCALAPPDATA"] = Directory.GetParent(App.Root)!.FullName;
+#endif
+#if VOICEJIBON_CORE
+            if (!packaged) throw new IOException("Core Voice needs its local engine folder. Repair this copy.");
+            info.Environment["VJ_CORE_STARTER"] = "1";
+#else
+            info.Environment.Remove("VJ_CORE_STARTER");
 #endif
             info.ArgumentList.Add("-B");
             info.ArgumentList.Add(packaged ? "server.py" : "ai-engine/server.py");

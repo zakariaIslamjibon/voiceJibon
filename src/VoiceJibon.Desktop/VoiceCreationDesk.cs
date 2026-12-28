@@ -158,7 +158,7 @@ public sealed partial class MainWindow
             render.IsEnabled=reading.Matches && v.Installed(Has);
             hint.Text = !next.IsEnabled && reading.Spoken != text.Text ? "Check the narrator and pronunciation rules." :
                 !next.IsEnabled ? "Use " + v.Language + " for this narrator." :
-                v.Id == "bilingual" ? "Tiny Swara reads Bengali and Piper reads English. Both packs are needed to generate speech." :
+                LocalVoice.IsPair(v.Id) ? "Tiny Swara reads Bengali and Piper reads English. Both packs are needed to generate speech." :
                 !render.IsEnabled ? "Install this narrator in AI models to generate a reading." :
                 "Generate a saved take or open a new project with these settings.";
         }

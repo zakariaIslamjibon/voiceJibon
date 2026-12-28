@@ -1,5 +1,14 @@
 # voiceJibon user guide
 
+## Core Voice on Windows
+
+If you have the local x64 edition, open `voiceJibonCore.exe` in its original folder. Keep the engine and voice samples beside it. This build uses a separate library in `%LOCALAPPDATA%\voiceJibonCore\voiceJibon`. Your existing desktop projects stay in their original library. The first start verifies and stages the bundled local packs. This edition does not include MMS.
+
+1. In **Voice Library**, preview a voice. On an empty library, five starter voices have matching offline samples. A usable saved reading for that voice takes priority. To organize original voices, open **Categories**, select a voice, check one or more categories and choose **Save categories**. Use **Filter voices** to find them later.
+2. Open **Text to speech** and enter your script. For Bengali with English phrases, choose **Mixed**, then **Tiny Swara F + Piper** or **Tiny Swara M + Piper**. Both use the same English speaker. Changing the Bengali speaker does not change the English voice.
+3. Choose **Reading style** on a supported voice. Try **Conversation**, **Storytelling**, **Calm**, **Lively** or **News**. These adjust speed and sentence and paragraph pauses. Standalone original Tiny Swara voices also adjust pitch. Move the sliders for a custom reading. **Natural** returns to normal speed, linked 180 ms pauses and neutral pitch where available.
+4. Choose **Generate speech**. Listen, try another style, then select the take you want in **History** and choose **Export**.
+
 ## Keep and compare readings
 
 Start typing in Text to Speech. Generating the first take saves an unnamed project locally. Generate another version of the same script with an original voice, open **Compare takes**, choose A and B, and select **Save pair**. Resume the script to recover the selection. Previewing an existing narrator sample does not change the export target.
@@ -130,7 +139,7 @@ Use Compare takes to audition two readings of the same script. Include different
 
 Sentence pause adds silence between sentences and explicit line breaks. It skips language switches, model window boundaries and the end of a recording. Zero turns this added silence off. Engine timing can still vary.
 
-For a script containing Bengali and English, install Tiny Swara and Piper in AI models. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper. The shortcut also appears when a single-language voice cannot read a mixed draft. This choice reads each language with a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.
+For a script containing Bengali and English, install Tiny Swara and Piper in AI models if missing. In Text to speech, use Original voice, choose Mixed and select Tiny Swara F + Piper or Tiny Swara M + Piper. A shortcut also appears when a single-language voice cannot read a mixed draft. Each language uses a separate speaker. Generate, audition and use History to select the take to export. The optional Piper + MMS choice retains its separate noncommercial terms.
 
 In Bengali passages, use YYYY-MM-DD for a calendar date and H:MM for a clock time. For an amount with up to two fractional digits, write ৳২৫.৫০, BDT ২৫.৫০ or 25.50 BDT. Leave a space next to the uppercase code. You can enclose the entire price in matching quotes or parentheses, for example “BDT ২৫.৫০” or (25.50 BDT). In an English sentence the code remains in English. Ambiguous slash dates remain sequences of digits. The original script remains editable.
 

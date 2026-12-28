@@ -12,7 +12,7 @@ namespace VoiceJibon;
 public sealed partial class MainWindow
 {
     string? profile;
-    string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "bilingual" => "Tiny Swara F + Piper", "en" => "English (US)", _ => voice };
+    string names(string voice) => voice switch { "swara" => "Swara F · Bengali", "swara_m" => "Swara M · Bengali", "bn" => "Bengali", "auto" => "Auto", "bilingual" => "Tiny Swara F + Piper", "bilingual_m" => "Tiny Swara M + Piper", "en" => "English (US)", _ => voice };
     bool Has(string key) => health?.Models.Any(x => x.Id == key && x.Installed) == true;
     bool Noncommercial => db.Get("nc") == "yes";
     static StackPanel Col(params UIElement[] nodes) => Group(Orientation.Vertical, nodes);
@@ -315,7 +315,7 @@ public sealed partial class MainWindow
         var voice = source == null ? narrator ?? vm.Voice : "en";
         if(pitch!=0 && (pitch is < -3 or > 3 || source!=null || !DraftOptions.HasPitch(voice,reference)))
             throw new IOException("Pitch requires an original Tiny Swara voice.");
-        if (voice == "bilingual" && !Workspaces.CanNarrate(voice,reference!=null,Noncommercial,Has))
+        if (LocalVoice.IsPair(voice) && !Workspaces.CanNarrate(voice,reference!=null,Noncommercial,Has))
             throw new IOException("Choose Original voice and install Tiny Swara and Piper for mixed speech.");
         var paragraphMs=projectId!=null ? options.ParagraphPause : reading?.ParagraphPause;
         if(reference!=null && Personal(reference))

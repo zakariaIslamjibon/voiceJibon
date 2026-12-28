@@ -337,6 +337,45 @@ public sealed partial class MainWindow
         };
         speed.ValueChanged += (_,e) => { vm.Speed = e.NewValue; factor.Text = $"{vm.Speed:0.00}x"; QueueDraft(); };
         gap.ValueChanged += (_,e) => { pause = (int)e.NewValue; if(linked.IsChecked==true) paragraph.Value=pause; QueueDraft(); };
+        var style=Choice("Reading style",ReadingStyle.Choices.Select(s=>s.Name).ToArray(),-1);
+        style.PlaceholderText="Custom";
+        bool selectingStyle=false;
+        void RefreshStyle()
+        {
+            if(selectingStyle) return;
+            selectingStyle=true;
+            try
+            {
+                bool supportsPitch=DraftOptions.HasPitch(vm.Voice,profile);
+                style.SelectedIndex=ReadingStyle.Match(vm.Speed,pause,options.ParagraphPause,options.Pitch,supportsPitch);
+                ToolTipService.SetToolTip(style,supportsPitch ?
+                    "Adjust speed, pitch and pauses together. Fine-tune any slider below." :
+                    "Adjust speed and pauses together. Fine-tune any slider below.");
+            }
+            finally { selectingStyle=false; }
+        }
+        style.SelectionChanged+=(_,_)=>{
+            if(selectingStyle || style.SelectedIndex<0 || !DraftOptions.HasSpeed(vm.Voice)) return;
+            var selected=ReadingStyle.Choices[style.SelectedIndex];
+            selectingStyle=true;
+            try
+            {
+                speed.Value=selected.Speed;
+                if(DraftOptions.HasPitch(vm.Voice,profile)) pitch.Value=selected.Pitch;
+                linked.IsChecked=selected.Paragraph==null;
+                gap.Value=selected.Pause;
+                paragraph.Value=selected.Paragraph??selected.Pause;
+            }
+            finally { selectingStyle=false; }
+            RefreshStyle();
+            QueueDraft();
+        };
+        speed.ValueChanged+=(_,_)=>RefreshStyle();
+        pitch.ValueChanged+=(_,_)=>RefreshStyle();
+        paragraph.ValueChanged+=(_,_)=>RefreshStyle();
+        gap.ValueChanged+=(_,_)=>RefreshStyle();
+        linked.Checked+=(_,_)=>RefreshStyle();
+        linked.Unchecked+=(_,_)=>RefreshStyle();
         var refs = ConfirmedReferences();
         SavedVoice[] protectedVoices=[];
         try {protectedVoices=sets.Store.Profiles();}
@@ -354,7 +393,7 @@ public sealed partial class MainWindow
         {
             binding = true;
             candidates = LocalVoice.Catalog.Where(v => v.Language == language.SelectedItem as string &&
-                (profile == null || v.Id != "bilingual")).ToArray();
+                (profile == null || !LocalVoice.IsPair(v.Id))).ToArray();
             if(Personal(profile) && language.SelectedIndex==2)
                 candidates=[new("swara_mix","English + Bengali","Mixed","Tiny Swara + Piper","swara")];
             model.ItemsSource = candidates.Select(v => v.Title.StartsWith(v.Model,StringComparison.Ordinal) ? v.Title : v.Title+" · "+v.Model).ToArray();
@@ -415,12 +454,11 @@ public sealed partial class MainWindow
         var setup = Col(guidance,recovery,guidanceActions);
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
-        ToolTipService.SetToolTip(preview, "Play the latest saved take for this voice");
         var privateNotice=Label("Private takes are temporary. Export before leaving. An external copy requires redistribution permission.",13,false,true);
         var voiceActions=Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"),preview);
         var voiceBlock=Col(language,model,details);
         voiceBlock.Spacing=Token("SpaceSmall");
-        var inspector = Col(voiceBlock,voiceActions,privateNotice,rate,
+        var inspector = Col(voiceBlock,voiceActions,privateNotice,style,rate,
             Inspector("Advanced settings",Col(pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
@@ -535,9 +573,15 @@ public sealed partial class MainWindow
             UpdateSelection();
             dialogue.IsEnabled = !composing && active == null && !string.IsNullOrWhiteSpace(editor.Text);
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
-            preview.IsEnabled = !Personal(profile) && active == null && voice != null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice == voice.Id);
+            bool savedSample=voice!=null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice==voice.Id);
+            preview.IsEnabled = !Personal(profile) && active==null && voice!=null && (savedSample || profile==null && Demo(voice.Id)!=null);
+            ToolTipService.SetToolTip(preview,savedSample ? "Play the latest saved take for this voice" :
+                preview.IsEnabled ? "Play the included voice sample" : "Select an original voice with a sample");
             pitchPanel.Visibility=DisplayIf(DraftOptions.HasPitch(vm.Voice,profile));
             rate.Visibility = DisplayIf(DraftOptions.HasSpeed(vm.Voice));
+            style.Visibility=rate.Visibility;
+            style.IsEnabled=active==null && cloneGeneration==null;
+            RefreshStyle();
             refreshPlayerPage?.Invoke();
             earlier.Visibility=DisplayIf(Root.ActualWidth>=904 && current is {Kind:"speech"} selected &&
                 (selected.Voice!=vm.Voice || profile!=null ||
@@ -549,7 +593,7 @@ public sealed partial class MainWindow
             var choice=MixedChoice(detected);
             var switchable=Personal(profile)?detected==ScriptLanguage.Mixed && vm.Voice!="swara_mix" && active==null && SupportsPreview("swara_mix"):
                 choice!=null;
-            var mixedLabel=!Personal(profile) && switchable && choice=="bilingual" ? "Use Tiny Swara + Piper" : "Switch to Mixed";
+            var mixedLabel=!Personal(profile) && switchable && LocalVoice.IsPair(choice) ? "Use Tiny Swara + Piper" : "Switch to Mixed";
             mixedVoice.Content=mixedLabel;
             AutomationProperties.SetName(mixedVoice,mixedLabel);
             mixedVoice.Visibility=DisplayIf(switchable);
@@ -573,7 +617,7 @@ public sealed partial class MainWindow
                 SpeechState.ChooseVoice when Personal(profile)=>"Choose Tiny Swara or Piper for this profile.",
                 SpeechState.ChooseVoice when profile!=null=>"Choose Original voice or a reference with confirmed permission.",
                 SpeechState.ChooseVoice => "Choose a compatible voice to continue.",
-                SpeechState.MissingPack when vm.Voice=="bilingual" => !Has("swara") && !Has("en") ?
+                SpeechState.MissingPack when LocalVoice.IsPair(vm.Voice) => !Has("swara") && !Has("en") ?
                     "Install Tiny Swara and Piper in AI models." : !Has("en") ? "Install Piper in AI models." : "Install Tiny Swara in AI models.",
                 SpeechState.MissingPack => profile != null && !Has("tone") ? "Your reference requires OpenVoice." : "The selected voice needs a local pack.",
                 SpeechState.Terms => "Review the noncommercial terms for MMS before generating.",
@@ -633,7 +677,7 @@ public sealed partial class MainWindow
                 }
             }
             else if(vm.Voice=="swara_mix") vm.Voice=profile==null && Has("swara") && Has("en") ? "bilingual" : "auto";
-            else if(profile!=null && vm.Voice=="bilingual") vm.Voice="";
+            else if(profile!=null && LocalVoice.IsPair(vm.Voice)) vm.Voice="";
             Bind();
             QueueDraft(); Update();
         };

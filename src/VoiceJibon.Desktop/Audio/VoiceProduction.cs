@@ -5,9 +5,9 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    static readonly string[] dubModels=["en","swara","swara_m","bn","auto","bilingual"];
+    static readonly string[] dubModels=["en","swara","swara_m","bn","auto","bilingual","bilingual_m"];
     static readonly string[] narratorLabels=["Piper · English","Tiny Swara F · Bengali","Tiny Swara M · Bengali",
-        "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed"];
+        "MMS · Bengali, noncommercial","Auto · Noncommercial","Tiny Swara F + Piper · Mixed","Tiny Swara M + Piper · Mixed"];
     Action DubControls(StackPanel panel,CaptionTrack track,Item source,int index,StackPanel script,Button original)
     {
         string key=(englishTrack?"dub-model-en-":"dub-model-")+source.Id;
@@ -41,10 +41,10 @@ public sealed partial class MainWindow
             var usesReference=track.Rows.Any(x=>x.Reference!=null);
             render.IsEnabled=Workspaces.CanNarrate(name,usesReference,Noncommercial,Has);
             line.IsEnabled=Workspaces.CanNarrate(name,track.Rows[index].Reference!=null,Noncommercial,Has);
-            help.Text=name=="bilingual" && usesReference
+            help.Text=LocalVoice.IsPair(name) && usesReference
                 ? "Choose Source model for each mixed cue. Full mixed dubs require all cues to use Source model."
                 : render.IsEnabled ? "Render dub reuses matching original voices. Render line replaces one take. Long lines speed up to fit."
-                : name=="bilingual" ? "Install Tiny Swara and Piper in AI models."
+                : LocalVoice.IsPair(name) ? "Install Tiny Swara and Piper in AI models."
                 : "Check narrator packs, OpenVoice and terms in AI models.";
         }
         target.SelectionChanged+=(_,_)=>{
@@ -73,7 +73,7 @@ public sealed partial class MainWindow
     void ValidateDub(Caption[] rows,string model)
     {
         CaptionFiles.Check(rows,true);
-        if(model=="bilingual" && rows.Any(x=>x.Reference!=null))
+        if(LocalVoice.IsPair(model) && rows.Any(x=>x.Reference!=null))
             throw new IOException("Mixed narration requires Source model for every cue.");
         if(!Workspaces.CanNarrate(model,rows.Any(x=>x.Reference!=null),Noncommercial,Has))
             throw new IOException("Review narrator packs and model terms first.");

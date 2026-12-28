@@ -190,7 +190,7 @@ class Studio:
                         if len(block) > 1024:
                             out.write(prepare(block))
             else:
-                if req.voice == "bilingual":
+                if req.voice in ("bilingual", "bilingual_m"):
                     for pack in ("swara", "en"):
                         if pack not in self.cache and not installed(self.root, pack):
                             raise Problem("Install Tiny Swara and Piper in AI models.")
@@ -199,6 +199,7 @@ class Studio:
                     "swara_m": "bn",
                     "swara_mix": "auto",
                     "bilingual": "auto",
+                    "bilingual_m": "auto",
                 }.get(req.voice, req.voice)
                 pending = None
                 previous_sentence = None
@@ -215,6 +216,7 @@ class Studio:
                         "swara_m",
                         "swara_mix",
                         "bilingual",
+                        "bilingual_m",
                     )
                     if lang == "bn" and not swara and not req.noncommercial:
                         raise Problem(
@@ -223,7 +225,7 @@ class Studio:
                     if swara:
                         spoken = mixed_reference_text(text) if req.voice == "swara_mix" else text
                         audio = self.load("swara").render(
-                            spoken, req.speed, int(req.voice == "swara_m"), req.pitch
+                            spoken, req.speed, int(req.voice in ("swara_m", "bilingual_m")), req.pitch
                         )
                     else:
                         audio = self.load(lang).render(text, req.speed)
@@ -233,7 +235,7 @@ class Studio:
                         # OpenVoice needs the complete source window for its embedding.
                         # Join the converted signal once, before adding explicit pauses.
                         samples = prepare(samples)
-                        if req.voice in ("bilingual", "swara_mix"):
+                        if req.voice in ("bilingual", "bilingual_m", "swara_mix"):
                             fragment = SpeechFragment(
                                 samples, lang, sentence, text, converted=conditioning is not None
                             )

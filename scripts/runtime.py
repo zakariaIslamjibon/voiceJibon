@@ -1,5 +1,6 @@
 """Assemble a relocatable, isolated CPython runtime using the pinned local wheels."""
 
+import argparse
 import shutil
 import sys
 import zipfile
@@ -9,7 +10,24 @@ from pathlib import Path
 from packaging.requirements import Requirement
 
 assert sys.platform == "win32" and sys.version_info[:2] == (3, 12)
+parser = argparse.ArgumentParser()
+parser.add_argument("--local-core", type=Path)
+parser.add_argument("--models", type=Path)
+args = parser.parse_args()
 root = Path("artifacts/v0.2.1/portable/engine")
+if args.local_core:
+    output = args.local_core.resolve()
+    if not output.is_relative_to(Path(".local").resolve()) or output.exists() or not args.models:
+        parser.error("Use a new local directory and supply the approved starter model directory.")
+    sys.path.insert(0, str(Path("ai-engine").resolve()))
+    from core_packs import copy_packs
+
+    copy_packs(args.models, output / "core-packs")
+    for notice in ["LICENSE", "COPYRIGHT", "NOTICE", "THIRD_PARTY_NOTICES.md", "docs/Manual.md"]:
+        shutil.copyfile(notice, output / Path(notice).name)
+    root = output / "engine"
+elif args.models:
+    parser.error("Local starter packs are excluded from distribution builds.")
 root.mkdir(parents=True, exist_ok=True)
 base = Path(sys.base_prefix)
 for name in [

@@ -48,6 +48,7 @@ class Order(BaseModel):
         "swara_m",
         "swara_mix",
         "bilingual",
+        "bilingual_m",
     ] = "en"
     text: str = ""
     language: Literal["en", "bn", "auto"] = "auto"
@@ -103,7 +104,7 @@ class Order(BaseModel):
             raise ValueError("Pitch requires an original Tiny Swara voice.")
         if self.voice == "swara_mix" and not self.conditioning:
             raise ValueError()
-        if self.voice == "bilingual" and (
+        if self.voice in ("bilingual", "bilingual_m") and (
             self.action != "speech" or self.profile or self.source or self.conditioning
         ):
             raise ValueError()
@@ -141,6 +142,7 @@ class Order(BaseModel):
                 "swara_m",
                 "swara_mix",
                 "bilingual",
+                "bilingual_m",
             ) or not (self.text or self.source):
                 raise ValueError()
             if self.source and not self.profile or self.profile and not self.consent:
@@ -395,6 +397,10 @@ if __name__ == "__main__":
     if len(token) < 32:
         sys.exit(1)
     root = Path(os.environ["LOCALAPPDATA"]) / "voiceJibon"
+    if os.environ.get("VJ_CORE_STARTER") == "1":
+        from core_packs import first_start
+
+        first_start(root, Path(__file__).resolve().parent.parent / "core-packs")
     app = create(root, token)
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))

@@ -43,7 +43,7 @@ public sealed record Chapter(string Title,string Text,string Voice="en",string? 
     {
         var source=turns[index];
         if(string.IsNullOrWhiteSpace(source.Title)) throw new IOException("Enter a speaker name first.");
-        if(source.Voice=="bilingual" && source.Profile!=null)
+        if(LocalVoice.IsPair(source.Voice) && source.Profile!=null)
             throw new IOException("Choose Source model for Tiny Swara and Piper.");
         var next=turns.ToArray();
         for(int i=0;i<turns.Length;i++)

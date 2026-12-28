@@ -6,6 +6,54 @@ namespace VoiceJibon;
 public sealed class VoiceReadingTests
 {
     [Fact]
+    public void CategoryStorageRejectsUnknownNamesAndDuplicates()
+    {
+        Assert.Equal("Narration|News", VoiceCategories.Encode(["News","News","Unknown","Narration"]));
+        Assert.Equal(["Dialogue","Learning"],VoiceCategories.Read("Learning|Dialogue|Learning|other"));
+        Assert.Empty(VoiceCategories.Read(""));
+    }
+
+    [Theory]
+    [InlineData("../recordings")]
+    [InlineData("swara_mix")]
+    [InlineData("bn")]
+    [InlineData("tone")]
+    public void NoSamplePathsForProfilesOrUnknownVoices(string name)
+    {
+        Assert.Null(LocalVoice.DemoFile(name,AppContext.BaseDirectory));
+    }
+    [Fact]
+    public void MixedMalePreservesSpeakerAndRequiresBothPacks()
+    {
+        const string script="এখন ready আছি।";
+        const string pair="bilingual_m";
+        var voice=LocalVoice.Get(pair)!;
+        bool Both(string id)=>id is "swara" or "en";
+        Assert.Equal(pair,SignatureSession.MixedChoice(ScriptLanguage.Mixed,"swara_m",false,false,Both));
+        Assert.Null(SignatureSession.MixedChoice(ScriptLanguage.Mixed,pair,false,false,Both));
+        Assert.True(voice.Installed(Both));
+        Assert.False(voice.Installed(id=>id=="swara"));
+        Assert.Equal(SpeechState.Ready,SignatureSession.Status(script,pair,true,false,false,Both,false));
+        Assert.Equal(SpeechState.ChooseVoice,SignatureSession.Status(script,pair,true,false,true,_=>true,false));
+        Assert.False(Workspaces.CanNarrate(pair,true,false,_=>true));
+        Assert.False(Workspaces.CanNarrate(pair,false,true,id=>id=="en"));
+        Assert.Equal(.8,DraftOptions.SpeedFor(pair,.8));
+        Assert.Equal(.8,DraftOptions.SpeedFor("swara_mix",.8));
+    }
+
+    [Fact]
+    public void StylesSurviveReloadAndManualOverrides()
+    {
+        foreach(var s in ReadingStyle.Choices)
+        {
+            var opts=DraftOptions.Load("") with {Speed=s.Speed,Pause=s.Pause,Pitch=s.Pitch,ParagraphPause=s.Paragraph};
+            var read=DraftOptions.Load(System.Text.Json.JsonSerializer.Serialize(opts));
+            Assert.Equal(s,ReadingStyle.Choices[ReadingStyle.Match(read.Speed,read.Pause,read.ParagraphPause,read.Pitch,true)]);
+            Assert.Equal(s,ReadingStyle.Choices[ReadingStyle.Match(read.Speed,read.Pause,read.ParagraphPause,0,false)]);
+            Assert.Equal(-1,ReadingStyle.Match(read.Speed,read.Pause+1,read.ParagraphPause,read.Pitch,true));
+        }
+    }
+    [Fact]
     public void MixedDeliverySurvivesProjectRestartWithoutBorrowingPrivateVoice()
     {
         var directory = Directory.CreateTempSubdirectory();
@@ -92,7 +140,7 @@ public sealed class VoiceReadingTests
     [Fact]
     public void RemixOnlyOffersRateCapableOriginalVoicesAndFindsBothMixedPacks()
     {
-        Assert.Equal(new[]{"en","swara","swara_m","bilingual"}, VoiceReading.RemixVoices.Select(v => v.Id));
+        Assert.Equal(new[]{"en","swara","swara_m","bilingual","bilingual_m"}, VoiceReading.RemixVoices.Select(v => v.Id));
         var voice = VoiceReading.RemixVoices.Single(v => v.Id == "bilingual");
         Assert.Equal("en", voice.PackToReview(id => id == "swara"));
         Assert.Equal("swara", voice.PackToReview(id => id == "en"));

@@ -1,11 +1,22 @@
 namespace VoiceJibon;
 
+// Membership is a local preference. It never grants access to a voice.
+internal static class VoiceCategories
+{
+    internal static readonly string[] Names=["Narration","Dialogue","News","Learning","Audiobooks","Podcasts"];
+    internal static string Key(string voice) => "original-categories-"+voice;
+    internal static string[] Read(string value) =>
+        Names.Intersect(value.Split('|'),StringComparer.Ordinal).ToArray();
+    internal static string Encode(IEnumerable<string> selected) =>
+        string.Join("|",Names.Intersect(selected,StringComparer.Ordinal));
+}
+
 // Voice design and remixing create ordinary narration projects. Keep pronunciation
 // substitutions out of the saved script, just as in Text to speech.
 internal sealed record VoiceReading(LocalVoice Voice, string Script, string Spoken)
 {
     internal static readonly LocalVoice[] RemixVoices = LocalVoice.Catalog
-        .Where(v => v.Id is "en" or "swara" or "swara_m" or "bilingual").ToArray();
+        .Where(v => v.Id is "en" or "swara" or "swara_m" or "bilingual" or "bilingual_m").ToArray();
 
     internal bool Matches => !string.IsNullOrWhiteSpace(Script) && !string.IsNullOrWhiteSpace(Spoken)
         && Voice.Accepts(SignatureSession.Detect(Spoken));

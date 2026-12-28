@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Core Voice source review · 29 December 2026
+
+The local Windows edition uses existing dependencies and catalog hashes. The startup path stages the approved starter packs from the local bundle into an independent library. The sample builder uses fixed synthetic scripts. No personal recordings, packages, model weights, local paths or sample WAVs belong in the source commit. Review third-party redistribution obligations separately before any binary release, including Piper, eSpeak NG, FFmpeg and model terms. MMS is outside the starter set.
+
+Checked the existing Python CPU, CUDA, DirectML and Torch dependency sets, .NET packages and reachable Git history. Test evidence and limitations are in [Windows validation](WINDOWS_VALIDATION.md). This is a local build, with no public installer approval.
+
 ## Measurement ranges and Bengali phonemes · 28 December 2026
 
 Reviewed the isolated native screenshot, changed code, synthetic test inputs and license scope. The rule reads the existing Swara vocabulary without editing or redistributing its files. No new dependencies. CPU, DirectML, CUDA, Torch and transitive NuGet checks reported no matching advisory. Full hashes remain recommended. The pre-integration scan found no secrets in 128 commits. Tests used local synthetic inputs only. No captured media, logs, model or checkpoint files are included.

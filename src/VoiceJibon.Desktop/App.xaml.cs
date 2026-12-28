@@ -11,6 +11,9 @@ public partial class App : Application
     private IHost? host;
 #if VOICEJIBON_UI_TEST
     internal static readonly string Root = Path.Combine(AppContext.BaseDirectory, "preview-data", "voiceJibon");
+#elif VOICEJIBON_CORE
+    // Keep the local Core Voice edition independent of installed and preview libraries.
+    internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "voiceJibonCore", "voiceJibon");
 #else
     internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "voiceJibon");
 #endif

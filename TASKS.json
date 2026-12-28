@@ -323,6 +323,30 @@
       "evidence": "Six new sentences on two original Swara voices gave 0/12 to 12/12 exact ছোট্ট readbacks. No evidence for rewriting ফিরব. See docs/SPEECH_EVALUATION.md."
     },
     {
+      "id": "core-voice-local-edition",
+      "workflow": "VJ-08.19",
+      "goal": "Deliver an isolated native edition with local starter packs, editable reading styles and both mixed narrators.",
+      "after": ["bn-small-word"],
+      "state": "done",
+      "evidence": "Three timed mixed readings, manual override, reset, cold restore and exact selected PCM. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "core-voice-library",
+      "workflow": "VJ-09.13",
+      "goal": "Audition original voices before recording and organize the local Voice Library by category.",
+      "after": ["core-voice-local-edition"],
+      "state": "done",
+      "evidence": "Five sample playbacks on an empty library, cancel, multi-category assignment, filtering, saved reading preference and restart. See CoreVoiceReview.cs."
+    },
+    {
+      "id": "core-voice-passage-delivery",
+      "workflow": "VJ-08.29",
+      "goal": "Emphasize a selected passage in an existing recording using supported delivery controls. Reuse passage regeneration and preserve unselected audio.",
+      "after": ["core-voice-local-edition"],
+      "state": "ready",
+      "evidence": "Check Bengali, English and mixed boundaries, untouched PCM, undo by take selection, restart and exact export. Reject unsupported or private edits before starting a job."
+    },
+    {
       "id": "mixed-phrase-cadence",
       "workflow": "VJ-08.01",
       "goal": "Measure within-sentence pauses at short English phrases in Bengali narration and protect quiet initial and final consonants.",

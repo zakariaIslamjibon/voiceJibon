@@ -1,5 +1,11 @@
 # Milestone log
 
+## Core Voice for Windows · 29 December 2026
+
+Assembled a local x64 edition with an independent library, five verified starter packs and five synthetic listening samples. Added a second mixed narrator, six editable reading styles and multi-category voice filtering. See [the user guide](docs/Manual.md), [native restart and private export evidence](docs/WINDOWS_VALIDATION.md) and [measured delivery](docs/SPEECH_EVALUATION.md).
+
+The x64 build had zero warnings and errors. Windows tests passed 384 with one skip. Isolated engine tests passed 326 with 42 optional skips. The installed mixed male voice test ran separately. Synthetic private references exercised recovery and withdrawal. Personal identity, naturalness and regional accent quality still need authorized listening evaluation. No binaries or recordings are published. Continue with selected passage emphasis.
+
 ## Shared measurement ranges and ছোট্ট · 28 December 2026
 
 Completed bn-quantity-ranges and bn-small-word. Fixed unwanted English unit switches and a lost Bengali stop. Unchanged English controls and stored scripts. [Swara measurements](docs/SPEECH_EVALUATION.md) and [Windows persistence](docs/WINDOWS_VALIDATION.md) cover the two original voices and a restart. Windows passed 377 with one optional skip. Isolated Python passed 322 with 41 optional skips. Separate model tests passed for measurements, ছোট্ট, local SDK rendering, multi-take training recovery and engine jobs. Next measure English phrase gaps inside Bengali sentences.

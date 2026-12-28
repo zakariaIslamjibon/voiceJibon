@@ -93,7 +93,7 @@ public sealed partial class MainWindow
             if(c.Locked) throw new IOException($"Unlock section {i+1} before regenerating it.");
             if(string.IsNullOrWhiteSpace(c.Text) || string.IsNullOrWhiteSpace(c.Title)) throw new IOException($"Enter a name and script for section {i+1}.");
             c.CheckLanguage(i,rules);
-            if (c.Voice=="bilingual" && !Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
+            if (LocalVoice.IsPair(c.Voice) && !Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
                 throw new IOException($"For section {i+1}, choose Source model and install Tiny Swara and Piper in AI models.");
             if(!Workspaces.CanNarrate(c.Voice,c.Profile!=null,Noncommercial,Has))
                 throw new IOException($"Check the voice, installed packs and terms for section {i+1}.");
@@ -359,8 +359,8 @@ public sealed partial class MainWindow
                 Change([..chapters[..at],..chapters[(at+1)..]],Math.Max(0,at-1));
         }));
         remove.IsEnabled=!entry.Locked;
-        var mixedHint=Label("Tiny Swara F reads Bengali. Piper reads English. Use Source model for this pair.",14,false,true);
-        void ShowPair() => mixedHint.Visibility=DisplayIf(lang.SelectedIndex==Array.IndexOf(narrators,"bilingual"));
+        var mixedHint=Label("Tiny Swara reads Bengali. Piper reads English. Use Source model for this pair.",14,false,true);
+        void ShowPair() => mixedHint.Visibility=DisplayIf(lang.SelectedIndex>=0 && LocalVoice.IsPair(narrators[lang.SelectedIndex]));
         lang.SelectionChanged+=(_,_)=>ShowPair();
         ShowPair();
         var right=Col(SectionTitle(podcast?"Speaker":"Narrator"),lang,voice,mixedHint,locked,Row(renderOne,playTake));

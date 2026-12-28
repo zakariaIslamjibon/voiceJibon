@@ -102,6 +102,23 @@ public record EditorPosition(int Start, int Length, double Vertical)
         return new(start, Math.Clamp(Length, 0, count - start), Math.Max(0, Vertical));
     }
 }
+// Styles select actual synthesis parameters. Keep the values in the draft
+// so older projects and saved takes never depend on future preset edits.
+internal sealed record ReadingStyle(string Name,double Speed,int Pause,int? Paragraph,int Pitch)
+{
+    internal static readonly ReadingStyle[] Choices=[
+        new("Natural",1,180,null,0),
+        new("Conversation",1.05,150,350,1),
+        new("Storytelling",.95,300,650,0),
+        new("Calm",.85,400,850,-1),
+        new("Lively",1.15,150,300,2),
+        new("News",1.10,200,450,0)
+    ];
+
+    internal static int Match(double speed,int gap,int? paragraph,int pitch,bool hasPitch) =>
+        Array.FindIndex(Choices,s=>Math.Abs(s.Speed-speed)<.0001 && s.Pause==gap &&
+            s.Paragraph==paragraph && (!hasPitch || s.Pitch==pitch));
+}
 public record DraftOptions(string Title, double Speed, int Pause, string? Profile, EditorPosition Position)
 {
     // Null follows shared rules. An empty private list reads the script as written.
@@ -144,7 +161,7 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     // Older projects follow the sentence pause. An explicit zero removes only paragraph gaps.
     public int? ParagraphPause { get; init; }
     internal int ParagraphGap => ParagraphPause ?? Pause;
-    internal static bool HasSpeed(string voice)=>voice is "en" or "swara" or "swara_m" or "bilingual";
+    internal static bool HasSpeed(string voice)=>voice is "en" or "swara" or "swara_m" or "swara_mix" or "bilingual" or "bilingual_m";
     internal static double SpeedFor(string voice,double requested)=>
         HasSpeed(voice) && double.IsFinite(requested) ? Math.Clamp(requested,.6,1.6) : 1;
     internal static bool TryTakeSpeed(string label,out double rate)
@@ -180,8 +197,16 @@ public record LocalVoice(string Id, string Title, string Language, string Model,
         new("swara_m", "Tiny Swara M", "Bengali", "Tiny Swara", "swara"),
         new("bn", "MMS Bengali", "Bengali", "MMS · Noncommercial", "bn"),
         new("auto", "English + Bengali", "Mixed", "Piper + MMS · Noncommercial", "bn"),
-        new("bilingual", "Tiny Swara F + Piper", "Mixed", "Tiny Swara", "swara")
+        new("bilingual", "Tiny Swara F + Piper", "Mixed", "Tiny Swara", "swara"),
+        new("bilingual_m", "Tiny Swara M + Piper", "Mixed", "Tiny Swara", "swara")
     ];
+    internal static bool IsPair(string? id) => id is "bilingual" or "bilingual_m";
+    internal static string? DemoFile(string voice,string directory)
+    {
+        if (voice is not ("swara" or "swara_m" or "en" or "bilingual" or "bilingual_m")) return null;
+        string file=Path.Combine(directory,"voice-samples",voice+".wav");
+        return File.Exists(file) ? file : null;
+    }
     public bool Accepts(ScriptLanguage language) => language == ScriptLanguage.Empty ||
         (language != ScriptLanguage.Other && (Language == "Mixed" || language == ScriptLanguage.English && Id == "en" ||
             language == ScriptLanguage.Bengali && Id is "swara" or "swara_m" or "bn"));
@@ -226,8 +251,9 @@ public sealed class SignatureSession : ObservableObject
         if (script != ScriptLanguage.Mixed || busy || !installed("en")) return null;
         bool mms = terms && installed("bn");
         bool swara = !reference && installed("swara");
-        if (voice == "auto" && mms || voice == "bilingual" && swara) return null;
-        return swara ? "bilingual" : mms ? "auto" : null;
+        if (voice == "auto" && mms || LocalVoice.IsPair(voice) && swara) return null;
+        if (swara) return voice == "swara_m" ? "bilingual_m" : "bilingual";
+        return mms ? "auto" : null;
     }
 
     readonly Stack<string> history = new();
@@ -333,7 +359,7 @@ public sealed class SignatureSession : ObservableObject
         if (!online) return SpeechState.Offline;
         if (LocalVoice.Get(id) is not { } voice) return SpeechState.ChooseVoice;
         if (!voice.Accepts(language)) return SpeechState.WrongLanguage;
-        if (id == "bilingual" && reference) return SpeechState.ChooseVoice;
+        if (LocalVoice.IsPair(id) && reference) return SpeechState.ChooseVoice;
         if (!voice.Installed(installed) || reference && !installed("tone")) return SpeechState.MissingPack;
         return Workspaces.CanNarrate(id, reference, terms, installed) ? SpeechState.Ready : SpeechState.Terms;
     }

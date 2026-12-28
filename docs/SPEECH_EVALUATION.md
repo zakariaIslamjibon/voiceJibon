@@ -1,5 +1,17 @@
 # Bilingual speech round trip
 
+## Core Voice mixed reading · 29 December 2026
+
+The native editor rendered the same synthetic script three times with Tiny Swara M and Piper. The script included a Bengali sentence containing ছোট্ট, an English ticket instruction and a Bengali ২৫–৩০ minute range. The original text and three takes survived a cold restart.
+
+| Reading style | Rate | Sentence gap | Paragraph gap | Rendered WAV |
+| --- | ---: | ---: | ---: | ---: |
+| Calm | 0.85× | 400 ms | 850 ms | 9.737 s |
+| Storytelling | 0.95× | 300 ms | 650 ms | 8.579 s |
+| Lively | 1.15× | 150 ms | 300 ms | 6.866 s |
+
+These are measured file lengths from one run. The gaps are requested settings. Rate and gaps changed together. In a separate installed-model test the male Bengali route retained English audio and both pause controls. The English speaker is still distinct. No listener judgment, learned emotion or cross-language identity claim follows from timing.
+
 ## Shared units and double stops · 28 December 2026
 
 The phrase আজ ৩–৫ km যাব। previously split into Bengali, English km and Bengali. The reader now uses one Bengali span with the original end position. Explicitly written forms of ৩–৫ km and ২৫–৩০ মিনিট produced the same model tokens as the compact forms. Zipformer recovered both quantities and units from both original Swara voices (4/4). Tests cover unsigned decimal and grouped endpoints, separate English sentences, malformed groups, identifiers, dates, hyphens and filenames.

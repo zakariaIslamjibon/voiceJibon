@@ -64,8 +64,9 @@ def test_headroom_preserves_quiet_samples_and_relative_levels():
     assert loud.min() < -1
 
 
-def test_standard_and_conditioned_speech_stay_separate(tmp_path):
-    data = {"text": SCRIPT, "voice": "bilingual"}
+@pytest.mark.parametrize("voice", ["bilingual", "bilingual_m"])
+def test_standard_and_conditioned_speech_stay_separate(tmp_path, voice):
+    data = {"text": SCRIPT, "voice": voice}
     good = Order(**data)
     for change in [
         {"text": "  "},
@@ -82,6 +83,37 @@ def test_standard_and_conditioned_speech_stay_separate(tmp_path):
     with pytest.raises(Problem, match="Tiny Swara and Piper"):
         worker.run(Job(id="1" * 32), good)
     assert not list(worker.audio.iterdir())
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Piper packs",
+)
+def test_mixed_male_keeps_original_speaker_and_gaps(tmp_path):
+    root = Path(os.environ["VJ_MODELS"])
+    assert installed(root, "en") and installed(root, "swara")
+    worker = Worker(tmp_path, root)
+    bn = "নদীর ধারে ছোট্ট একটি বাড়ি।"
+    en = "Please keep your ticket ready."
+
+    def generate(key, voice, text):
+        job = Job(id=key * 32)
+        order = Order(voice=voice, text=text, speed=0.95, pause=300, paragraph_pause=650)
+        worker.run(job, order)
+        samples, rate = sf.read(worker.audio / (job.id + ".wav"), dtype="int16")
+        assert rate == 22050 and samples.std() > 30 and order.text == text and job.state == "done"
+        return samples
+
+    male = generate("a", "swara_m", bn)
+    female = generate("b", "swara", bn)
+    mixed = generate("c", "bilingual_m", f"{bn} {en}\r{bn}")
+    assert len(male) != len(female)
+    assert np.corrcoef(male, mixed[:len(male)])[0, 1] > 0.9
+    assert np.corrcoef(male, mixed[-len(male):])[0, 1] > 0.9
+    assert not np.any(mixed[len(male):len(male) + 6615])
+    assert not np.any(mixed[-len(male) - 14332:-len(male)])
+    assert mixed[len(male) + 6615:-len(male) - 14332].std() > 30
+    assert set(worker.studio.cache) == {"en", "swara"}
 
 
 @pytest.mark.skipif(

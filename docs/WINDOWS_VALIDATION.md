@@ -1,5 +1,15 @@
 # Windows verification · native media tools
 
+## Core Voice local edition · 29 December 2026
+
+Launched the normal x64 executable separately from the test harness. Home reached **Engine running** and **Text to Speech** opened on a blank script with **Voice pack installed**, **Reading style** set to **Natural** and speed at 1.00×. No script or recording was added to the user library.
+
+The local x64 build uses an independent application data root. In a separate review build, CoreVoiceReview.cs started with an empty preview library, checked five installed packs without MMS and advanced playback on all five synthetic samples. It cancelled a category change, saved multiple category memberships, filtered the catalog and restored the memberships after restart. Playback ran muted.
+
+The native editor rendered three mixed male takes, checked the standalone pitch setting, changed a preset manually and reset the linked pauses. A cold launch restored the script, narrator, style and selected recording. Preview preferred saved audio over a demo and the selected WAV matched sample for sample. See [timings](SPEECH_EVALUATION.md).
+
+A second isolated library used only synthetic references. After restart the protected profile recovered both sources and generated a mixed take of 9.951 seconds. WAV, AIFF, FLAC and Apple Lossless matched decoded samples. MP3 and Ogg Vorbis passed duration and signal checks. Cancellation and mid-job withdrawal discarded the output. Withdrawal also blocked saved preview. No ordinary library asset was created. These checks do not measure similarity to a person.
+
 ## Shared-unit ranges · 28 December 2026
 
 Release x64 built without warnings or errors. Windows passed 377 tests and skipped the optional feed. In a new isolated native library, the project kept original spellings, ৩–৫ km and ২৫–৩০ মিনিট across relaunch. Verified the pronunciation preview, independent second project, selected recording, opt-out and exact exported PCM for all 338073 frames. Correlation with the explicitly written Bengali control was 0.97779. The subsequent ছোট্ট change was tested separately through the local engine.
