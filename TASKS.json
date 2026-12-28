@@ -279,8 +279,16 @@
         "workflow": "VJ-08.25",
         "goal": "Distinguish speech generation, conversion and recognition errors for একটু, ফিরব and ছোট্ট around English language changes.",
         "after": ["mixed-reference-continuity"],
+        "state": "done",
+        "evidence": "Separated the source and converted windows. Scoped the একটু দেরিতে input change to mixed reference speech. Six new contexts passed both ways. See SPEECH_EVALUATION.md for unresolved spellings."
+      },
+      {
+        "id": "mixed-english-control",
+        "workflow": "VJ-08.26",
+        "goal": "Check English phrases separately on mixed original and converted speech, including short words between Bengali clauses.",
+        "after": ["bn-reference-word-controls"],
       "state": "ready",
-        "evidence": "Compare word and phrase controls in Swara and converted synthetic output, with new held-out contexts. Keep recognition separate from human quality."
+        "evidence": "Compare phrase-only and in-context controls with the installed English-capable recognizer. Use synthetic speech, record recognition limits and avoid personal references."
     },
     {
       "id": "instant-conditioned-voice",

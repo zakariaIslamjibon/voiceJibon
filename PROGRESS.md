@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali phrase onset after English · 28 December 2026
+
+VJ-08.25. Localized a change to the first two words of a mixed reference fragment beginning with একটু দেরিতে and a following word. [Measured](docs/SPEECH_EVALUATION.md) 10/14 to 14/14 exploratory matches, then 12/12 with both forms in new contexts. No converter or manuscript changes. Passed 293 isolated tests with 38 optional skips and 46 in the local speech group with two skips. Rechecked all six formats on a new private Windows profile. Next isolate English switch accuracy under VJ-08.26.
+
 ## Mixed private speech · 28 December 2026
 
 VJ-09.01. Join only after conversion and preserve the approved references, complete source windows and separate sentence and paragraph pauses. [Two synthetic sets](docs/SPEECH_EVALUATION.md) yielded shorter quiet intervals at 28/30 switches with 56/59 selected Bengali tokens retained in both comparisons. [Windows preview](docs/WINDOWS_VALIDATION.md) passed profile creation, cold restart, six private exports, cancel and withdrawal. Isolated Python 292 passed and 38 skipped. Local speech group 45 passed and two skipped. No speaker likeness claim. Investigate the three recurring recognition errors next.

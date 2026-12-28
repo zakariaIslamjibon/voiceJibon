@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Mixed reference phrase control · 28 December 2026
+
+Reviewed the adapter, test coverage and synthetic Windows capture. Same authorized local engines and existing licenses. CPU, DirectML, CUDA, Torch and NuGet checks passed. Reachable-history scan reported 125 commits without findings. No reference material, private data or runtime files are included.
+
 ## Mixed private speech · 28 December 2026
 
 Inspected the local synthetic profile and editor captures, worker joins and Windows test path. No new packages, models, grant types or distribution terms. All fixtures, recordings, captures and profile material remain local. Scanned reachable history (124 commits reported) with no findings. CPU, DirectML, CUDA, Torch and NuGet advisory checks passed. The Python audit still recommends dependency hashes.

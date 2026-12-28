@@ -78,6 +78,21 @@ def test_private_worker_failure_and_cancellation(tmp_path, monkeypatch):
     assert not worker.studio.cache
 
 
+def test_mixed_reference_delay_keeps_word_and_sentence_boundaries():
+    from narration import sentence_pieces
+    from swara import mixed_reference_text
+
+    script = "The train একটু দেরিতে ছাড়বে।"
+    first, second = list(sentence_pieces(script, "auto"))
+    assert first[:2] == ("en", "The train")
+    assert second[0] == "bn" and second[2] == len(script)
+    assert mixed_reference_text(second[1]) == "এক্টু দেরিতে ছাড়বে।"
+    assert script.endswith(second[1])
+    for text in ("একটু পরে আসুন।", "একটু দেরি হবে।", "আজ একটু দেরিতে আসবেন।",
+                 "একটু দেরিতেই আসবেন।", "একটুদেরিতে", "একটু দেরিতে"):
+        assert mixed_reference_text(text) == text
+
+
 def test_mixed_private_missing_reference_and_cancel_after_conversion(tmp_path, monkeypatch):
     worker = Worker(tmp_path, tmp_path / "models")
     job = Job(id=key())
@@ -139,6 +154,16 @@ def test_installed_private_mixed_switches(tmp_path, monkeypatch):
             Order(text=text, voice="swara_m"), stage / (sample + ".wav"), lambda _: None
         )
     references, signals, windows = [], [], []
+    from swara import Swara
+
+    inputs = []
+    render = Swara.render
+
+    def observe_input(self, text, *args):
+        inputs.append(text)
+        return render(self, text, *args)
+
+    monkeypatch.setattr(Swara, "render", observe_input)
     reference, apply, output = Tone.reference, Tone.apply, SpeechFragment.output
 
     def encode(self, path):
@@ -166,6 +191,8 @@ def test_installed_private_mixed_switches(tmp_path, monkeypatch):
     job = Job(id=key())
     worker.run(job, order)
     assert job.state == "done" and not worker.studio.cache
+    assert inputs[1] == "এক্টু দেরিতে শুরু হবে।"
+    assert "meeting একটু দেরিতে" in order.text
     assert not any(worker.audio.iterdir())
     assert [w[:3] for w in windows] == [
         ("bn", False, True), ("en", True, True), ("bn", True, False),

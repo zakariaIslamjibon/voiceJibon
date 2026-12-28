@@ -26,6 +26,15 @@ _RRA_WITH_VOWEL = re.compile(r"\u09a1\u09bc(?=[ািীুূৃেৈোৌ])"
 _GENITIVE = re.compile(r"(?<![\wঀ-৿])([চমপগ]া)\u09af\u09bcের(?![\wঀ-৿])")
 
 
+def mixed_reference_text(text):
+    # At the start of this converted phrase the default Bengali phonemizer
+    # inserts a vowel between k and the retroflex stop. Keep the cluster
+    # together in the model input without editing the user's script.
+    if text.startswith("একটু দেরিতে "):
+        return "এক্টু" + text[len("একটু"):]
+    return text
+
+
 def phonetic_text(text):
     text = _RRA_WITH_VOWEL.sub("\u09dc", text)
     text = _GENITIVE.sub(r"\g<1>" + "\u09dfের", text)

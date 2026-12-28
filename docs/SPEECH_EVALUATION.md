@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## First word after an English turn · 28 December 2026
+
+The train example retained একটু before conversion. The converted window alone was transcribed as হেডটা, before any switch treatment. Four more conversions of that same synthetic input recovered একটু only once. A zero-noise converter trial repeated exactly but gave একটা. No converter setting was changed. Across eight unrelated phrases beginning with একটু the original and both conversions matched 8/8 and 16/16. ফিরব and ছোট্ট often returned ফিরবো and ছোট even in the source. The alternate ছোট্টো did not consistently recover the intended form. These spellings were left alone.
+
+For a Bengali fragment starting with একটু দেরিতে followed by another word in the mixed reference path, the adapter now keeps the k and retroflex stop together. It changes only the pronunciation sent to Swara. In five exploratory phrases the first two words matched 10/14 before and 14/14 after. Six other phrases tested twice each yielded 12/12 for both forms. Two synthetic Swara M references and the same local OpenVoice and Bengali recognizer were used throughout. These counts concern the two target words only. The regression checks the actual model input separately from variable speech recognition. No inference about a human speaker follows from this test.
+
 ## Mixed reference timing · 28 December 2026
 
 VJ-09.01. Two synthetic Tiny Swara M references were used in the local OpenVoice worker. Each window received the same average of both encoded references. The original bilingual route still uses Swara and Piper without a reference. No personal samples, speaker training or identity grading were involved.

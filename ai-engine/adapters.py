@@ -9,7 +9,7 @@ from catalog import EN, Problem, installed
 from narration import pieces, sentence_pieces
 from piper_tts import PiperConfig, PiperVoice, SynthesisConfig
 from speech_join import SpeechFragment
-from swara import Swara
+from swara import Swara, mixed_reference_text
 
 
 def session(path, *, allow_gpu=True):
@@ -221,8 +221,9 @@ class Studio:
                             "Confirm noncommercial use in AI models for Bengali."
                         )
                     if swara:
+                        spoken = mixed_reference_text(text) if req.voice == "swara_mix" else text
                         audio = self.load("swara").render(
-                            text, req.speed, int(req.voice == "swara_m"), req.pitch
+                            spoken, req.speed, int(req.voice == "swara_m"), req.pitch
                         )
                     else:
                         audio = self.load(lang).render(text, req.speed)

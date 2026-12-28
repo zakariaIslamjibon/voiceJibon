@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Mixed reference phrase control · 28 December 2026
+
+Repeated the mixed private scenario below in a fresh isolated library after the pronunciation adjustment. Confirmed the original text in the editor after generating. All six export tests passed at 9.951 seconds. The WAV contained 219,413 frames with 5,292, 11,245 and 5,292 zero frames at the requested breaks. Cancellation and withdrawal checks passed again. No private WAV remained in staging after exit.
+
 ## Mixed private preview and cold restart · 28 December 2026
 
 Ran the isolated preview with VJ_PILOT_REVIEW=1, VJ_MIXED_CLONE=1 and VJ_CLONE_REVIEW=start then restart. Two locally generated Tiny Swara M clips supplied the references. No permissions were selected by default. Duplicate audio and implicit consent were rejected. The profile retained both selections and the Mixed route after a cold launch. Reference and result playback advanced muted.
