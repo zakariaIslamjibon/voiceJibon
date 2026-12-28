@@ -176,6 +176,41 @@ def test_bengali_identifier_offsets_and_grouped_phone_numbers():
     assert list(chunks("Call 01000 123 456", "auto")) == [("en", "Call 01000 123 456")]
 
 
+@pytest.mark.parametrize("number", [
+    "০১০২ ৩৪৫ ৬৭৮৯", "0102-345-6789", "০১০২৩ ৪৫ ৬৭ ৮৯", "01023-45-67-89", "010২\t345 ৬৭৮৯",
+    "+880 102 345 6789", "+৮৮০ ১০২৩ ৪৫ ৬৭ ৮৯", "(+৮৮০) ১০২-৩৪৫-৬৭৮৯",
+])
+def test_mobile_groups_keep_digits_language_and_original_positions(number):
+    from narration import pieces
+
+    canonical = "+৮৮০ ১০ ২৩৪৫ ৬৭৮৯" if "+" in number else "০১০২৩৪৫৬৭৮৯"
+    assert normalize(number) == normalize(canonical)
+    first = f"ফোন {number}।"
+    script = first + "\r\nNext stop, Sylhet."
+    assert list(pieces(script, "auto")) == [
+        ("bn", normalize("ফোন " + canonical + "।"), len(first)),
+        ("en", "Next stop, Sylhet.", len(script)),
+    ]
+    if number.isascii():
+        mixed = f"Call {number} now, তারপর ফিরুন।"
+        english = next(iter(pieces(mixed, "auto")))
+        assert english[0] == "en" and english[2] == mixed.index(",") + 1
+        assert "one zero two three four five six seven eight nine" in english[1]
+        standalone = f"Call {number}"
+        assert list(pieces(standalone, "auto")) == [("en", standalone, len(standalone))]
+
+
+@pytest.mark.parametrize("text", [
+    "0102 345 678", "0102 345 67890", "0102 345 6789 12", "0102 345 6789.50",
+    "0102\r345 6789", "01023 45\n67 89", "01023-45-67-89-00", "01023 45 67 89%",
+    "id-0102-345-6789", "01023-45-67-89x", "0202 345 6789", "0102/345/6789",
+])
+def test_partial_groups_are_not_mobile_spans(text):
+    from bangla_text import READ_DIGITS
+
+    assert not READ_DIGITS.search(text)
+
+
 def test_digit_groups_require_an_explicit_label_or_a_complete_mobile():
     for value in ["পিন নম্বর: ৩৪৫৬", "পিন নম্বর ৩৪ ৫৬", "পিন নম্বর 34-৫৬"]:
         assert normalize(value) == "পিন নম্বর তিন চার পাঁচ ছয়"
@@ -338,6 +373,8 @@ def test_local_grouped_identifier_readings(tmp_path):
             ("আমার পিন নম্বর ৩৪৫৬।", "তিন চার পাঁচ ছয়"),
             ("আমার কোড ২৩৪ ৫৬৭।", "দুই তিন চার পাঁচ ছয় সাত"),
             ("ফোন ০১০ ২৩৪৫ ৬৭৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ফোন ০১০২ ৩৪৫ ৬৭৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ফোন ০১০২৩-৪৫-৬৭-৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
             ("ফোন +৮৮০ ১০ ২৩৪৫ ৬৭৮৯।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
             ("ফোন (+৮৮০) ১০ ২৩৪৫ ৬৭৮৯।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
             ("ফোন +880 (10) 2345-6789।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),

@@ -359,8 +359,23 @@
       "workflow": "VJ-08.01",
       "goal": "Measure within-sentence pauses at short English phrases in Bengali narration and protect quiet initial and final consonants.",
       "after": ["bn-small-word"],
-      "state": "ready",
-      "evidence": "Twelve original renders and six fixed English PCM pairs measured. Check held-out please wait and science fair controls, soft consonants and converted speech separately. See docs/SPEECH_EVALUATION.md."
+      "state": "done",
+      "evidence": "Added 16 held-out readings and 36 spelling probes. Verified 84 unchanged windows, quiet consonant guards and project-specific phrase rules through native restart and WAV export. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "grouped-mobile-cadence",
+      "workflow": "VJ-08.26",
+      "goal": "Read complete 4-3-4 and 5-2-2-2 mobile groups digit by digit without absorbing other quantities.",
+      "after": ["mixed-phrase-cadence"],
+      "state": "done",
+      "evidence": "Source positions, language and malformed controls plus 18 exact digit readbacks on Tiny Swara F and M. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "mixed-phrase-readback",
+      "workflow": "VJ-08.01",
+      "goal": "Compare the saved Bengali spelling of coffee shop and directly typed Bengali in held-out contexts on both voices. Check শপ versus সব without recognition hints.",
+      "after": ["mixed-phrase-cadence"],
+      "state": "ready"
     },
     {
       "id": "instant-conditioned-voice",

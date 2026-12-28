@@ -1,5 +1,15 @@
 # Bilingual speech round trip
 
+## Held-out phrase and number checks · 29 December 2026
+
+Four new contexts used please wait and science fair twice each. Each English PCM window was fixed across the two original Swara voices. Eight original readings and eight separate synthetic conversion controls produced 16 switches per group. With the thresholds below, combined low activity was 0–70 ms for originals and 100–170 ms for the conversion controls. Adjacent sample jumps were zero. The 710 ms sentence and 985 ms paragraph pauses added no gap at an in-sentence switch. Four separate synthetic conditioned renders through the private pipeline completed with 60,588, 57,292, 58,396 and 64,536 frames. No personal reference was used.
+
+The soft consonant guard retains a frame before a short burst above the first-difference threshold of 0.0015, including at a partial cut frame. All 60 original and 24 converted cached windows matched the earlier processed samples. Synthetic weak bursts at either edge are covered separately. These comparisons check for unwanted changes on these fixtures. They do not measure listener preference.
+
+Across 36 unprompted Bangla Zipformer spelling probes, NFC-normalized matches for প্লিজ ওয়েট were 1, 0, 1 and 0 of four per candidate. For সাইন্স ফেয়ার they were 0, 0, 0, 3 and 2 of four. Neither phrase was assigned an automatic reading. For the native coffee shop and small cup example, four language switches became zero. The male result matched the intended Bengali words. Recognition returned সব for শপ on the female take. Recognition alone cannot identify which model caused the difference.
+
+The final isolated Python suite passed 355 tests with 42 skipped. Separate installed-model tests passed 57 focused speech and bilingual cases. A 4,574-character render interrupted at 85 percent retried to 9,202,975 frames (417.368 seconds). A cancellation at 79 percent retried to 1,241,909 frames. The expanded digit test matched all 18 synthetic targets across the two original voices, including the new 4-3-4 and 5-2-2-2 layouts. Assertions score the digit sequence independently of its label.
+
 ## Fixed English phrases between Bengali clauses · 29 December 2026
 
 Six original synthetic sentences used coffee shop, small cup, please wait, first class, science fair and stop sign. Tiny Swara F and M with Piper produced twelve mixed readings. Each had three fragments and the final frame count equalled their sum. No configured sentence or paragraph pause was inserted at a language change. Independent renders of the English phrase varied in length.
@@ -8,7 +18,7 @@ For the controlled comparison, reuse the same English model window per phrase an
 
 Separate local examples used project-specific Bengali spellings for coffee shop, small cup, first class and stop sign. On each voice, the four mixed sentences had eight language changes. With the spelling rules each sentence used a single Bengali fragment. The rules affect pronunciation and can change meaning in other contexts. In exploratory playback, please wait and science fair were less clear with the first spelling candidates. Neither was included in the example dictionaries. No global dictionary, voice setting or trimming threshold changed.
 
-Next, compare the held-out contexts for those two phrases against the existing controls. Use the same English windows when testing changes to pause handling. Keep original and converted readings separate. Check soft consonants before shortening any interval.
+The follow-up measurements above reuse the same English windows. Keep original and converted readings separate.
 
 ## Core Voice mixed reading · 29 December 2026
 

@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Local phrase rules and number grouping · 29 December 2026
+
+The script stores only opt-in phrase rules locally. The matcher uses a fixed expression, validates Bengali spellings, limits lengths and counts, and excludes personal voice profiles. No new dependency or model was introduced. Evaluation used synthetic text, original voices and separate synthetic conditioning controls. Audio, library state, model packs, screenshots and the local app build remain outside the public source set.
+
+The pre-integration scan covered 133 commits with no detected secrets. Advisory checks for CPU, DirectML, CUDA, Torch and transitive NuGet dependencies reported no known matches. Existing model and binary licensing restrictions still apply. This source check does not authorize binary redistribution.
+
 ## Native workspace and local documents · 29 December 2026
 
 The interface uses original vector linework and existing Windows glyphs. Only synthetic scripts and test tones were used for the recorded checks. No reference images, customer materials, local libraries, model files or binary builds are part of this source update. Local previews remain separate from the normal library.

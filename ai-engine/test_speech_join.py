@@ -70,6 +70,33 @@ def test_preserve_sentences_same_language_short_fragments_and_clauses():
     assert len(third.output()) == len(raw)
 
 
+@pytest.mark.parametrize("language", ["bn", "en"])
+@pytest.mark.parametrize("converted", [False, True])
+@pytest.mark.parametrize("tail", [False, True])
+def test_switch_retains_one_quiet_fricative_frame(language, converted, tail):
+    # One low-level, high frequency frame can be the only evidence of an
+    # initial or final consonant before a long quiet interval.
+    raw = voice()
+    raw[880:1100] = 0.0021 * np.sin(2 * np.pi * 5800 * np.arange(220) / 22050)
+    if tail:
+        raw = raw[::-1].copy()
+    result = SpeechFragment(raw, language, 0, "word", not tail, tail, converted).output()
+    removed = len(raw) - len(result)
+    assert 0 <= removed <= 660
+    if tail:
+        raw, result = raw[::-1], result[::-1]
+    np.testing.assert_array_equal(result[880 - removed:], raw[880:])
+
+
+def test_short_fragment_protects_a_burst_in_a_partially_trimmed_frame():
+    data = np.zeros(14 * 220, dtype=np.float32)
+    data[660:880] = np.tile([0.0012, -0.0012], 110)
+    data[11 * 220:] = 0.08
+    result = SpeechFragment(data, "en", 0, "soft", left=True).output()
+    assert len(data) - len(result) == 440
+    np.testing.assert_array_equal(result[220:], data[660:])
+
+
 def test_keep_soft_onsets_and_active_edges():
     for onset in (np.array([0.04]), np.tile([0.003, -0.003], 100)):
         raw = voice()

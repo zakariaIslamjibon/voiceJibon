@@ -1,0 +1,99 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+
+namespace VoiceJibon;
+
+public sealed partial class MainWindow
+{
+    async Task EditPhraseReadings()
+    {
+        if(profile!=null || active!=null || composing || renderingParagraphs)return;
+        var project=Documents.Active;
+        var original=vm.Draft;
+        var revision=viewRevision;
+        var shared=db.Get("dict");
+        var before=options;
+        var input=PronunciationRules.Apply(original,before.ProjectRules??shared,before.ProjectRules!=null);
+        var saved=PhraseReadings.Parse(before.BengaliPhraseRules);
+        var found=PhraseReadings.Find(input);
+        var phrases=saved.Keys.Concat(found).Distinct(StringComparer.Ordinal).ToArray();
+        if(phrases.Length==0)
+        {
+            Say("Use two to four lowercase English words between Bengali words on the same line.");
+            return;
+        }
+        var dialog=new ContentDialog{Title="Bengali phrase readings",PrimaryButtonText="Save readings",
+            CloseButtonText="Cancel",XamlRoot=Root.XamlRoot,RequestedTheme=Root.RequestedTheme};
+        var fields=new Dictionary<string,TextBox>(StringComparer.Ordinal);
+        var rows=Col();
+        var warning=Label("",13,true);
+        AutomationProperties.SetLiveSetting(warning,Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var preview=Label("",16);
+        preview.IsTextSelectionEnabled=true;
+        preview.MaxLines=5;
+        preview.TextTrimming=TextTrimming.CharacterEllipsis;
+        var hint=Label("This script only. Enter Bengali spellings for phrases between Bengali words. Leave a field blank to keep the English voice. Your script stays unchanged.",14,false,true);
+        string? rules=null;
+        void Update()
+        {
+            var invalid=fields.FirstOrDefault(p=>p.Value.Text.Trim().Length>0 && !PhraseReadings.Valid(p.Value.Text.Trim())).Key;
+            dialog.IsPrimaryButtonEnabled=invalid==null;
+            warning.Visibility=DisplayIf(invalid!=null);
+            if(invalid!=null)
+            {
+                warning.Text="Use Bengali words with single spaces for “"+invalid+"”.";
+                preview.Text="";
+                return;
+            }
+            rules=PhraseReadings.Save(fields.Select(p=>KeyValuePair.Create(p.Key,p.Value.Text)));
+            var reading=(before with {BengaliPhraseRules=rules}).ReadText(original,shared);
+            if(reading.Length==0 && original.Length>0)
+            {
+                warning.Text="Check pronunciation rules or shorten the spoken result.";
+                warning.Visibility=Visibility.Visible;
+                dialog.IsPrimaryButtonEnabled=false;
+            }
+            preview.Text=reading;
+        }
+        var examples=new Dictionary<string,string>(StringComparer.Ordinal)
+        {
+            ["coffee shop"]="কফি শপ",["small cup"]="স্মল কাপ",
+            ["first class"]="ফার্স্ট ক্লাস",["stop sign"]="স্টপ সাইন"
+        };
+        foreach(var phrase in phrases.Take(PhraseReadings.MaxRules))
+        {
+            var box=new TextBox{Header=phrase,Text=saved.GetValueOrDefault(phrase,""),
+                PlaceholderText="Keep English",MaxLength=PhraseReadings.MaxReading,FontSize=17};
+            AutomationProperties.SetName(box,"Reading for "+phrase);
+            fields.Add(phrase,box);
+            box.TextChanged+=(_,_)=>Update();
+            if(examples.TryGetValue(phrase,out var sample))
+            {
+                var use=Btn("Use example",()=>{box.Text=sample;box.Focus(FocusState.Programmatic);});
+                use.VerticalAlignment=VerticalAlignment.Bottom;
+                ToolTipService.SetToolTip(use,sample);
+                AutomationProperties.SetName(use,"Use example for "+phrase);
+                rows.Children.Add(Columns(box,use,GridLength.Auto,8));
+            }
+            else rows.Children.Add(box);
+        }
+        if(phrases.Length>PhraseReadings.MaxRules)
+            rows.Children.Add(Label("Up to 32 phrases per script. Clear unused readings and reopen to show more.",13,false,true));
+        var clear=Quiet("Clear readings",()=>{foreach(var field in fields.Values)field.Text="";},"\uE75C");
+        var body=Col(hint,rows,warning,clear,Rule(),SectionTitle("Spoken preview"),preview);
+        dialog.Content=new ScrollViewer{Content=body,MaxHeight=Math.Max(110,Root.ActualHeight-255),
+            HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        Update();
+        if(await ShowDialog(dialog)!=ContentDialogResult.Primary || !dialog.IsPrimaryButtonEnabled)return;
+        if(viewRevision!=revision || Documents.Active!=project || profile!=null || vm.Draft!=original ||
+            shared!=db.Get("dict") || active!=null || renderingParagraphs || options.BengaliPhraseRules!=before.BengaliPhraseRules)
+            throw new IOException("The script changed. Reopen phrase readings to continue.");
+        var prior=options;
+        options=options with {BengaliPhraseRules=rules};
+        try {SaveDraft();}
+        catch {options=prior;throw;}
+        refreshNarrator?.Invoke();
+        Say("Readings saved for this script. Generate speech to hear the changes.");
+    }
+}

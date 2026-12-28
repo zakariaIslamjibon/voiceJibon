@@ -267,7 +267,13 @@ CODE_VALUE = (
 # Keep explicit code labels and complete local or international mobile
 # forms intact before narration splits words. Never span a new line.
 _COUNTRY = r"[8৮][8৮][0০]"
-_MOBILE_TAIL = r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})"
+# After 01x, accept complete 4-3-4 and 5-2-2-2 groupings in addition to
+# the legacy forms. Keep malformed continuations and identifiers out.
+_GROUPED_TAIL = (
+    r"(?:\d[ \t-]\d{3}[ \t-]\d{4}|\d{2}(?:[ \t-]\d{2}){3})"
+    r"(?![ \t]+\d)(?=[।,!?;.:]{0,4}(?:\s|$))"
+)
+_MOBILE_TAIL = rf"(?:\d{{2}}[ \t-]?\d{{3}}[ \t-]?\d{{3}}|[ \t-]\d{{4}}[ \t-]?\d{{4}}|{_GROUPED_TAIL})"
 # Require a plus sign for a parenthesized country or network prefix. A
 # bare three-digit value in parentheses is not itself a dialing prefix.
 _INTERNATIONAL = (

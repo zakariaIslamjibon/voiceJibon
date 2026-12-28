@@ -2,7 +2,7 @@
 
 The native workspace update is recorded in [Windows validation](docs/WINDOWS_VALIDATION.md). Preserve the new editor history, take comparison, local music tabs and timed document export. Reuse the isolated workspace evidence. Keep the regular Core Voice library out of development tests.
 
-Use the [roadmap](docs/IMPLEMENTATION_ROADMAP.md), [active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-phrase-cadence (VJ-08.01). Reuse the six fixed English pairs, twelve original renders and existing spelling controls. Check please wait and science fair in new Bengali contexts on both original Swara voices. Preserve complete English sentences and avoid automatic replacements without supporting evidence.
+Use the [roadmap](docs/IMPLEMENTATION_ROADMAP.md), [active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Preserve Signature. Next eligible task is mixed-phrase-readback (VJ-08.01). Check the female শপ versus সব recognition mismatch for coffee shop in new synthetic Bengali contexts on both original Swara voices. Compare the saved spelling against directly entered Bengali without recognition hints. Keep full English sentences intact. Reuse the existing cadence windows, restart export and grouped number checks. Human evaluation remains separately blocked.
 
 Check soft consonants and converted speech separately before changing any pause or trim. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md). Keep ফিরব unchanged unless new evidence distinguishes the spoken forms.
 

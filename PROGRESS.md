@@ -1,5 +1,11 @@
 # Milestone log
 
+## Bengali phrase readings and grouped digits · 29 December 2026
+
+Added an optional per-script pronunciation editor to Text to speech. It keeps the original text, supports both original Bengali narrators and leaves full English sentences alone. Added a quiet consonant guard at language transitions and two complete domestic mobile layouts. No new model, shared dictionary or default voice change.
+
+Windows Release built with zero warnings and errors. The .NET suite passed 412 tests with one optional feed check skipped. The final isolated Python run passed 355 with 42 skipped. Separate installed-model checks covered 57 speech and bilingual cases, two long retries and 18 digit sequences. See [Windows verification](docs/WINDOWS_VALIDATION.md) and [speech measurements](docs/SPEECH_EVALUATION.md). The female coffee shop reading needs further checks. This work does not establish naturalness or speaker identity.
+
 ## Signature workspace and local handoff · 29 December 2026
 
 Updated shared navigation, current route, search, light and dark controls, home shortcuts and voice discovery in the existing WinUI application. Added the original-voice chooser, project history and two selectable take cards with audio-derived waveforms. The new Music tabs work with local recordings and composition briefs. Transcript tools share the source across editing and dubbing, provide a timed subtitle list, and add HTML, DOCX and conditional Windows PDF export.

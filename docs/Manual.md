@@ -99,7 +99,11 @@ In a named **Text to speech** project, choose **Pronunciation → Use rules from
 
 For original voices, open **Pronunciation** in a named speech project and select **Use Bengali for common English words**. Review **Script after replacements** and save. This optional project setting runs after dictionary rules. It applies to a single lowercase word between Bengali words on one line. Supported words are office, meeting, file, phone, email, video, online, laptop, project, update, train, coffee, ticket, school, station, report, class, card and park. Capitalized words, adjacent English words and web addresses are left alone. For station-এ or ticket-এর use the separate word endings option. Clear the setting and save to return to the previous reading. Existing recordings stay unchanged.
 
-For full English phrases choose **Mixed** and **Tiny Swara F + Piper**. The two speakers can sound different. Within one sentence the app reduces excess quiet padding and large level changes where the language switches. Use **Review voice packs** to open a missing pack. The original draft is kept.
+For full English phrases choose **Mixed** and a **Tiny Swara + Piper** voice. The two speakers can sound different. Within one sentence the app reduces excess quiet padding and large level changes where the language switches. Use **Review voice packs** to open a missing pack. The original draft is kept.
+
+To keep a short English phrase in the Bengali voice, choose **Phrase readings** in **Text to speech** with an original voice. The editor finds two to four lowercase English words between Bengali words on the same line after dictionary rules. For example, in “আজ coffee shop থেকে small cup নিয়ে আসুন।” try “কফি শপ” and “স্মল কাপ”. Review the spoken text, choose **Save readings** and generate a new take. Listen before exporting. The examples are optional spellings and may sound different across voices.
+
+Leave a field blank to keep English. **Clear readings** followed by **Save readings** removes the overrides. **Cancel** discards edits. Each script keeps its own readings for up to 32 phrases with 64 characters each. This control preserves the draft and does not apply to personal profiles or standalone English sentences.
 
 Each project list supports 128 rules and 8,192 characters with a limit on text expansion. A script backup includes its project list. It leaves the shared dictionary on this PC.
 

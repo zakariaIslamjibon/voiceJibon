@@ -282,6 +282,7 @@ public sealed partial class MainWindow
         ScriptAction("Render paragraphs", () => Safe(Batch), () => batch.IsEnabled);
         ScriptAction("Assign speakers in Podcasts", () => Safe(() => CreateDialogue(editor.Text)), () => dialogue.IsEnabled);
         ScriptAction("Pronunciation", () => Safe(Pronunciation), () => true);
+        ScriptAction("Bengali phrase readings",()=>Safe(EditPhraseReadings),()=>profile==null && active==null);
         ScriptAction("Listening bookmarks",()=>Safe(ListeningBookmarks),CanBookmark);
         var more = Quiet("", () => { }, "\uE712", "Script actions");
         more.Flyout = menu;
@@ -459,7 +460,8 @@ public sealed partial class MainWindow
         var voiceActions=Row(choose,preview,Quiet("", () => Go("Voice library"), "\uE720","Voice library"));
         var voiceBlock=Col(language,model,details);
         voiceBlock.Spacing=Token("SpaceSmall");
-        var settingsPanel = Col(voiceBlock,voiceActions,privateNotice,style,rate,dialogue,
+        var phrases=Quiet("Phrase readings",()=>Safe(EditPhraseReadings),"\uE736","Bengali phrase readings");
+        var settingsPanel = Col(voiceBlock,voiceActions,privateNotice,style,rate,Row(dialogue,phrases),
             Inspector("Advanced settings",Col(pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
@@ -583,6 +585,9 @@ public sealed partial class MainWindow
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             bool savedSample=voice!=null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice==voice.Id);
             choose.IsEnabled=profile==null && active==null && !composing;
+            phrases.Visibility=DisplayIf(profile==null && (detected==ScriptLanguage.Mixed ||
+                options.BengaliPhraseRules!=null || SignatureSession.Detect(editor.Text)==ScriptLanguage.Mixed));
+            phrases.IsEnabled=choose.IsEnabled;
             preview.IsEnabled = !Personal(profile) && active==null && voice!=null && (savedSample || profile==null && Demo(voice.Id)!=null);
             ToolTipService.SetToolTip(preview,savedSample ? "Play the latest saved take for this voice" :
                 preview.IsEnabled ? "Play the included voice sample" : "Select an original voice with a sample");

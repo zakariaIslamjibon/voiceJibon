@@ -125,6 +125,9 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     public string? ProjectRules { get; init; }
     public bool BengaliLoanwords { get; init; }
     public bool BengaliMixedForms { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BengaliPhraseRules { get; init; }
+    bool UsePhraseRules => Profile==null && !string.IsNullOrWhiteSpace(BengaliPhraseRules);
     bool UseLoanwords => BengaliLoanwords && Profile==null;
     bool UseMixedForms => BengaliMixedForms && Profile==null;
     internal string ReadText(string script,string shared)
@@ -134,6 +137,7 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     }
     string ApplyReading(string spoken,bool extended)
     {
+        if(UsePhraseRules) spoken=PhraseReadings.Apply(spoken,BengaliPhraseRules!);
         if(UseMixedForms) spoken=PronunciationRules.BengaliMixedForms(spoken,extended);
         return UseLoanwords?PronunciationRules.BengaliLoanwords(spoken,extended):spoken;
     }
@@ -153,6 +157,7 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     internal string RulesKey(string shared)
     {
         var rules=ProjectRules==null?shared:"\0project\0"+ProjectRules;
+        if(UsePhraseRules) rules="\0bn-phrases-v1\0"+BengaliPhraseRules+"\0"+rules;
         if(UseMixedForms) rules="\0bn-forms-v1\0"+rules;
         return UseLoanwords?"\0bn-loanwords-v1\0"+rules:rules;
     }

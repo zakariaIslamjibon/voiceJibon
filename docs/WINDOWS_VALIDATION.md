@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Per-script Bengali readings · 29 December 2026
+
+Release build passed with zero warnings and errors. The .NET run passed 412 tests and skipped one optional feed check. The isolated native phrases and phrases-restart routes used a separate Core Voice library. They checked example insertion, invalid input, cancellation, clearing, script switching, both original voices and reopening the saved project in a new process. The original mixed text and pronunciation rules survived. The selected male WAV after restart matched the saved take sample for sample.
+
+The synthetic script was “আজ coffee shop থেকে small cup নিয়ে আসুন।” with readings “কফি শপ” and “স্মল কাপ”. At 22,050 Hz the female and male results had 67,973 and 54,802 frames respectively. Their lengths matched directly entered Bengali controls. This does not imply that successive model renders have identical samples. The earlier mixed controls had 79,837 and 77,094 frames. See [recognition results](SPEECH_EVALUATION.md). All audio and the native dialog capture remain local.
+
 ## Workspace discovery, takes and captions · 29 December 2026
 
 **Installed models.** Two isolated Windows sessions used five offline packs, five sample previews and no MMS pack. Category cancellation, multiple tags, mixed narrator selection and three real readings passed. The first run produced 9.760 s, 6.866 s and 8.625 s for Calm, Lively and Storytelling. The final comparison cards rendered two measured waveforms. That run produced 9.702 s, 6.924 s and 8.567 s. These are individual renders. They do not establish listener preference, a shared English speaker with the Bengali voice or regional authenticity.

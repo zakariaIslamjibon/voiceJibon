@@ -40,10 +40,11 @@ def _padding(samples, swara_onset=False, *, english=False):
     if swara_onset:
         band = _speech_band(samples, count)
         level = np.where(band < 0.0018, 0, level)
+    delta = np.std(np.diff(frames, axis=1), axis=1)
     active = (
         (level >= 0.008)
         | (peak >= 0.036)
-        | (np.std(np.diff(frames, axis=1), axis=1) >= 0.004)
+        | (delta >= 0.004)
     )
     # Some code and unit readings start with more than 250 ms of padding.
     # Extend the search only up to a detected onset, and keep the original
@@ -54,6 +55,14 @@ def _padding(samples, swara_onset=False, *, english=False):
         if np.any(level[extra] >= 0.003) or np.any(peak[extra] >= 0.018):
             first = _MARGIN + _NORMAL_CUT
     cut = min(max(0, first - _MARGIN) * _FRAME, len(samples) // 4)
+    if cut:
+        # A brief fricative can be quieter than the two-frame vowel guard.
+        # Test the partial frame too when the quarter-window cap cuts through
+        # it. Retain one full frame before a weak burst and leave the other
+        # side of the word alone.
+        bursts = np.flatnonzero(delta[:(cut + _FRAME - 1) // _FRAME] >= 0.0015)
+        if bursts.size:
+            cut = max(0, int(bursts[0]) - 1) * _FRAME
     if english and cut:
         # Keep a weak sustained consonant that precedes the main vowel.
         # Restrict the guard to what would actually be cut, with one frame

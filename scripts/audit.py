@@ -545,7 +545,7 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.01":
             rows[-1].update(
-                testCoverage="43 identical-source switch comparisons. Fifteen additional pairs reduced 22 language changes to five. Opt-in project control with real Swara synthesis, restart and exact export.",
+                testCoverage="43 identical-source switch comparisons. Fifteen additional pairs reduced 22 language changes to five. 84 unchanged cadence windows, 16 held-out readings and 36 spelling probes. Script-specific phrase readings, native Swara synthesis, restart and exact WAV export.",
                 evidence="speech_join.py, MixedReadingReview.cs and SPEECH_EVALUATION.md",
                 blockers="Two distinct voices. Listener, accent and expressive delivery evaluation remain open.",
             )
@@ -657,7 +657,7 @@ for i, f in enumerate(families, 8):
         if ident == "08.26":
             rows[-1].update(
                 testCoverage="Indian and western groupings, BDT before and after an amount in five paired wrappers with 10/10 price readbacks, Bengali units after English labels, hyphenated endings, code versus quantity, mobile groups, source positions, speed readbacks, en dash ranges with 4/4 readbacks and exact 338073-frame native restart export.",
-                evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
+                evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Eighteen digit sequences across both Swara voices including 4-3-4 and 5-2-2-2, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
                 blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
             )
         if ident == "12.05":
@@ -677,7 +677,7 @@ for i, f in enumerate(families, 8):
             rows[-1].update(
                 workflow="Text to speech → Pronunciation → Use rules from → Save rules",
                 options="Shared dictionary or rules specific to one named script",
-                testCoverage="Line endings, ordered replacement, generated audio, Bengali ASR, original text, cold restart, project switching and backup.",
+                testCoverage="Line endings, ordered replacement, generated audio, Bengali ASR, original text, cold restart, project switching and backup. Optional Bengali phrase readings on original voices, cancellation and exact selected WAV after restart.",
                 evidence=verified[ident] + " See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md.",
                 limitations="Ordered case-insensitive text replacement. No phoneme or contextual disambiguation.",
                 blockers="None for text replacements on the tested original narrator.",

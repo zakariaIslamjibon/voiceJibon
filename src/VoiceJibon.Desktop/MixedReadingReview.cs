@@ -10,6 +10,96 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task CheckPhraseReadings(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
+    {
+        muted=true;
+        const string text="আজ coffee shop থেকে small cup নিয়ে আসুন।";
+        const string spoken="আজ কফি শপ থেকে স্মল কাপ নিয়ে আসুন।";
+        var proof=Path.Combine(folder,"mixed-project.txt");
+        void Check(bool ok,string label)
+        {
+            if(!ok)throw new IOException("Phrase reading check failed. "+label);
+            mark("Pass "+label);
+        }
+        async Task Click(DependencyObject root,string name)
+        {
+            var b=DescendantsOf<Button>(root).First(b=>AutomationProperties.GetName(b)==name || b.Name==name);
+            Check(b.IsEnabled,"Enabled "+name);
+            ((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(380);
+        }
+        async Task<ContentDialog> Open()
+        {
+            reviewDialog=null;
+            await Click(Body,"Bengali phrase readings");
+            for(int i=0;i<40 && reviewDialog==null;i++)await Task.Delay(100);
+            return reviewDialog??throw new IOException("Missing reading dialog");
+        }
+        if(restart)
+        {
+            await ResumeSpeech();
+            await Task.Delay(450);
+            var rows=File.ReadAllLines(proof);
+            Check(Documents.Active==rows[0] && current?.Id==rows[1] && ScriptReading(text)==spoken &&
+                scriptBox!.Text==text && db.Get("dict")=="","Project rules and original text after restart");
+            var path=Path.Combine(folder,"phrase-export.wav");
+            await ExportTake(current!,session.ExportContext!,path);
+            Check(Media.Scan(path).PcmHash==rows[2],"Restored take export");
+            var dialog=await Open();
+            var panel=ReviewDialogFrame(dialog);
+            await Click(panel,"Clear readings");
+            await Click(panel,"PrimaryButton");
+            Check(ScriptReading(text)==text && Documents.Read(rows[0])?.Options.BengaliPhraseRules==null
+                && current?.Id==rows[1],"Clear keeps selected recording");
+            mark("Finished phrase restart");
+            return;
+        }
+        Check(freshReview && !db.Items.Any() && Has("swara") && Has("en"),"Isolated original speech");
+        var ids=new List<ScriptProject>();
+        foreach(var voice in new[]{"bilingual","bilingual_m"})
+        {
+            var draft=ScriptProject.New("Bengali phrase reading","Speech",text,voice);
+            await UseProject(draft);
+            await Task.Delay(480);
+            Check(options.BengaliPhraseRules==null && ScriptReading(text)==text,"No inherited rules "+voice);
+            var dialog=await Open();
+            var panel=ReviewDialogFrame(dialog);
+            var input=DescendantsOf<TextBox>(panel).Single(b=>AutomationProperties.GetName(b)=="Reading for small cup");
+            input.Text="wrong";
+            await Task.Delay(150);
+            Check(!dialog.IsPrimaryButtonEnabled,"Invalid input blocked");
+            input.Text="স্মল কাপ";
+            await Click(panel,"Use example for coffee shop");
+            Check(dialog.IsPrimaryButtonEnabled && DescendantsOf<TextBlock>(panel).Any(b=>b.Text==spoken),"Live Bengali preview");
+            if(voice=="bilingual")await capture("PhraseReadings",panel);
+            await Click(panel,"PrimaryButton");
+            Check(ScriptReading(text)==spoken && LibraryScriptLanguage()==ScriptLanguage.Bengali &&
+                ScriptReading("The coffee shop is open.")=="The coffee shop is open." && db.Get("dict")=="" &&
+                scriptBox!.Text==text,"Scoped reading retains English sentences");
+            await Generate(text);
+            var take=current!;
+            Check(take.Script==text && take.Voice==voice && analysis!.seconds>1,"Bengali reading "+voice);
+            var stored=Documents.Read(draft.Id)!;
+            ids.Add(stored);
+            var control=ScriptProject.New("Written in Bengali","Speech",spoken,voice=="bilingual"?"swara":"swara_m");
+            await UseProject(control);
+            await Task.Delay(400);
+            await Generate(spoken);
+            Check(current!.Id!=take.Id && Media.Scan(current.FileName).seconds==Media.Scan(take.FileName).seconds,
+                "Matches written Bengali duration "+voice);
+        }
+        var last=ids.Last();
+        await UseProject(last);
+        await Task.Delay(400);
+        var cancel=await Open();
+        await Click(ReviewDialogFrame(cancel),"Clear readings");
+        cancel.Hide();
+        await Task.Delay(400);
+        Check(ScriptReading(text)==spoken && current?.Id==last.Selected,"Cancel preserves rules and selection");
+        File.WriteAllLines(proof,[last.Id,current!.Id,Media.Scan(current.FileName).PcmHash]);
+        mark("Finished phrase render");
+    }
+
     async Task CheckLoanwords(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
     {
         const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৩–৫ km হাঁটব। আগে ticket দেখান। তারপর station-এ যাব। সময় লাগবে ২৫–৩০ মিনিট।";
