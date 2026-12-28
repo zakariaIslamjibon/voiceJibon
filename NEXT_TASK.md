@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is large-library-audition (VJ-08.14). Trace VoiceDesks.LookupReading and SavedReading through the SQLite lookup. Use synthetic readings in a separate library. Inspect cancellation, tied timestamps, corrupt files and excluded personal recordings. Reuse the [native controls](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-speed-count-context (VJ-08.26). Compare new 80 km/h and 525 m sentences with their explicit Bengali equivalents and both original Swara voices. Include mixed switches. Use the [previous readings](docs/SPEECH_EVALUATION.md) as controls and preserve the manuscript.
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

@@ -11,9 +11,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 |---|---:|
 | Not Started | 72 |
 | In Progress | 0 |
-| Partially Implemented | 172 |
+| Partially Implemented | 171 |
 | Implemented | 0 |
-| Verified | 52 |
+| Verified | 53 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -32,7 +32,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.11 | Speech | Streaming generation | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify streaming generation |
 | VJ-08.12 | Speech | Batch generation | Verified | Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched. See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md. — None for tested original paragraph batches. |
 | VJ-08.13 | Speech | Voice selection | Verified | Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports. See VoiceSelectionReview.cs, SignatureTests.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for the tested voice choices. |
-| VJ-08.14 | Speech | Voice preview | Partially Implemented | Large libraries and physical audio checks remain open. |
+| VJ-08.14 | Speech | Voice preview | Verified | Preview an intact saved original reading for the requested voice, with fallback, cancellation and preservation of the selected export. See Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. — None for the saved sample workflow. Preview before the first recording and physical output checks remain open. |
 | VJ-08.15 | Speech | Speaking speed | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. — None for the tested voices and rate pair. No perceived pace or quality score. |
 | VJ-08.16 | Speech | Pitch control | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |
 | VJ-08.17 | Speech | Model-supported stability control | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify model-supported stability control |

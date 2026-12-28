@@ -199,8 +199,16 @@
       "workflow": "VJ-08.14",
       "goal": "Verify original narrator preview selection on a large synthetic library. Protect personal audio, avoid unbounded loading, check cancellation, invalid files and ties.",
       "after": ["bn-metric-symbols"],
+      "state": "done",
+      "evidence": "12,000 tied rows, cancellation and retry. Native audition with 4,096 extra synthetic rows retained all 41,160 samples in three exports. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bn-speed-count-context",
+      "workflow": "VJ-08.26",
+      "goal": "Diagnose 80 km/h and 525 m with both original Bengali voices in new sentences. Compare explicit controls and mixed language boundaries before changing any spoken form.",
+      "after": ["large-library-audition"],
       "state": "ready",
-      "evidence": "Inspect VoiceDesks.LookupReading and SavedReading. Use an isolated test library only."
+      "evidence": "Keep machine transcription errors separate from listener judgments. See docs/SPEECH_EVALUATION.md."
     },
     {
       "id": "instant-conditioned-voice",

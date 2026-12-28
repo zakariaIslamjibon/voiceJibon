@@ -150,6 +150,7 @@ def verify(mode, root):
     lib = root / "preview-data" / "voiceJibon"
     folder = lib / "review"
     marker = {
+        "audition": "Finished paragraph checks",
         "history": "Finished history restart",
         "temperature": "Finished temperature restart",
         "library-voice": "Finished library selection restart",
@@ -178,6 +179,27 @@ def verify(mode, root):
     with sqlite3.connect(
         (lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True
     ) as db:
+        if mode == "audition":
+            check(db.execute("PRAGMA quick_check").fetchone() == ("ok",), "Library integrity")
+            groups = db.execute(
+                "SELECT Kind,Voice,count(*) FROM Items WHERE length(Script)=2048 GROUP BY Kind,Voice"
+            ).fetchall()
+            check({(k, v): n for k, v, n in groups} == {
+                ("speech", "swara"): 2560, ("speech", "en"): 512,
+                ("cloned speech", "swara"): 512, ("reference", "swara"): 512,
+            }, "Synthetic preview population")
+            matches = db.execute(
+                "SELECT Id FROM Items WHERE Kind='speech' AND Voice='swara' AND Script=?",
+                ("আগামীকাল আবার দেখা হবে।",),
+            ).fetchall()
+            check(len(matches) == 1, "Unique selected source")
+            key = matches[0][0]
+            check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Original sample ID")
+            source = read(lib / "audio" / (key + ".wav"))
+            for name in ("Retained", "Adjacent", "AfterAudition"):
+                same(source, read(folder / (name + ".wav")), name + " export samples")
+            print(f"Three exact exports of {len(source)} frames across 4096 additional rows")
+            return
         rows = db.execute(
             "SELECT Id,Kind,Script FROM Items ORDER BY Created"
         ).fetchall()
@@ -686,7 +708,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("timed", "turn", "loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("audition", "timed", "turn", "loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

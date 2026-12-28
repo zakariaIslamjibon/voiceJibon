@@ -2,7 +2,7 @@
 
 2026-12-28
 
-490 workflow requirements in 28 categories. 54 verified for the stated local scope (11.02%), 204 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 55 verified for the stated local scope (11.22%), 203 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -21,7 +21,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.11 | Speech | [Streaming generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.12 | Speech | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Native original-voice batch with repeated lines, progress, cancellation, restart and changed project rules. Both selected exports matched. See ParagraphReview.cs, verify_speech_audio.py, PendingParagraphTests.cs and docs/WINDOWS_VALIDATION.md. | C |
 | VJ-08.13 | Speech | [Voice selection](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports. See VoiceSelectionReview.cs, SignatureTests.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. | C |
-| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Original readings of the requested voice only. Detect substitutions when the original PCM identity is available. | C |
+| VJ-08.14 | Speech | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Preview an intact saved original reading for the requested voice, with fallback, cancellation and preservation of the selected export. See Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md. | C |
 | VJ-08.15 | Speech | [Speaking speed](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Windows rate changes using Piper, Tiny Swara and mixed narration. Verified durations, take settings, project switch, reset and selected WAV. See SpeakingSpeedReview.cs, TakeSpeedTests.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.16 | Speech | [Pitch control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Seven relative pitch levels on original Tiny Swara F and M. Real output measured separately from speed. See test_bengali.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.17 | Speech | [Model-supported stability control](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |

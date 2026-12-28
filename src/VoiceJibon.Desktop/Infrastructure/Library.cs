@@ -25,34 +25,51 @@ internal static class SavedReading
             !Guid.TryParseExact(item.Id,"N",out _) || !File.Exists(item.FileName)) return false;
         try
         {
-            return Media.MatchesSpeechPcm(item.FileName,library.Get(AudioRecovery.Key(item)),token);
+            var key=AudioRecovery.Key(item);
+            var digest=library.Preferences.AsNoTracking().Where(p=>p.Key==key).Select(p=>p.Value).SingleOrDefault();
+            return Media.MatchesSpeechPcm(item.FileName,digest??"",token);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException
             or FormatException or ArgumentException or OverflowException or NotSupportedException) {return false;}
     }
-    internal static (Item? Sample,bool Skipped) Find(Library library,string voice,Func<Item,bool> available)
+    internal static (Item? Sample,bool Skipped) Find(Library library,string voice,Func<Item,bool> available,
+        CancellationToken token=default)
     {
         // Stream only this narrator's original readings. Never substitute a reference or a cloned take.
         var readings=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" && i.Voice==voice)
             .OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id);
-        return Available(readings,available);
+        return Available(library,readings,available,token);
     }
-    internal static (Item? Sample,bool Skipped) Adjacent(Library library,Item current,bool earlier,Func<Item,bool> available)
+    internal static (Item? Sample,bool Skipped) Adjacent(Library library,Item current,bool earlier,Func<Item,bool> available,
+        CancellationToken token=default)
     {
         var takes=library.Items.AsNoTracking().Where(i=>i.Kind=="speech" || i.Kind=="cloned speech");
         var candidates=earlier
             ? takes.Where(i=>i.Created<current.Created || i.Created==current.Created && string.Compare(i.Id,current.Id)<0).OrderByDescending(i=>i.Created).ThenByDescending(i=>i.Id)
             : takes.Where(i=>i.Created>current.Created || i.Created==current.Created && string.Compare(i.Id,current.Id)>0).OrderBy(i=>i.Created).ThenBy(i=>i.Id);
-        return Available(candidates,available);
+        return Available(library,candidates,available,token);
     }
-    static (Item? Sample,bool Skipped) Available(IEnumerable<Item> readings,Func<Item,bool> available)
+    static (Item? Sample,bool Skipped) Available(Library library,IQueryable<Item> readings,
+        Func<Item,bool> available,CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        // Do not materialize whole chapters while skipping unavailable WAVs.
+        // Re-read the chosen identity only, including its title and original script.
         bool skipped=false;
-        foreach(var item in readings)
+        foreach(var item in readings.Select(i=>new Item{Id=i.Id,Kind=i.Kind,Voice=i.Voice,Created=i.Created}))
         {
-            if(Guid.TryParseExact(item.Id,"N",out _) && available(item)) return (item,skipped);
+            token.ThrowIfCancellationRequested();
+            if(Guid.TryParseExact(item.Id,"N",out _) && available(item))
+            {
+                token.ThrowIfCancellationRequested();
+                var sample=library.Items.AsNoTracking().SingleOrDefault(i=>i.Id==item.Id &&
+                    i.Kind==item.Kind && i.Voice==item.Voice && i.Created==item.Created);
+                token.ThrowIfCancellationRequested();
+                if(sample!=null) return (sample,skipped);
+            }
             skipped=true;
         }
+        token.ThrowIfCancellationRequested();
         return (null,skipped);
     }
 }

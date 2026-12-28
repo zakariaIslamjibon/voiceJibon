@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Saved original voice lookup · 28 December 2026
+
+Reviewed the preview capture and source changes. Synthetic stress data stays in a separate test profile. The original narrator filter excludes references and clones before file lookup. No new dependencies or licensing changes. CPU, DirectML, CUDA, Torch and NuGet checks passed. The pre-commit history scan reported 117 commits scanned and no findings. No local audio, databases, model packs or screenshots are included.
+
 ## Metric reading follow-up · 28 December 2026
 
 The editor and engine use a bounded list of unit spellings. All speech inputs were synthetic. Reviewed the isolated preview and exclusion of recordings, application data and model files. No new package or license obligations. Repeated CPU, DirectML, CUDA, Torch and transitive NuGet checks passed. The release gates remain separate.

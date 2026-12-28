@@ -246,7 +246,7 @@ public sealed partial class MainWindow
         next.IsEnabled = speech && Narrations.Any(x=>x.Created>i.Created || x.Created==i.Created && string.Compare(x.Id,i.Id)>0);
         async Task Adjacent(int direction)
         {
-            if(await LookupReading((library,available)=>SavedReading.Adjacent(library,i,direction<0,available))
+            if(await LookupReading((library,available,token)=>SavedReading.Adjacent(library,i,direction<0,available,token))
                 is not { } result || current!=i || pendingPreview!=null) return;
             var (take,skipped)=result;
             if(take==null)

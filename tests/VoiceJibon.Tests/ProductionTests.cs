@@ -299,6 +299,53 @@ public sealed class ProductionTests : IDisposable
     }
 
     [Fact]
+    public void LargeLibraryScansOnlyOriginalMetadataUntilAReadingIsFound()
+    {
+        using var db=new Library(At("audition.db"));
+        db.Database.Migrate();
+        var time=DateTime.UtcNow;
+        // Equal timestamps force the Id ordering to decide which available take wins.
+        const int rows=12000;
+        db.Database.ExecuteSqlInterpolated($"""
+            WITH RECURSIVE sequence(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM sequence WHERE n<{rows})
+            INSERT INTO Items(Id,Kind,Title,Script,Voice,Created)
+            SELECT printf('%032x',n),
+              CASE n%6 WHEN 0 THEN 'cloned speech' WHEN 1 THEN 'reference' WHEN 2 THEN 'import' ELSE 'speech' END,
+              'chapter',printf('%02048d',n), CASE n%6 WHEN 3 THEN 'en' ELSE 'swara' END, {time}
+            FROM sequence
+            """);
+        Assert.Equal(rows,db.Items.Count());
+        var visited=0;
+        var target=5.ToString("x32");
+        var result=SavedReading.Find(db,"swara",item=>{
+            Assert.Equal("speech",item.Kind);
+            Assert.Equal("swara",item.Voice);
+            Assert.Empty(item.Script);
+            Assert.Empty(item.Title);
+            visited++;
+            return item.Id==target;
+        });
+        Assert.Equal(3999,visited);
+        Assert.True(result.Skipped);
+        Assert.Equal(target,result.Sample!.Id);
+        Assert.Equal("chapter",result.Sample.Title);
+        Assert.Equal(2048,result.Sample.Script.Length);
+        Assert.Empty(db.ChangeTracker.Entries());
+        var adjacent=SavedReading.Adjacent(db,result.Sample,true,item=>item.Id==4.ToString("x32"));
+        Assert.Equal(4.ToString("x32"),adjacent.Sample!.Id);
+        Assert.Equal(2048,adjacent.Sample.Script.Length);
+        using var cancelled=new CancellationTokenSource();
+        var inspected=0;
+        Assert.Throws<OperationCanceledException>(()=>SavedReading.Find(db,"swara",_=>{
+            if(++inspected==30) cancelled.Cancel();
+            return inspected==30;
+        },cancelled.Token));
+        Assert.Equal(30,inspected);
+        Assert.Throws<OperationCanceledException>(()=>SavedReading.Adjacent(db,result.Sample,false,_=>true,cancelled.Token));
+        Assert.Equal(11999.ToString("x32"),SavedReading.Find(db,"swara",_=>true).Sample!.Id);
+    }
+
+    [Fact]
     public void AdjacentReadingsSkipUnavailableFilesAndIgnoreOtherAssets()
     {
         using var db=new Library(At("neighbors.db"));

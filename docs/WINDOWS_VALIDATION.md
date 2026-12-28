@@ -1,5 +1,13 @@
 # Windows verification · native media tools
 
+## Saved narrator previews · 28 December 2026
+
+The isolated Release test used 12,000 equal timestamps and 2,048 characters per row. The search visited 3,999 matching original readings before loading the chosen manuscript. No skipped chapter text or tracked entity reached the callback. Cancellation on the thirtieth candidate stopped a possible match. A retry returned the newest eligible sample.
+
+In a fresh native paragraphs review, the second paragraph was cancelled and resumed. Missing files, truncation and a substituted waveform fell back without changing the selected export. The final test added 2,560 unavailable Swara readings, 512 English readings, 512 clone rows and 512 references. Lookup through player start took 284 ms in one local run. This is neither a latency guarantee nor an acoustic measurement.
+
+Run scripts/verify_speech_audio.py audition against that isolated profile. The independent read-only check passed SQLite integrity and matched Retained, Adjacent and AfterAudition against all 41,160 frames of the selected Bengali source. No physical speaker or microphone was evaluated.
+
 ## Bengali measures after an English phrase · 28 December 2026
 
 Five fresh launches repeated the two isolated profiles with a grouped inflected measure, speed in km/h and a 5 km sentence. Mixed-missing, mixed-render and mixed-restart produced one selected 381,658-frame export. Independent decoding verified the complete PCM digest and 5,292 and 11,245 silent frames. Loanwords and loanwords-restart retained the option and script, kept the second project independent and exported exactly 180,341 frames. The separately generated control used the fully written Bengali distance and had the same duration and a waveform correlation of 0.97227. Both options could be switched off without replacing the recorded take.

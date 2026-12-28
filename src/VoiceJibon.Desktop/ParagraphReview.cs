@@ -453,6 +453,35 @@ public sealed partial class MainWindow
             await File.WriteAllBytesAsync(originals[1].FileName,prior);
             await File.WriteAllBytesAsync(originals[2].FileName,third);
         }
+        // Fill only this fresh synthetic profile. Ties, missing chapters and
+        // non-original rows must not replace the take selected for export.
+        await Preview(rendered[2]);
+        var newest=SavedReading.Find(db,"swara",item=>SavedReading.Intact(db,item)).Sample
+            ?? throw new IOException("Missing original test reading.");
+        using(var fixture=new Library())
+        {
+            var stamp=DateTime.UtcNow.AddMinutes(1);
+            var text=new string('x',2048);
+            for(int batch=0;batch<16;batch++)
+            {
+                fixture.Items.AddRange(Enumerable.Range(0,256).Select(n=>new Item{
+                    Kind=(n%8) switch {0=>"reference",1=>"cloned speech",_=>"speech"},
+                    Voice=n%8==2?"en":"swara", Created=stamp, Script=text }));
+                fixture.SaveChanges();
+                fixture.ChangeTracker.Clear();
+            }
+        }
+        var elapsed=System.Diagnostics.Stopwatch.StartNew();
+        await Audition("swara");
+        elapsed.Stop();
+        Check(auditionReader?.FileName==newest.FileName && current?.Id==rendered[2].Id &&
+            session.ExportContext?.Id==rendered[2].Id,"4096 additional rows kept original preview and selection");
+        mark($"Original sample lookup and player start {elapsed.ElapsedMilliseconds} ms");
+        StopAudition();
+        target=Path.Combine(App.Root,"review","AfterAudition.wav");
+        await ExportTake(current!,session.ExportContext!,target);
+        Check(Media.Scan(target).PcmHash==Media.Scan(rendered[2].FileName).PcmHash,
+            "Selected export survived large library audition");
         mark("Finished paragraph checks");
     }
 }

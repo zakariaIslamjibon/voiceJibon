@@ -161,6 +161,7 @@ verified = {
     "09.21": "WinUI edits name, description, tags and variety with version checks. Protected preview and source permission preserved.",
     "08.04": "Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV.",
     "08.13": "Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports.",
+    "08.14": "Preview an intact saved original reading for the requested voice, with fallback, cancellation and preservation of the selected export.",
     "08.27": "Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
     "13.06": "Manual exact speaker labels with confirmed references. Native group apply, undo, redo, source reset and a timed three-line synthetic dub.",
@@ -480,10 +481,11 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.14":
             rows[-1].update(
-                testCoverage="Swara audition skipped missing, truncated and substituted WAVs. Checked tied timestamps, absent candidates, adjacent playback and selected export.",
-                evidence="Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs and ParagraphReview.cs",
-                limitations="Original readings of the requested voice only. Detect substitutions when the original PCM identity is available.",
-                blockers="Large libraries and physical audio checks remain open.",
+                workflow="Text to Speech → Preview → stop sample → export the selected take",
+                testCoverage="12,000 tied rows, cancellation and retry, missing, truncated and substituted WAVs, absent candidates, adjacent playback, 4,096 extra native rows and three exact exports.",
+                evidence=verified[ident] + " See Library.cs, VoiceDesks.cs, AudioRecoveryTests.cs, ProductionTests.cs, ParagraphReview.cs, verify_speech_audio.py and docs/WINDOWS_VALIDATION.md.",
+                limitations="Saved original readings of the requested voice only. Substitution detection requires a recorded PCM identity. No physical listening test.",
+                blockers="None for the saved sample workflow. Preview before the first recording and physical output checks remain open.",
             )
         if ident == "08.01":
             rows[-1].update(

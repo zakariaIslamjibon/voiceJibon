@@ -1,5 +1,9 @@
 # Milestone log
 
+## Saved voice preview · 28 December 2026
+
+VJ-08.14 now streams candidate identities without loading skipped manuscripts. Preview and adjacent lookup stop on cancellation. Original voice preview excludes clone and reference rows. The 12,000-row isolated test and native 4,096-row extension preserved the selected take. Three WAVs matched independently. See [Windows evidence](docs/WINDOWS_VALIDATION.md). Release build clean, 333 Windows tests passed and the optional release feed skipped. Next compare held-out Bengali measures in both voices.
+
 ## Bengali measurement context · 28 December 2026
 
 Completed bn-full-measure-endings and bn-metric-symbols. The native voice check and local text preparation accept seven explicit metric spellings. Fifteen reading pairs reduced 22 internal switches to five. A 250 mL recognition error prompted a separate 24-recording comparison before extending the long hundred ending to measures. See [measurements](docs/SPEECH_EVALUATION.md) and [Windows exports](docs/WINDOWS_VALIDATION.md).

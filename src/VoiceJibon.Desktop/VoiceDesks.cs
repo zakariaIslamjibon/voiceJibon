@@ -12,7 +12,7 @@ public sealed partial class MainWindow
     int labStep;
     CancellationTokenSource? pendingReadingLookup;
     async Task<(Item? Sample,bool Skipped)?> LookupReading(
-        Func<Library,Func<Item,bool>,(Item? Sample,bool Skipped)> select)
+        Func<Library,Func<Item,bool>,CancellationToken,(Item? Sample,bool Skipped)> select)
     {
         pendingReadingLookup?.Cancel();
         using var request=new CancellationTokenSource();
@@ -23,7 +23,7 @@ public sealed partial class MainWindow
             var result=await Task.Run(() =>
             {
                 using var library=new Library(database);
-                return select(library,item=>SavedReading.Intact(library,item,request.Token));
+                return select(library,item=>SavedReading.Intact(library,item,request.Token),request.Token);
             },request.Token);
             return request.IsCancellationRequested ? null : result;
         }
@@ -34,7 +34,7 @@ public sealed partial class MainWindow
     {
         var before=current;
         var route=page;
-        if(await LookupReading((library,available)=>SavedReading.Find(library,id,available)) is not { } result ||
+        if(await LookupReading((library,available,token)=>SavedReading.Find(library,id,available,token)) is not { } result ||
             page!=route || current!=before || pendingPreview!=null) return;
         var (sample,skipped)=result;
         if (sample == null)
