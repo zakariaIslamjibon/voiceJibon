@@ -1,5 +1,9 @@
 # Milestone log
 
+## Quoted measures in mixed scripts · 28 December 2026
+
+VJ-08.26 now handles five pairs of punctuation around the full quantity in both the editor and speech engine. Five previously failing phrases remained in Bengali. The Windows build had no warnings or errors. Passed 346 Windows tests, 268 isolated Python tests, 12 development checks and three installed-model tests. One optional feed and 35 optional Python cases were skipped in the isolated runs. See [speech](docs/SPEECH_EVALUATION.md) and [native export](docs/WINDOWS_VALIDATION.md) evidence. Continue with longer mixed book recovery.
+
 ## Mixed speed and quantity readings · 28 December 2026
 
 VJ-08.26 and VJ-08.25 now preserve Bengali case endings across short units, distinguish a unit from a code label and narrow a Swara phonetic change to the spoken 80 km/h phrase. The held-out speed target improved from 3/8 to 8/8 across the two original Bengali voices. Four mixed targets were retained. See [speech controls](docs/SPEECH_EVALUATION.md) and [Windows checks](docs/WINDOWS_VALIDATION.md). Release build clean, 337 Windows tests passed with one optional skip, 262 isolated Python checks passed with 35 skips. Tested the installed voices and recognition separately. Quoted metric symbols remain open.

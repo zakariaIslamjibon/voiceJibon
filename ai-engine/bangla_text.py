@@ -128,14 +128,23 @@ FULL_MEASURES = {
 MEASURE_FOLLOWS = re.compile(
     r"[ \t]{0,8}(?:" + "|".join(sorted(FULL_MEASURES)) + r")(?:ের?)?(?![\wঀ-৿])"
 )
-METRIC_UNIT = r"(?:km/h|(?:kg|km|cm|mm|ml|mL)(?:-এর?)?)(?=[।,!?;.:]{0,4}(?:\s|$))"
-METRIC = re.compile(rf"(?<!\S)(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_UNIT})")
+METRIC_SYMBOL = r"(?:km/h|(?:kg|km|cm|mm|ml|mL)(?:-এর?)?)"
+METRIC_END = r"(?=[।,!?;.:]{0,4}(?:\s|$))"
+METRIC_UNIT = METRIC_SYMBOL + METRIC_END
+# Only accept a matching pair around the entire quantity. The closer must
+# precede the normal word boundary so that (5 kg).txt stays untouched.
+METRIC = re.compile(
+    r"""(?<!\S)(?P<opening>(?P<paren>\()|(?P<curly>“)|(?P<single>‘)|(?P<plain>")|(?P<apostrophe>'))?"""
+    rf"(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_SYMBOL})"
+    r"""(?P<closing>(?(paren)\))(?(curly)”)(?(single)’)(?(plain)")(?(apostrophe)'))"""
+    + METRIC_END
+)
 
 
 def spoken_metric(match):
     unit, _, ending = match["unit"].partition("-")
     suffix = {"": "", "এ": "ে", "এর": "ের"}[ending]
-    return match["measure"] + " " + METRIC_NAMES[unit] + suffix
+    return (match["opening"] or "") + match["measure"] + " " + METRIC_NAMES[unit] + suffix + match["closing"]
 
 
 NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"

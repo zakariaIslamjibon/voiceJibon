@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-quoted-quantities (VJ-08.26). Compare quoted and parenthesized metric symbols with their unquoted controls in the Windows detector and speech engine. Check English context, adjacent punctuation, malformed pairs and script positions. Reuse the [speed and distance controls](docs/SPEECH_EVALUATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-book-recovery (VJ-08.09). Inspect the existing three-chapter [native book check](docs/WINDOWS_VALIDATION.md) and its independent audio verifier. Use a fresh longer synthetic manuscript with mixed and single-language chapters. Exercise an interruption and a contained write failure, then check restart, retained recordings and the selected export. Never fill the drive or touch a personal library.
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

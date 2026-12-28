@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Quoted measurements · 28 December 2026
+
+Reviewed both native captures and the source diff. The bounded quantity patterns keep file extensions and mismatched punctuation out of the new rule. The pre-commit scan reported 119 commits scanned without findings. CPU, CUDA, DirectML, Torch and NuGet checks passed. No new dependencies or changes to model terms. Captures, WAVs, model packs and databases remain local.
+
 ## Bengali speed and measure endings · 28 December 2026
 
 Reviewed mixed narration and missing pack captures, synthetic transcripts, source changes and test fixtures. Local model, profile, waveform and image files remain excluded. CPU, CUDA, DirectML, Torch and NuGet checks passed. The pre-commit history scan reported 118 commits scanned with no findings. No dependencies, distribution terms or training rights changed.

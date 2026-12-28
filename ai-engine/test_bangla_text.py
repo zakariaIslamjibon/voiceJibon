@@ -200,6 +200,10 @@ def test_digit_groups_require_an_explicit_label_or_a_complete_mobile():
 def test_metric_symbols_match_explicit_model_input(tmp_path):
     studio = Studio(Path(os.environ["VJ_MODELS"]))
     model = studio.load("swara")
+    for form in ["“৫ kg”", "(৫ kg)", "‘৫ kg’", '"৫ kg"', "'৫ kg'"]:
+        phrase = list(chunks(f"আজ {form} চাল নিন।", "auto"))
+        assert len(phrase) == 1 and phrase[0][0] == "bn"
+        assert list(model.encode(phrase[0][1])) == list(model.encode("আজ পাঁচ কিলোগ্রাম চাল নিন।"))
     for source, explicit in [
         ("পাত্রে ২৫০ mL পানি আছে।", "পাত্রে দুইশো পঞ্চাশ মিলিলিটার পানি আছে।"),
         ("আজ ১,০০০ মিটারের পর ৫ km হাঁটব।", "আজ এক হাজার মিটারের পর পাঁচ কিলোমিটার হাঁটব।"),
@@ -209,6 +213,8 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
         ("সেতুটি ৫২৫ মিটার লম্বা।", "সেতুটি পাঁচশো পঁচিশ মিটার লম্বা।"),
         ("পাত্র ২৫০ mL-এর।", "পাত্র দুইশো পঞ্চাশ মিলিলিটারের।"),
         ("আজ ৫ কেজির প্যাকেট নিন।", "আজ পাঁচ কিলোগ্রামের প্যাকেট নিন।"),
+        ("গতি “৮০ km/h” রাখুন।", "গতি “ আশি কিলোমিটার প্রতি ঘণ্টা” রাখুন।"),
+        ("পাত্র (২৫০ mL-এর)।", "পাত্র ( দুইশো পঞ্চাশ মিলিলিটারের)।"),
     ]:
         for route in ("auto", "bn"):
             assert list(chunks(source, route)) == [("bn", explicit)]

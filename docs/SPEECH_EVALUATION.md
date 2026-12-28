@@ -1,5 +1,9 @@
 # Bilingual speech round trip
 
+## Punctuation around a complete measure · 28 December 2026
+
+Five synthetic Bengali phrases containing a quoted or parenthesized Latin unit previously switched twice per phrase and failed in Bengali-only mode. The same five inputs now each produce one Bengali span. Five matching punctuation pairs around ৫ kg produced the same local Swara token and stress sequences as the full Bengali control. The installed test rendered ten measure scripts with both voices, including quoted speed and parenthesized volume. Both quoted speed recordings retained আশি কিলোমিটার in local recognition. These checks do not measure preference or speaker similarity.
+
 ## Speed and distance controls · 28 December 2026
 
 In four new contexts per value with both original Swara voices, Zipformer returned পাঁচশো পঁচিশ for 525 metres in 8 of 8 recordings. Kept that reading unchanged. The recognizer returned আশি for 80 km/h in 3 of 8 recordings. The male voice often produced an আশিয়া transcript. Putting the time unit first retained this error in all six male controls.

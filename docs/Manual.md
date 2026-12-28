@@ -60,6 +60,8 @@ With Bengali narration, type kg, km, km/h, cm, mm, ml or mL directly after a num
 
 Full Bengali unit names can take a case ending, as in 1,200 মিটারের. After a number, কেজি, কিমি, সেমি and মিমি also accept র and তে. A number followed directly by a recognized unit takes precedence over a code label. Use a comma or a new line to separate a real code from the next unit. Spell out ambiguous units such as m, unusual rates and other endings. Check the recording of any important quantity.
 
+You can enclose the entire quantity in parentheses or matching single or double quotes, straight or curly. Keep the number and symbol on the same line. For example, আজ “৫ kg” চাল নিন stays in Bengali. Weight (5 kg) stays in English.
+
 For a Bengali mobile number beginning with 01, use a single string or groups of 5–3–3 or 3–4–4 digits. After +880 use 4–3–3 or 2–4–4. Use spaces or hyphens. Codes with an explicit Bengali code, PIN or OTP label support 3 to 8 digits or two equal groups of 2, 3 or 4. Mixed sentences also recognize English PIN, OTP, Code and Passcode labels. Check important digits before using a recording. The original script stays unchanged.
 
 In **Pronunciation**, turn on **Read Bengali word endings, PIN and OTP in Bengali** to keep terms such as office-এ, meeting-এর and file-টি in the Bengali voice. Uppercase PIN and OTP need a digit sequence and Bengali context. This project option is separate from common English words. Dictionary replacements run first. The option starts off and is unavailable with a personal reference. Check **Script after replacements** before saving. Switching the option off does not remove a take.

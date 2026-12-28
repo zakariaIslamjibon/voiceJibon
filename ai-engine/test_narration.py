@@ -278,6 +278,34 @@ def test_full_measure_endings_keep_number_and_unit_together(unit):
         ]
 
 
+@pytest.mark.parametrize("left,right", [("(", ")"), ("“", "”"), ("‘", "’"), ('"', '"'), ("'", "'")])
+def test_metric_wrappers_preserve_context_and_script_positions(left, right):
+    value = left + "৫ kg" + right
+    bengali = f"আজ {value} চাল নিন।"
+    spoken = f"আজ {left} পাঁচ কিলোগ্রাম{right} চাল নিন।"
+    for route in ("bn", "auto"):
+        assert list(pieces(bengali, route)) == [("bn", spoken, len(bengali))]
+    english = f"Weight {left}5 kg{right}."
+    assert list(pieces(english, "auto")) == [("en", english, len(english))]
+    first = f"Weight {left}1,250 kg-এর{right},"
+    mixed = first + " ready.\r\n" + bengali
+    assert list(sentence_pieces(mixed, "auto")) == [
+        ("en", "Weight", 6, 0),
+        ("bn", f"{left} এক হাজার দুইশো পঞ্চাশ কিলোগ্রামের{right},", len(first), 0),
+        ("en", "ready.", mixed.index("\r"), 0),
+        ("bn", spoken, len(mixed), mixed.index("আজ")),
+    ]
+
+
+def test_metric_wrappers_require_one_complete_pair_on_the_same_line():
+    from catalog import Problem
+
+    for value in ["(5 kg”", "“৫ kg)", "‘5 kg", "5 kg’", "(৫ kg).txt", "‘5 kg’data",
+                  "(5\r\nkg)", "(৫ kg/s)", "ID(5 kg)", "“01,200 kg”", "(5 kg))", "((5 kg))"]:
+        with pytest.raises(Problem):
+            list(pieces("আজ " + value, "bn"))
+
+
 def test_metric_symbols_keep_context_and_boundaries():
     from catalog import Problem
 

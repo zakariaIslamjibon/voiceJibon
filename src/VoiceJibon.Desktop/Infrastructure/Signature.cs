@@ -256,8 +256,10 @@ public sealed class SignatureSession : ObservableObject
     // Mirror bangla_text.METRIC. Only skip the unit letters. The numeral
     // itself can be the only Bengali content in a short draft.
     static readonly Regex MetricUnit=new(
-        @"(?<!\S)[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})" +
-        @"(?:\.\d{1,6})?[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)(?=[।,!?;.:]{0,4}(?:\s|$))");
+        @"(?<!\S)(?:(?<paren>\()|(?<curly>“)|(?<single>‘)|(?<plain>"")|(?<apostrophe>'))?" +
+        @"[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})" +
+        @"(?:\.\d{1,6})?[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)" +
+        @"(?(paren)\))(?(curly)”)(?(single)’)(?(plain)"")(?(apostrophe)')(?=[।,!?;.:]{0,4}(?:\s|$))");
 
     public static ScriptLanguage Detect(string text)
     {

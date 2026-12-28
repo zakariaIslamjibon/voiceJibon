@@ -307,7 +307,7 @@ def verify(mode, root):
         project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
         key, digest = (folder / "mixed-selection.txt").read_text(encoding="utf-8-sig").splitlines()
         script = ("আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.\r"
-                  "Weight 1,250.5 কেজির প্যাকেট এবং Distance 1,00,000 মিটারের পর গতি ৮০ km/h, Limit 5 kg-এর বেশি নয়, OTP: ১২৩ ৪৫৬ লিখুন।")
+                  "Weight 1,250.5 কেজির প্যাকেট এবং Distance 1,00,000 মিটারের পর গতি “৮০ km/h”, Limit (5 kg-এর) বেশি নয়, OTP: ১২৩ ৪৫৬ লিখুন।")
         with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
             project = json.loads(db.execute(
                 "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_id,)

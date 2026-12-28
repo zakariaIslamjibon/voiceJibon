@@ -600,9 +600,9 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.26":
             rows[-1].update(
-                testCoverage="Indian and western groupings, Bengali units after English labels, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
+                testCoverage="Indian and western groupings, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
                 evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten digit sequences across both Swara voices. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
-                blockers="Quoted symbols, unlabelled codes, other phone layouts and listener assessment remain open.",
+                blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
             )
         if ident == "08.27":
             rows[-1].update(

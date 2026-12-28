@@ -223,8 +223,16 @@
       "workflow": "VJ-08.26",
       "goal": "Verify paired quotes and parentheses around quantities with metric symbols. Protect filenames, measurements after an English label, malformed punctuation, line breaks and source offsets.",
       "after": ["bn-metric-endings"],
+      "state": "done",
+      "evidence": "Five paired forms gave the same Swara tokens as the explicit Bengali control. Invalid pairs, files, offsets, English context and a 442,326-frame native mixed export checked."
+    },
+    {
+      "id": "mixed-book-recovery",
+      "workflow": "VJ-08.09",
+      "goal": "Exercise a longer mixed Bengali and English audiobook across interruption and restart. Preserve completed chapter audio, per-chapter voice, draft and selected export. Check a contained output failure without filling the disk.",
+      "after": ["bn-quoted-quantities"],
       "state": "ready",
-      "evidence": "Compare both language routes and the Windows detector. Reuse working full Bengali unit and unquoted cases."
+      "evidence": "Start with the three-chapter Windows book check and existing interruption tests. Use only a fresh synthetic preview."
     },
     {
       "id": "instant-conditioned-voice",

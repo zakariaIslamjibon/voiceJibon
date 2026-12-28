@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Quoted mixed narration · 28 December 2026
+
+The synthetic Windows draft contained “৮০ km/h” and (5 kg-এর). With Piper missing the app saved the draft and produced no substitute. The second launch rendered the mixed script. The third restored the selected recording. The independent export check matched all 442,326 frames and located 5,292 and 11,245 frames of silence at the configured breaks. Separate tests covered paired and malformed quotes, filenames, script positions and unchanged English input.
+
 ## Mixed measures with Bengali endings · 28 December 2026
 
 Two fresh test profiles covered missing Piper, saved draft, pack recovery, generation, restart and selected export. The manuscript combined English labels, 1,250.5 কেজির, 1,00,000 মিটারের, ৮০ km/h, 5 kg-এর and a grouped OTP. The first export matched all 442,910 original frames. After adding the code and quantity boundary tests a new generation matched its own 444,010 frames. Each retained 5,292 and 11,245 silent frames at the configured sentence and paragraph boundaries. Exactness compares a saved take to its export. Independent generations may differ in length.
