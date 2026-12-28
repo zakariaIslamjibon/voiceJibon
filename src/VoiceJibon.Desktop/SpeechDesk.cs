@@ -209,7 +209,7 @@ public sealed partial class MainWindow
 #endif
             await Speak(text,source,projectId:project,customTitle:string.IsNullOrWhiteSpace(options.Title) ? null : options.Title,
                 passageSaved:original ? () => saved=true : null,pitch:options.PitchFor(voice,source));
-            if (page == "Create speech") refreshNarrator?.Invoke();
+            if (page == "Create speech") { refreshSpeechTools?.Invoke(); refreshNarrator?.Invoke(); }
         }
         catch (OperationCanceledException) { Failed(true); throw; }
         catch (Exception ex) { Failed(false); Report(ex); }
@@ -455,18 +455,20 @@ public sealed partial class MainWindow
         var savedSamples = db.Items.AsNoTracking().Where(i => i.Kind == "speech").Select(i => i.Voice).Distinct().ToHashSet();
         var preview = Quiet("Preview", () => Safe(() => Audition(vm.Voice)), "\uE768");
         var privateNotice=Label("Private takes are temporary. Export before leaving. An external copy requires redistribution permission.",13,false,true);
-        var voiceActions=Row(Quiet("Voice library", () => Go("Voice library"), "\uE720"),preview);
+        var choose=Btn("Choose voice",()=>Safe(ChooseNarrator),"\uE77B");
+        var voiceActions=Row(choose,preview,Quiet("", () => Go("Voice library"), "\uE720","Voice library"));
         var voiceBlock=Col(language,model,details);
         voiceBlock.Spacing=Token("SpaceSmall");
-        var inspector = Col(voiceBlock,voiceActions,privateNotice,style,rate,
+        var settingsPanel = Col(voiceBlock,voiceActions,privateNotice,style,rate,dialogue,
             Inspector("Advanced settings",Col(pitchPanel,
             Row(Quiet("Pronunciation", () => Safe(Pronunciation), "\uE736"),
                 Quiet("Regions", () => Go("Regional voices"), "\uE774", "Explore Bangladesh regional voices")),
             PauseRow("Sentence pause",gap),PauseRow("Paragraph pause",paragraph),linked,
                 Label("A new line uses only the paragraph pause. Zero adds no silence.",13,false,true),
-                reference,Row(selection,batch),dialogue)),
+                reference,Row(selection,batch))),
             Row(Quiet("Recent takes", () => Safe(History), "\uE81C"), Quiet("Compare takes", () => Safe(Compare), "\uE8FD")));
-        inspector.Spacing=Token("SpaceSmall");
+        settingsPanel.Spacing=Token("SpaceSmall");
+        var (inspector,versions,refreshTakes)=SpeechTools(settingsPanel);
 
         var drawer = new Expander { Header = "Voice settings and history", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var right = Col();
@@ -476,7 +478,7 @@ public sealed partial class MainWindow
         ScriptAction("Save draft (Ctrl + S)", () => Safe(() => { SaveDraft(); Say("Draft saved locally."); return Task.CompletedTask; }), () => true);
         var divider=Rule();divider.Margin=new(0);
         var scriptHeader=Columns(title,tools,GridLength.Auto);
-        var contents=Col(scriptHeader,divider,editor,setup);
+        var contents=Col(scriptHeader,divider,editor,setup,versions);
         var panel=Card(contents);
         var earlier=Label("Earlier take selected",13,false,true);
         var footerText=Row(count,draftIndicator,earlier);
@@ -486,7 +488,9 @@ public sealed partial class MainWindow
         footer.MaxWidth = Token("WritingWidth");
         EditorDock.Children.Add(new Border {Style=Design("Dock"),Child=footer});
         double inspectorWidth=Token("InspectorWidth");
-        var area = Columns(panel,right,new(inspectorWidth),Token("SectionGap"));
+        var inspectorSurface=Card(right);
+        inspectorSurface.Padding=new(13);
+        var area = Columns(panel,inspectorSurface,new(inspectorWidth),Token("SectionGap"));
         var voiceSummary=Label("",14,true);
         voiceSummary.MaxLines=1;
         voiceSummary.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -538,6 +542,7 @@ public sealed partial class MainWindow
             if (inline && right.Children.Count == 0) { drawer.Content = null; right.Children.Add(inspector); }
             if (!inline && drawer.Content == null) { right.Children.Clear(); drawer.Content = inspector; }
             drawer.Visibility = DisplayIf(!inline);
+            inspectorSurface.Visibility=DisplayIf(inline);
             compactTakes.Visibility=DisplayIf(!inline && current is { Kind:"speech" or "cloned speech", PrivatePath:null });
             area.ColumnDefinitions[1].Width = new(inline ? inspectorWidth : 0);
             area.ColumnSpacing = inline ? Token("ColumnGap") : 0;
@@ -545,6 +550,9 @@ public sealed partial class MainWindow
             double viewport=Scroll.ActualHeight;
             double overhead = tiny ? 76 : low ? 132 : inline ? 184 : 256;
             if(!tiny && setup.Visibility == Visibility.Visible)overhead+=Math.Max(84,setup.ActualHeight);
+            bool showPair=versions.Children.Count>0 && !low && viewport>=425 && profile==null;
+            versions.Visibility=DisplayIf(showPair);
+            if(showPair)overhead+=Math.Max(80,versions.ActualHeight+10);
             editor.Height=Math.Clamp(viewport-overhead,low?76:116,1100);
 
         }
@@ -574,6 +582,7 @@ public sealed partial class MainWindow
             dialogue.IsEnabled = !composing && active == null && !string.IsNullOrWhiteSpace(editor.Text);
             batch.IsEnabled = generate.IsEnabled && !Personal(profile);
             bool savedSample=voice!=null && (savedSamples.Contains(voice.Id) || current is { Kind: "speech" } take && take.Voice==voice.Id);
+            choose.IsEnabled=profile==null && active==null && !composing;
             preview.IsEnabled = !Personal(profile) && active==null && voice!=null && (savedSample || profile==null && Demo(voice.Id)!=null);
             ToolTipService.SetToolTip(preview,savedSample ? "Play the latest saved take for this voice" :
                 preview.IsEnabled ? "Play the included voice sample" : "Select an original voice with a sample");
@@ -679,8 +688,11 @@ public sealed partial class MainWindow
             else if(vm.Voice=="swara_mix") vm.Voice=profile==null && Has("swara") && Has("en") ? "bilingual" : "auto";
             else if(profile!=null && LocalVoice.IsPair(vm.Voice)) vm.Voice="";
             Bind();
+            refreshTakes();
             QueueDraft(); Update();
         };
+        refreshSpeechTools=()=>{refreshTakes();Adapt();};
+        refreshTakes();
         refreshNarrator = Update;
         Update();
     }

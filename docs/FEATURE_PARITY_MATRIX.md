@@ -2,7 +2,7 @@
 
 2026-12-29
 
-490 workflow requirements in 28 categories. 58 verified for the stated local scope (11.84%), 203 partial and 207 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 58 verified for the stated local scope (11.84%), 206 partial and 204 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -40,7 +40,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. | C |
-| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md | C |
+| VJ-08.33 | Speech | [Generation history](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | CoreVoiceReview.cs, InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md | C |
 | VJ-08.34 | Speech | [Audio comparison](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.35 | Speech | [Waveform preview](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg | C |
 | VJ-08.36 | Speech | [Audio quality analysis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs, DialogueReview.cs, AudioRecoveryTests.cs and docs/SPEECH_EVALUATION.md | C |
@@ -60,7 +60,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-09.09 | Voices | [Voice preview](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment. | B |
 | VJ-09.10 | Voices | [Voice quality evaluation](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary. | B |
 | VJ-09.11 | Voices | [Voice similarity evaluation](https://elevenlabs.io/docs/overview/capabilities/voices) | Not started | Reference timbre only, similarity needs listening tests | B |
-| VJ-09.12 | Voices | [Voice library](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Native library and My voices expose linked profiles. No cloud service or shared library. | B |
+| VJ-09.12 | Voices | [Voice library](https://elevenlabs.io/docs/overview/capabilities/voices) | Partially supported | Voice Library supports categories, availability, language, script and recent use. Linked profiles stay in My voices. No shared catalog. | B |
 | VJ-09.13 | Voices | [Voice categories](https://elevenlabs.io/docs/overview/capabilities/voices) | Verified | Assign and filter multiple categories per original voice. Save, cancel and reopen the library. See CoreVoiceReview.cs, VoiceReadingTests.cs and WINDOWS_VALIDATION.md. | B |
 | VJ-09.14 | Voices | [Voice search](https://elevenlabs.io/docs/overview/capabilities/voices) | Verified | Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset. See DatasetTests.cs and BengaliSpeechReview.cs. | B |
 | VJ-09.15 | Voices | [Voice favorites](https://elevenlabs.io/docs/overview/capabilities/voices) | Verified | Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions. See DatasetTests.cs and BengaliSpeechReview.cs. | B |
@@ -150,7 +150,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-12.10 | Recognition | [Speaker labeling](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Manual per-cue speaker labels and local assignment. Automatic diarization remains open. | G |
 | VJ-12.11 | Recognition | [Audio event detection where supported](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Not started | Segment accuracy varies, no speaker model | G |
 | VJ-12.12 | Recognition | [Transcript editing](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending. | AE |
-| VJ-12.13 | Recognition | [Transcript search](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Case-insensitive cue and label search. Single local track only. | AE |
+| VJ-12.13 | Recognition | [Transcript search](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Local recording title and transcript presence filters. Cue and speaker search within one track. No cross-recording full text index. | AE |
 | VJ-12.14 | Recognition | [Subtitle generation](https://elevenlabs.io/docs/overview/capabilities/speech-to-text) | Partially supported | Segment accuracy varies, no speaker model | H |
 | VJ-12.15 | Recognition | [Subtitle alignment](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Bengali phrase segments use sustained pauses. Sentence and word boundaries are approximate. | H |
 | VJ-12.16 | Recognition | [Transcript correction](https://elevenlabs.io/docs/eleven-creative/playground/speech-to-text) | Partially supported | Local replacement and multiline corrections. No language model correction. | AE |
@@ -198,9 +198,9 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-14.10 | Music | [Tempo control where supported](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
 | VJ-14.11 | Music | [Duration control](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
 | VJ-14.12 | Music | [Instrument selection where supported](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
-| VJ-14.13 | Music | [Music preview](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
-| VJ-14.14 | Music | [Music asset library](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
-| VJ-14.15 | Music | [Music export](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
+| VJ-14.13 | Music | [Music preview](https://elevenlabs.io/docs/overview/capabilities/music) | Partially supported | Local imported tracks only. No generated tracks or online catalog. | J |
+| VJ-14.14 | Music | [Music asset library](https://elevenlabs.io/docs/overview/capabilities/music) | Partially supported | Local imported tracks only. No generated tracks or online catalog. | J |
+| VJ-14.15 | Music | [Music export](https://elevenlabs.io/docs/overview/capabilities/music) | Partially supported | Local imported tracks only. No generated tracks or online catalog. | J |
 | VJ-14.16 | Music | [Batch generation](https://elevenlabs.io/docs/overview/capabilities/music) | Not started | Need cleared music weights and memory benchmark | J |
 | VJ-15.01 | Effects | [Text-to-sound generation](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Not started | Free-text synthesis needs a licensed local model. The sound brief stores notes in the session only. | I |
 | VJ-15.02 | Effects | [Environmental sounds](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Partially supported | Procedural rain, wind and surf. No acoustic realism evaluation. | I |

@@ -1,5 +1,17 @@
 # Windows verification · native media tools
 
+## Workspace discovery, takes and captions · 29 December 2026
+
+**Installed models.** Two isolated Windows sessions used five offline packs, five sample previews and no MMS pack. Category cancellation, multiple tags, mixed narrator selection and three real readings passed. The first run produced 9.760 s, 6.866 s and 8.625 s for Calm, Lively and Storytelling. The final comparison cards rendered two measured waveforms. That run produced 9.702 s, 6.924 s and 8.567 s. These are individual renders. They do not establish listener preference, a shared English speaker with the Bengali voice or regional authenticity.
+
+The native project history returned zero for a missing query and three for a Bengali fragment combined with date and narrator. Selecting A and B changed the stored project selection. Cancelling the filtered narrator picker kept the take. Cold restart recovered script, categories, style, narrator and all three takes. Selected WAV sample identity matched after restart.
+
+**Isolated interface checks.** Exercised the ten main routes in light and dark at 1920×1080, 1366×768, 904×711, 624×451 and 624×351. Tested the compact navigation, two Bengali lines above the dock, draft retention, the search dialog and cancellation of project deletion. The local Music template set its brief and arrangement. A synthetic music-tagged recording survived navigation between Library, Saved and Compose. Star, search, selection and WAV export passed with identical decoded samples. Checked mix render, exact WAV export, split and undo. Edited timed cues survived Back. A recording with captions was found by title. Subtitle search matched one Bengali cue. The subtitle, dubbing and transcript tabs kept the same source.
+
+**Document writers.** CaptionTests checks escaped multilingual HTML, the three-part DOCX package, explicit line breaks, speaker selection, exclusion of local reference identifiers, cancellation and invalid timing. With VJ_TEST_LOCAL_PDF=1, the local Windows writer printed 34 synthetic mixed cues to a temporary multi-page PDF. Windows opened and rendered the first page. The sample included Bengali conjuncts, English, timestamps and a speaker label. This option requires the local Microsoft queue and is off in ordinary CI.
+
+These checks do not cover physical IME interaction, Narrator, Windows high contrast, a missing print spooler under load, user recordings or third-party content. No model, recording, package or screenshot is included in source control.
+
 ## Selected speech emphasis · 29 December 2026
 
 In a clean preview library the native editor generated four scripts using installed models, selected 0.500–1.800 seconds at 22,050 Hz, invoked the emphasis button, then checked undo and redo. A cold start restored the four projects and exact new takes. Each exported WAV matched the stored PCM identity. Independent decoding found no sample changes outside frames [11025, 39690), no new full-scale samples and no duration changes.

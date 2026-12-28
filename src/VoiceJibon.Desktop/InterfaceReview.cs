@@ -262,6 +262,9 @@ public sealed partial class MainWindow
         Note.IsOpen=false;
         visit("Music");
         var brief=DescendantsOf<TextBox>(Body).First(b=>AutomationProperties.GetName(b)=="Composition brief");
+        await Invoke(Body,"Podcast intro");
+        Check(brief.Text.Contains("eight seconds") && DescendantsOf<ComboBox>(Body).Any(b=>b.SelectedItem as string=="Background"),
+            "Brief template applies text and arrangement");
         brief.Text="নদীর সুর · Morning by the river";
         visit("Home");visit("Music");
         Check(DescendantsOf<TextBox>(Body).Any(b=>b.Text=="নদীর সুর · Morning by the river"),"Music brief");
@@ -269,7 +272,26 @@ public sealed partial class MainWindow
         var voice=await ImportReviewTone(folder,"Voice timing test",330,false);
         var bed=await ImportReviewTone(folder,"River bed",220,true);
         Check(MediaType(bed)=="Music" && page=="Music generation","Import music");
+        await Invoke(Body,"Library");
         await Snap("MusicTrack");
+        await Invoke(Body,"Favorite "+bed.Title);
+        await Invoke(Body,"Saved");
+        var trackQuery=DescendantsOf<TextBox>(Body).Single(b=>AutomationProperties.GetName(b)=="Search music by title");
+        trackQuery.Text="absent";
+        await Task.Delay(200);
+        Check(DescendantsOf<TextBlock>(Body).Any(x=>x.Text=="No matches"),"Music search empty");
+        trackQuery.Text="River";
+        await Task.Delay(200);
+        Check(DescendantsOf<TextBlock>(Body).Any(x=>x.Text==bed.Title),"Find a saved track");
+        await Invoke(Body,"Play or pause");
+        for(int wait=0;wait<25 && current?.Id!=bed.Id;wait++)await Task.Delay(80);
+        Check(current?.Id==bed.Id && reader!=null,"Select saved music in the player");
+        var musicOut=Path.Combine(folder,"saved-music.wav");
+        await ExportTake(bed,session.ExportContext!,musicOut);
+        Check(Media.Scan(musicOut).PcmHash==Media.Scan(bed.FileName).PcmHash,"Saved music export equals original PCM");
+        await Invoke(Body,"Compose");
+        Check(brief.Text=="নদীর সুর · Morning by the river" && DescendantsOf<TextBox>(Body).Any(b=>b.Text==brief.Text),
+            "Brief survives library and saved views");
         var store=new ProductionStore(db,"mix");
         store.Create("Morning by the river");
         db.Put(store.Active.Key,JsonSerializer.Serialize(new[]{new Track(voice.Id,.42,-3,Trim:.12,Length:4.26,Fade:.175,FadeOut:.31),
@@ -307,6 +329,30 @@ public sealed partial class MainWindow
         var saved=new CaptionTrack(db,voice.Id).Rows;
         Check(page==SpeechText && saved[0].Text==script && saved[0].Start==.25 && saved[0].End==2.25 && saved[1].Text=="Next stop.","Timed cue edit and Back");
         await Snap("Transcript");
+        var browse=DescendantsOf<Expander>(Body).Single(x=>AutomationProperties.GetName(x)=="Browse recordings");
+        browse.IsExpanded=true;
+        await Task.Delay(400);
+        var sourceQuery=DescendantsOf<TextBox>(browse).Single(b=>AutomationProperties.GetName(b)=="Search recordings by title");
+        sourceQuery.Text="timing";
+        DescendantsOf<CheckBox>(browse).Single(x=>x.Content as string=="With transcripts").IsChecked=true;
+        await Task.Delay(250);
+        Check(DescendantsOf<Button>(browse).Any(b=>AutomationProperties.GetName(b)=="Open recording "+voice.Title),
+            "Search local recordings with captions");
+        browse.IsExpanded=false;
+        await Invoke(Body,"Subtitles");
+        Check(page==SubtitlePage && captionSource==voice.Id && transcript?.Rows.Length==2,"Subtitle tab preserves source");
+        var cues=DescendantsOf<ListView>(Body).Single(x=>AutomationProperties.GetName(x)=="Timed transcript passages");
+        var queryCue=DescendantsOf<TextBox>(Body).Single(x=>AutomationProperties.GetName(x)=="Search transcript");
+        queryCue.Text="সকাল";
+        await Task.Delay(260);
+        Check(cues.Items.Count==1,"Timed Bengali subtitle search");
+        queryCue.Text="";
+        await Task.Delay(250);
+        await Snap("SubtitleTiming");
+        await Invoke(Body,"Dubbing");
+        Check(page==DubPage && captionSource==voice.Id,"Dubbing tab preserves source");
+        await Invoke(Body,"Transcripts");
+        Check(page==SpeechText && captionSource==voice.Id,"Transcript tab preserves source");
         foreach(var (width,height) in new[]{(1366,768),(1920,1080),(904,711),(624,451),(624,351)})
         {
             await Size(width,height);

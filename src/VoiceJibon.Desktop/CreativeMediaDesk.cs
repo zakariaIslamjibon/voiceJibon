@@ -19,8 +19,7 @@ public sealed partial class MainWindow
     {
         var d=new CreativeDraft(this,"Music");
         d.Header("Music");
-        Add(Pair(SectionHint("Music generation is unavailable in this build.",
-            "Write a brief for this session or arrange an existing recording with speech."),
+        Add(Pair(Label("Music generation is unavailable in this build.",14,false,true),
             Btn("Import music",()=>Safe(()=>Import(false,music:true)),"\uE8E5",true)));
         var music=d.Write("Composition brief","Describe the opening, development and ending of the track.",true);
         var style=d.Pick("Arrangement","Instrumental","Vocals","Timed score","Background");
@@ -43,18 +42,66 @@ public sealed partial class MainWindow
             Pair(d.Write("Genre","Folk, ambient…"),d.Write("Duration","mm:ss"),true),
             d.Write("Mood","Tone and energy"),d.Write("Instruments","Lead and supporting parts"),
             Pair(d.Number("Tempo (BPM)",100,30,300),d.Pick("Meter","4/4","3/4","6/8","Free time"),true));
-        Add(Split(sketch,settings,340),Rule());
-        var tracks=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created)
-            .AsEnumerable().Where(i=>i.PrivatePath==null && MediaType(i)=="Music").Take(6).ToArray();
-        Add(Pair(SectionTitle("Saved music"),Quiet("Open in Audio Studio",()=>Go("Timeline"),"\uE9D9")));
-        if(tracks.Length==0)Add(Label("Import a music track or tag an existing recording as Music in Audio files.",14,false,true));
-        foreach(var item in tracks)
+        async Task ApplyBrief(string text,int arrangement)
         {
-            var play=Btn("Play or pause",()=>Safe(()=>PlayItem(item)),"\uE768");
-            var export=Btn("Export",()=>Safe(()=>ExportAsset(item)));
-            play.IsEnabled=export.IsEnabled=File.Exists(item.FileName);
-            Add(Pair(SectionHint(item.Title,play.IsEnabled ? Modified(item.Created) : "Recording missing"),Row(play,export)));
+            if(!string.IsNullOrWhiteSpace(music.Text) &&
+                !await Confirm("Replace composition brief?","Only the brief and arrangement type will change. Your other notes will stay in place.","Replace"))return;
+            style.SelectedIndex=arrangement;
+            music.Text=text;
+            music.Focus(FocusState.Programmatic);
         }
+        var templates=FlowTiles(3,163,
+            FeatureLink(3,"\uE720","Podcast intro","Short and inviting",()=>Safe(()=>ApplyBrief(
+                "Open with a soft pulse and a bright, short phrase. Leave space for the host after eight seconds.",3))),
+            FeatureLink(1,"\uE714","Short film","Build tension in stages",()=>Safe(()=>ApplyBrief(
+                "00:00  Quiet opening with low strings.\r00:15  Introduce a steady rhythm.\r00:25  Resolve and fade to silence.",2))),
+            FeatureLink(2,"\uE8A5","Spoken story","A gentle instrumental bed",()=>Safe(()=>ApplyBrief(
+                "Keep a gentle acoustic texture under the narration. Pull back during dialogue and finish with a quiet instrumental ending.",0))));
+        sketch.Children.Add(SectionTitle("Start with a brief"));
+        sketch.Children.Add(templates);
+        var compose=Split(Card(sketch),Card(settings),340);
+        var search=SearchField("Search music by title","");
+        var order=CompactChoice("Music order",["Newest first","Oldest first","Name A–Z"],0);
+        var rows=Col();
+        var count=SectionTitle("Tracks");
+        var shelf=Col(Pair(count,Quiet("Open in Audio Studio",()=>Go("Timeline"),"\uE9D9")),Pair(search,order),rows);
+        shelf.Visibility=Visibility.Collapsed;
+        int section=0,limit=30;
+        var tracks=db.Items.AsNoTracking().Where(i=>i.Kind!="reference").OrderByDescending(i=>i.Created)
+            .AsEnumerable().Where(i=>i.PrivatePath==null && MediaType(i)=="Music").ToArray();
+        void Browse()
+        {
+            rows.Children.Clear();
+            var saved=db.Preferences.AsNoTracking().Where(x=>x.Key.StartsWith("star-audio/") && x.Value=="yes")
+                .Select(x=>x.Key).ToHashSet();
+            var found=tracks.Where(i=>i.Title.Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)
+                && (section!=2 || saved.Contains("star-audio/"+i.Id)));
+            var results=(order.SelectedIndex switch {1=>found.Reverse(),2=>found.OrderBy(x=>x.Title,StringComparer.CurrentCultureIgnoreCase),_=>found}).ToArray();
+            count.Text=(section==2?"Saved":"Library")+"   ·   "+results.Length;
+            if(results.Length==0)rows.Children.Add(Card(SectionHint(
+                tracks.Length==0?"Add your first track":section==2 && search.Text.Length==0?"No saved tracks":"No matches",
+                tracks.Length==0?"Import music or tag a recording as Music in Audio files.":
+                section==2 && search.Text.Length==0?"Select the star beside a track in Library.":"Try a different title.")));
+            foreach(var item in results.Take(limit))
+            {
+                var play=Btn("Play or pause",()=>Safe(()=>PlayItem(item)),"\uE768");
+                var export=Quiet("Export",()=>Safe(()=>ExportAsset(item)),"\uE74E");
+                play.IsEnabled=export.IsEnabled=File.Exists(item.FileName);
+                var key="star-audio/"+item.Id;
+                rows.Children.Add(Pair(SectionHint(item.Title,play.IsEnabled ? Modified(item.Created) : "Recording missing"),
+                    Row(Star(key,item.Title,Browse,saved.Contains(key)),play,export)));
+                rows.Children.Add(Rule());
+            }
+            if(results.Length>limit)rows.Children.Add(Btn("Show more",()=>{limit+=30;Browse();}));
+        }
+        search.TextChanged+=(_,_)=>{limit=30;Browse();};
+        order.SelectionChanged+=(_,_)=>Browse();
+        Add(Sections(["Compose","Library","Saved"],0,n=>{
+            section=n;
+            compose.Visibility=DisplayIf(n==0);
+            shelf.Visibility=DisplayIf(n!=0);
+            if(n!=0){limit=30;Browse();}
+        }),compose,shelf);
     }
 
     UIElement OutputProfile(CreativeDraft d, bool video)

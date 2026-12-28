@@ -104,8 +104,14 @@ public sealed partial class MainWindow
         {
             bool selected=parent==target;
             var panel=target.Route=="Settings" ? SystemNav : Nav;
-            if(target.Route is "Voice library" or "Music generation")
-                panel.Children.Add(Rule());
+            if(target.Route is "Create speech" or "Voice library" or "Music generation")
+            {
+                if(compact || shortRail) panel.Children.Add(Rule());
+                else panel.Children.Add(new TextBlock{Style=Design("Section"),Text=target.Route switch
+                {
+                    "Create speech"=>"Speech", "Voice library"=>"Voices", _=>"Production"
+                }});
+            }
             var button=Btn(compact?"":target.Name,()=>Go(target.Route),target.Glyph);
             button.Style=Design(selected?"Current":"Destination");
             button.MinHeight=Token("ControlHeight");
@@ -121,6 +127,18 @@ public sealed partial class MainWindow
                 row.Children.Add(new Border{Style=Design("SelectionLine"),IsHitTestVisible=false});
                 panel.Children.Add(row);
                 if(shortRail && panel==Nav)button.Loaded+=(_,_)=>button.StartBringIntoView();
+            }
+        }
+        if(!compact && !shortRail)
+        {
+            Nav.Children.Add(new TextBlock{Style=Design("Section"),Text="Library"});
+            foreach(var (name,route,glyph) in new[]{
+                ("Projects","Projects","\uE8B7"),("Audio files","Asset library","\uE8B9"),
+                ("History","Generation history","\uE81C")})
+            {
+                var shortcut=Btn(name,()=>Go(route),glyph);
+                shortcut.Style=Design(page==route?"Current":"Destination");
+                Nav.Children.Add(shortcut);
             }
         }
     }
@@ -250,15 +268,20 @@ public sealed partial class MainWindow
             shelf.Children.Add(Quiet(name,()=>Go(route),icon));
         var pin=WorkspaceRoutes.Resolve(db.Get("pin"));
         if(pin is not (null or "Home" or "Projects" or "Asset library" or "Generation history"))shelf.Children.Add(Quiet(WorkspaceRoutes.Caption(pin),()=>Go(pin),"\uE735"));
-        Add(Split(lead,shelf,270));
+        var leadPanel=Card(lead);
+        leadPanel.Padding=new(22,19,22,19);
+        shelf.Margin=new(8,2,0,0);
+        Add(Split(leadPanel,shelf,260));
+        HomeTools();
         HomeLists();
         var voices=db.Items.AsNoTracking().Where(i=>i.Kind=="speech")
             .OrderByDescending(i=>i.Created).Select(i=>i.Voice).Take(64).AsEnumerable()
             .Distinct().Select(LocalVoice.Get).OfType<LocalVoice>().Take(3).ToList();
+        if(voices.Count==0) voices.AddRange(LocalVoice.Catalog.Where(v=>Demo(v.Id)!=null && v.Installed(Has)).Take(5));
         if(voices.Count==0)return;
         var choices=Row();
         foreach(var v in voices)
-            choices.Children.Add(Quiet(v.Title,()=>Safe(()=>Audition(v.Id)),"\uE768","Play latest reading by "+v.Title));
-        Add(Pair(SectionTitle("Recently used voices"),Quiet("Voice library",()=>Go("Voice library"),"\uE72A")),choices);
+            choices.Children.Add(Quiet(v.Title,()=>Safe(()=>Audition(v.Id)),"\uE768","Preview "+v.Title));
+        Add(Pair(SectionTitle(db.Items.Any(i=>i.Kind=="speech")?"Recently used voices":"Voice samples"),Quiet("Voice library",()=>Go("Voice library"),"\uE72A")),choices);
     }
 }

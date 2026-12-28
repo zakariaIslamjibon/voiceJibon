@@ -129,8 +129,13 @@ public sealed partial class MainWindow
                     current==null && !db.Items.Any(),"Initial sample "+narrator);
                 StopAudition();
             }
-            Go("Voice library");
-            await Task.Delay(500);
+            foreach(var screen in new[]{("Home","WorkspaceHome"),("Music generation","WorkspaceMusic"),(SpeechText,"WorkspaceTranscripts"),("Voice library","AllVoices")})
+            {
+                Go(screen.Item1);
+                await Task.Delay(450);
+                await capture(screen.Item2,null);
+                Check(Scroll.ExtentWidth<=Scroll.ViewportWidth+1,"Fits "+screen.Item2);
+            }
             await Categories(false);
             Check(db.Get(VoiceCategories.Key("bilingual_m"))=="","Cancel category changes");
             await Categories(true);
@@ -179,7 +184,49 @@ public sealed partial class MainWindow
             await UseProject(Documents.Read(project.Id)!);
             await Task.Delay(450);
             Check(current?.Id==take.Id && StyleControl().SelectedItem as string=="Storytelling","Restored project and selected take");
+            Check(DescendantsOf<Button>(Body).Count(b=>AutomationProperties.GetName(b).StartsWith("Play Take ") &&
+                DescendantsOf<Viewbox>(b).Any(box=>box.Child is Microsoft.UI.Xaml.Shapes.Path))==2,
+                "Two measured take previews");
             await capture("CoreVoice",null);
+            async Task Click(string name)
+            {
+                var button=DescendantsOf<Button>(Body).First(b=>AutomationProperties.GetName(b)==name);
+                ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+                await Task.Delay(450);
+            }
+            await Click("History");
+            var search=DescendantsOf<TextBox>(Body).Single(b=>AutomationProperties.GetName(b)=="Search project takes");
+            int Hits()=>DescendantsOf<Button>(Body).Count(b=>AutomationProperties.GetName(b).StartsWith("Play project take "));
+            search.Text="unknown";
+            await Task.Delay(200);
+            Check(Hits()==0,"History no match");
+            search.Text="নদীর";
+            ListControl("History date").SelectedIndex=1;
+            ListControl("History voice").SelectedIndex=1;
+            await Task.Delay(350);
+            Check(Hits()==3,"Filter three takes by Bengali text, date and voice");
+            await capture("WorkspaceHistory",null);
+            await Click("Play Take A");
+            Check(current!=null && current.Id!=take.Id && current.Id==Documents.Read(project.Id)?.Selected,"Select earlier take");
+            await Click("Play Take B");
+            Check(current?.Id==take.Id && current.Id==Documents.Read(project.Id)?.Selected,"Reselect latest take");
+            await Click("Settings");
+            reviewDialog=null;
+            var choose=ChooseNarrator();
+            for(int n=0;n<40 && reviewDialog==null;n++)await Task.Delay(100);
+            await Task.Delay(400);
+            if(reviewDialog?.Content is not FrameworkElement choices)throw new IOException("Missing voice picker");
+            await capture("WorkspacePicker",ReviewDialogFrame(reviewDialog));
+            var filter=DescendantsOf<ComboBox>(choices).Single();
+            filter.SelectedItem="Mixed";
+            var query=DescendantsOf<TextBox>(choices).Single(b=>AutomationProperties.GetName(b)=="Search installed voices");
+            query.Text="Swara M";
+            await Task.Delay(300);
+            Check(DescendantsOf<Button>(choices).Count(b=>AutomationProperties.GetName(b).StartsWith("Choose "))==1,
+                "Search by title and mixed language");
+            reviewDialog.Hide();
+            await choose;
+            Check(current?.Id==take.Id && vm.Voice=="bilingual_m","Cancel voice choice preserves take and voice");
             mark("Finished core render");
             return;
         }

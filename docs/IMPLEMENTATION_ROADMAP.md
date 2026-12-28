@@ -10,7 +10,7 @@ Keep the [Signature foundation](design/SIGNATURE_WINDOWS.md) stable. Prioritize 
 
 **The first local Windows edition is usable for writing, rendering, comparing, editing and exporting original speech.** It has an independent library and unsigned x64 executable. General distribution and human voice quality approval remain open. The immediate priority is a dependable bilingual reading from draft through final export.
 
-The [local edition](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/52444494555) and [selected speech emphasis](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/52445528268) passed their hosted Windows workflows. The latest tested application commit is `25ec127`. Installed-model measurements are recorded separately from continuous integration.
+The [local edition](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/52444494555) and [selected speech emphasis](https://github.com/zakariaIslamjibon/voiceJibon/actions/runs/52445528268) passed their hosted Windows workflows. The [workspace checks](WINDOWS_VALIDATION.md) cover project takes, voice filtering, local track selection and timed transcript tools. Installed-model measurements are recorded separately from continuous integration.
 
 | Local capability | Verified evidence | Remaining gap |
 |---|---|---|
@@ -38,8 +38,8 @@ See [the user guide](Manual.md), [native evidence](WINDOWS_VALIDATION.md), [bili
 
 | Scope | Total | Verified | Partial | Not started | Research | Blocked separately |
 |---|---:|---:|---:|---:|---:|---:|
-| [Full ledger](FEATURE_PARITY_MATRIX.md) | 490 | 58 | 203 | 207 | 22 | — |
-| [Active Voice and Music](VOICE_MUSIC.md) | 307 | 56 | 171 | 69 | 8 | 3 |
+| [Full ledger](FEATURE_PARITY_MATRIX.md) | 490 | 58 | 206 | 204 | 22 | — |
+| [Active Voice and Music](VOICE_MUSIC.md) | 307 | 56 | 174 | 66 | 8 | 3 |
 | Speech within active scope | 44 | 28 | 5 | 10 | 1 | 0 |
 | Voices within active scope | 23 | 5 | 11 | 6 | 1 | 0 |
 | Training within active scope | 38 | 1 | 33 | 4 | 0 | 0 |

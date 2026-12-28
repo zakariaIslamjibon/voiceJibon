@@ -1,5 +1,17 @@
 # voiceJibon user guide
 
+## Working across the desktop
+
+Use the left navigation to switch tools. **Projects**, **Audio files** and **History** are also available from the workspace menu. At short widths, use the navigation button. **Ctrl + K** opens search. The bottom player and **Export** refer to the selected recording.
+
+- **Home** opens the current draft, local voice samples and shortcuts for narration, voice selection, transcription and mixing. These shortcuts use the current workspace.
+- **Voice Library** combines text search, language, availability, type and categories. Bengali and English include mixed voices. **For this script** checks script compatibility, without estimating a speaker's quality. **My voices** keeps linked references separate. **Create voice** opens the local creation tools and their consent checks.
+- In **Text to Speech**, use **Choose voice** to search installed original voices, hear a sample and choose a narrator. Cancelling preserves the current choice. **Assign speakers** copies the script into a dialogue project after confirmation. The two mixed narrators use different Bengali voices and the same English voice.
+- **History** beside the script filters the last 100 original project takes by title or text, voice and date. It shows up to 50 matches. Choose **Full history** for the larger library. When space permits, **Take A** and **Take B** show a saved comparison or two recent versions of the same text. Selecting a take changes the player and export source. Short recordings up to 16 MiB can show a measured waveform. Private previews are excluded.
+- In **Music**, try a composition brief, write notes or import a track. **Library** searches local music by title. Sort the results and use the star to add or remove a track from **Saved**. These stars are shared with **Audio files**. Export a recording or open **Audio Studio** to arrange it. Composition briefs are session notes. This build has no generative music model or online marketplace.
+- In **Speech to Text**, drop one audio file, record a clip or open **Browse recordings**. Filter by title and **With transcripts**. Switch between **Transcripts**, **Subtitles** and **Dubbing** on the same recording. Select a timed passage to edit it and seek within the loaded source.
+- **Export text or captions** exports the complete track including cues hidden by search. SRT and VTT carry timing. TXT contains lines, and JSON keeps speaker labels. DOCX and HTML add timestamps for reading. PDF requires the local Microsoft Print to PDF queue, uses the Windows spooler and has a 250-page limit. Use Word or HTML if that queue is unavailable. Speaker names are optional except in JSON. Exports omit local voice references. Check words, names and permissions before sharing.
+
 ## Core Voice on Windows
 
 If you have the local x64 edition, open `voiceJibonCore.exe` in its original folder. Keep the engine and voice samples beside it. This build uses a separate library in `%LOCALAPPDATA%\voiceJibonCore\voiceJibon`. Your existing desktop projects stay in their original library. The first start verifies and stages the bundled local packs. This edition does not include MMS.

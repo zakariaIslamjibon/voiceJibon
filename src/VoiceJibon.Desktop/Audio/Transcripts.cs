@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 using NAudio.Wave;
+using Microsoft.EntityFrameworkCore;
 namespace VoiceJibon;
 
 public sealed partial class MainWindow
@@ -147,10 +148,18 @@ public sealed partial class MainWindow
         var source=clips.FirstOrDefault(x=>x.Id==(preserveCaptionSource??current?.Id));
         preserveCaptionSource=null;
         var detail=route==DubPage?"Assign voices and fit each line to its time range.":route==SubtitlePage?"Correct timing and wording before export.":"Transcribe local audio. English translations may be inaccurate. Keep the original transcript.";
-        Add(Pair(Heading(route==SpeechText?"Speech to Text":route),Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false))));
+        var destinations=new[]{SpeechText,SubtitlePage,DubPage};
+        var modes=Sections(["Transcripts","Subtitles","Dubbing"],Array.IndexOf(destinations,route),n=>{
+            if(route==destinations[n])return;
+            if(source==null)Go(destinations[n]);
+            else OpenCaptions(destinations[n],source);
+        });
+        var importTools=Row(Btn("Import audio",()=>Safe(()=>Import(false)),"\uE8E5",clips.Length==0),RecordButton(false));
+        Add(Pair(Heading(route==SpeechText?"Speech to Text":route),modes));
         if(clips.Length==0)
         {
-            Add(Advisory(detail,"Import audio, record a clip or create speech to get started."));
+            var start=Col(Cover(2,"\uE720"),SectionTitle("Drop a recording here"),Label(detail,14,false,true),importTools);
+            Add(Card(start));
             if(route==SubtitlePage)
                 Add(Col(SectionTitle("Timed cues"),
                     Label("After import, add the first cue or load existing SubRip, WebVTT or timed JSON subtitles."),
@@ -179,6 +188,38 @@ public sealed partial class MainWindow
             });
         };
         Add(Pair(picker,variant,true));
+        var search=SearchField("Search recordings by title","");
+        var savedOnly=new CheckBox{Content="With transcripts"};
+        var matches=Col();
+        var browser=Inspector("Browse recordings",Col(Pair(search,savedOnly),matches));
+        HashSet<string>? indexed=null;
+        void FindSources()
+        {
+            matches.Children.Clear();
+            var keys=indexed??=db.Preferences.AsNoTracking().Where(x=>(x.Key.StartsWith("captions-") ||
+                x.Key.StartsWith("english-captions-")) && x.Value!="" && x.Value!="[]").Select(x=>x.Key).ToHashSet();
+            bool HasTrack(Item item)=>keys.Contains(CaptionTrack.Key(item.Id,false)) || keys.Contains(CaptionTrack.Key(item.Id,true));
+            var found=clips.Where(i=>i.PrivatePath==null && i.Title.Contains(search.Text.Trim(),StringComparison.OrdinalIgnoreCase) &&
+                (savedOnly.IsChecked!=true || HasTrack(i))).Take(13).ToArray();
+            foreach(var clip in found.Take(12))
+            {
+                var open=Btn("Open",()=>Safe(async ()=>{
+                    flushCaption?.Invoke();
+                    await Preview(clip);
+                    if(page==route && current?.Id==clip.Id)OpenCaptions(route,clip);
+                }));
+                open.IsEnabled=File.Exists(clip.FileName);
+                AutomationProperties.SetName(open,"Open recording "+clip.Title);
+                matches.Children.Add(Pair(SectionHint(clip.Title,Modified(clip.Created)+(HasTrack(clip)?"   ·   Transcript":"")),open));
+            }
+            if(found.Length==0)matches.Children.Add(Label("No matching recordings.",14,false,true));
+            if(found.Length>12)matches.Children.Add(Label("Showing the first 12 matches. Refine your search.",13,false,true));
+        }
+        search.TextChanged+=(_,_)=>FindSources();
+        savedOnly.Checked+=(_,_)=>FindSources();
+        savedOnly.Unchecked+=(_,_)=>FindSources();
+        browser.Expanding+=(_,_)=>{indexed=null;FindSources();};
+        Add(Pair(browser,importTools));
         if(englishTrack) Add(Label("English translation is separate from the original. Review wording and timing before export.",14,false,true));
         var lang=Choice("Spoken language",["Auto","English","Bengali"],Has("asr_bn") && (!Has("asr") || source?.Voice is "bn" or "swara" or "swara_m")?2:0);
         if(source!=null && Array.IndexOf(new[]{"auto","en","bn"},db.Get("spoken-language-"+source.Id)) is int saved && saved>=0) lang.SelectedIndex=saved;
@@ -223,7 +264,7 @@ public sealed partial class MainWindow
         lang.SelectionChanged+=(_,_)=>State();State();
         var settings=Col(Pair(lang,Row(run,batch,packs)),hintOptions,note);
         bool empty=track==null || track.Rows.Length==0;
-        if(empty) Add(settings);
+        if(empty) Add(Card(settings));
         else Add(FoldSet("Transcription settings",settings));
         if(track==null || source==null)
         {
@@ -257,12 +298,15 @@ public sealed partial class MainWindow
             flushCaption?.Invoke();
             var snapshot=track.Rows;
             CaptionFiles.Check(snapshot);
-            var fmt=Choice("Format",["SubRip (.srt)","WebVTT (.vtt)","Plain text (.txt)","Timed JSON (.json)"]);
+            string[] formats=["SubRip (.srt)","WebVTT (.vtt)","Plain text (.txt)","Timed JSON (.json)","Word document (.docx)","Web page (.html)"];
+            bool canPrint=TranscriptPdf.Available;
+            var fmt=Choice("Format",canPrint?[..formats,"PDF document (.pdf)"]:formats);
             var labels=new CheckBox{Content="Include speaker names in text"};
             fmt.SelectionChanged+=(_,_)=>labels.IsEnabled=fmt.SelectedIndex!=3;
-            if(!await Confirm("Export captions",Col(Label($"{snapshot.Length} cues   ·   UTF-8   ·   All cues, including hidden matches"),fmt,labels,
+            if(!await Confirm("Export captions",Col(Label($"{snapshot.Length} cues   ·   Includes cues hidden by search"),fmt,labels,
+                Label(canPrint?"PDF uses the local Windows print queue. Limit 250 pages.":"Enable the local Microsoft Print to PDF printer for PDF export.",13,false,true),
                 Label("JSON includes speaker labels. Local voice references stay on this PC.",14,false,true)),"Choose file"))return;
-            var path=await SaveAs("captions",new[]{"srt","vtt","txt","json"}[fmt.SelectedIndex]);
+            var path=await SaveAs("captions",new[]{"srt","vtt","txt","json","docx","html","pdf"}[fmt.SelectedIndex]);
             if(path==null) return;
             await CaptionFiles.Export(path,snapshot,labels.IsChecked==true);
             Say("Captions exported.");
@@ -381,7 +425,7 @@ public sealed partial class MainWindow
                 var cue=track.Rows[n];
                 var words=Label(cue.Text.ReplaceLineEndings(" "),15,n==at);
                 words.MaxLines=2;words.TextTrimming=TextTrimming.CharacterEllipsis;
-                var timeLabel=Label(SignatureSession.PlaybackTime(cue.Start)+"    "+cue.Speaker,13,true,true);
+                var timeLabel=Label(SignatureSession.PlaybackTime(cue.Start)+"  –  "+SignatureSession.PlaybackTime(cue.End)+"    "+cue.Speaker,13,true,true);
                 var row=Col(timeLabel,words);row.Spacing=Token("SpaceSmall")/2;
                 segments.Items.Add(new ListViewItem{Content=row,Tag=n,HorizontalContentAlignment=HorizontalAlignment.Stretch});
             }
@@ -423,7 +467,7 @@ public sealed partial class MainWindow
             pick.SelectedIndex=Array.IndexOf(ids,at);
             pick.PlaceholderText=ids.Length==0?"No matches":"Choose a match";
             summary.Text=$"{ids.Length} of {track.Rows.Length} cues";
-            if(page==SpeechText)NavigateList();
+            if(page is SpeechText or SubtitlePage)NavigateList();
             changing=false;
         }
         void Change(int index)
@@ -571,6 +615,10 @@ public sealed partial class MainWindow
             right.Children.Insert(0,SectionTitle("Cue properties"));
             right.Children.Add(script);
             right.Children.Add(Btn("Dub audio",()=>OpenCaptions(DubPage,source)));
+            right.Children.Add(Rule());
+            right.Children.Add(SectionTitle("Timed passages"));
+            right.Children.Add(segments);
+            right.Children.Add(counter);
         }
         else
         {

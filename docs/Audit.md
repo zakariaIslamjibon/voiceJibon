@@ -1,5 +1,11 @@
 # Security and distribution review
 
+## Native workspace and local documents · 29 December 2026
+
+The interface uses original vector linework and existing Windows glyphs. Only synthetic scripts and test tones were used for the recorded checks. No reference images, customer materials, local libraries, model files or binary builds are part of this source update. Local previews remain separate from the normal library.
+
+The document writers use existing platform APIs. HTML escapes input. DOCX includes no external relationships or media. PDF checks the named Microsoft driver and local prompt port, rejects shared or network queues, and specifies a temporary output file. It never chooses the system default printer. The UI discloses local spooling. No new package or model dependency. The CPU, DirectML, CUDA, Torch and transitive NuGet advisory checks returned no known matches. The Python audit still recommends pinned hashes. The pre-integration history scan covered 132 commits with no detected secrets. The separate redistribution and installer checks still apply.
+
 ## Core Voice source review · 29 December 2026
 
 The local Windows edition uses existing dependencies and catalog hashes. The startup path stages the approved starter packs from the local bundle into an independent library. The sample builder uses fixed synthetic scripts. No personal recordings, packages, model weights, local paths or sample WAVs belong in the source commit. Review third-party redistribution obligations separately before any binary release, including Piper, eSpeak NG, FFmpeg and model terms. MMS is outside the starter set.

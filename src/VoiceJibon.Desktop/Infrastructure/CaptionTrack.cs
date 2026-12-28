@@ -151,8 +151,19 @@ internal static class CaptionFiles
         if(extension==".json") return JsonSerializer.Serialize(cues.Select(c=>new {c.Start,c.End,c.Text,c.Speaker,WordStarts=c.Observed}),
             new JsonSerializerOptions{WriteIndented=true,DefaultIgnoreCondition=JsonIgnoreCondition.WhenWritingNull});
         if(extension==".txt") return string.Join("\n",cues.Select(Line))+"\n";
+        if(extension==".html")
+        {
+            var html=new StringBuilder("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Transcript</title>"+
+                "<style>body{max-width:48em;margin:auto;padding:2em;font:16px/1.65 'Segoe UI','Nirmala UI',sans-serif;color:#192c32}"+
+                "article{break-inside:avoid;border-top:1px solid #dae5e6;padding:1em 0}small{color:#35655a}"+
+                "p{margin:.4em 0;white-space:pre-wrap;overflow-wrap:anywhere}</style><body><h1>Transcript</h1>");
+            foreach(var cue in cues)
+                html.Append("<article><small>").Append(WebUtility.HtmlEncode(cue.Timing)).Append("</small><p dir=\"auto\">")
+                    .Append(WebUtility.HtmlEncode(Line(cue))).Append("</p></article>");
+            return html.Append("</body></html>").ToString();
+        }
         var web=extension==".vtt";
-        if(!web && extension!=".srt") throw new IOException("Choose SRT, WebVTT, TXT or JSON.");
+        if(!web && extension!=".srt") throw new IOException("Choose SRT, WebVTT, TXT, JSON, DOCX, HTML or PDF.");
         var sb=new StringBuilder(web?"WEBVTT\n\n":"");
         for(int i=0;i<cues.Length;i++)
         {
@@ -165,12 +176,18 @@ internal static class CaptionFiles
     }
     internal static async Task Export(string path,Caption[] cues,bool labels=false,CancellationToken ct=default)
     {
-        var data=Encode(cues,Path.GetExtension(path).ToLowerInvariant(),labels);
+        ct.ThrowIfCancellationRequested();
+        var extension=Path.GetExtension(path).ToLowerInvariant();
         var target=Path.GetFullPath(path);
         var temp=Path.Combine(Path.GetDirectoryName(target)!,Guid.NewGuid().ToString("N")+".tmp");
         try
         {
-            await File.WriteAllTextAsync(temp,data,Utf8,ct);
+            if(extension==".pdf")await Task.Run(()=>TranscriptPdf.Write(temp,cues,labels,ct),ct);
+            else
+            {
+                var data=extension==".docx" ? TranscriptDocument.Write(cues,labels,ct) : Utf8.GetBytes(Encode(cues,extension,labels));
+                await File.WriteAllBytesAsync(temp,data,ct);
+            }
             ct.ThrowIfCancellationRequested();
             File.Move(temp,target,true);
         }

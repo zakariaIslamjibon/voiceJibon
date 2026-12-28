@@ -1,5 +1,13 @@
 # Milestone log
 
+## Signature workspace and local handoff · 29 December 2026
+
+Updated shared navigation, current route, search, light and dark controls, home shortcuts and voice discovery in the existing WinUI application. Added the original-voice chooser, project history and two selectable take cards with audio-derived waveforms. The new Music tabs work with local recordings and composition briefs. Transcript tools share the source across editing and dubbing, provide a timed subtitle list, and add HTML, DOCX and conditional Windows PDF export.
+
+Release build succeeded with zero warnings and errors. The Windows test run passed 394 cases with the remote release feed skipped. Twelve development checks, the active inventory check and lint passed. The installed-model run and native interface evidence are recorded separately in [Windows validation](docs/WINDOWS_VALIDATION.md). The 490-row ledger now records partial evidence for music preview, library and export. Generative music, a hosted marketplace, expressive tags and speaker continuity across languages are outside these results.
+
+Continue the held-out mixed phrase comparison from [the handoff](NEXT_TASK.md). Preserve owner data, existing synthetic evidence and the isolated-library boundary.
+
 ## Core Voice roadmap and fixed-phrase comparison · 29 December 2026
 
 The [roadmap](docs/IMPLEMENTATION_ROADMAP.md) now separates the usable local edition, outstanding Core Voice checks and release dependencies. Both Windows runs for `0619247` and `25ec127` succeeded. No new capability was counted from the roadmap update.

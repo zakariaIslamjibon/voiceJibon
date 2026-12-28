@@ -9,9 +9,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 
 | Status | Entries |
 |---|---:|
-| Not Started | 69 |
+| Not Started | 66 |
 | In Progress | 0 |
-| Partially Implemented | 171 |
+| Partially Implemented | 174 |
 | Implemented | 0 |
 | Verified | 56 |
 | Blocked | 3 |
@@ -51,7 +51,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.30 | Speech | Nonverbal expressions where supported | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify nonverbal expressions where supported |
 | VJ-08.31 | Speech | Selective regeneration | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md — None for the tested original-voice scope. Automatic alignment and listening quality remain open. |
 | VJ-08.32 | Speech | Segment regeneration | Verified | Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. — None for the tested original turns. Listener evaluation and unscripted conversation remain open. |
-| VJ-08.33 | Speech | Generation history | Verified | InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md — None for local speech history. Storage device failure and simultaneous application instances remain unqualified. |
+| VJ-08.33 | Speech | Generation history | Verified | CoreVoiceReview.cs, InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md — None for local speech history. Storage device failure and simultaneous application instances remain unqualified. |
 | VJ-08.34 | Speech | Audio comparison | Verified | TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md — None for the tested local comparison scope. Hardware listening is separate. |
 | VJ-08.35 | Speech | Waveform preview | Verified | Waveform of actual generated speech • docs/screenshots/speech-dark.jpg — None for the tested scope |
 | VJ-08.36 | Speech | Audio quality analysis | Verified | Audio/Player.cs, Audio/Media.cs, ParagraphReview.cs, DialogueReview.cs, AudioRecoveryTests.cs and docs/SPEECH_EVALUATION.md — None for these local signal checks. Perceptual listening and true-peak metering are outside the verified scope. |
@@ -71,7 +71,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-09.09 | Voices | Voice preview | Partially Implemented | A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment. • verify voice preview |
 | VJ-09.10 | Voices | Voice quality evaluation | Partially Implemented | Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary. • verify voice quality evaluation |
 | VJ-09.11 | Voices | Voice similarity evaluation | Not Started | Reference timbre only, similarity needs listening tests • verify voice similarity evaluation |
-| VJ-09.12 | Voices | Voice library | Partially Implemented | Native library and My voices expose linked profiles. No cloud service or shared library. • verify voice library |
+| VJ-09.12 | Voices | Voice library | Partially Implemented | Voice Library supports categories, availability, language, script and recent use. Linked profiles stay in My voices. No shared catalog. • verify voice library |
 | VJ-09.13 | Voices | Voice categories | Verified | Assign and filter multiple categories per original voice. Save, cancel and reopen the library. See CoreVoiceReview.cs, VoiceReadingTests.cs and WINDOWS_VALIDATION.md. — None for local original voice categories. |
 | VJ-09.14 | Voices | Voice search | Verified | Protected voice search in two native workspaces with English and Bengali terms, combined filters and reset. See DatasetTests.cs and BengaliSpeechReview.cs. — None for the tested scope |
 | VJ-09.15 | Voices | Voice favorites | Verified | Protected favorites persist after reopening. Both private lists filter favorites and retain access restrictions. See DatasetTests.cs and BengaliSpeechReview.cs. — None for the tested scope |
@@ -161,7 +161,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-12.10 | Recognition | Speaker labeling | Partially Implemented | Manual per-cue speaker labels and local assignment. Automatic diarization remains open. • verify speaker labeling |
 | VJ-12.11 | Recognition | Audio event detection where supported | Not Started | Segment accuracy varies, no speaker model • verify audio event detection where supported |
 | VJ-12.12 | Recognition | Transcript editing | Partially Implemented | Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending. • verify transcript editing |
-| VJ-12.13 | Recognition | Transcript search | Partially Implemented | Case-insensitive cue and label search. Single local track only. • verify transcript search |
+| VJ-12.13 | Recognition | Transcript search | Partially Implemented | Local recording title and transcript presence filters. Cue and speaker search within one track. No cross-recording full text index. • verify transcript search |
 | VJ-12.14 | Recognition | Subtitle generation | Partially Implemented | Segment accuracy varies, no speaker model • verify subtitle generation |
 | VJ-12.15 | Recognition | Subtitle alignment | Partially Implemented | Noisy speech, long uninterrupted speech and real speakers need independent assessment. |
 | VJ-12.16 | Recognition | Transcript correction | Partially Implemented | Local replacement and multiline corrections. No language model correction. • verify transcript correction |
@@ -206,9 +206,9 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-14.10 | Music | Tempo control where supported | Not Started | Need cleared music weights and memory benchmark • verify tempo control where supported |
 | VJ-14.11 | Music | Duration control | Not Started | Need cleared music weights and memory benchmark • verify duration control |
 | VJ-14.12 | Music | Instrument selection where supported | Not Started | Need cleared music weights and memory benchmark • verify instrument selection where supported |
-| VJ-14.13 | Music | Music preview | Not Started | Need cleared music weights and memory benchmark • verify music preview |
-| VJ-14.14 | Music | Music asset library | Not Started | Need cleared music weights and memory benchmark • verify music asset library |
-| VJ-14.15 | Music | Music export | Not Started | Need cleared music weights and memory benchmark • verify music export |
+| VJ-14.13 | Music | Music preview | Partially Implemented | Check additional formats and missing files. Generation needs a separately licensed model. |
+| VJ-14.14 | Music | Music asset library | Partially Implemented | Check additional formats and missing files. Generation needs a separately licensed model. |
+| VJ-14.15 | Music | Music export | Partially Implemented | Check additional formats and missing files. Generation needs a separately licensed model. |
 | VJ-14.16 | Music | Batch generation | Not Started | Need cleared music weights and memory benchmark • verify batch generation |
 | VJ-19.01 | Studio | Multi-track timeline | Partially Implemented | Named local mixes survive reopening independently. No video tracks. • verify multi-track timeline |
 | VJ-19.02 | Studio | Audio tracks | Verified | Added local track and rendered a mix • docs/screenshots/timeline-light.jpg and MixWithOffset — None for the tested scope |

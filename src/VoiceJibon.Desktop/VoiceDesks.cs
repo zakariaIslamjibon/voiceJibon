@@ -7,7 +7,7 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
-    bool filterForScript, filterBengali, voiceGrid;
+    bool filterForScript, filterBengali, voiceGrid=true;
     string division = "Sylhet", district = "Sylhet", variety = "";
     int labStep;
     CancellationTokenSource? pendingReadingLookup;
@@ -65,11 +65,11 @@ public sealed partial class MainWindow
         for (int j=0;j<6;j++)
         {
             double y=5+Math.Abs(Math.Sin((index+2)*(j+1)*.58))*22;
-            var line=new Border { Style=Design("PositionMarker"), Width=3,Height=y,CornerRadius=new(2),Opacity=.45+.1*j };
+            var line=new Border { Background=new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White), Width=3,Height=y,CornerRadius=new(2),Opacity=.65+.07*j };
             Canvas.SetLeft(line,2+j*5); Canvas.SetTop(line,(32-y)/2);
             art.Children.Add(line);
         }
-        return new Border { Style=Design("Identity"), Child=art };
+        return new Border { Width=48,Height=48,CornerRadius=new(24),Background=CoverColor(Math.Max(index,0)),Child=art,VerticalAlignment=VerticalAlignment.Top };
     }
     ScriptLanguage LibraryScriptLanguage() => (options with {Profile=profile}).SpokenLanguage(vm.Draft,db.Get("dict"));
     void UseOriginalVoice(LocalVoice voice)
@@ -201,8 +201,8 @@ public sealed partial class MainWindow
         var back = Quiet("Return to editor", () => Go("Create speech"), "\uE72B");
         var categoriesButton=Quiet("Categories",()=>{},"\uE8B7");
         Button create=null!;
-        create=Quiet("Create voice",()=>Menu(create,(ClonePage,ClonePage),("Voice design","Voice design"),
-            ("Voice remixing","Voice remixing"),("Recording guide","Voice Lab")),"\uE710");
+        create=Btn("Create voice",()=>Menu(create,(ClonePage,ClonePage),("Voice design","Voice design"),
+            ("Voice remixing","Voice remixing"),("Recording guide","Voice Lab")),"\uE710",true);
         Add(Pair(Heading("Voice Library"), Row(create,back),stackBelow:600),
             Row(Quiet("All voices",()=>{voiceQuery="";voiceFilter=voiceStyle=0;Go("Voice library");},"\uE720"),
                 Quiet("Favorites",()=>{voiceFilter=3;voiceQuery="";voiceStyle=0;Go("Voice library");},"\uE735"),
@@ -212,7 +212,7 @@ public sealed partial class MainWindow
                 categoriesButton));
         ProfileRows(true);
         if (filterBengali || filterForScript) { voiceQuery=""; voiceFilter=filterBengali ? 6 : 1; voiceStyle=0; }
-        var query = new TextBox { PlaceholderText = "Search voices, languages and terms", Text=voiceQuery };
+        var query = SearchField("Search voices, languages or categories",voiceQuery);
         var order = Choice("Sort voices",["Recommended","Name A–Z","Installed first","Recently used"],voiceSort);
         order.Header=null;
         AutomationProperties.SetName(query, "Search voices");
@@ -223,6 +223,8 @@ public sealed partial class MainWindow
         filterBengali = filterForScript = false;
         Button layout = null!;
         var rows = Col();
+        var matches=Label("",13,false,true);
+        var quickFilters=Row();
         var recent = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").OrderByDescending(i=>i.Created)
             .Select(i=>i.Voice).Take(40).ToArray();
         var samples = db.Items.AsNoTracking().Where(i=>i.Kind=="speech").Select(i=>i.Voice).Distinct().ToHashSet();
@@ -242,6 +244,7 @@ public sealed partial class MainWindow
             voiceSort=order.SelectedIndex;
             voiceFilter=filters.SelectedIndex;
             voiceStyle=styles.SelectedIndex;
+            int shown=0;
             int Rank(LocalVoice voice) => voiceSort switch
             {
                 1 => 0,
@@ -265,6 +268,7 @@ public sealed partial class MainWindow
                     1 => compatible, 2 => installed, 3 => favorite, 4 => recent.Contains(v.Id),
                     5 => v.Language != "Bengali", 6 => v.Language != "English (US)", 7 => health!=null && !installed, _ => true
                 })) continue;
+                shown++;
                 var use = Btn("Use in speech", () => UseOriginalVoice(v));
                 string state = !installed ? health == null ? vm.Status : "Pack required" :
                     v.Id is "bn" or "auto" && !Noncommercial ? "Review terms" :
@@ -305,6 +309,13 @@ public sealed partial class MainWindow
                     rows.Children.Add(separator);
                 }
             }
+            matches.Text=shown==1?"1 voice":$"{shown} voices";
+            foreach(Button chip in quickFilters.Children)
+            {
+                bool selected=chip.Tag is int id && id==voiceFilter;
+                chip.Style=Design(selected?"SelectedTab":"Command");
+                AutomationProperties.SetItemStatus(chip,selected?"Selected":"");
+            }
             if (grid.Children.Count > 0)
             {
                 int previous = 0;
@@ -334,12 +345,34 @@ public sealed partial class MainWindow
         }
         layout = Quiet("", () => { voiceGrid = !voiceGrid; RenderList(); }, "\uE80A", "Change voice layout");
         rows.Spacing=Token("SpaceSmall");
-        Add(SearchBar(query,Pair(Columns(filters,styles,new(138),8),Columns(order,layout,GridLength.Auto,8),stackBelow:490),564));
+        Add(SearchBar(query,Pair(Columns(filters,styles,new(146),8),Columns(order,layout,GridLength.Auto,8),stackBelow:490),584));
+        void Chips()
+        {
+            quickFilters.Children.Clear();
+            foreach(var (label,filter,icon) in new[]{
+                ("All",0,"\uE8FD"),("Bengali",6,"\uE774"),("English",5,"\uE774"),
+                ("On device",2,"\uE73E"),("For this script",1,"\uE70F"),("Recent",4,"\uE81C")})
+            {
+                var chip=Btn(label,()=>filters.SelectedIndex=filter,icon);
+                chip.Tag=filter;
+                chip.Padding=new(11,4,11,4);
+                quickFilters.Children.Add(chip);
+            }
+            foreach(var group in LocalVoice.Catalog.SelectMany(v=>VoiceCategories.Read(db.Get(VoiceCategories.Key(v.Id)))).Distinct())
+            {
+                int index=standardFilters.Length+Array.IndexOf(VoiceCategories.Names,group);
+                var chip=Btn(group,()=>filters.SelectedIndex=index,"\uE8EC");
+                chip.Tag=index;
+                quickFilters.Children.Add(chip);
+            }
+        }
+        Chips();
+        Add(quickFilters,Pair(SectionTitle("Original voices"),matches));
         order.SelectionChanged += (_,_) => RenderList();
         styles.SelectionChanged += (_,_) => RenderList();
         query.TextChanged += (_,_) => RenderList();
         filters.SelectionChanged += (_,_) => RenderList();
-        categoriesButton.Click+=(_,_)=>Safe(()=>EditCategories(RenderList));
+        categoriesButton.Click+=(_,_)=>Safe(()=>EditCategories(()=>{Chips();RenderList();}));
         Add(rows, Label("Preview uses a saved reading or an included voice sample. Open voice details for license terms.",13,false,true));
         RenderList();
     }

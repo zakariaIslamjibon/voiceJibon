@@ -30,7 +30,9 @@ public sealed partial class MainWindow : Window
         WorkspaceButton.Visibility = Visibility.Visible;
         WorkspaceTitle.Visibility=DisplayIf(width>=785);
         WorkspaceTitle.MaxWidth=width<975?95:165;
-        TaskLabel.Visibility = DisplayIf(width >= 760);
+        TaskLabel.Visibility = DisplayIf(width >= 820);
+        NoticesButton.Visibility=DisplayIf(width>=890);
+        RouteLabel.Visibility=DisplayIf(width>=1210);
         bool previousShort=shortRail;
         shortRail=Root.ActualHeight<704;
         if(ready && previousShort!=shortRail) Sidebar();
@@ -236,13 +238,14 @@ public sealed partial class MainWindow : Window
 
         session.Visit(name);
         page = name;
+        RouteLabel.Text="  /    "+WorkspaceRoutes.Caption(name);
         refreshPlayerPage?.Invoke();
         RefreshWorkspaceLabel();
         if(name=="Create speech" && !string.IsNullOrWhiteSpace(options.Title))WorkspaceTitle.Text=options.Title;
         if(name=="Timeline")WorkspaceTitle.Text=new ProductionStore(db,"mix").Active.Name;
         AutomationProperties.SetName(WorkspaceButton,WorkspaceTitle.Text);
         ToolTipService.SetToolTip(WorkspaceButton,WorkspaceTitle.Text);
-        refreshTasks=null; refreshNarrator = null; updateEditorLayout = null;
+        refreshTasks=null; refreshNarrator = null; refreshSpeechTools=null; refreshTakeSelection=null; updateEditorLayout = null;
         composing = false; scriptBox = null; generateButton = null;
         recordingUpdate=null;
         EditorDock.Children.Clear(); draftIndicator = null;
@@ -250,7 +253,7 @@ public sealed partial class MainWindow : Window
         BackButton.IsEnabled = session.CanBack;
         Body.MaxWidth = name switch
         {
-            "Create speech" => double.PositiveInfinity,
+            "Create speech" => Token("WritingWidth"),
             "Home" or "Voice library" or "Regional voices" or "Voice Lab" or DatasetPage or ClonePage => Token("WorkspaceWidth"),
             "Studio" or "Timeline" or VideoPage or SpeechText or SubtitlePage or DubPage or "Audiobooks" or
                 "Podcasts" or "Flows" or "Video generation" or "Image generation" or "Lip synchronization" => double.PositiveInfinity,

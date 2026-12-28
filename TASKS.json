@@ -347,6 +347,14 @@
       "evidence": "Four original readings, undo, redo, cold restart and four exact WAV exports. PCM unchanged outside the selected interval. See docs/WINDOWS_VALIDATION.md."
     },
     {
+      "id": "native-workspace-discovery",
+      "workflow": "VJ-08.33",
+      "goal": "Apply owner-requested native workspace improvements to navigation, voice discovery, speech takes, music and transcript tools.",
+      "after": ["voice-music-ui"],
+      "state": "done",
+      "evidence": "Isolated Windows voice picker, measured comparison, project search and selected PCM after restart. Local music, caption and document checks in docs/WINDOWS_VALIDATION.md. No cloud or music synthesis claim."
+    },
+    {
       "id": "mixed-phrase-cadence",
       "workflow": "VJ-08.01",
       "goal": "Measure within-sentence pauses at short English phrases in Bengali narration and protect quiet initial and final consonants.",

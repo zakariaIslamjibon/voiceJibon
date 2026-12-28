@@ -103,6 +103,7 @@ partial = {
     11: [1, 2, 4, 5, 9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28],
     12: [1, 2, 3, 4, 5, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23],
     13: [1, 2, 6, 7, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    14: [13, 14, 15],
     15: [2, 3, 4, 7, 9, 10, 11, 12],
     19: [
         1,
@@ -224,7 +225,7 @@ conditioning_paths = {
     "09.08": "Original and generated audio both advanced on the muted native device. No blind comparison or speaker-similarity rating.",
     "09.09": "A saved protected preview reopened on Windows. Withdrawal denied reuse. No perceptual assessment.",
     "09.10": "Measured near-full counts, duration and four Bengali machine readbacks. Listener review remains necessary.",
-    "09.12": "Native library and My voices expose linked profiles. No cloud service or shared library.",
+    "09.12": "Voice Library supports categories, availability, language, script and recent use. Linked profiles stay in My voices. No shared catalog.",
     "09.14": "Local protected profiles only. Separate search for standard voices.",
     "09.15": "Local profile favorites only. No synchronization.",
     "09.16": "User labels on protected profiles. No managed taxonomy.",
@@ -254,7 +255,7 @@ production_paths = {
     "11.02": "Separate Voice changer with explicit confirmation. Actual ONNX conversion through the desktop service. No live streaming.",
     "12.10": "Manual per-cue speaker labels and local assignment. Automatic diarization remains open.",
     "12.12": "Timed editor, bilingual multiline autosave, split, merge and undo. Keyboard focus tested. Narrator pending.",
-    "12.13": "Case-insensitive cue and label search. Single local track only.",
+    "12.13": "Local recording title and transcript presence filters. Cue and speaker search within one track. No cross-recording full text index.",
     "12.15": "Editable cue boundaries and global offset. No forced word alignment.",
     "12.16": "Local replacement and multiline corrections. No language model correction.",
     "12.17": "Two synthetic Bengali clips processed in sequence. Existing saved tracks are skipped. No asynchronous queue resume.",
@@ -397,6 +398,20 @@ for i, f in enumerate(families, 8):
                 else row_limit + " • verify " + name.lower(),
             }
         )
+        if ident in ("14.13", "14.14", "14.15"):
+            rows[-1].update(
+                input="Imported local music or an existing music-tagged recording",
+                output={"14.13": "Player selection", "14.14": "Filtered collection", "14.15": "Exported audio"}[ident],
+                workflow="Music → Library or Saved → " + name,
+                options="Search by title, sort, favorite, play and export",
+                strategy="Qualify additional import formats, long recordings and missing files.",
+                models="None for local assets",
+                weightLicense=["Not applicable to imported audio"],
+                testCoverage="Synthetic track import, star, search, player selection and identical exported WAV samples.",
+                evidence="InterfaceReview.cs and docs/WINDOWS_VALIDATION.md",
+                limitations="Local imported tracks only. No generated tracks or online catalog.",
+                blockers="Check additional formats and missing files. Generation needs a separately licensed model.",
+            )
         if ident == "12.07":
             rows[-1].update(
                 workflow="Speech to text → Bengali → Word position → Play word",
@@ -668,10 +683,10 @@ for i, f in enumerate(families, 8):
                 blockers="None for text replacements on the tested original narrator.",
             )
         if ident == "08.33":
-            scope_limit = "The quick list shows 100 recent takes. Full history loads additional rows on request."
+            scope_limit = "Editor filters up to 100 recent original project takes and displays 50 matches. Full history loads additional rows on request."
             rows[-1].update(
-                testCoverage="History search and selection, neighboring takes, blocked and cancelled removal, selected and missing take deletion, rollback and recovery after restart.",
-                evidence="InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md",
+                testCoverage="Bengali query, voice and date, two measured waveforms, comparison, selected PCM on restart, guarded deletion and rollback.",
+                evidence="CoreVoiceReview.cs, InterfaceReview.cs, ParagraphReview.cs, TakeRemovalTests.cs and docs/WINDOWS_VALIDATION.md",
                 limitations=scope_limit,
                 blockers="None for local speech history. Storage device failure and simultaneous application instances remain unqualified.",
             )

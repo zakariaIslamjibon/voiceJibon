@@ -8,6 +8,75 @@ public sealed class CaptionTests : IDisposable
 {
     readonly string folder=Directory.CreateTempSubdirectory().FullName;
     string FileAt(string file)=>Path.Combine(folder,file);
+    [Fact]
+    [Trait("Mode","LocalPdf")]
+    public async Task PdfUsesOnlyLocalWindowsWriterAndPaginatesWhenEnabled()
+    {
+        var path=FileAt("cues.pdf");
+        await Assert.ThrowsAsync<IOException>(()=>CaptionFiles.Export(path,[]));
+        Assert.False(File.Exists(path));
+        if(Environment.GetEnvironmentVariable("VJ_TEST_LOCAL_PDF")!="1")return;
+        Assert.True(TranscriptPdf.Available);
+        var cues=Enumerable.Range(0,34).Select(i=>new Caption(i,i+.75,"নদীর ধারে সকাল। Next stop, Sylhet & Dhaka.\nSecond line.","Host","local-reference")).ToArray();
+        await CaptionFiles.Export(path,cues,true);
+        using var bytes=File.OpenRead(path);
+        using var stream=bytes.AsRandomAccessStream();
+        var doc=await Windows.Data.Pdf.PdfDocument.LoadFromStreamAsync(stream);
+        Assert.InRange(doc.PageCount,2u,8u);
+        using var page=doc.GetPage(0);
+        using var image=new Windows.Storage.Streams.InMemoryRandomAccessStream();
+        await page.RenderToStreamAsync(image);
+        Assert.True(image.Size>1000);
+    }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReadableDocumentsPreserveBengaliAndOmitVoiceReferences(bool labels)
+    {
+        Caption[] rows=[new(.125,3.781,"নদীর ধারে & <script>\nPlease wait.","Host & guest","private-reference")];
+        var htmlPath=FileAt("export.HTML");
+        await CaptionFiles.Export(htmlPath,rows,labels);
+        var html=await File.ReadAllTextAsync(htmlPath,Encoding.UTF8);
+        Assert.Contains("নদীর ধারে &amp; &lt;script&gt;\nPlease wait.",html);
+        Assert.DoesNotContain("<script>",html);
+        Assert.Contains("00:00:03.781",html);
+        Assert.Equal(labels,html.Contains("Host &amp; guest: "));
+        Assert.DoesNotContain("private-reference",html);
+        var wordPath=FileAt("captions.docx");
+        await CaptionFiles.Export(wordPath,rows,labels);
+        using var archive=System.IO.Compression.ZipFile.OpenRead(wordPath);
+        Assert.Equal(3,archive.Entries.Count);
+        foreach(var part in archive.Entries)
+        {
+            using var stream=part.Open();
+            var document=System.Xml.Linq.XDocument.Load(stream);
+            Assert.DoesNotContain("private-reference",document.ToString());
+            if(part.FullName!="word/document.xml")continue;
+            System.Xml.Linq.XNamespace word="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+            Assert.Single(document.Descendants(word+"br"));
+            var body=document.Root!.Element(word+"body")!.Value;
+            Assert.Contains("নদীর ধারে & <script>",body);
+            Assert.Contains("Please wait.",body);
+            Assert.Contains("00:00:00.125",body);
+            Assert.Equal(labels,body.Contains("Host & guest: "));
+        }
+        Assert.NotNull(archive.GetEntry("word/document.xml"));
+        Assert.NotNull(archive.GetEntry("_rels/.rels"));
+        Assert.NotNull(archive.GetEntry("[Content_Types].xml"));
+    }
+
+    [Theory]
+    [InlineData("html")]
+    [InlineData("docx")]
+    public async Task InvalidOrCancelledDocumentLeavesOriginal(string ext)
+    {
+        var path=FileAt("original."+ext);
+        await File.WriteAllTextAsync(path,"keep");
+        await Assert.ThrowsAsync<IOException>(()=>CaptionFiles.Export(path,[new(2,1,"bad")]));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>CaptionFiles.Export(path,[new(1,2,"ok")],ct:new CancellationToken(true)));
+        Assert.Equal("keep",await File.ReadAllTextAsync(path));
+        Assert.Single(Directory.GetFiles(folder));
+    }
     public void Dispose()
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

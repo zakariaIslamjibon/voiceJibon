@@ -2,15 +2,15 @@
 <ResourceDictionary.ThemeDictionaries>
 <ResourceDictionary x:Key="Light">
 <SolidColorBrush x:Key="SecondarySurface" Color="#F7F7F8"/>
-<SolidColorBrush x:Key="Paper" Color="#FAFAFA"/>
+<SolidColorBrush x:Key="Paper" Color="#FFFFFF"/>
 <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
-<SolidColorBrush x:Key="Rail" Color="#F3F4F5"/>
-<SolidColorBrush x:Key="Ink" Color="#17181A"/>
-<SolidColorBrush x:Key="Hint" Color="#62666D"/>
+<SolidColorBrush x:Key="Rail" Color="#F7F8FA"/>
+<SolidColorBrush x:Key="Ink" Color="#171A20"/>
+<SolidColorBrush x:Key="Hint" Color="#626976"/>
 <SolidColorBrush x:Key="AttentionInk" Color="#865104"/>
 <SolidColorBrush x:Key="BlockedInk" Color="#AD242C"/>
-<SolidColorBrush x:Key="Line" Color="#E4E5E7"/>
-<SolidColorBrush x:Key="Active" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="Line" Color="#E6E8EB"/>
+<SolidColorBrush x:Key="Active" Color="#E3F1EE"/>
 <SolidColorBrush x:Key="AccentInk" Color="#0F766E"/>
 <SolidColorBrush x:Key="SelectedInk" Color="#0F766E"/>
 <SolidColorBrush x:Key="Tint" Color="#CDE8E3"/>
@@ -32,7 +32,7 @@
 <SolidColorBrush x:Key="Paper" Color="#101113"/>
 <SolidColorBrush x:Key="Surface" Color="#1C1D20"/>
 <SolidColorBrush x:Key="Rail" Color="#161719"/>
-<SolidColorBrush x:Key="Ink" Color="#FAFAFA"/>
+<SolidColorBrush x:Key="Ink" Color="#FFFFFF"/>
 <SolidColorBrush x:Key="Hint" Color="#A5A9B0"/>
 <SolidColorBrush x:Key="AttentionInk" Color="#F1C075"/>
 <SolidColorBrush x:Key="BlockedInk" Color="#FFA09F"/>
@@ -82,6 +82,20 @@
 <SolidColorBrush x:Key="SelectedInk" Color="{ThemeResource SystemColorHighlightTextColor}"/>
 </ResourceDictionary>
 </ResourceDictionary.ThemeDictionaries>
+<Style TargetType="TextBox">
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{ThemeResource Line}"/>
+    <Setter Property="Background" Value="{ThemeResource Surface}"/>
+</Style>
+<Style TargetType="ComboBox">
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{ThemeResource Line}"/>
+    <Setter Property="Background" Value="{ThemeResource Surface}"/>
+</Style>
 <Style TargetType="ProgressBar">
     <Setter Property="Foreground" Value="{ThemeResource ProgressBarIndicatorForeground}"/>
 </Style>
@@ -102,27 +116,27 @@
 <x:Double x:Key="CaptionSize">13</x:Double>
 <x:Double x:Key="TransitionMs">135</x:Double>
 <x:Double x:Key="ToolHeight">32</x:Double>
-<x:Double x:Key="InspectorWidth">304</x:Double>
+<x:Double x:Key="InspectorWidth">324</x:Double>
 <x:Double x:Key="EditorText">18</x:Double>
 <x:Double x:Key="BengaliText">23</x:Double>
 <Thickness x:Key="DockPadding">20,8</Thickness>
 <Thickness x:Key="ShortDockPadding">12,4</Thickness>
-<CornerRadius x:Key="DialogCorners">10</CornerRadius>
-<CornerRadius x:Key="ControlCorners">6</CornerRadius>
-<CornerRadius x:Key="PanelCorners">8</CornerRadius>
+<CornerRadius x:Key="DialogCorners">16</CornerRadius>
+<CornerRadius x:Key="ControlCorners">9</CornerRadius>
+<CornerRadius x:Key="PanelCorners">14</CornerRadius>
 <Thickness x:Key="PanelPadding">16</Thickness>
 <Thickness x:Key="Hairline">1</Thickness>
 <Thickness x:Key="ActionPadding">16,8</Thickness>
 <Thickness x:Key="NavPadding">12,6</Thickness>
 <x:Double x:Key="NavBreakpoint">1150</x:Double>
-<x:Double x:Key="RailWidth">218</x:Double>
+<x:Double x:Key="RailWidth">226</x:Double>
 <x:Double x:Key="RailCompact">68</x:Double>
 <x:Double x:Key="SectionGap">20</x:Double>
 <x:Double x:Key="FieldGap">12</x:Double>
 <x:Double x:Key="ColumnGap">16</x:Double>
-<x:Double x:Key="TitleSize">27</x:Double>
+<x:Double x:Key="TitleSize">26</x:Double>
 <x:Double x:Key="IconSize">17</x:Double>
-<Thickness x:Key="DesktopMargin">36,24,36,24</Thickness>
+<Thickness x:Key="DesktopMargin">36,28,36,24</Thickness>
 <Thickness x:Key="CompactMargin">16,12,16,16</Thickness>
 <DataTemplate x:Key="PlanningNotice">
     <Border Background="{ThemeResource Rail}" Padding="16,12" CornerRadius="8">
@@ -161,6 +175,8 @@
     <Setter Property="Margin" Value="12,10,0,4"/>
 </Style>
 <Style TargetType="Button" x:Key="Command" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="Background" Value="{ThemeResource Surface}"/>
+    <Setter Property="BorderBrush" Value="{ThemeResource Line}"/>
     <Setter Property="UseSystemFocusVisuals" Value="True"/>
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}"/>
     <Setter Property="CornerRadius" Value="{StaticResource ControlCorners}"/>
@@ -171,6 +187,11 @@
     <Setter Property="Padding" Value="8,4"/>
     <Setter Property="CornerRadius" Value="{StaticResource ControlCorners}"/>
     <Setter Property="UseSystemFocusVisuals" Value="True"/>
+</Style>
+<Style TargetType="Button" x:Key="SelectedTab" BasedOn="{StaticResource QuietCommand}">
+    <Setter Property="Background" Value="{ThemeResource Active}"/>
+    <Setter Property="Foreground" Value="{ThemeResource SelectedInk}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
 </Style>
 <Style TargetType="Border" x:Key="SelectionLine">
     <Setter Property="Background" Value="{ThemeResource AccentInk}"/>
@@ -213,6 +234,8 @@
 <x:Double x:Key="SearchMinWidth">280</x:Double>
 <x:Double x:Key="TemplatePreviewWidth">446</x:Double>
 <Style x:Key="LibrarySearch" TargetType="TextBox">
+    <Setter Property="CornerRadius" Value="10"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="MinHeight" Value="39"/><Setter Property="BorderBrush" Value="{ThemeResource Line}"/>
     <Setter Property="VerticalAlignment" Value="Top"/>
     <Setter Property="IsSpellCheckEnabled" Value="False"/>
     <Setter Property="MaxLength" Value="256"/>
@@ -220,7 +243,7 @@
 <x:Double x:Key="SpaceSmall">8</x:Double>
 <x:Double x:Key="SpaceLarge">24</x:Double>
 <x:Double x:Key="WorkspaceWidth">1200</x:Double>
-<x:Double x:Key="WritingWidth">1416</x:Double>
+<x:Double x:Key="WritingWidth">1470</x:Double>
 <Style TargetType="Button" x:Key="DialogAction" BasedOn="{StaticResource Action}">
     <Setter Property="Padding" Value="12,8"/><Setter Property="MinHeight" Value="40"/>
 </Style>

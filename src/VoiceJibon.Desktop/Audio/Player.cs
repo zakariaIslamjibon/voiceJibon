@@ -106,6 +106,7 @@ public sealed partial class MainWindow
         privateSelection?.Stage.Dispose();privateSelection=null;
         refreshPlayerPage=null;
         Player.Children.Clear();
+        refreshTakeSelection?.Invoke();
     }
     static string Time(double sec) => $"{(int)sec / 60:00}:{(int)sec % 60:00}";
     void Sync()
@@ -332,6 +333,7 @@ public sealed partial class MainWindow
         };
         Player.Children.Add(dock);
         Sync();
+        refreshSpeechTools?.Invoke();
     }
     void ToggleAudio()
     {
