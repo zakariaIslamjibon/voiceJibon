@@ -24,6 +24,37 @@ internal static class PronunciationRules
         BetweenBengaliWords.Replace(text,m=>Loanwords.TryGetValue(m.Groups[2].Value,out var word)
             ? m.Groups[1].Value+word : m.Value);
 
+    // Only a complete lower-case stem and an explicit Bengali ending.
+    // The spelling of the case marker depends on how the stem ends.
+    static readonly Regex Inflected=new(
+        @"(?<!\S)([a-z]{3,12})-(এ|এর|তে|কে|টি|টির|টা|টার|গুলো|গুলোর|গুলোতে)(?=$|[\s।,!?;:”’)]|\.(?=\s|$))");
+    static readonly Regex AccessLabel=new(
+        @"(?<!\S)(PIN|OTP)(?=(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})" +
+        @"(?<value>[0-9০-৯]{2}[ \t-][0-9০-৯]{2}|[0-9০-৯]{3}[ \t-][0-9০-৯]{3}|[0-9০-৯]{4}[ \t-][0-9০-৯]{4}|[0-9০-৯]{3,8})" +
+        @"(?=$|[\s।,!?;:]|\.(?=\s|$))(?!(?:[.,:]|[ \t]+)[0-9০-৯])(?<after>[ \t]{1,8}[অ-হড়ঢ়য়])?)");
+
+    internal static string BengaliMixedForms(string text)
+    {
+        var expanded=Inflected.Replace(text,m=>{
+            var stem=m.Groups[1].Value;
+            if(!Loanwords.TryGetValue(stem,out var word)) return m.Value;
+            var ending=m.Groups[2].Value;
+            return word+((stem,ending) switch {
+                ("meeting","এ")=>"য়ে", ("meeting","এর")=>"য়ের",
+                ("coffee" or "video","এ")=>"তে", ("coffee" or "video","এর")=>"র",
+                (_,"এ")=>"ে", (_,"এর")=>"ের", _=>ending
+            });
+        });
+        return AccessLabel.Replace(expanded,m=>{
+            // A bare English label with ASCII digits needs a Bengali neighbour.
+            var before=m.Index-1;
+            while(before>=0 && expanded[before] is ' ' or '\t') before--;
+            if(!m.Groups["after"].Success && !m.Groups["value"].Value.Any(c=>c is >= '০' and <= '৯') &&
+                (before<0 || expanded[before] is < '\u0981' or > '\u09e3')) return m.Value;
+            return m.Value=="PIN"?"পিন":"ওটিপি";
+        });
+    }
+
     // WinUI uses CR for new paragraphs. Imported dictionaries can contain CRLF or LF.
     internal static string Apply(string script, string rules,bool scoped=false)
     {
@@ -67,10 +98,13 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     // Null follows shared rules. An empty private list reads the script as written.
     public string? ProjectRules { get; init; }
     public bool BengaliLoanwords { get; init; }
+    public bool BengaliMixedForms { get; init; }
     bool UseLoanwords => BengaliLoanwords && Profile==null;
+    bool UseMixedForms => BengaliMixedForms && Profile==null;
     internal string ReadText(string script,string shared)
     {
         var spoken=PronunciationRules.Apply(script,ProjectRules??shared,ProjectRules!=null);
+        if(UseMixedForms) spoken=PronunciationRules.BengaliMixedForms(spoken);
         return UseLoanwords?PronunciationRules.BengaliLoanwords(spoken):spoken;
     }
     internal ScriptLanguage SpokenLanguage(string script,string shared) =>
@@ -80,6 +114,7 @@ public record DraftOptions(string Title, double Speed, int Pause, string? Profil
     internal string RulesKey(string shared)
     {
         var rules=ProjectRules==null?shared:"\0project\0"+ProjectRules;
+        if(UseMixedForms) rules="\0bn-forms-v1\0"+rules;
         return UseLoanwords?"\0bn-loanwords-v1\0"+rules:rules;
     }
     public string? Language { get; init; }

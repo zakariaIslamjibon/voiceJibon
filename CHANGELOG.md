@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kept grouped quantities with Bengali units, expanded code and mobile digit groups, and added a project pronunciation option for Bengali endings and access labels. Refined quiet transitions inside mixed narration.
+
 - Added optional speaker pauses to episodes and their backups. Preserved selected turns across cancellation, late results, project changes and relaunch.
 - Kept supported Bengali name initials together after titles and rejected damaged WAVs before replacing active playback.
 

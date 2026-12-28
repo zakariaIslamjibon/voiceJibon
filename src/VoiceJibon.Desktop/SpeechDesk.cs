@@ -81,6 +81,10 @@ public sealed partial class MainWindow
             Visibility=DisplayIf(canChoose)};
         var example=Label("This project only. Applies to single lowercase words like office between Bengali words.",13,false,true);
         example.Visibility=DisplayIf(canChoose);
+        var forms=new CheckBox {Content="Read Bengali word endings, PIN and OTP in Bengali",
+            IsChecked=options.BengaliMixedForms,Visibility=DisplayIf(canChoose)};
+        var formsExample=Label("Applies to familiar words with a Bengali suffix and codes in a Bengali context. Check the reading below.",13,false,true);
+        formsExample.Visibility=DisplayIf(canChoose);
         var preview=Label("",15);
         preview.MaxLines=3;
         preview.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -90,13 +94,16 @@ public sealed partial class MainWindow
             hint.Text=local?"These rules replace shared rules for this script. Leave blank to read it as written.":
                 options.ProjectRules!=null?"Saving the shared dictionary clears this project's own rules.":"Shared rules apply wherever the shared dictionary is used.";
             var proposed=options with {ProjectRules=local?dict.Text:null,Profile=profile,
-                BengaliLoanwords=canChoose && loanwords.IsChecked==true};
+                BengaliLoanwords=canChoose && loanwords.IsChecked==true,
+                BengaliMixedForms=canChoose && forms.IsChecked==true};
             var spoken=proposed.ReadText(input,dict.Text);
             preview.Text=local && input.Length>0 && spoken.Length==0?"Check the rules and the length of the result.":spoken;
             preview.Visibility=DisplayIf(input.Length>0);
         }
         loanwords.Checked+=(_,_)=>UpdatePreview();
         loanwords.Unchecked+=(_,_)=>UpdatePreview();
+        forms.Checked+=(_,_)=>UpdatePreview();
+        forms.Unchecked+=(_,_)=>UpdatePreview();
         dict.TextChanged+=(_,_)=>UpdatePreview();
         scope.SelectionChanged+=(_,_)=>{
             if(local) own=dict.Text;
@@ -107,7 +114,7 @@ public sealed partial class MainWindow
         };
         UpdatePreview();
         var body=Col(Label("Use text=replacement. Rules run in order and leave the saved script unchanged."),
-            scope,hint,dict,loanwords,example,Label("Script after replacements",13,true),preview);
+            scope,hint,dict,loanwords,example,forms,formsExample,Label("Script after replacements",13,true),preview);
         if (await Confirm("Pronunciation", new ScrollViewer {Content=body,MaxHeight=Math.Max(105,Root.ActualHeight-230)}, "Save rules"))
         {
             if(Documents.Active!=project || active!=null || renderingParagraphs)
@@ -118,7 +125,8 @@ public sealed partial class MainWindow
             if(!local) db.Put("dict",dict.Text);
             var before=options;
             options=options with {ProjectRules=local?dict.Text:null,
-                BengaliLoanwords=canChoose?loanwords.IsChecked==true:options.BengaliLoanwords};
+                BengaliLoanwords=canChoose?loanwords.IsChecked==true:options.BengaliLoanwords,
+                BengaliMixedForms=canChoose?forms.IsChecked==true:options.BengaliMixedForms};
             try { SaveDraft(); }
             catch { options=before;throw; }
             refreshNarrator?.Invoke();

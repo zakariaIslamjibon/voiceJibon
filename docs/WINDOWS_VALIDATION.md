@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Grouped numbers and project reading · 28 December 2026
+
+Using a fresh native test library, ran mixed-missing with Swara only. The app explained the missing Piper pack, retained the draft and produced no substitute. After adding the original verified English pack, mixed-render selected one take. Mixed-restart retained the source including 1,250.5, 1,00,000 and the Bengali OTP. The independent mixed verifier matched the original PCM digest and all 323,790 exported frames, including 5,292 and 11,245 silent frames for the requested sentence and paragraph gaps. An earlier build exported 325,918 frames before the join refinement.
+
+In a second isolated library, loanwords and loanwords-restart exercised the pronunciation dialog, both project preferences, an independent control project, relaunch and opt-out. The label and ending preview kept the original mixed script. The selected export matched all 128,156 saved frames. A fresh direct Bengali synthesis had equal length and 0.97285 waveform correlation. Saved audio stayed unchanged when both options were cleared. No owner recordings were used.
+
 ## Mixed turn recovery and independent pauses · 27 December 2026
 
 Four launches of a separate Windows preview, using original Piper and Tiny Swara packs. Run the turn, turn-restart, turn-pauses and turn-pauses-restart checks in order. Run the turn verifier in scripts/verify_speech_audio.py before changing the timing, and the timed verifier after the final launch. Keep separate exports outside the private library. An initial attempt inside that library was correctly refused.

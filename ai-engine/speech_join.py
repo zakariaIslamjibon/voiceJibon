@@ -7,11 +7,24 @@ import numpy as np
 # Use short analysis windows and retain a quiet margin for breath and consonants.
 _FRAME = 220
 _MARGIN = 5
-_MAX_CUT = 20
+_NORMAL_CUT = 20
+_MAX_CUT = 40
 _RAMP = np.sin(np.linspace(0, np.pi / 2, 66, dtype=np.float32)) ** 2
+_WINDOW = np.hanning(4 * _FRAME)
 
 
-def _padding(samples):
+def _speech_band(samples, count):
+    """Measure the Swara onset above 100 Hz without filtering the recording."""
+    # One 40 ms window per 10 ms decision. A slowly drifting baseline can
+    # otherwise trigger the detector several hundred ms before the first word.
+    half = 3 * _FRAME // 2
+    section = np.pad(samples[:(count + 2) * _FRAME], half, mode="reflect")
+    windows = np.lib.stride_tricks.sliding_window_view(section, len(_WINDOW))[::_FRAME][:count]
+    power = np.abs(np.fft.rfft(windows * _WINDOW, axis=1)[:, 4:]) ** 2
+    return np.sqrt(power.sum(axis=1) * 2 / (len(_WINDOW) * np.sum(_WINDOW**2)))
+
+
+def _padding(samples, swara_onset=False):
     """Return removable leading frames of low-level padding, in samples."""
     count = min(_MARGIN + _MAX_CUT, len(samples) // _FRAME)
     if count <= _MARGIN:
@@ -19,12 +32,26 @@ def _padding(samples):
     frames = samples[:count * _FRAME].reshape(count, _FRAME)
     # Swara can carry a low, slowly varying offset even when no one is speaking.
     # A peak or a brief burst of high-frequency energy protects a soft consonant.
+    level = np.std(frames, axis=1)
+    peak = np.max(np.abs(frames), axis=1)
+    # Keep soft speech, transient peaks and high-frequency fricatives. Only
+    # discount a low-frequency offset at the start of an original Swara turn.
+    if swara_onset:
+        band = _speech_band(samples, count)
+        level = np.where(band < 0.0018, 0, level)
     active = (
-        (np.std(frames, axis=1) >= 0.008)
-        | (np.max(np.abs(frames), axis=1) >= 0.036)
+        (level >= 0.008)
+        | (peak >= 0.036)
         | (np.std(np.diff(frames, axis=1), axis=1) >= 0.004)
     )
-    first = int(np.argmax(active)) if active.any() else count
+    # Some code and unit readings start with more than 250 ms of padding.
+    # Extend the search only up to a detected onset, and keep the original
+    # budget if the extra interval contains even a low-level voiced sound.
+    first = int(np.argmax(active)) if active.any() else min(count, _MARGIN + _NORMAL_CUT)
+    if first > _MARGIN + _NORMAL_CUT:
+        extra = slice(_NORMAL_CUT, first - _MARGIN)
+        if np.any(level[extra] >= 0.003) or np.any(peak[extra] >= 0.018):
+            first = _MARGIN + _NORMAL_CUT
     return min(max(0, first - _MARGIN) * _FRAME, len(samples) // 4)
 
 
@@ -58,7 +85,7 @@ class SpeechFragment:
         if not (self.left or self.right) or len(y) < 12 * _FRAME or not np.isfinite(y).all():
             return y
         # Do not shorten the deliberate pause following a clause.
-        start = _padding(y) if self.left else 0
+        start = _padding(y, swara_onset=self.language == "bn") if self.left else 0
         tail = _padding(y[::-1]) if self.right and not self.phrase.endswith((",", ";", ":", "…", "—")) else 0
         result = y[start:len(y) - tail].copy()
         result *= _gain(y)

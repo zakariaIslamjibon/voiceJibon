@@ -1,6 +1,6 @@
 # Workflow coverage
 
-2026-12-27
+2026-12-28
 
 490 workflow requirements in 28 categories. 54 verified for the stated local scope (11.02%), 204 partial and 210 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
@@ -33,7 +33,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.23 | Speech | [Custom pronunciation](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Local Bengali speech generated and transcribed with different pronunciations of the same script in two projects. See BengaliSpeechReview.cs, ProjectTests.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.24 | Speech | [Phoneme support](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.25 | Speech | [Text normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md. | C |
-| VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Exact hundreds, grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels. | C |
+| VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited. | C |
 | VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch. See BengaliSpeechReview.cs, test_narration.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md. | C |
 | VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
 | VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |

@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-grouped-number-context (VJ-08.26). Inspect ai-engine/narration.py, bangla_text.py and the existing grouped amount and code tests. Compare Bengali and English labels with Bengali units, phone numbers and unlabelled identifiers. Check source offsets and real speech in each original Bengali voice. Keep recognition and listener conclusions separate. Reuse [speech evaluation](docs/SPEECH_EVALUATION.md) and [turn recovery checks](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-full-measure-endings (VJ-08.25). Check full metric words such as মিটারের and কিলোগ্রামে with grouped numbers following English labels. Preserve ambiguous abbreviations, identifiers, sentence positions and line breaks. Reuse [speech evaluation](docs/SPEECH_EVALUATION.md) and [native controls](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

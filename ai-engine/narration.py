@@ -5,11 +5,16 @@ import unicodedata
 
 from bangla_text import (
     CLOCK,
+    CODE_SEPARATOR,
+    CODE_VALUE,
     MEASURE_FORMS,
+    NUMBER_END,
+    NUMBER_START,
     READ_DIGITS,
     SHORT,
     TAKA,
     TEMPERATURE,
+    WHOLE,
     abbreviations,
     digits,
     normalize,
@@ -32,12 +37,18 @@ BOUNDARY = re.compile(
 # when the previous label is English. Keep unlabelled numbers with their context.
 MEASURE_WORDS = set(MEASURE_FORMS) | set(MEASURE_FORMS.values()) | {"মিটার", "গ্রাম", "লিটার"}
 QUANTITY = (
-    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])[+-]?\d{1,9}(?:\.\d{1,6})?[ \t]{1,8}(?:"
+    rf"""{NUMBER_START}["“‘(]?[+-]?{WHOLE}(?:\.\d{{1,6}})?[ \t]{{1,8}}(?:"""
     + "|".join(map(re.escape, sorted(MEASURE_WORDS, key=len, reverse=True)))
-    + r")"
+    + r""")["”’)]?"""
 )
+ENGLISH_CODE = (
+    rf"{NUMBER_START}(?P<en_label>(?i:otp|pin|code|passcode)(?:[ \t]{{1,4}}(?i:number))?)"
+    rf"{CODE_SEPARATOR}(?P<en_code>{CODE_VALUE}){NUMBER_END}"
+)
+ENGLISH_DIGITS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 WORD = re.compile(
-    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}|{QUANTITY})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
+    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
+    rf"|{QUANTITY}|{ENGLISH_CODE})[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")
 ENGLISH_SUFFIX = re.compile(r"[a-zA-Z0-9]+-(?=[অ-হ])")
@@ -97,10 +108,24 @@ def sentences(text):
         yield start, len(text)
 
 
-def words(text, start, end, voice):
+def english_digits(value):
+    sign = "plus " if value.startswith("+") else ""
+    return sign + " ".join(ENGLISH_DIGITS[int(c)] for c in value if c.isdecimal())
+
+
+def words(text, start, end, voice, mixed):
     """Separate joined scripts without losing positions in the stored draft."""
     for match in WORD.finditer(text, start, end):
         pos = match.start()
+        if mixed and match["en_code"]:
+            # Never give Piper Bengali numerals or let Swara read a PIN as a
+            # quantity. Keep the original label and code positions for retries.
+            yield match["en_label"], pos, match.end("en_label")
+            code = match["en_code"]
+            spoken = digits(code) if BENGALI.search(code) else english_digits(code)
+            suffix = text[match.end("en_code") : match.end()]
+            yield spoken + suffix, match.start("en_code"), match.end()
+            continue
         if voice == "auto":
             # Windows 11-এ and project-টি have a Bengali suffix on an English stem.
             stem = ENGLISH_SUFFIX.match(text, pos, match.end())
@@ -133,14 +158,11 @@ def sentence_pieces(text, voice):
     if "." in text and voice != "en":
         text = TITLED_INITIALS.sub(join_initials, text)
     for start, end in sentences(text):
-        last = (
-            "bn"
-            if voice == "bn" or (voice == "auto" and BENGALI.search(text, start, end))
-            else "en"
-        )
+        mixed = voice == "auto" and BENGALI.search(text, start, end) is not None
+        last = "bn" if voice == "bn" or mixed else "en"
         part = ""
         offset = start
-        for word, left, right in words(text, start, end, voice):
+        for word, left, right in words(text, start, end, voice, mixed):
             if word in TITLES and name_title(text, right):
                 word = TITLES[word]
             lang = voice
@@ -159,6 +181,10 @@ def sentence_pieces(text, voice):
                     word = digits(leading[0]) + " " + word[leading.end() :]
                 word = normalize(abbreviations(word))
             else:
+                # An ASCII phone in a Bengali sentence follows the preceding
+                # voice. Piper otherwise treats its groups as large quantities.
+                if mixed and (number := READ_DIGITS.match(word)) and number["mobile"]:
+                    word = english_digits(number["mobile"]) + word[number.end():]
                 word = unicodedata.normalize("NFC", DOCTOR.sub("Doctor", word))
             for token in word.split():
                 if part and (last != lang or len(part) + len(token) + 1 > LIMIT):

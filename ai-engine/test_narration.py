@@ -214,6 +214,66 @@ def test_mixed_measure_respects_words_codes_and_lines():
     assert list(pieces(plain, "auto")) == [("en", plain, len(plain))]
 
 
+@pytest.mark.parametrize("source, reading", [
+    ("1,200 কেজি", "এক হাজার দুইশো কিলোগ্রাম"),
+    ("1,23,456 মিটার", "এক লাখ তেইশ হাজার চারশ ছাপ্পান্ন মিটার"),
+    ("১২,৩৪,৫৬৭ গ্রাম", "বারো লাখ চৌত্রিশ হাজার পাঁচশ সাতষট্টি গ্রাম"),
+    ("1,00,০০০.৫০\tকিমি", "এক লাখ দশমিক পাঁচ শূন্য কিলোমিটার"),
+    ("-2,000.5 লিটার", "ঋণাত্মক দুই হাজার দশমিক পাঁচ লিটার"),
+    ("“1,200 কেজি”", "“ এক হাজার দুইশো কিলোগ্রাম”"),
+    ("(3,000 গ্রাম)", "( তিন হাজার গ্রাম)"),
+])
+def test_grouped_measure_and_unit_share_one_voice(source, reading):
+    text = f"আজ Total {source} shipped."
+    result = list(sentence_pieces(text, "auto"))
+    assert result == [
+        ("bn", "আজ", 2, 0),
+        ("en", "Total", len("আজ Total"), 0),
+        ("bn", reading, text.index(" shipped"), 0),
+        ("en", "shipped.", len(text), 0),
+    ]
+
+
+def test_grouped_measure_does_not_take_a_partial_number_or_an_identifier():
+    for amount in ["#1,234", "01,234", "A1,234", "12,34", "1,234,56", "4/1,000", "1,234.1234567"]:
+        head = f"Check {amount}"
+        assert next(pieces(head + " মিটার।", "auto")) == ("en", head, len(head))
+    for tail in [" books.", " কেজির দাম।", "\r\nমিটার।", " কেজিA", " বই।"]:
+        assert next(pieces("Total 1,234" + tail, "auto"))[1].startswith("Total 1,234")
+    assert list(pieces("Call 010 2345 6789.", "auto")) == [("en", "Call 010 2345 6789.", 19)]
+
+
+def test_labelled_digit_switches_keep_script_offsets_and_real_boundaries():
+    first = "আজ OTP: ১২৩ ৪৫৬ দিন।"
+    second = "PIN 34-56 লিখুন।"
+    script = first + "\r\n" + second
+    split = len(first) + 2
+    assert list(sentence_pieces(script, "auto")) == [
+        ("bn", "আজ", 2, 0),
+        ("en", "OTP", 6, 0),
+        ("bn", "এক দুই তিন চার পাঁচ ছয় দিন।", len(first), 0),
+        ("en", "PIN three four five six", split + len("PIN 34-56"), split),
+        ("bn", "লিখুন।", len(script), split),
+    ]
+    for source in ["PIN: 0123", "Code 123 456", "Code 2026-12-24", "OTP 123.50", "A-PIN 1234"]:
+        assert list(pieces(source, "auto")) == [("en", source, len(source))]
+    for label in ["ID", "Order", "#Code", "myOTP", "A-PIN", "File.code"]:
+        assert next(pieces(f"{label} 1234 দিন।", "auto"))[1] == label + " 1234"
+    assert next(pieces("Code 1,234 টাকা।", "auto"))[1] == "Code"
+    assert next(pieces("OTP 123 4567 দিন।", "auto"))[1] == "OTP 123 4567"
+    assert next(pieces("PIN 010 2345 6789 দিন।", "auto"))[1].startswith("PIN zero one zero two")
+    text = "Call +880 10 2345 6789 এখন।"
+    assert next(pieces(text, "auto")) == (
+        "en", "Call plus eight eight zero one zero two three four five six seven eight nine",
+        text.index(" এখন"),
+    )
+    long_text = "আজ Total 1,234 কেজি। PIN ১২-৩৪ বলুন। " * 150
+    parts = list(pieces(long_text, "auto"))
+    assert all(0 < len(s) <= 210 for _, s, _ in parts)
+    assert [p[2] for p in parts] == sorted(p[2] for p in parts)
+    assert parts[-1][2] == len(long_text.rstrip())
+
+
 @pytest.mark.parametrize("title, expanded", [
     ("Mr.", "Mister"), ("Mrs.", "Missus"), ("Ms.", "Miz"), ("Prof.", "Professor"),
 ])

@@ -167,8 +167,24 @@
       "workflow": "VJ-08.26",
       "goal": "Check grouped quantities and labelled codes at Bengali and English switches. Compare typical and ambiguous cases with both local Bengali voices. Preserve identifiers and source offsets.",
       "after": ["bn-titled-initials"],
+      "state": "done",
+      "evidence": "Paired synthetic controls, two Bengali voices, grouped mobile and code digits, 43 mixed switches, offsets and exact native exports. See docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bn-mixed-form-preference",
+      "workflow": "VJ-08.04",
+      "goal": "Let a project read supported word endings and code labels in Bengali without changing the script, personal voices or other projects.",
+      "after": ["bn-grouped-number-context"],
+      "state": "done",
+      "evidence": "MixedReadingReview.cs, SignatureTests.cs and the loanwords verifier. A fresh project, restart and opt-out retained the selected 128156-frame recording."
+    },
+    {
+      "id": "bn-full-measure-endings",
+      "workflow": "VJ-08.25",
+      "goal": "Keep explicit inflected Bengali metric words with their quantity in mixed readings. Test full units, identifiers, ambiguous abbreviations, newlines and positions with the original voices.",
+      "after": ["bn-mixed-form-preference"],
       "state": "ready",
-      "evidence": "Reuse existing number, price and measurement evidence. Test held-out examples and log recognition independently from playback."
+      "evidence": "Start with narration.py and test_narration.py. Preserve the existing ambiguous abbreviation controls and compare against Bengali control readings."
     },
     {
       "id": "instant-conditioned-voice",

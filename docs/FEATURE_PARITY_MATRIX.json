@@ -385,7 +385,7 @@
       "designStatus": "Specified, interaction acceptance pending"
     }
   },
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "groups": 28,
   "counts": {
     "Partially supported": 204,
@@ -489,7 +489,7 @@
       "category": "Speech",
       "name": "Multilingual speech",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-27",
+      "verificationDate": "2026-12-28",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Multilingual speech within speech",
       "input": "script",
@@ -506,7 +506,7 @@
         "GPL-3.0-or-later runtime, MIT voice repository, separate terms to review"
       ],
       "status": "Verified",
-      "testCoverage": "Twelve measurement pairs, 28 internal switches, missing Piper, three launches, preserved offsets and exact 240853-frame export.",
+      "testCoverage": "43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 323790-frame mixed export.",
       "evidence": "Native Bengali and English original narration. Tested both language directions, missing pack recovery, draft, recording selection, restart and exact WAV. See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
       "limitations": "Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
       "blockers": "None for these two installed original voices. Shared speaker identity remains open.",
@@ -1147,7 +1147,7 @@
       "category": "Speech",
       "name": "Number normalization",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-27",
+      "verificationDate": "2026-12-28",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Number normalization within speech",
       "input": "script",
@@ -1165,10 +1165,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Grouped numbers, mixed digit scripts, labeled identifiers, offsets, original script and Windows relaunch. Five prices plus nine count phrases in two voices checked by local synthesis and recognition.",
-      "evidence": "test_bangla_text.py and SPEECH_EVALUATION.md. Native mobile example preserved all eleven digits. Numeric hundreds before counters and measures improved in both voices.",
-      "limitations": "Exact hundreds, grouped integers, decimals, percent, taka, poisha, grouped mobile numbers and labeled codes. Limited formats. MMS round trip misheard two labels.",
-      "blockers": "Other grouping patterns, ambiguous codes and human listening remain open.",
+      "testCoverage": "Indian and western groupings, Bengali units after English labels, code and mobile groups, source positions, pronunciation preview and native restart.",
+      "evidence": "test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten target digit sequences recognized across two Swara voices. The independent native export matched all samples.",
+      "limitations": "Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
+      "blockers": "Unlabelled codes, other phone layouts, inflected measures and human assessment remain open.",
       "designRef": "C",
       "acceptance": "Number normalization • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

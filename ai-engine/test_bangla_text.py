@@ -176,6 +176,53 @@ def test_bengali_identifier_offsets_and_grouped_phone_numbers():
     assert list(chunks("Call 01000 123 456", "auto")) == [("en", "Call 01000 123 456")]
 
 
+def test_digit_groups_require_an_explicit_label_or_a_complete_mobile():
+    for value in ["পিন নম্বর: ৩৪৫৬", "পিন নম্বর ৩৪ ৫৬", "পিন নম্বর 34-৫৬"]:
+        assert normalize(value) == "পিন নম্বর তিন চার পাঁচ ছয়"
+    assert normalize("কোড: ১২৩ ৪৫৬") == "কোড এক দুই তিন চার পাঁচ ছয়"
+    assert normalize("ওটিপি ০০০০-১২৩৪") == "ওটিপি শূন্য শূন্য শূন্য শূন্য এক দুই তিন চার"
+    assert normalize("কোড 1,234") == "কোড এক হাজার দুইশ চৌত্রিশ"
+    assert normalize("কোড ১২ ৩৪৫") == "কোড বারো তিনশ পঁয়তাল্লিশ"
+    assert normalize("কোড 123 4567") == "কোড " + normalize("123 4567")
+    assert normalize("কোড 010 2345 6789") == "কোড " + normalize("01023456789")
+    assert normalize("পিন নম্বর\r\n৩৪ ৫৬") == "পিন নম্বর চৌত্রিশ ছাপ্পান্ন"
+    assert normalize("কোড ১২:৩৪") == "কোড বারোটা চৌত্রিশ মিনিট"
+    for spelling in ("010 2345 6789", "০১০-২৩৪৫-৬৭৮৯", "010 ২৩৪৫৬৭৮৯"):
+        assert normalize(spelling) == normalize("০১০২৩৪৫৬৭৮৯")
+    assert normalize("+880 10 2345 6789") == normalize("+৮৮০ ১০২৩ ৪৫৬ ৭৮৯")
+    assert normalize("০১০ ২৩৪৫ ৬৭৮") != normalize("০১০২৩৪৫৬৭৮")
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_local_grouped_identifier_readings(tmp_path):
+    """Check exact digit sequences, independently of label recognition."""
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    for voice in ("swara", "swara_m"):
+        for index, (source, expected) in enumerate([
+            ("আমার পিন নম্বর ৩৪৫৬।", "তিন চার পাঁচ ছয়"),
+            ("আমার কোড ২৩৪ ৫৬৭।", "দুই তিন চার পাঁচ ছয় সাত"),
+            ("ফোন ০১০ ২৩৪৫ ৬৭৮৯।", "শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ফোন +৮৮০ ১০ ২৩৪৫ ৬৭৮৯।", "আট আট শূন্য এক শূন্য দুই তিন চার পাঁচ ছয় সাত আট নয়"),
+            ("ওটিপি ২৩-৪৫ দিন।", "দুই তিন চার পাঁচ"),
+        ]):
+            order = Order(voice=voice, text=source)
+            path = tmp_path / f"{voice}-{index}.wav"
+            studio.render(order, path, lambda _: None)
+            samples, rate = sf.read(path, dtype="int16")
+            assert order.text == source and rate == 22050 and samples.std() > 10
+            assert np.max(np.abs(samples.astype(float))) < 32767
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in result)
+            print(voice, len(samples), transcript)
+            assert unicodedata.normalize("NFC", expected) in unicodedata.normalize("NFC", transcript)
+
+
 @pytest.mark.skipif(
     os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
     reason="Requires the local Tiny Swara and Bangla Zipformer packs",

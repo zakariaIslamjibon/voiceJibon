@@ -109,20 +109,30 @@ SMALL = [
 
 SCALES = ((10000000, " কোটি"), (100000, " লাখ"), (1000, " হাজার"), (100, "শ"))
 NUMERAL = re.compile(r"(?<!\d)(?:৳[ \t]*)?[+-]?\d+(?:[,.:/-]\d+)*%?")
+# Use the same bounded Indian and western groupings for prices and measures.
+WHOLE = (
+    r"(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}"
+    r"|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})"
+)
+# A separator is meaningful only with an explicit label. Never infer a code
+# from a bare pair of counts, a calendar date or a split across two lines.
+CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
+CODE_VALUE = r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
+NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
+NUMBER_END = r"(?![\wঀ-৿%]|[,.:/-]\d)"
 # Keep these spans intact before narration splits words. Match explicit code labels
 # and complete local or international mobile forms, never groups across newlines.
 READ_DIGITS = re.compile(
-    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
-    r"(?:(?P<label>কোড|পিন|ওটিপি)(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})(?P<code>\d{3,8})"
-    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d{3}[ \t-]?\d{3}[ \t-]?\d{3}))"
-    r"(?![\wঀ-৿%]|[,.:/-]\d)"
+    rf"{NUMBER_START}(?:(?P<label>(?:কোড|পিন|ওটিপি)(?:[ \t]{{1,4}}নম্বর)?)"
+    rf"{CODE_SEPARATOR}(?P<code>{CODE_VALUE})"
+    r"|(?P<mobile>(?:[0০]|\+?[8৮][8৮][0০][ \t-]?)[1১]\d"
+    r"(?:\d{2}[ \t-]?\d{3}[ \t-]?\d{3}|[ \t-]\d{4}[ \t-]?\d{4})))"
+    + NUMBER_END
 )
 # Keep a decimal amount and the explicit currency word in one model input,
 # including when the amount uses ASCII digits after an English phrase.
 TAKA = re.compile(
-    r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
-    r"(?:৳[ \t]{0,8})?(?P<amount>[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|"
-    r"[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})(?:\.\d{1,2})?)"
+    rf"{NUMBER_START}(?:৳[ \t]{{0,8}})?(?P<amount>[+-]?{WHOLE}(?:\.\d{{1,2}})?)"
     r"[ \t]{0,8}টাকা(?![\wঀ-৿])"
 )
 # Only explicit temperature scales. A bare degree symbol may be an angle.

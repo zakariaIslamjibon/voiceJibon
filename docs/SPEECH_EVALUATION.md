@@ -1,5 +1,20 @@
 # Bilingual speech round trip
 
+## Mixed digits and quiet transitions · 28 December 2026
+
+Rendered the same 14 mixed readings and eight Bengali controls in each of two original Swara voices before and after the number changes (30 pairs). The mixed set used the original Swara F and Piper pair. The controls included two ordinary counts, a date and a distance. For each voice, Zipformer matched the requested digit subsequence in 1 of 5 labelled or mobile readings before the change and 5 of 5 after. The fixtures cover a PIN with a number label, a 3–3 code, a 2–2 OTP and local and international mobile formats. The recognizer also wrote the word for code as কোট in a date control. This comparison measures a particular synthetic set and does not establish real-world accuracy.
+
+Compared the previous and final join logic on the same unmodified fragments of 24 readings. At each language switch inside a sentence, measured contiguous low-energy edges in 110-sample windows at 22,050 Hz with a standard deviation threshold of 0.01. An intermediate detector increased nine gaps and was rejected. The final detector checks energy above about 100 Hz for a drifting Swara onset, retains peak and consonant guards, limits cuts to a quarter per edge and keeps clause endings. The signal used for detection does not replace the source audio.
+
+| Internal gaps across 43 switches | Previous | Final |
+| --- | ---: | ---: |
+| Mean | 158.4 ms | 145.8 ms |
+| Median | 139.7 ms | 119.7 ms |
+| Maximum | 444.0 ms | 354.2 ms |
+| Longer than 200 ms | 11 | 8 |
+
+Twelve gaps shortened and 31 did not change. The speakers are still different. These measurements cannot establish perceived naturalness. Test the opt-in reading against its Bengali control in [Windows verification](WINDOWS_VALIDATION.md).
+
 ## Titled Bengali initials and local WAV checks · 27 December 2026
 
 Compared eleven synthetic scripts before and after the change with Tiny Swara F and M, yielding 22 pairs. Two to three Bengali letter names after supported titles stay with a same-line name. For example, ডা. এ. কে. রহমান no longer receives sentence pauses after each initial. Periods become equal-length spaces in the spoken copy only. The number of 9,261-frame gaps fell from 36 to 8. That removed 28 unintended 420 ms pauses while retaining the controls, real sentence breaks and 11,686-frame paragraph gaps. One title-free abbreviation and a split-line case deliberately kept their original boundaries.

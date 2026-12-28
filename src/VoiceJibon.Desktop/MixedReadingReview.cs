@@ -12,8 +12,8 @@ public sealed partial class MainWindow
 {
     async Task CheckLoanwords(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
     {
-        const string text="আজ আমি office থেকে বাসায় ফিরেছি।";
-        const string spoken="আজ আমি অফিস থেকে বাসায় ফিরেছি।";
+        const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন।";
+        const string spoken="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন।";
         const string phrase="আজ একটি project update এসেছে।";
         var proof=Path.Combine(folder,"mixed-project.txt");
         var selection=Path.Combine(folder,"loanword-selection.txt");
@@ -30,8 +30,11 @@ public sealed partial class MainWindow
             await Task.Delay(450);
             if(reviewDialog?.Content is not FrameworkElement content) throw new IOException("Missing rules dialog.");
             var choice=DescendantsOf<CheckBox>(content).Single(x=>x.Content as string=="Use Bengali for common English words");
+            var forms=DescendantsOf<CheckBox>(content).Single(x=>(x.Content as string)?.Contains("PIN and OTP")==true);
             Check(choice.IsChecked==!enable && choice.Visibility==Visibility.Visible,"Project pronunciation state");
+            Check(forms.IsChecked==!enable && forms.Visibility==Visibility.Visible,"Project mixed form state");
             choice.IsChecked=enable;
+            forms.IsChecked=enable;
             await Task.Delay(350);
             Check(DescendantsOf<TextBlock>(content).Any(t=>t.Text==(enable?spoken:text)),"Updated spoken preview");
             FrameworkElement panel=content;
@@ -50,13 +53,13 @@ public sealed partial class MainWindow
             var project=ScriptProject.New("One familiar word","Speech",text,"bilingual");
             await UseProject(project);
             await Task.Delay(450);
-            Check(ScriptReading(text)==text && !options.BengaliLoanwords,"Default keeps both languages");
+            Check(ScriptReading(text)==text && !options.BengaliLoanwords && !options.BengaliMixedForms,"Default keeps both languages");
             await Toggle(true);
             Check(ScriptReading(text)==spoken && ScriptReading(phrase)==phrase &&
                 LibraryScriptLanguage()==ScriptLanguage.Bengali && Readiness(text)==SpeechState.Ready &&
                 db.Get("dict")=="" && scriptBox!.Text==text,"Bengali reading with original script and shared rules intact");
             await Generate(text);
-            Check(current is {Script:text,Voice:"bilingual"} && Documents.Read(project.Id)!.Options.BengaliLoanwords,
+            Check(current is {Script:text,Voice:"bilingual"} && Documents.Read(project.Id)!.Options is {BengaliLoanwords:true,BengaliMixedForms:true},
                 "Original script saved with spoken preference");
             var take=current!;
             File.WriteAllText(proof,project.Id);
@@ -64,7 +67,7 @@ public sealed partial class MainWindow
             var control=ScriptProject.New("Written in Bengali","Speech",spoken,"swara");
             await UseProject(control);
             await Task.Delay(400);
-            Check(!options.BengaliLoanwords && ScriptReading(text)==text,"Second project independent");
+            Check(!options.BengaliLoanwords && !options.BengaliMixedForms && ScriptReading(text)==text,"Second project independent");
             await Generate(spoken);
             Check(current is {Script:spoken,Voice:"swara"} && current.Id!=take.Id &&
                 Media.Scan(current.FileName).seconds==Media.Scan(take.FileName).seconds,
@@ -77,13 +80,13 @@ public sealed partial class MainWindow
         await ResumeSpeech();
         await Task.Delay(450);
         var expected=File.ReadAllLines(selection);
-        Check(Documents.Active==File.ReadAllText(proof) && options.BengaliLoanwords && current?.Id==expected[0] &&
+        Check(Documents.Active==File.ReadAllText(proof) && options.BengaliLoanwords && options.BengaliMixedForms && current?.Id==expected[0] &&
             ScriptReading(text)==spoken && vm.Draft==text,"Reading restored with selected audio");
         var output=Path.Combine(folder,"loanwords.wav");
         await ExportTake(current!,session.ExportContext!,output);
         Check(Media.Scan(output).PcmHash==expected[1],"Restored original Bengali samples");
         await Toggle(false);
-        Check(!options.BengaliLoanwords && ScriptReading(text)==text && LibraryScriptLanguage()==ScriptLanguage.Mixed &&
+        Check(!options.BengaliLoanwords && !options.BengaliMixedForms && ScriptReading(text)==text && LibraryScriptLanguage()==ScriptLanguage.Mixed &&
             current?.Id==expected[0] && db.Items.Count()==2,"Bilingual routing restored without changing audio");
         mark("Finished loanwords restart");
     }
@@ -96,7 +99,7 @@ public sealed partial class MainWindow
             mark("Pass "+label);
         }
         const string first="আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.";
-        const string last="Weight 5.5 কেজি এবং Distance 100 কিমি।";
+        const string last="Weight 1,250.5 কেজি এবং Distance 1,00,000 মিটার, OTP: ১২৩ ৪৫৬ লিখুন।";
         const string text=first+"\r"+last;
         var proof=Path.Combine(folder,"mixed-project.txt");
         var saved=Path.Combine(folder,"mixed-selection.txt");

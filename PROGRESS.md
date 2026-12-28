@@ -1,5 +1,11 @@
 # Milestone log
 
+## Grouped numbers and project pronunciation · 28 December 2026
+
+Completed bn-grouped-number-context and bn-mixed-form-preference. Mixed scripts pair grouped quantities with explicit Bengali measures. A project can keep Bengali endings and PIN or OTP labels with its original Bengali voice. Ten target digit sequences matched across both Swara voices after the change, up from two. In 43 same-source switches the mean quiet interval fell from 158.4 to 145.8 ms. See [speech measurements](docs/SPEECH_EVALUATION.md) and [exact native exports](docs/WINDOWS_VALIDATION.md). No independent listener score.
+
+Release built without warnings. Windows tests passed 323 with one optional skip after a regression check for incomplete code groups. Isolated Python tests passed 233 with 34 optional skips and development checks passed 12. An empty model path initially enabled three installed-pack tests without packs. All three passed with the configured local packs. Six separate model checks passed in total. Two mixed checks passed again after the final onset refinement. The next step covers full Bengali measure endings.
+
 ## Mixed turn recovery, timing and Bengali initials · 27 December 2026
 
 A cancelled turn kept the previous selection. After switching episodes the late take stayed separate in the library. Replacing only the bilingual guest kept both adjacent recordings. Independent Windows exports verified 183,941 original frames, 184,089 revised frames and 195,114 frames after two optional speaker pauses. A restored backup, cold restart, three unpadded turns and timing reset matched the intended samples. See [native checks](docs/WINDOWS_VALIDATION.md).

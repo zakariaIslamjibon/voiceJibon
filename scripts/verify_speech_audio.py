@@ -256,16 +256,18 @@ def verify(mode, root):
     if mode == "loanwords":
         key, digest = (folder / "loanword-selection.txt").read_text(encoding="utf-8-sig").splitlines()
         project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
-        script = "আজ আমি office থেকে বাসায় ফিরেছি।"
+        script = "আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন।"
+        spoken = "আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন।"
         check(len(rows) == 2 and rows[0] == (key, "speech", script) and
-              rows[1][2] == script.replace("office", "অফিস"), "Original text and Bengali control")
+              rows[1][2] == spoken, "Original text and Bengali control")
         with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
             project = json.loads(db.execute(
                 "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_id,)
             ).fetchone()[0])
             check(db.execute("SELECT Voice FROM Items ORDER BY Created").fetchall() ==
                   [("bilingual",), ("swara",)], "Independent mixed and Bengali projects")
-        check(not project["Options"]["BengaliLoanwords"] and project["Script"] == script and
+        check(not project["Options"]["BengaliLoanwords"] and not project["Options"]["BengaliMixedForms"] and
+              project["Script"] == script and
               project["Selected"] == key and project["Takes"] == [key], "Opted back out without changing take")
         samples = read(folder / "loanwords.wav")
         same(take(0), samples, "Restored selected loanword recording")
@@ -283,7 +285,7 @@ def verify(mode, root):
         project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
         key, digest = (folder / "mixed-selection.txt").read_text(encoding="utf-8-sig").splitlines()
         script = ("আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.\r"
-                  "Weight 5.5 কেজি এবং Distance 100 কিমি।")
+                  "Weight 1,250.5 কেজি এবং Distance 1,00,000 মিটার, OTP: ১২৩ ৪৫৬ লিখুন।")
         with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
             project = json.loads(db.execute(
                 "SELECT Value FROM Preferences WHERE Key=?", ("project/" + project_id,)

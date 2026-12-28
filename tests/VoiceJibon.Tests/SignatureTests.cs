@@ -130,6 +130,46 @@ public class SignatureTests
     }
 
     [Fact]
+    public void MixedFormsAreIndependentScopedAndInvalidatedForRetry()
+    {
+        const string input="আজ office-এ meeting-এর পর PIN ৩৪ ৫৬ দিন।";
+        var plain=DraftOptions.Load("");
+        var enabled=plain with {BengaliMixedForms=true};
+        Assert.Equal(input,plain.ReadText(input,""));
+        Assert.Equal(input,(plain with {BengaliLoanwords=true}).ReadText(input,""));
+        Assert.Equal("আজ অফিসে মিটিংয়ের পর পিন ৩৪ ৫৬ দিন।",enabled.ReadText(input,""));
+        Assert.Equal(ScriptLanguage.Bengali,enabled.SpokenLanguage(input,""));
+        Assert.Equal("আজ দপ্তরে মিটিংয়ের পর পিন ৩৪ ৫৬ দিন।",
+            (enabled with {ProjectRules="office-এ=দপ্তরে"}).ReadText(input,"office-এ=কর্মস্থলে"));
+        Assert.Equal(input,(enabled with {Profile="ref"}).ReadText(input,""));
+        Assert.NotEqual(plain.RulesKey(""),enabled.RulesKey(""));
+        Assert.Equal(plain.RulesKey(""),(enabled with {Profile="ref"}).RulesKey(""));
+        Assert.Equal(enabled,DraftOptions.Load(System.Text.Json.JsonSerializer.Serialize(enabled)));
+        Assert.Equal("আমি অফিস থেকে ফাইলটি নিলাম।",
+            (enabled with {BengaliLoanwords=true}).ReadText("আমি office থেকে file-টি নিলাম।",""));
+    }
+
+    [Theory]
+    [InlineData("OTP: 123 456 দিন।","ওটিপি: 123 456 দিন।")]
+    [InlineData("এখন PIN 0123","এখন পিন 0123")]
+    [InlineData("PIN: ২৩-৪৫","পিন: ২৩-৪৫")]
+    [InlineData("আজ video-এর পর project-এর file-গুলোতে","আজ ভিডিওর পর প্রজেক্টের ফাইলগুলোতে")]
+    [InlineData("phone-এ online-এ meeting-এ","ফোনে অনলাইনে মিটিংয়ে")]
+    public void BengaliFormsUseExplicitEndingsAndCodeContext(string text,string reading) =>
+        Assert.Equal(reading,PronunciationRules.BengaliMixedForms(text));
+
+    [Theory]
+    [InlineData("আজ OTP 2026-12-24, PIN 123.45 এবং OTP 123,456।")]
+    [InlineData("আজ OTP 123 4567 এবং PIN 010 2345 6789 দিন।")]
+    [InlineData("আজ #PIN 1234 বা A-OTP 3456।")]
+    [InlineData("আজ Office-এ electronic-এ office-এবং file-টির.xls")]
+    [InlineData("আগে https://site/file-টি user@office-এ।")]
+    [InlineData("Your PIN is 1234. OTP: 123456 now.")]
+    [InlineData("আজ OTP\r1234। PIN 1234\nদিন।")]
+    public void MixedFormsKeepAmbiguousText(string text) =>
+        Assert.Equal(text,PronunciationRules.BengaliMixedForms(text));
+
+    [Fact]
     public void LibraryCompatibilityUsesTheSamePronunciationRulesAsTheEditor()
     {
         var options=DraftOptions.Load("");

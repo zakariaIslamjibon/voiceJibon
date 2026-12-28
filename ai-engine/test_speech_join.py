@@ -55,6 +55,39 @@ def test_keep_soft_onsets_and_active_edges():
     np.testing.assert_array_equal(SpeechFragment(raw, "en", 0, "day", True, True).output(), raw)
 
 
+def test_long_switch_padding_needs_a_clear_onset_and_protects_weak_sounds():
+    tone = np.tile(voice()[4400:-4400], 4)
+    padded = np.pad(tone, 35 * 220)
+    original = padded.copy()
+    joined = SpeechFragment(padded, "bn", 0, "চার", True, True).output()
+    assert len(joined) == len(tone) + 2 * 1100
+    np.testing.assert_array_equal(joined[1100:-1100], tone)
+    np.testing.assert_array_equal(padded, original)
+    clause = SpeechFragment(padded, "bn", 0, "চার,", True, True).output()
+    np.testing.assert_array_equal(clause[1100:], padded[35 * 220:])
+    # Protect a weak low frequency signal below the ordinary edge detector.
+    padded[24 * 220:25 * 220] = 0.006 * np.sin(np.arange(220) / 12)
+    guarded = SpeechFragment(padded, "bn", 0, "চার", True, False).output()
+    assert len(guarded) == len(padded) - 20 * 220
+    np.testing.assert_array_equal(guarded[220:], padded[21 * 220:])
+    unknown = np.zeros_like(padded)
+    assert len(SpeechFragment(unknown, "en", 0, "PIN", True).output()) == len(unknown) - 20 * 220
+
+
+def test_swara_drift_is_not_a_word_and_a_quiet_voiced_onset_is_not_drift():
+    tone = voice()[4400:-4400]
+    for frequency in [32, 180]:
+        start = (0.018 * np.sin(2 * np.pi * frequency * np.arange(20 * 220) / 22050)).astype("float32")
+        raw = np.concatenate([start, tone])
+        fragment = SpeechFragment(raw, "bn", 0, "দিন", left=True)
+        result = fragment.output()
+        if frequency == 32:
+            assert 0 < len(raw) - len(result) <= 15 * 220
+        else:
+            assert len(result) == len(raw)
+        np.testing.assert_array_equal(result[-len(tone):], tone)
+
+
 def test_limit_loudness_without_boosting_or_cutting_too_much():
     for peak in (0.08, 0.4, 0.95):
         raw = voice(peak)

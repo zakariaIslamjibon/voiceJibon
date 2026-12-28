@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Grouped quantities and pronunciation · 28 December 2026
+
+Reviewed the isolated mixed speech and pronunciation captures, test data and source diff. The history scan reported 115 scanned commits without a finding. Python CPU, DirectML, CUDA, Torch and NuGet checks passed. No new dependencies or voice permissions. Only source, synthetic test text and documentation are included. Local model packs, recordings, sync copies, test profiles and captures remain private. Distribution restrictions are unchanged.
+
 ## Turn recovery and speech integrity · 27 December 2026
 
 Reviewed the isolated speaker pause capture, original-voice fixtures and source diff. No dependencies, voice permissions or license changes. Python CPU and accelerator pins, Torch and transitive NuGet advisory checks passed. The pre-change scan covered 114 reachable commits without findings. Local test recordings, models, personal data, backups, generated packages and test profiles remain outside the source publication. Windows distribution remains subject to the existing release gates.
