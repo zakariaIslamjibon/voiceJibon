@@ -253,12 +253,25 @@ public sealed class SignatureSession : ObservableObject
     static readonly System.Text.RegularExpressions.Regex TemperatureScale = new(
         @"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])[+-]?\d{1,4}(?:\.\d{1,3})?[ \t]{0,4}°[ \t]{0,2}[CF](?![\wঀ-৿%/+°-])");
 
+    // Mirror bangla_text.METRIC. Only skip the unit letters. The numeral
+    // itself can be the only Bengali content in a short draft.
+    static readonly Regex MetricUnit=new(
+        @"(?<!\S)[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})" +
+        @"(?:\.\d{1,6})?[ \t]{0,8}(?<unit>kg|km/h|km|cm|mm|ml|mL)(?=[।,!?;.:]{0,4}(?:\s|$))");
+
     public static ScriptLanguage Detect(string text)
     {
         bool bn = false, en = false;
         var scale = text.Contains('°') ? TemperatureScale.Match(text) : null;
+        var metric = text.AsSpan().IndexOfAny('k','c','m')>=0 ? MetricUnit.Match(text) : null;
         for (int i = 0; i < text.Length; i++)
         {
+            if(metric is {Success:true} && i==metric.Groups["unit"].Index)
+            {
+                i+=metric.Groups["unit"].Length-1;
+                metric=metric.NextMatch();
+                continue;
+            }
             if (scale is { Success: true } && i == scale.Index + scale.Length - 1)
             {
                 scale = scale.NextMatch();

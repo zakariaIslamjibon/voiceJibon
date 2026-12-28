@@ -216,8 +216,8 @@ def test_mixed_measure_respects_words_codes_and_lines():
 
 @pytest.mark.parametrize("source, reading", [
     ("1,200 কেজি", "এক হাজার দুইশো কিলোগ্রাম"),
-    ("1,23,456 মিটার", "এক লাখ তেইশ হাজার চারশ ছাপ্পান্ন মিটার"),
-    ("১২,৩৪,৫৬৭ গ্রাম", "বারো লাখ চৌত্রিশ হাজার পাঁচশ সাতষট্টি গ্রাম"),
+    ("1,23,456 মিটার", "এক লাখ তেইশ হাজার চারশো ছাপ্পান্ন মিটার"),
+    ("১২,৩৪,৫৬৭ গ্রাম", "বারো লাখ চৌত্রিশ হাজার পাঁচশো সাতষট্টি গ্রাম"),
     ("1,00,০০০.৫০\tকিমি", "এক লাখ দশমিক পাঁচ শূন্য কিলোমিটার"),
     ("-2,000.5 লিটার", "ঋণাত্মক দুই হাজার দশমিক পাঁচ লিটার"),
     ("“1,200 কেজি”", "“ এক হাজার দুইশো কিলোগ্রাম”"),
@@ -241,6 +241,52 @@ def test_grouped_measure_does_not_take_a_partial_number_or_an_identifier():
     for tail in [" books.", " কেজির দাম।", "\r\nমিটার।", " কেজিA", " বই।"]:
         assert next(pieces("Total 1,234" + tail, "auto"))[1].startswith("Total 1,234")
     assert list(pieces("Call 010 2345 6789.", "auto")) == [("en", "Call 010 2345 6789.", 19)]
+
+
+@pytest.mark.parametrize("value, spoken", [
+    ("১,২০০ kg", "এক হাজার দুইশো কিলোগ্রাম"),
+    ("৭০kg", "সত্তর কিলোগ্রাম"),
+    ("80 km/h", "আশি কিলোমিটার প্রতি ঘণ্টা"),
+    ("12.5 km", "বারো দশমিক পাঁচ কিলোমিটার"),
+    ("১০cm", "দশ সেন্টিমিটার"),
+    ("4.25 mm", "চার দশমিক দুই পাঁচ মিলিমিটার"),
+    ("২৫০ mL", "দুইশো পঞ্চাশ মিলিলিটার"),
+    ("250ml", "দুইশো পঞ্চাশ মিলিলিটার"),
+])
+def test_metric_symbols_in_bengali_do_not_switch_speaker(value, spoken):
+    script = "আজ " + value + " হবে।"
+    for voice in ("auto", "bn"):
+        assert list(pieces(script, voice)) == [("bn", f"আজ {spoken} হবে।", len(script))]
+
+
+@pytest.mark.parametrize("unit", ["মিটার", "কিলোগ্রাম", "কিলোমিটার", "মিলিলিটার", "গ্রাম"])
+def test_full_measure_endings_keep_number_and_unit_together(unit):
+    for suffix in ["ে", "ের"]:
+        script = f"Length 1,250 {unit}{suffix} পরে।"
+        assert list(pieces(script, "auto")) == [
+            ("en", "Length", 6),
+            ("bn", f"এক হাজার দুইশো পঞ্চাশ {unit}{suffix} পরে।", len(script)),
+        ]
+
+
+def test_metric_symbols_keep_context_and_boundaries():
+    from catalog import Problem
+
+    for text in ["Length 2 km.", "Weight 1,250 kg.", "The distance is 5km."]:
+        assert list(pieces(text, "auto")) == [("en", text, len(text))]
+    for bad in ["A20kg", "#10 kg", "01,200 kg", "2,5 kg", "2 kg/s", "3 km/h/s", "10 m",
+                "12 cm.txt", "0.5\r\nkm", "5 ML", "10kg2", "২৫kgdata", "১০kg-এর"]:
+        with pytest.raises(Problem):
+            list(pieces("আজ " + bad, "bn"))
+    first = "আজ ২ km হাঁটি।"
+    second = "Weight 15 kg প্যাকেট।"
+    script = first + "\r\n" + second
+    assert list(sentence_pieces(script, "auto")) == [
+        ("bn", "আজ দুই কিলোমিটার হাঁটি।", len(first), 0),
+        ("en", "Weight 15 kg", script.index(" প্যাকেট"), len(first)+2),
+        ("bn", "প্যাকেট।", len(script), len(first)+2),
+    ]
+    assert next(pieces("আজ ১২৩ জন", "auto"))[1] == "আজ একশ তেইশ জন"
 
 
 def test_labelled_digit_switches_keep_script_offsets_and_real_boundaries():

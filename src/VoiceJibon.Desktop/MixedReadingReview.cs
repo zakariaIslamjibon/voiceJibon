@@ -12,8 +12,9 @@ public sealed partial class MainWindow
 {
     async Task CheckLoanwords(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
     {
-        const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন।";
-        const string spoken="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন।";
+        const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৫ km হাঁটব।";
+        const string spoken="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ ৫ km হাঁটব।";
+        const string full="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ পাঁচ কিলোমিটার হাঁটব।";
         const string phrase="আজ একটি project update এসেছে।";
         var proof=Path.Combine(folder,"mixed-project.txt");
         var selection=Path.Combine(folder,"loanword-selection.txt");
@@ -64,12 +65,12 @@ public sealed partial class MainWindow
             var take=current!;
             File.WriteAllText(proof,project.Id);
             File.WriteAllLines(selection,[take.Id,Media.Scan(take.FileName).PcmHash]);
-            var control=ScriptProject.New("Written in Bengali","Speech",spoken,"swara");
+            var control=ScriptProject.New("Written in Bengali","Speech",full,"swara");
             await UseProject(control);
             await Task.Delay(400);
             Check(!options.BengaliLoanwords && !options.BengaliMixedForms && ScriptReading(text)==text,"Second project independent");
-            await Generate(spoken);
-            Check(current is {Script:spoken,Voice:"swara"} && current.Id!=take.Id &&
+            await Generate(full);
+            Check(current is {Script:full,Voice:"swara"} && current.Id!=take.Id &&
                 Media.Scan(current.FileName).seconds==Media.Scan(take.FileName).seconds,
                 "Same duration as a single Bengali Swara rendering");
             await UseProject(Documents.Read(project.Id)!);
@@ -99,7 +100,7 @@ public sealed partial class MainWindow
             mark("Pass "+label);
         }
         const string first="আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.";
-        const string last="Weight 1,250.5 কেজি এবং Distance 1,00,000 মিটার, OTP: ১২৩ ৪৫৬ লিখুন।";
+        const string last="Weight 1,250.5 কেজি এবং Distance 1,00,000 মিটারের পর গতি ৮০ km/h, OTP: ১২৩ ৪৫৬ লিখুন।";
         const string text=first+"\r"+last;
         var proof=Path.Combine(folder,"mixed-project.txt");
         var saved=Path.Combine(folder,"mixed-selection.txt");

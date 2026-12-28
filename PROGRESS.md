@@ -1,5 +1,11 @@
 # Milestone log
 
+## Bengali measurement context · 28 December 2026
+
+Completed bn-full-measure-endings and bn-metric-symbols. The native voice check and local text preparation accept seven explicit metric spellings. Fifteen reading pairs reduced 22 internal switches to five. A 250 mL recognition error prompted a separate 24-recording comparison before extending the long hundred ending to measures. See [measurements](docs/SPEECH_EVALUATION.md) and [Windows exports](docs/WINDOWS_VALIDATION.md).
+
+Release build clean. 332 Windows tests passed with one optional skip, 247 isolated Python tests passed with 35 optional skips, 12 development checks and three installed-model tests passed. Windows CI succeeded on the preceding 48e3764 commit. Next check saved voice audition on a large synthetic library.
+
 ## Grouped numbers and project pronunciation · 28 December 2026
 
 Completed bn-grouped-number-context and bn-mixed-form-preference. Mixed scripts pair grouped quantities with explicit Bengali measures. A project can keep Bengali endings and PIN or OTP labels with its original Bengali voice. Ten target digit sequences matched across both Swara voices after the change, up from two. In 43 same-source switches the mean quiet interval fell from 158.4 to 145.8 ms. See [speech measurements](docs/SPEECH_EVALUATION.md) and [exact native exports](docs/WINDOWS_VALIDATION.md). No independent listener score.

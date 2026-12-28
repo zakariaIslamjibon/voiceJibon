@@ -197,6 +197,38 @@ def test_digit_groups_require_an_explicit_label_or_a_complete_mobile():
     os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
     reason="Requires local Tiny Swara and Bengali recognition packs",
 )
+def test_metric_symbols_match_explicit_model_input(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    model = studio.load("swara")
+    for source, explicit in [
+        ("পাত্রে ২৫০ mL পানি আছে।", "পাত্রে দুইশো পঞ্চাশ মিলিলিটার পানি আছে।"),
+        ("আজ ১,০০০ মিটারের পর ৫ km হাঁটব।", "আজ এক হাজার মিটারের পর পাঁচ কিলোমিটার হাঁটব।"),
+        ("গতি ৮০ km/h রাখুন।", "গতি আশি কিলোমিটার প্রতি ঘণ্টা রাখুন।"),
+    ]:
+        for route in ("auto", "bn"):
+            assert list(chunks(source, route)) == [("bn", explicit)]
+        assert list(model.encode(next(chunks(source, "auto"))[1])) == list(model.encode(explicit))
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / "metric.wav"
+            request = Order(text=source, voice=voice)
+            studio.render(request, path, lambda _: None)
+            audio, rate = sf.read(path)
+            assert request.text == source and rate == 22050 and audio.std() > 0.005
+            assert np.isfinite(audio).all() and np.max(np.abs(audio)) < 1
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = " ".join(c["text"] for c in result)
+            print(voice, len(audio), transcript)
+            if "২৫০" in source:
+                assert "দুইশো পঞ্চাশ মিলিলিটার" in transcript
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
 def test_local_grouped_identifier_readings(tmp_path):
     """Check exact digit sequences, independently of label recognition."""
     studio = Studio(Path(os.environ["VJ_MODELS"]))

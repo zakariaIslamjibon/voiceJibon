@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Metric symbols and spoken hundreds · 28 December 2026
+
+In 15 before and after local Swara F and Piper readings, the number of within-sentence language switches fell from 22 to 5. Sixteen further readings covered eight Bengali measure scripts with both original Swara voices. The expanded model text matched the explicit Bengali controls. In a separate installed-pack check the encoded input also matched for 250 mL, a distance with a grammatical ending and 80 km/h.
+
+A first 250 mL transcription lost the hundred in the male voice and returned an isolated consonant in the female voice. Compared six phrases with two hundred endings in each voice (24 recordings). The longer ending retained দুইশো পঞ্চাশ in both 250 mL contexts and both voices. Use this ending only in the supported quantity contexts in addition to prices, degrees and exact hundreds. Counts such as 101 people retain their earlier form.
+
+The change did not fix every transcription. The female 525 m control returned পাকশ পঁচিশ, the male 120 km control returned একশ বিশা, and the male 80 km/h result included আশিয়া. The female 250 mL result also changed a preceding word. The recognition output is a diagnostic, not a correction to the manuscript or a listener rating.
+
 ## Mixed digits and quiet transitions · 28 December 2026
 
 Rendered the same 14 mixed readings and eight Bengali controls in each of two original Swara voices before and after the number changes (30 pairs). The mixed set used the original Swara F and Piper pair. The controls included two ordinary counts, a date and a distance. For each voice, Zipformer matched the requested digit subsequence in 1 of 5 labelled or mobile readings before the change and 5 of 5 after. The fixtures cover a PIN with a number label, a 3–3 code, a 2–2 OTP and local and international mobile formats. The recognizer also wrote the word for code as কোট in a date control. This comparison measures a particular synthetic set and does not establish real-world accuracy.

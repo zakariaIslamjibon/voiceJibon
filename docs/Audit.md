@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Metric reading follow-up · 28 December 2026
+
+The editor and engine use a bounded list of unit spellings. All speech inputs were synthetic. Reviewed the isolated preview and exclusion of recordings, application data and model files. No new package or license obligations. Repeated CPU, DirectML, CUDA, Torch and transitive NuGet checks passed. The release gates remain separate.
+
 ## Grouped quantities and pronunciation · 28 December 2026
 
 Reviewed the isolated mixed speech and pronunciation captures, test data and source diff. The history scan reported 115 scanned commits without a finding. Python CPU, DirectML, CUDA, Torch and NuGet checks passed. No new dependencies or voice permissions. Only source, synthetic test text and documentation are included. Local model packs, recordings, sync copies, test profiles and captures remain private. Distribution restrictions are unchanged.

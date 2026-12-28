@@ -183,8 +183,24 @@
       "workflow": "VJ-08.25",
       "goal": "Keep explicit inflected Bengali metric words with their quantity in mixed readings. Test full units, identifiers, ambiguous abbreviations, newlines and positions with the original voices.",
       "after": ["bn-mixed-form-preference"],
+      "state": "done",
+      "evidence": "Full Bengali metric endings and protected labels tested with original offsets. Native mixed export verified at 381658 frames."
+    },
+    {
+      "id": "bn-metric-symbols",
+      "workflow": "VJ-08.26",
+      "goal": "Keep supported metric symbols with Bengali quantities and improve compound hundreds without changing ordinary counts.",
+      "after": ["bn-full-measure-endings"],
+      "state": "done",
+      "evidence": "15 synthetic pairs, 16 Bengali readings and 24 comparison readings. See docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "large-library-audition",
+      "workflow": "VJ-08.14",
+      "goal": "Verify original narrator preview selection on a large synthetic library. Protect personal audio, avoid unbounded loading, check cancellation, invalid files and ties.",
+      "after": ["bn-metric-symbols"],
       "state": "ready",
-      "evidence": "Start with narration.py and test_narration.py. Preserve the existing ambiguous abbreviation controls and compare against Bengali control readings."
+      "evidence": "Inspect VoiceDesks.LookupReading and SavedReading. Use an isolated test library only."
     },
     {
       "id": "instant-conditioned-voice",

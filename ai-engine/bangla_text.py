@@ -114,10 +114,35 @@ WHOLE = (
     r"(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}"
     r"|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})"
 )
+MEASURE_NUMBER = rf"[+-]?{WHOLE}(?:\.\d{{1,6}})?"
+# A complete quantity is required. Exclude ambiguous single letters, file
+# extensions, unknown rates and model identifiers. Keep this list in sync
+# with SignatureSession.MetricUnit in the Windows language check.
+METRIC_NAMES = {
+    "kg": "কিলোগ্রাম", "km": "কিলোমিটার", "km/h": "কিলোমিটার প্রতি ঘণ্টা",
+    "cm": "সেন্টিমিটার", "mm": "মিলিমিটার", "ml": "মিলিলিটার", "mL": "মিলিলিটার",
+}
+FULL_MEASURES = {
+    "মিটার", "কিলোমিটার", "মিলিমিটার", "সেন্টিমিটার", "লিটার", "মিলিলিটার", "কিলোগ্রাম", "গ্রাম",
+}
+MEASURE_FOLLOWS = re.compile(
+    r"[ \t]{0,8}(?:" + "|".join(sorted(FULL_MEASURES)) + r")(?:ের?)?(?![\wঀ-৿])"
+)
+METRIC_UNIT = r"(?:kg|km/h|km|cm|mm|ml|mL)(?=[।,!?;.:]{0,4}(?:\s|$))"
+METRIC = re.compile(rf"(?<!\S)(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_UNIT})")
+
+
+def spoken_metric(match):
+    return match["measure"] + " " + METRIC_NAMES[match["unit"]]
+
+
 # A separator is meaningful only with an explicit label. Never infer a code
 # from a bare pair of counts, a calendar date or a split across two lines.
 CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
-CODE_VALUE = r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
+CODE_VALUE = (
+    r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
+    rf"(?![ \t]{{1,8}}{METRIC_UNIT})"
+)
 NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
 NUMBER_END = r"(?![\wঀ-৿%]|[,.:/-]\d)"
 # Keep these spans intact before narration splits words. Match explicit code labels
@@ -217,7 +242,7 @@ def cardinal(n, *, currency=False):
         if n >= base:
             first, rest = divmod(n, base)
             # The short ending can disappear before a counter or measure.
-            # Keep compound counts unchanged unless this is a price or temperature.
+            # Use the long form for prices, temperatures and explicit measures.
             if base == 100 and (currency or not rest):
                 unit = "শো"
             left = cardinal(first, currency=currency) + unit
@@ -303,7 +328,8 @@ def spoken(match):
     else:
         # The short hundred ending can sound like an isolated letter before degrees.
         degrees = match.string.startswith(" ডিগ্রি ", match.end())
-        body = cardinal(int(whole), currency=taka or degrees)
+        measure = not suffix and MEASURE_FOLLOWS.match(match.string, match.end()) is not None
+        body = cardinal(int(whole), currency=taka or degrees or measure)
         if taka and not suffix and len(fraction) <= 2:
             coins = int(fraction.ljust(2, "0"))
             tail = f" {cardinal(coins)} পয়সা" if coins else ""
@@ -328,6 +354,8 @@ def normalize(text):
         return ("প্লাস " if number.startswith("+") else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if text and any(c in text for c in "kcm"):
+        text = METRIC.sub(spoken_metric, text)
     if any(mark in text for mark in "°℃℉"):
         text = TEMPERATURE.sub(spoken_temperature, text)
     if "টাকা" in text:

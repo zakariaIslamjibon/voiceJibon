@@ -326,7 +326,7 @@ for i, f in enumerate(families, 8):
             "25.24": "V6 Home reopens scripts and standalone audio from the local library.",
             "08.09": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
             "08.15": "Piper, Tiny Swara and mixed narration. No rate control for MMS or Auto.",
-            "08.25": "Bengali dates, clock periods and explicit Celsius and Fahrenheit values. Ambiguous formats and context remain limited. See SPEECH_EVALUATION.md.",
+            "08.25": "Dates, clock periods, temperatures, selected metric symbols and full Bengali units with regular case endings. Other forms remain ambiguous.",
             "08.26": "Grouped measures, decimals, percent, taka, poisha, two mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited.",
             "08.27": "Bengali titles, number marker, joined and separated metric units, punctuation and English Dr. No context disambiguation.",
             "08.36": "Studio scans mono PCM for RMS, sample peaks and quiet runs. Tested both seek controls on a synthetic Bengali fixture. No true-peak or perceptual score.",
@@ -487,7 +487,7 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.01":
             rows[-1].update(
-                testCoverage="28 original language switches with identical source audio. Opt-in loanword control with real Swara synthesis, restart and original take export.",
+                testCoverage="43 identical-source switch comparisons. Fifteen additional pairs reduced 22 language changes to five. Opt-in project control with real Swara synthesis, restart and exact export.",
                 evidence="speech_join.py, MixedReadingReview.cs and SPEECH_EVALUATION.md",
                 blockers="Two distinct voices. Listener, accent and expressive delivery evaluation remain open.",
             )
@@ -496,7 +496,7 @@ for i, f in enumerate(families, 8):
                 models="Tiny Swara, Piper",
                 weightLicense=[licenses[k] for k in ("Tiny Swara", "Piper")],
                 options="Mixed, Tiny Swara F + Piper, paragraph and sentence gaps, project pronunciation",
-                testCoverage="43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 323790-frame mixed export.",
+                testCoverage="43 paired switches in 24 readings, project opt-in, missing Piper, restart, preserved source offsets and exact 381658-frame mixed metric export.",
                 evidence=verified[ident]+" See MixedReadingReview.cs, test_speech_join.py, test_narration.py and SPEECH_EVALUATION.md.",
                 limitations="Bengali and English only. Separate speakers. No other languages, cross-language identity or listener rating verified.",
                 blockers="None for these two installed original voices. Shared speaker identity remains open.",
@@ -592,15 +592,15 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.25":
             rows[-1].update(
-                testCoverage="Bengali dates, clocks, prices, temperature, English titles and two to three Bengali initials after a title. Compared 22 original-voice pairs and six additional readings for initials.",
+                testCoverage="Bengali dates, clocks, prices, temperature, English titles, initials and regular measure endings. Fifteen mixed reading pairs and 16 direct Bengali metric readings.",
                 evidence="narration.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
-                blockers="Ambiguous initials, unrecognized titles, names and context-dependent expansions remain open.",
+                blockers="Ambiguous abbreviations, compound identifiers, proper names and other context-dependent expansions remain open.",
             )
         if ident == "08.26":
             rows[-1].update(
                 testCoverage="Indian and western groupings, Bengali units after English labels, code and mobile groups, source positions, pronunciation preview and native restart.",
                 evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Ten target digit sequences recognized across two Swara voices. The independent native export matched all samples.",
-                blockers="Unlabelled codes, other phone layouts, inflected measures and human assessment remain open.",
+                blockers="Unlabelled codes, abbreviated unit endings, other phone layouts and listener assessment remain open.",
             )
         if ident == "08.27":
             rows[-1].update(

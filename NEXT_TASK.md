@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-full-measure-endings (VJ-08.25). Check full metric words such as মিটারের and কিলোগ্রামে with grouped numbers following English labels. Preserve ambiguous abbreviations, identifiers, sentence positions and line breaks. Reuse [speech evaluation](docs/SPEECH_EVALUATION.md) and [native controls](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is large-library-audition (VJ-08.14). Trace VoiceDesks.LookupReading and SavedReading through the SQLite lookup. Use synthetic readings in a separate library. Inspect cancellation, tied timestamps, corrupt files and excluded personal recordings. Reuse the [native controls](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

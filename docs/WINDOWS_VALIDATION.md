@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Bengali measures after an English phrase · 28 December 2026
+
+Five fresh launches repeated the two isolated profiles with a grouped inflected measure, speed in km/h and a 5 km sentence. Mixed-missing, mixed-render and mixed-restart produced one selected 381,658-frame export. Independent decoding verified the complete PCM digest and 5,292 and 11,245 silent frames. Loanwords and loanwords-restart retained the option and script, kept the second project independent and exported exactly 180,341 frames. The separately generated control used the fully written Bengali distance and had the same duration and a waveform correlation of 0.97227. Both options could be switched off without replacing the recorded take.
+
 ## Grouped numbers and project reading · 28 December 2026
 
 Using a fresh native test library, ran mixed-missing with Swara only. The app explained the missing Piper pack, retained the draft and produced no substitute. After adding the original verified English pack, mixed-render selected one take. Mixed-restart retained the source including 1,250.5, 1,00,000 and the Bengali OTP. The independent mixed verifier matched the original PCM digest and all 323,790 exported frames, including 5,292 and 11,245 silent frames for the requested sentence and paragraph gaps. An earlier build exported 325,918 frames before the join refinement.
