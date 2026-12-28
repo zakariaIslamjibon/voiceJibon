@@ -1,5 +1,11 @@
 # Bilingual speech round trip
 
+## Four new coffee shop contexts · 29 December 2026
+
+The packaged Core Voice engine read four new Bengali contexts for opening, returning, closure and finding a shop. Each was tested on both speakers. The phrase editor's output কফি শপ went through the mixed route and the same text through the Bengali route. All eight pairs had equal frame counts. Unprompted Zipformer recognition matched the exact phrase in 3/8 mixed-route results and 4/8 Bengali-route results. Both routes returned সব in place of শপ in the opening and closure examples on both voices.
+
+Two other spellings on the mixed route gave 4/8 exact phrase matches for কফিশপ and 3/8 for কফি শপ্. The 32 renders do not establish a universally preferable spelling or isolate recognition from synthesis errors. Keep the original English reading available. Four additional packaged-engine tests reproduced the two new mobile layouts on both voices with all digits in sequence.
+
 ## Held-out phrase and number checks · 29 December 2026
 
 Four new contexts used please wait and science fair twice each. Each English PCM window was fixed across the two original Swara voices. Eight original readings and eight separate synthetic conversion controls produced 16 switches per group. With the thresholds below, combined low activity was 0–70 ms for originals and 100–170 ms for the conversion controls. Adjacent sample jumps were zero. The 710 ms sentence and 985 ms paragraph pauses added no gap at an in-sentence switch. Four separate synthetic conditioned renders through the private pipeline completed with 60,588, 57,292, 58,396 and 64,536 frames. No personal reference was used.

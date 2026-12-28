@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Native phrase comparison · 29 December 2026
+
+Two isolated Windows sessions and their restarts exercised Create pair with the original script below. The final session produced 80,313 and 67,973 frames for Tiny Swara F with Piper, and 75,302 and 54,802 for Tiny Swara M with Piper. A omitted phrase rules and B used the saved spellings. The draft, 1.00× speed and 180 ms sentence pause matched. A muted transport advanced during Play A and Switch takes. No human listening score is implied.
+
+An unchanged preview and invalid spelling disabled comparison. The previous comparison remained stored until Save pair. Adjusting the pause during the first render kept A, skipped B and preserved the saved pair. After a cold restart, the stored pair passed both audio hash checks. The exported male B samples matched the selected take exactly. Clearing the rules preserved that recording. Separate isolated tests restored the rules across databases and rejected invalid or duplicate phrase entries. No private profiles participated.
+
 ## Per-script Bengali readings · 29 December 2026
 
 Release build passed with zero warnings and errors. The .NET run passed 412 tests and skipped one optional feed check. The isolated native phrases and phrases-restart routes used a separate Core Voice library. They checked example insertion, invalid input, cancellation, clearing, script switching, both original voices and reopening the saved project in a new process. The original mixed text and pronunciation rules survived. The selected male WAV after restart matched the saved take sample for sample.

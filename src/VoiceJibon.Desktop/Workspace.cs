@@ -309,10 +309,13 @@ public sealed partial class MainWindow
     string ScriptReading(string text) => (options with {Profile=profile}).ReadText(text,db.Get("dict"));
     async Task<Item> Speak(string text, string? reference, Item? source = null, string? narrator = null, string? customTitle = null, string? projectId = null, bool? useCheckpoint=null,
         (ParagraphProgress State,int Index)? paragraph=null, Action? passageSaved=null,
-        Action<Item,string,string>? saveSection=null, int pitch=0, DraftOptions? reading=null)
+        Action<Item,string,string>? saveSection=null, int pitch=0, DraftOptions? reading=null, bool withoutPhraseReadings=false)
     {
         if (source == null && string.IsNullOrWhiteSpace(text)) throw new IOException("Enter or select the text you want to hear.");
         var voice = source == null ? narrator ?? vm.Voice : "en";
+        if(withoutPhraseReadings && (projectId==null || projectId!=Documents.Active || reference!=null ||
+            profile!=null || source!=null || !LocalVoice.IsPair(voice)))
+            throw new IOException("Choose an original mixed voice before comparing readings.");
         if(pitch!=0 && (pitch is < -3 or > 3 || source!=null || !DraftOptions.HasPitch(voice,reference)))
             throw new IOException("Pitch requires an original Tiny Swara voice.");
         if (LocalVoice.IsPair(voice) && !Workspaces.CanNarrate(voice,reference!=null,Noncommercial,Has))
@@ -330,7 +333,8 @@ public sealed partial class MainWindow
         if (reference != null && !Has("tone")) throw new IOException("Install OpenVoice V2 in AI models.");
         var title = source == null ? text.Trim().Split('\n')[0] : "Converted · " + source.Title;
         var i = new Item { Title = customTitle ?? System.Text.RegularExpressions.Regex.Split(title, @"(?<=[.!?।])\s+")[0], Script = text, Voice = voice, Kind = source != null ? "conversion" : reference == null ? "speech" : "cloned speech" };
-        text = projectId!=null?ScriptReading(text):Pronounced(text);
+        text = withoutPhraseReadings ? (options with {BengaliPhraseRules=null}).ReadText(text,db.Get("dict")) :
+            projectId!=null?ScriptReading(text):Pronounced(text);
         if(source==null && string.IsNullOrWhiteSpace(text)) throw new IOException("Review the pronunciation rules before generating.");
         var rate=DraftOptions.SpeedFor(voice,reading?.Speed??vm.Speed);
         var gap=reading?.Pause??pause;
@@ -338,6 +342,8 @@ public sealed partial class MainWindow
             (paragraphMs is int ms ? $" · Paragraph {ms} ms" : "") +
             (reference == null ? "" : " · Reference " + reference[..8]);
         if(pitch!=0) settings+=$" · Pitch {pitch:+0;-0;0}";
+        if(projectId!=null && reference==null && LocalVoice.IsPair(voice) && options.BengaliPhraseRules!=null)
+            settings+=withoutPhraseReadings?" · Phrase rules off":" · Phrase rules on";
         var trained = reference != null && (useCheckpoint??(db.Get("trained-" + reference) == "yes"));
         if(reference!=null) settings+=trained?" · Fine-tuned":" · Reference only";
         var caption=(source==null?"Generating":"Converting")+" · "+i.Title[..Math.Min(72,i.Title.Length)];

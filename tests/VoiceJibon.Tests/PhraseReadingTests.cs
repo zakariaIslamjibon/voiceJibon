@@ -7,6 +7,24 @@ public class PhraseReadingTests
 {
     const string Mapping="coffee shop=কফি শপ\nsmall cup=স্মল কাপ";
 
+    [Theory]
+    [InlineData("bilingual",true)]
+    [InlineData("bilingual_m",true)]
+    [InlineData("swara",false)]
+    [InlineData("auto",false)]
+    [InlineData("en",false)]
+    public void PairRequiresDifferentReadingsForAnOriginalMixedVoice(string voice,bool available)
+    {
+        const string draft="আজ coffee shop থেকে small cup নিয়ে আসুন।";
+        var options=DraftOptions.Load("") with {BengaliPhraseRules=Mapping};
+        var reading=options.ReadText(draft,"");
+        Assert.Equal(available,PhraseReadings.CanCompare(voice,options,draft,reading));
+        Assert.False(PhraseReadings.CanCompare(voice,options with {Profile="private"},draft,reading));
+        Assert.False(PhraseReadings.CanCompare(voice,options with {BengaliPhraseRules=null},draft,reading));
+        Assert.False(PhraseReadings.CanCompare(voice,options,draft,draft));
+        Assert.False(PhraseReadings.CanCompare(voice,options,draft,""));
+    }
+
     [Fact]
     public void OriginalProjectOnlyAndOldDraftRoundTrip()
     {

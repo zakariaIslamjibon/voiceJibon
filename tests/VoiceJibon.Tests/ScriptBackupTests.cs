@@ -23,7 +23,8 @@ public sealed class ScriptBackupTests : IDisposable
         db=new(Database);
         db.Database.Migrate();
         var p=ScriptProject.New("নদী","Speech","বাংলা 🚤\rএকটি নদী।","swara");
-        project=p with {Options=p.Options with {Pitch=2,ParagraphPause=0,Pause=320,Speed=1.2,Position=new(2,3,4),ProjectRules="VJ=নদী"}};
+        project=p with {Options=p.Options with {Pitch=2,ParagraphPause=0,Pause=320,Speed=1.2,Position=new(2,3,4),
+            ProjectRules="VJ=নদী",BengaliPhraseRules="coffee shop=কফি শপ"}};
         var store=new ProjectStore(db);
         store.Activate(project);
         for(int i=1;i<=3;i++)
@@ -72,6 +73,7 @@ public sealed class ScriptBackupTests : IDisposable
         var restored=new ProjectStore(reopened).Read(copy.Id)!;
         Assert.NotEqual(project.Id,restored.Id);
         Assert.Equal(project.Options with {Title="নদী · Restored"},restored.Options);
+        Assert.Equal("এই কফি শপ খুলেছে।",restored.Options.ReadText("এই coffee shop খুলেছে।",""));
         Assert.Equal(project.Script,restored.Script);
         Assert.Empty(project.Takes.Intersect(restored.Takes));
         Assert.Equal(restored.Takes[2],restored.Selected);
@@ -88,6 +90,16 @@ public sealed class ScriptBackupTests : IDisposable
             Assert.Equal(before.Created,after.Created);
             Assert.Equal(db.Get("take-"+before.Id),reopened.Get("take-"+after.Id));
         }
+    }
+
+    [Theory]
+    [InlineData("coffee shop=missing")]
+    [InlineData("coffee shop=কফি শপ\ncoffee shop=অন্য দোকান")]
+    public void InvalidPhraseReadingsCannotEnterScriptBackup(string invalid)
+    {
+        new ProjectStore(db).Activate(project with {Options=project.Options with {BengaliPhraseRules=invalid}});
+        Assert.Throws<IOException>(()=>ScriptBackup.Capture(db,project.Id));
+        Assert.False(File.Exists(Archive));
     }
 
     [Fact]

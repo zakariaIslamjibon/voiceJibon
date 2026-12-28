@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Phrase comparison · 29 December 2026
+
+Comparison uses only the two existing mixed original voices. The local script backup validates phrase rules before writing or restoring. Native captures and four synthetic listening examples were reviewed separately from the source set. The 134-commit pre-integration scan found no detected secrets. CPU, DirectML, CUDA, Torch and transitive NuGet checks returned no matching advisories. The dependency hash recommendation and separate binary licensing checks still apply.
+
 ## Local phrase rules and number grouping · 29 December 2026
 
 The script stores only opt-in phrase rules locally. The matcher uses a fixed expression, validates Bengali spellings, limits lengths and counts, and excludes personal voice profiles. No new dependency or model was introduced. Evaluation used synthetic text, original voices and separate synthetic conditioning controls. Audio, library state, model packs, screenshots and the local app build remain outside the public source set.

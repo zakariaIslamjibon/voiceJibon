@@ -45,6 +45,9 @@ public sealed partial class MainWindow
             var path=Path.Combine(folder,"phrase-export.wav");
             await ExportTake(current!,session.ExportContext!,path);
             Check(Media.Scan(path).PcmHash==rows[2],"Restored take export");
+            var restoredPair=TakePair.Load(db,Documents.Read(rows[0])!);
+            Check(restoredPair?.B==current!.Id && restoredPair!=null && await restoredPair.Verify(db),
+                "Saved phrase comparison after restart");
             var dialog=await Open();
             var panel=ReviewDialogFrame(dialog);
             await Click(panel,"Clear readings");
@@ -62,25 +65,73 @@ public sealed partial class MainWindow
             await UseProject(draft);
             await Task.Delay(480);
             Check(options.BengaliPhraseRules==null && ScriptReading(text)==text,"No inherited rules "+voice);
+            TakePair? prior=null;
+            if(voice=="bilingual")
+            {
+                await Generate(text);
+                var oldA=current!;
+                await Generate(text);
+                prior=await TakePair.Save(db,draft.Id,oldA,current!,()=>true);
+            }
             var dialog=await Open();
             var panel=ReviewDialogFrame(dialog);
+            Check(!dialog.IsSecondaryButtonEnabled,"No duplicate pair for an unchanged script");
             var input=DescendantsOf<TextBox>(panel).Single(b=>AutomationProperties.GetName(b)=="Reading for small cup");
             input.Text="wrong";
             await Task.Delay(150);
-            Check(!dialog.IsPrimaryButtonEnabled,"Invalid input blocked");
+            Check(!dialog.IsPrimaryButtonEnabled && !dialog.IsSecondaryButtonEnabled,"Invalid input blocked");
             input.Text="স্মল কাপ";
             await Click(panel,"Use example for coffee shop");
             Check(dialog.IsPrimaryButtonEnabled && DescendantsOf<TextBlock>(panel).Any(b=>b.Text==spoken),"Live Bengali preview");
             if(voice=="bilingual")await capture("PhraseReadings",panel);
-            await Click(panel,"PrimaryButton");
+            Check(dialog.IsSecondaryButtonEnabled,"Mixed pair ready");
+            reviewDialog=null;
+            await Click(panel,"SecondaryButton");
+            for(int i=0;i<400 && reviewDialog==null;i++)await Task.Delay(100);
+            await Task.Delay(450);
+            if(reviewDialog is not {Title:"Compare takes"} compare)
+                throw new IOException("Expected phrase pair. "+Note.Message);
+            var controls=ReviewDialogFrame(compare);
+            var owner=Documents.Read(draft.Id)!;
+            var a=db.Items.Find(owner.Takes[^2])!;
+            var b=db.Items.Find(owner.Takes[^1])!;
+            Check(TakePair.Eligible(owner,a,b) && a.Title.StartsWith("A · Original") &&
+                b.Title.StartsWith("B · Bengali phrases") && a.Script==text && current?.Id==b.Id &&
+                Media.Scan(a.FileName).PcmHash!=Media.Scan(b.FileName).PcmHash,"Distinct pair with original script "+voice);
+            Check(db.Get("take-"+a.Id).EndsWith("Phrase rules off") && db.Get("take-"+b.Id).EndsWith("Phrase rules on"),
+                "Comparison settings identify each reading");
+            Check(TakePair.Load(db,owner)==prior,"Preserve previous comparison until explicit save");
+            if(voice=="bilingual")await capture("PhraseComparison",controls);
+            await Click(controls,"Play A");
+            Check(current?.Id==a.Id && reader!.CurrentTime.TotalSeconds>0,"Play original take "+voice);
+            await Click(controls,"Switch takes");
+            Check(current?.Id==b.Id && reader!.CurrentTime.TotalSeconds>0,"Switch to phrase take "+voice);
+            if(output?.PlaybackState==NAudio.Wave.PlaybackState.Playing)ToggleAudio();
+            await Click(controls,"Save pair");
+            Check(TakePair.Load(db,owner) is { } pair && pair.A==a.Id && pair.B==b.Id,"Save new comparison");
+            compare.Hide();
+            await Task.Delay(450);
             Check(ScriptReading(text)==spoken && LibraryScriptLanguage()==ScriptLanguage.Bengali &&
                 ScriptReading("The coffee shop is open.")=="The coffee shop is open." && db.Get("dict")=="" &&
                 scriptBox!.Text==text,"Scoped reading retains English sentences");
-            await Generate(text);
             var take=current!;
             Check(take.Script==text && take.Voice==voice && analysis!.seconds>1,"Bengali reading "+voice);
             var stored=Documents.Read(draft.Id)!;
             ids.Add(stored);
+            if(voice=="bilingual")
+            {
+                var previous=pause;
+                var run=CreatePhrasePair(text,voice,db.Get("dict"),viewRevision);
+                pause=previous+1;
+                bool interrupted=false;
+                try{await run;}
+                catch(IOException ex) when(ex.Message.Contains("Take A is in History")){interrupted=true;}
+                finally{pause=previous;}
+                var after=Documents.Read(draft.Id)!;
+                Check(interrupted && after.Takes.Length==stored.Takes.Length+1 &&
+                    TakePair.Load(db,after) is { } kept && kept.A==a.Id && kept.B==b.Id,
+                    "Timing change stops the second render and keeps the saved pair");
+            }
             var control=ScriptProject.New("Written in Bengali","Speech",spoken,voice=="bilingual"?"swara":"swara_m");
             await UseProject(control);
             await Task.Delay(400);

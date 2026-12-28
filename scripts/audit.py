@@ -630,8 +630,8 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.34":
             rows[-1].update(
-                testCoverage="Native A/B switching, named and unnamed scripts, unavailable take, project switch, restart, forget, restore and sample-exact WAV export.",
-                evidence="TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md",
+                testCoverage="Native A/B switching, named and unnamed scripts, unavailable take, project switch, restart, forget, restore and sample-exact WAV export. Two mixed voices with optional Bengali phrase readings, explicit pair replacement and interrupted timing change.",
+                evidence="TakePairTests.cs, TakeReview.cs, BengaliSpeechReview.cs, MixedReadingReview.cs, docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md",
                 limitations="Saving is limited to one same-script pair of original readings per project, including automatically saved scripts. Listening quality is ungraded.",
                 blockers="None for the tested local comparison scope. Hardware listening is separate.",
             )

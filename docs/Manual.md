@@ -105,6 +105,8 @@ To keep a short English phrase in the Bengali voice, choose **Phrase readings** 
 
 Leave a field blank to keep English. **Clear readings** followed by **Save readings** removes the overrides. **Cancel** discards edits. Each script keeps its own readings for up to 32 phrases with 64 characters each. This control preserves the draft and does not apply to personal profiles or standalone English sentences.
 
+With an installed original mixed voice, use **Create pair** after a spelling changes the spoken preview. This saves the readings and creates two full recordings locally. A omits the phrase spellings. B uses them. Both use the same draft, dictionary, voice and timing settings. Use **Play A**, **Play B** or **Switch takes** to listen. B starts selected. Choose **Save pair** to remember this comparison in the project and replace any previously saved pair. The recordings remain in History even if you close the comparison. **Save readings** alone creates no audio.
+
 Each project list supports 128 rules and 8,192 characters with a limit on text expansion. A script backup includes its project list. It leaves the shared dictionary on this PC.
 
 Use **Asset library → Find duplicates** to group recordings that have identical mono samples and sample rates. Check **Used by** before managing independent copies. The scan keeps every recording and link. It clears current filters to show matches, then you can search within the results. **Show all audio** leaves the duplicate view. Scan again after changing files. A missing, changed or unsupported file counts as unavailable. Private paths, voice references, conversions and cloned speech are excluded. Saved book and episode masters remain linked even if you reorder sections.

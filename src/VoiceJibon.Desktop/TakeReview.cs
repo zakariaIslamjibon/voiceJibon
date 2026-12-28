@@ -49,8 +49,15 @@ public sealed partial class MainWindow
         if (await Confirm("Generation history", rows, "Select take") && rows.SelectedIndex >= 0)
             await Preview(takes[rows.SelectedIndex]);
     }
-    string Describe(Item item) => $"{item.Title}   /   {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}   /   {item.Created.ToLocalTime():HH:mm:ss}";
-    async Task Compare()
+    string Describe(Item item)
+    {
+        var title=item.Title.ReplaceLineEndings(" ");
+        var offsets=System.Globalization.StringInfo.ParseCombiningCharacters(title);
+        if(offsets.Length>25)title=title[..offsets[24]].TrimEnd()+"…";
+        return $"{item.Created.ToLocalTime():HH:mm:ss}  ·  {LocalVoice.Get(item.Voice)?.Title ?? names(item.Voice)}  ·  {title}";
+    }
+    Task Compare()=>CompareTakes(null,null);
+    async Task CompareTakes(Item? original,Item? revised)
     {
         var owner=Documents.Read(Documents.Active);
         var pair=owner==null ? null : TakePair.Load(db,owner);
@@ -59,13 +66,20 @@ public sealed partial class MainWindow
         if(pair!=null && !await pair.Verify(db)) pair=null;
         if(page!=route || (owner?.Id??"")!=Documents.Active) return;
         var takes = await Narrations.Take(100).ToListAsync();
+        if(original!=null)
+        {
+            if(page!=route || owner?.Id!=Documents.Active || revised==null ||
+                !TakePair.Eligible(Documents.Read(Documents.Active),original,revised))return;
+            foreach(var clip in new[]{original,revised})
+                if(takes.All(t=>t.Id!=clip.Id))takes.Add(clip);
+        }
         if(pair!=null)
             foreach(var id in new[]{pair.A,pair.B})
                 if(takes.All(t=>t.Id!=id) && db.Items.Find(id) is { } saved) takes.Add(saved);
         if (current is { Kind:"speech" or "cloned speech", PrivatePath:null } pinned && takes.All(t=>t.Id!=pinned.Id))
             takes.Insert(0,pinned);
         if (takes.Count < 2) { Say("Generate two takes to compare their voices and settings."); return; }
-        var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == (pair?.A??current?.Id))));
+        var first = Choice("Take A",takes.Select(Describe).ToArray(),Math.Max(0,takes.FindIndex(i=>i.Id == (original?.Id??pair?.A??current?.Id))));
         var other = Choice("Take B",[]);
         var versions = new CheckBox { Content="Include different scripts" };
         var detail = Label("",15);
@@ -85,6 +99,7 @@ public sealed partial class MainWindow
         bool closed=false;
         dialog.Closed+=(_,_)=>closed=true;
         var restore=Label(pair!=null?"Saved pair restored.":hasSaved?"Saved pair unavailable. Check both recordings.":"",14,false,true);
+        if(original!=null)restore.Text=hasSaved?"Your previous pair is still saved. Save pair replaces it.":"Both takes are in History. Save pair to reopen this comparison.";
         Button remember=null!,forget=null!;
         remember=Btn("Save pair",()=>Safe(async ()=>{
             if(loading || owner==null || B() is not { } b) return;
@@ -111,6 +126,8 @@ public sealed partial class MainWindow
         {
             var b = B();
             var a=A();
+            ToolTipService.SetToolTip(first,a.Title);
+            ToolTipService.SetToolTip(other,b?.Title);
             bool hasA=File.Exists(a.FileName);
             bool hasB=b!=null && File.Exists(b.FileName);
             var side=current==null ? null : current.Id==a.Id ? "A" : current.Id==b?.Id ? "B" : null;
@@ -131,7 +148,10 @@ public sealed partial class MainWindow
             {
                 var voice = LocalVoice.Get(i.Voice);
                 var settings = db.Get("take-"+i.Id,"Settings not recorded").Split(" · Reference ")[0];
-                return $"{voice?.Title ?? names(i.Voice)} · {voice?.Model}   /   {settings}";
+                var label=voice?.Title ?? names(i.Voice);
+                if(voice?.Model is {Length:>0} model && !label.Contains(model,StringComparison.OrdinalIgnoreCase))
+                    label+=" · "+model;
+                return label+"   /   "+settings;
             }
             string missing = (!hasA, b!=null && !hasB) switch
             {
@@ -184,7 +204,7 @@ public sealed partial class MainWindow
         versions.Click += (_,_) => Match();
         other.SelectionChanged += (_,_) => Update();
         Match();
-        if(pair!=null) other.SelectedIndex=matches.FindIndex(t=>t.Id==pair.B);
+        if((revised?.Id??pair?.B) is { } match) other.SelectedIndex=matches.FindIndex(t=>t.Id==match);
         var group=Col(first,versions,other,new ScrollViewer { MaxHeight=owner==null?130:84, Content=detail },selected,
             Row(playA, playB, swap), Row(prefer,export,draft));
         if(owner!=null)
@@ -194,7 +214,8 @@ public sealed partial class MainWindow
         }
         group.Children.Add(restore);
         Update();
-        dialog.Content=group;
+        dialog.Content=new ScrollViewer{Content=group,HorizontalContentAlignment=HorizontalAlignment.Stretch,
+            MaxHeight=Math.Max(140,Root.ActualHeight-250)};
         await ShowDialog(dialog);
         if (current is not { } item) return;
         if (after=="export") await ExportSelected();

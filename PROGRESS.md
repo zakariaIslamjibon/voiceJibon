@@ -1,5 +1,13 @@
 # Milestone log
 
+## Compare two phrase readings · 29 December 2026
+
+Added Create pair to the native Bengali phrase editor. Both takes remain attached to the original script. The comparison shows the phrase settings and preserves the previously saved pair until explicit replacement. A timing change between passes stops the second reading. Backup validation rejects damaged rules. The Release build passed with zero warnings and errors. The .NET run passed 419 tests and skipped one remote feed check. See [Windows verification](docs/WINDOWS_VALIDATION.md) for the separate installed-model results and [next work](NEXT_TASK.md) for paragraph recovery.
+
+## Packaged phrase check · 29 December 2026
+
+Recorded 32 new synthetic phrase renders and four grouped number checks with the packaged engine. The শপ versus সব discrepancy also appeared with directly entered Bengali on both speakers. Keep pronunciation choices local and compare takes. See [speech measurements](docs/SPEECH_EVALUATION.md).
+
 ## Bengali phrase readings and grouped digits · 29 December 2026
 
 Added an optional per-script pronunciation editor to Text to speech. It keeps the original text, supports both original Bengali narrators and leaves full English sentences alone. Added a quiet consonant guard at language transitions and two complete domestic mobile layouts. No new model, shared dictionary or default voice change.

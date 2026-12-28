@@ -8,6 +8,11 @@ internal static class PhraseReadings
 {
     internal const int MaxRules=32;
     internal const int MaxReading=64;
+    internal static bool CanCompare(string voice,DraftOptions options,string baseline,string reading) =>
+        LocalVoice.IsPair(voice) && options.Profile==null && !string.IsNullOrWhiteSpace(options.BengaliPhraseRules) &&
+        !string.IsNullOrWhiteSpace(reading) && baseline!=reading &&
+        SignatureSession.Detect(baseline)==ScriptLanguage.Mixed &&
+        SignatureSession.Detect(reading) is ScriptLanguage.Bengali or ScriptLanguage.Mixed;
     const string Word=@"[a-z]{1,24}";
     const string Phrase=Word+@"(?:[ \t]{1,8}"+Word+@"){1,3}";
     static readonly Regex Embedded=new(
