@@ -231,8 +231,16 @@
       "workflow": "VJ-08.09",
       "goal": "Exercise a longer mixed Bengali and English audiobook across interruption and restart. Preserve completed chapter audio, per-chapter voice, draft and selected export. Check a contained output failure without filling the disk.",
       "after": ["bn-quoted-quantities"],
+      "state": "done",
+      "evidence": "Interrupted after 5 of 12 chapters, two cold restarts, retained lock and IDs, denied replacement, intact master reuse and substitution recovery. All three exports matched 1,008,560 frames. See docs/WINDOWS_VALIDATION.md."
+    },
+    {
+      "id": "bn-international-phone-context",
+      "workflow": "VJ-08.26",
+      "goal": "Test alternate mobile groupings including a parenthesized +880 prefix in Bengali and English contexts. Keep incomplete groups, arithmetic, dates, identifiers and original positions safe.",
+      "after": ["mixed-book-recovery"],
       "state": "ready",
-      "evidence": "Start with the three-chapter Windows book check and existing interruption tests. Use only a fresh synthetic preview."
+      "evidence": "Compare synthetic numbers against the existing contiguous and grouped mobile controls with both local Swara voices. Do not use real contacts."
     },
     {
       "id": "instant-conditioned-voice",

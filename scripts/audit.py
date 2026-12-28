@@ -444,9 +444,9 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.09":
             rows[-1].update(
-                testCoverage="Cancel at 79 percent and inject a separate failure at 85 percent. Preserve the prior WAV, clean up and retry. Reopen 4679 characters and export the original after a bookmark jump.",
-                evidence="test_narration.py, test_bilingual.py, LongReadingReview.cs, ReadingMarkTests.cs and docs/SPEECH_EVALUATION.md",
-                blockers="Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified.",
+                testCoverage="Cancel at 79 percent and inject a separate failure at 85 percent. Reopen 4679 characters after a bookmark jump. Recover twelve chapters, retry a locked export, reuse the verified book and rebuild a substituted master.",
+                evidence="test_narration.py, test_bilingual.py, LongReadingReview.cs, ReadingMarkTests.cs, DialogueReview.cs, verify_speech_audio.py, docs/WINDOWS_VALIDATION.md and docs/SPEECH_EVALUATION.md",
+                blockers="Twelve short chapters and two cold restarts tested. Full-length books, prolonged operation and real disk exhaustion remain unqualified.",
             )
         if ident == "08.36":
             rows[-1].update(

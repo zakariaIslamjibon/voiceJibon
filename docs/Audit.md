@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Audiobook recovery · 28 December 2026
+
+Reviewed the saved audio checks and the test-only book workflow. The test used original local packs and synthetic chapter text in an isolated library, without a personal profile or screenshots. The file contention test held only a synthetic export. The history scan reported 120 commits scanned without findings. CPU, DirectML, CUDA, Torch and NuGet checks passed. No new dependencies, licenses, model files or user data in the patch.
+
 ## Quoted measurements · 28 December 2026
 
 Reviewed both native captures and the source diff. The bounded quantity patterns keep file extensions and mismatched punctuation out of the new rule. The pre-commit scan reported 119 commits scanned without findings. CPU, CUDA, DirectML, Torch and NuGet checks passed. No new dependencies or changes to model terms. Captures, WAVs, model packs and databases remain local.

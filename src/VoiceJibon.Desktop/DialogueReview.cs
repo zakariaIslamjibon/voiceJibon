@@ -181,6 +181,91 @@ public sealed partial class MainWindow
         mark("Finished turn render");
     }
 
+    async Task VerifyLongBook(string folder,Action<string> mark,Action<string> visit,string mode)
+    {
+        if(!reviewing || !Has("swara") || !Has("en")) throw new IOException("Use an isolated two-pack review.");
+        void Check(bool ok,string label)
+        {
+            if(!ok) throw new IOException("Failed book check: "+label);
+            mark("Pass "+label);
+        }
+        var store=new ProductionStore(db,"book");
+        var project=store.Active;
+        var proof=Path.Combine(folder,"chapter-checkpoint.txt");
+        var receipt=Path.Combine(folder,"complete-book.txt");
+        Chapter[] script=Enumerable.Range(1,12).Select(n=>(n%3) switch {
+            1=>new Chapter($"Journey {n}",$"আজ আমরা {n} কিমি পথ হেঁটে নদীর কাছে এলাম।","swara"),
+            2=>new Chapter($"Journey {n}",$"On day {n} we followed the river to the next village.","en"),
+            _=>new Chapter($"Journey {n}",$"Day {n} আজকের যাত্রায় গতি “৮০ km/h” রাখুন।","bilingual")
+        }).ToArray();
+        if(mode=="book-begin")
+        {
+            Check(freshReview && !db.Items.Any() && store.Read(project.Key).Length==0,"Fresh preview library");
+            store.Save(project.Key,[],script);
+            visit("Audiobooks");
+            var saved=script;
+            for(int i=0;i<4;i++) saved=await RenderSections(store,project,saved,false,i);
+            await SetSectionLock(store,project.Key,saved,0,true);
+            interruptBeforePreview=true;
+            bool interrupted=false;
+            try { await RenderSections(store,project,store.Read(project.Key),false); }
+            catch(IOException ex) when(ex.Message=="Interrupted before playback.") { interrupted=true; }
+            finally { interruptBeforePreview=false; }
+            var checkpoint=store.Read(project.Key);
+            Check(interrupted && checkpoint[0].Locked && checkpoint.Take(5).All(HasTake) &&
+                checkpoint.Skip(5).All(c=>c.Clip==null) && db.Items.Count()==5,"Five saved chapters before interruption");
+            File.WriteAllLines(proof,checkpoint.Take(5).Select(c=>c.Clip!));
+            mark("Finished book interruption");
+            return;
+        }
+        visit("Audiobooks");
+        var rows=store.Read(project.Key);
+        Check(rows.Length==12 && rows[0].Locked && rows.Select(c=>c with{Clip=null,Locked=false}).SequenceEqual(script) &&
+            rows.Take(5).Select(c=>c.Clip).SequenceEqual(File.ReadAllLines(proof)),"Original manuscript, voices, lock and five IDs reopened");
+        if(mode=="book-continue")
+        {
+            Check(db.Items.Count()==5,"No automatic duplicates");
+            var done=await RenderSections(store,project,rows,false);
+            Check(db.Items.Count()==13 && current?.Kind=="audiobook" && done.Take(5).SequenceEqual(rows.Take(5)) &&
+                done.All(HasTake),"Only seven pending chapters and one master added");
+            var master=current!;
+            var target=Path.Combine(folder,"Complete.wav");
+            var first=db.Items.Find(done[0].Clip!)!;
+            File.Copy(first.FileName,target);
+            bool refused=false;
+            using(var held=File.Open(target,FileMode.Open,FileAccess.Read,FileShare.Read))
+            {
+                try { await ExportTake(master,session.ExportContext!,target); }
+                catch(IOException ex) when(ex.Message.StartsWith("Cannot save the export.")) { refused=true; }
+            }
+            Check(refused && current==master && active==null && session.ExportContext?.Id==master.Id &&
+                Media.Scan(target).PcmHash==Media.Scan(first.FileName).PcmHash,"Locked output retained previous file and selection");
+            await ExportTake(master,session.ExportContext!,target);
+            File.WriteAllLines(receipt,[master.Id,Media.Scan(master.FileName).PcmHash]);
+            mark("Finished book continuation");
+            return;
+        }
+        var expected=File.ReadAllLines(receipt);
+        var reopened=await RenderSections(store,project,rows,false);
+        Check(db.Items.Count()==13 && reopened.SequenceEqual(rows) && current?.Id==expected[0] &&
+            Media.Scan(current.FileName).PcmHash==expected[1],"Reused verified master without another copy");
+        await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"Reopened.wav"));
+        var original=current!;
+        ClearPlayer();
+        var previous=await File.ReadAllBytesAsync(original.FileName);
+        try
+        {
+            File.Copy(db.Items.Find(rows[0].Clip!)!.FileName,original.FileName,true);
+            var repaired=await RenderSections(store,project,rows,false);
+            Check(repaired.SequenceEqual(rows) && db.Items.Count()==14 && current?.Kind=="audiobook" &&
+                current.Id!=original.Id && Media.Scan(current.FileName).PcmHash==expected[1],
+                "Substitution rebuilt only the master from the twelve intact chapters");
+        }
+        finally { await File.WriteAllBytesAsync(original.FileName,previous); }
+        await ExportTake(current!,session.ExportContext!,Path.Combine(folder,"Rebuilt.wav"));
+        mark("Finished long book checks");
+    }
+
     async Task VerifyBookRecovery(Action<string> mark,Action<string> visit,Func<string,FrameworkElement?,Task> capture)
     {
         if(!freshReview || !reviewing) throw new IOException("Use a fresh book review.");

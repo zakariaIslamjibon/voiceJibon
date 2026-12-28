@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-book-recovery (VJ-08.09). Inspect the existing three-chapter [native book check](docs/WINDOWS_VALIDATION.md) and its independent audio verifier. Use a fresh longer synthetic manuscript with mixed and single-language chapters. Exercise an interruption and a contained write failure, then check restart, retained recordings and the selected export. Never fill the drive or touch a personal library.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-international-phone-context (VJ-08.26). Compare a synthetic parenthesized +880 prefix and alternative spacing with the contiguous mobile in bangla_text.py and narration.py. Verify both digit sets and language switches, partial groups, original offsets, isolated tests and separate local speech checks. Reuse the [mixed book recovery results](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

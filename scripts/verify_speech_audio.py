@@ -150,6 +150,7 @@ def verify(mode, root):
     lib = root / "preview-data" / "voiceJibon"
     folder = lib / "review"
     marker = {
+        "long-book": "Finished long book checks",
         "audition": "Finished paragraph checks",
         "history": "Finished history restart",
         "temperature": "Finished temperature restart",
@@ -179,6 +180,35 @@ def verify(mode, root):
     with sqlite3.connect(
         (lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True
     ) as db:
+        if mode == "long-book":
+            check(db.execute("PRAGMA quick_check").fetchone() == ("ok",), "Book library integrity")
+            sections = json.loads(db.execute("SELECT Value FROM Preferences WHERE Key='book'").fetchone()[0])
+            chapter_ids = [row["Clip"] for row in sections]
+            prior = (folder / "chapter-checkpoint.txt").read_text(encoding="utf-8-sig").splitlines()
+            first, digest = (folder / "complete-book.txt").read_text(encoding="utf-8-sig").splitlines()
+            master = json.loads(db.execute("SELECT Value FROM Preferences WHERE Key='assembled/book'").fetchone()[0])
+            check(len(sections) == len(set(chapter_ids)) == 12 and chapter_ids[:5] == prior, "Retained chapter IDs")
+            check(sections[0]["Locked"] and master["Id"] != first and master["Pcm"] == digest, "Rebuilt master")
+            data = {key: (kind, voice, script) for key, kind, voice, script in db.execute(
+                "SELECT Id,Kind,Voice,Script FROM Items"
+            )}
+            check(len(data) == 14 and set(data) == set(chapter_ids + [first, master["Id"]]), "No extra copies")
+
+            def samples(key):
+                check(len(key) == 32 and all(c in "0123456789abcdef" for c in key), "Invalid book ID")
+                return read(lib / "audio" / (key + ".wav"))
+
+            for n, row in enumerate(sections):
+                voice = ("swara", "en", "bilingual")[n % 3]
+                check(row["Voice"] == voice and data[row["Clip"]] == ("speech", voice, row["Text"]), "Chapter voice")
+            book = np.concatenate([samples(key) for key in chapter_ids])
+            for key in (first, master["Id"]):
+                check(data[key][0] == "audiobook", "Master kind")
+                same(book, samples(key), "Saved and rebuilt master")
+            for name in ("Complete", "Reopened", "Rebuilt"):
+                same(book, read(folder / (name + ".wav")), name + " export")
+            print(f"12 ordered chapters, 2 masters, 3 exports, {len(book)} frames")
+            return
         if mode == "audition":
             check(db.execute("PRAGMA quick_check").fetchone() == ("ok",), "Library integrity")
             groups = db.execute(
@@ -708,7 +738,7 @@ def verify(mode, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "mode", choices=("audition", "timed", "turn", "loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
+        "mode", choices=("long-book", "audition", "timed", "turn", "loanwords", "mixed", "titles", "library-voice", "temperature", "batch30", "batch30-rules", "paragraph", "rate", "reading", "history", "speaker", "pauses", "bengali", "spoken", "dialogue", "noise", "book", "pair", "words", "insert", "backup", "productions")
     )
     parser.add_argument("preview", type=Path)
     parser.add_argument("--archive", type=Path)

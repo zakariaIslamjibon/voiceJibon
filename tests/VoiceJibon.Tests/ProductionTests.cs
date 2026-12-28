@@ -8,6 +8,23 @@ namespace VoiceJibon;
 public sealed class ProductionTests : IDisposable
 {
     [Fact]
+    public async Task AReusableBookNeedsTheRecordedPcmAndHonoursCancellation()
+    {
+        var path=At("master.wav");
+        using(var writer=new WaveFileWriter(path,new WaveFormat(22050,1)))
+            for(int i=0;i<44100;i++) writer.WriteSample((float)(Math.Sin(i*.1)*.3));
+        var digest=Media.Scan(path).PcmHash;
+        Assert.True(await AudioRecovery.MatchesWave(path,digest,default));
+        Assert.False(await AudioRecovery.MatchesWave(path,"",default));
+        Assert.False(await AudioRecovery.MatchesWave(path,new string('0',64),default));
+        Assert.False(await AudioRecovery.MatchesWave(At("missing.wav"),digest,default));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>
+            AudioRecovery.MatchesWave(path,digest,new CancellationToken(true)));
+        using(var damaged=File.OpenWrite(path)) damaged.SetLength(80);
+        Assert.False(await AudioRecovery.MatchesWave(path,digest,default));
+    }
+
+    [Fact]
     public void SectionExportRejectsReferenceAndMissingRecordings()
     {
         using var db=new Library(At("test.db"));

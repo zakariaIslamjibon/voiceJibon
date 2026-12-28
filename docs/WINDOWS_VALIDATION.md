@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Twelve short chapters across two restarts · 28 December 2026
+
+In one fresh isolated two-pack profile, use book-begin, book-continue and book-reopen on separate launches. The first launch saved four chapters and locked the first. The test interrupted the fifth after saving and before preview. The second launch restored the original manuscript and assignments, kept those five recordings and created seven more plus one assembled book. Holding the destination open prevented replacement. The previous file and selection survived, and retry succeeded after releasing the handle.
+
+On the third launch Render book reused the verified saved master. Substituting one chapter for the assembled file caused only the master to be rebuilt. The test restored the prior file. The long-book mode of scripts/verify_speech_audio.py checked SQLite integrity, twelve ordered recordings across Bengali, English and mixed voices, both masters and all three exported WAVs. Each matched 1,008,560 frames at 22,050 Hz. The roughly 46-second fixture covers recovery logic. Multi-hour workloads and actual disk exhaustion remain untested.
+
 ## Quoted mixed narration · 28 December 2026
 
 The synthetic Windows draft contained “৮০ km/h” and (5 kg-এর). With Piper missing the app saved the draft and produced no substitute. The second launch rendered the mixed script. The third restored the selected recording. The independent export check matched all 442,326 frames and located 5,292 and 11,245 frames of silence at the configured breaks. Separate tests covered paired and malformed quotes, filenames, script positions and unchanged English input.

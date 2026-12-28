@@ -637,7 +637,7 @@
       "category": "Speech",
       "name": "Long-form narration",
       "reference": "https://elevenlabs.io/docs/overview/capabilities/text-to-speech",
-      "verificationDate": "2026-12-27",
+      "verificationDate": "2026-12-28",
       "referenceScope": "Related public category, not proof of an exact commercial feature",
       "description": "Long-form narration within speech",
       "input": "script",
@@ -655,10 +655,10 @@
         "Apache-2.0 model, CC BY 4.0 Rasa data"
       ],
       "status": "Partially supported",
-      "testCoverage": "Cancel at 79 percent and inject a separate failure at 85 percent. Preserve the prior WAV, clean up and retry. Reopen 4679 characters and export the original after a bookmark jump.",
-      "evidence": "test_narration.py, test_bilingual.py, LongReadingReview.cs, ReadingMarkTests.cs and docs/SPEECH_EVALUATION.md",
+      "testCoverage": "Cancel at 79 percent and inject a separate failure at 85 percent. Reopen 4679 characters after a bookmark jump. Recover twelve chapters, retry a locked export, reuse the verified book and rebuild a substituted master.",
+      "evidence": "test_narration.py, test_bilingual.py, LongReadingReview.cs, ReadingMarkTests.cs, DialogueReview.cs, verify_speech_audio.py, docs/WINDOWS_VALIDATION.md and docs/SPEECH_EVALUATION.md",
       "limitations": "Long bilingual generation and named listening positions on original speech. Full book qualification pending.",
-      "blockers": "Three-chapter book recovery tested. Full-length books, prolonged operation and actual storage failures remain unqualified.",
+      "blockers": "Twelve short chapters and two cold restarts tested. Full-length books, prolonged operation and real disk exhaustion remain unqualified.",
       "designRef": "C",
       "acceptance": "Long-form narration • Change engine and hide every unsupported parameter. Test the named case with script, inspect narration independently and check invalid input, cancellation and recovery where applicable."
     },

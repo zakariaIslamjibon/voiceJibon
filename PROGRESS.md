@@ -1,5 +1,9 @@
 # Milestone log
 
+## Audiobook restart and master reuse · 28 December 2026
+
+VJ-08.09 now checks a saved book against the title, chapter recordings, order and master audio before reusing it. Only seven chapters remained after an interrupted twelve-chapter production. Locked output, retry, a second restart and deliberate master substitution passed in an isolated native profile. Three exports matched independently. Release build clean, 347 Windows tests passed with one optional feed skip. See [Windows evidence](docs/WINDOWS_VALIDATION.md). Next check international mobile formats at language boundaries.
+
 ## Quoted measures in mixed scripts · 28 December 2026
 
 VJ-08.26 now handles five pairs of punctuation around the full quantity in both the editor and speech engine. Five previously failing phrases remained in Bengali. The Windows build had no warnings or errors. Passed 346 Windows tests, 268 isolated Python tests, 12 development checks and three installed-model tests. One optional feed and 35 optional Python cases were skipped in the isolated runs. See [speech](docs/SPEECH_EVALUATION.md) and [native export](docs/WINDOWS_VALIDATION.md) evidence. Continue with longer mixed book recovery.

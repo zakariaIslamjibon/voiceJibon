@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         if(store.Active.Key!=project.Key) throw new IOException("Reopen the project before rendering.");
         if(active!=null) throw new IOException("Wait for the current job or cancel it first.");
         var indexes=new List<int>();
+        string? verifiedBook=null;
         if(only is int section)
         {
             if(section<0 || section>=chapters.Length) throw new IOException("Select a section to render.");
@@ -67,6 +68,15 @@ public sealed partial class MainWindow
             {
                 for(int i=0;i<chapters.Length;i++)
                     if(await chapters[i].NeedsRender(db,i,verify.Token)) indexes.Add(i);
+                // A recovered book can already have a complete, identical master.
+                // Verify all chapters first, then its own PCM and ordered clip list.
+                if(!podcast && indexes.Count==0 &&
+                    ProductionAudio.Find(db,project.Key,chapters,false) is { } book && book.Title==project.Name)
+                {
+                    Stage.Text="Checking saved audiobook";
+                    if(await AudioRecovery.MatchesWave(book.FileName,db.Get(AudioRecovery.Key(book)),verify.Token))
+                        verifiedBook=book.Id;
+                }
                 verify.Token.ThrowIfCancellationRequested();
             }
             finally
@@ -101,6 +111,14 @@ public sealed partial class MainWindow
         {
             if(store.Active.Key!=project.Key || !store.Read(project.Key).SequenceEqual(chapters))
                 throw new IOException("The project changed. Reopen it before assembling audio.");
+            if(verifiedBook!=null)
+            {
+                if(store.Active!=project || ProductionAudio.Find(db,project.Key,chapters,false)?.Id!=verifiedBook)
+                    throw new IOException("The audiobook changed. Reopen it before continuing.");
+                await OpenProductionAudio(store,project.Key,chapters,false);
+                if(current?.Id==verifiedBook) Say("This audiobook is up to date. Reopened the saved recording.");
+                return chapters;
+            }
             var files=chapters.Select(c=>new Segment(db.Items.Find(c.Clip!)!.FileName,
                 PauseAfterMs:podcast?c.PauseAfterMs:0)).ToArray();
             await Combine(files,project.Name,podcast?"podcast":"audiobook",(store,project.Key,chapters));
