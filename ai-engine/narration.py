@@ -5,6 +5,7 @@ import unicodedata
 
 from bangla_text import (
     BDT,
+    BENGALI_RANGE,
     CLOCK,
     CODE_SEPARATOR,
     CODE_VALUE,
@@ -51,7 +52,7 @@ ENGLISH_CODE = (
 ENGLISH_DIGITS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 WORD = re.compile(
     rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{BDT.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
-    rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern}|{SPACED_PERCENT.pattern})"
+    rf"|{BENGALI_RANGE.pattern}|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern}|{SPACED_PERCENT.pattern})"
     rf"[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
 SCRIPT_CHANGE = re.compile(r"(?<=[ঀ-৿])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[ঀ-৿])")

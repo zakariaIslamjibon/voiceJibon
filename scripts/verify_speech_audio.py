@@ -308,8 +308,8 @@ def verify(mode, root):
     if mode == "loanwords":
         key, digest = (folder / "loanword-selection.txt").read_text(encoding="utf-8-sig").splitlines()
         project_id = (folder / "mixed-project.txt").read_text(encoding="utf-8-sig")
-        script = "আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৫ km হাঁটব। আগে ticket দেখান। তারপর station-এ যাব।"
-        spoken = "আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ পাঁচ কিলোমিটার হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব।"
+        script = "আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৩–৫ km হাঁটব। আগে ticket দেখান। তারপর station-এ যাব। সময় লাগবে ২৫–৩০ মিনিট।"
+        spoken = "আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ তিন থেকে পাঁচ কিলোমিটার হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব। সময় লাগবে পঁচিশ থেকে ত্রিশ মিনিট।"
         check(len(rows) == 2 and rows[0] == (key, "speech", script) and
               rows[1][2] == spoken, "Original text and Bengali control")
         with sqlite3.connect((lib / "library.db").resolve().as_uri() + "?mode=ro", uri=True) as db:

@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-quantity-ranges (VJ-08.26). In আজ ৩–৫ km যাব। the unit still switches to English. Keep the full range with the Bengali voice, read the en dash as থেকে, and preserve dates, identifiers, English-only text and offsets. Keep ফিরব and ছোট্ট open for new contexts. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-phrase-cadence (VJ-08.01). Measure short English phrases between Bengali clauses on each voice route using the same stored synthetic windows. Check speech gaps and weak consonants around coffee shop before changing any pause or trim. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md). Keep ফিরব unchanged unless new evidence distinguishes the spoken forms.
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

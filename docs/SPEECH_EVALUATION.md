@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Shared units and double stops · 28 December 2026
+
+The phrase আজ ৩–৫ km যাব। previously split into Bengali, English km and Bengali. The reader now uses one Bengali span with the original end position. Explicitly written forms of ৩–৫ km and ২৫–৩০ মিনিট produced the same model tokens as the compact forms. Zipformer recovered both quantities and units from both original Swara voices (4/4). Tests cover unsigned decimal and grouped endpoints, separate English sentences, malformed groups, identifiers, dates, hyphens and filenames.
+
+For ছোট্ট the phonemizer emitted two retroflex stops but the installed fallback reduced them to one. Four exploratory sentences across two voices gave 0/8 exact target words. Keeping both stops gave 6/8, rising to 8/8 with a rounded final vowel. Six additional sentences gave 0/12, 10/12 and 12/12 respectively. In six further unseen sentences, the production rule improved exact target presence from 0/12 to 12/12. Only the standalone word and matching phoneme sequence on the affected inventory are eligible. The installed inventory, other double stops and user text stay unchanged.
+
+For ফিরব, four contexts across both voices gave 4/8 exact results and four ফিরবো readings. Three alternate inputs also scored 4/8 each. No rule changed. All counts refer to automatic Bengali recognition. Listener preference, fluency in mixed English sentences and conditioned voice similarity remain unevaluated.
+
 ## Project pronunciation and price punctuation · 28 December 2026
 
 Swara female and male produced the same model inputs as the corresponding taka-sign controls across five paired price forms. Local Bengali Zipformer found চায়ের দাম পঁচিশ টাকা পঞ্চাশ পয়সা in 10/10. Isolation tests cover malformed amounts, unsupported pairs, source positions and English sentences.

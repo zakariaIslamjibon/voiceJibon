@@ -193,6 +193,84 @@ def test_digit_groups_require_an_explicit_label_or_a_complete_mobile():
     assert normalize("০১০ ২৩৪৫ ৬৭৮") != normalize("০১০২৩৪৫৬৭৮")
 
 
+@pytest.mark.parametrize(("source", "expected"), [
+    ("৩–৫ km", "তিন থেকে পাঁচ কিলোমিটার"),
+    ("60–৮০km/h", "ষাট থেকে আশি কিলোমিটার প্রতি ঘণ্টা"),
+    ("১.৫ – ২ kg", "এক দশমিক পাঁচ থেকে দুই কিলোগ্রাম"),
+    ("৫–৬ kg-এর", "পাঁচ থেকে ছয় কিলোগ্রামের"),
+    ("০–৫ সেকেন্ড", "শূন্য থেকে পাঁচ সেকেন্ড"),
+    ("২৫–৩০ মিনিট", "পঁচিশ থেকে ত্রিশ মিনিট"),
+    ("১,০০০\t– ১,৫০০ মিটার", "এক হাজার থেকে এক হাজার পাঁচশো মিটার"),
+])
+def test_shared_unit_range_preserves_positions(source, expected):
+    from narration import pieces
+
+    for left, right in [("", ""), ("(", ")"), ("“", "”")]:
+        text = f"আজ {left}{source}{right} হবে।"
+        control = f"আজ {left}{expected}{right} হবে।"
+        for language in ["auto", "bn"]:
+            actual = list(pieces(text, language))
+            assert len(actual) == 1 and actual[0][0] == "bn" and actual[0][2] == len(text)
+            assert actual[0][1].replace("( ", "(").replace("“ ", "“") == normalize(control)
+    label = f"Time {source}, ready."
+    assert list(pieces(label, "auto")) == [
+        ("en", "Time", 4), ("bn", normalize(expected) + ",", label.index(", ready") + 1),
+        ("en", "ready.", len(label)),
+    ]
+
+
+def test_small_word_keeps_two_stops_only_in_the_matching_word():
+    import re
+
+    from swara import _SMALL_WORD, word_symbols
+
+    pattern = re.compile("tʃʰ|ʈʈ|.")
+    word = "tʃʰˈoʈʈɔ"
+    expected = ["tʃʰ", "ˈ", "o", "ʈ", "ʈ", "o"]
+    sequence = f"{word} {word}, hˈɔʈʈɔɡˌol."
+    assert list(word_symbols(pattern, sequence)) == expected + [" "] + expected + pattern.findall(", hˈɔʈʈɔɡˌol.")
+    for sequence in [word + "ˌi", "x" + word, "tʃʰˈoʈo", "tʃʰˈoʈʈo", "tʃʰˈoʈʈa"]:
+        assert list(word_symbols(pattern, sequence)) == pattern.findall(sequence)
+    assert _SMALL_WORD.findall("ছোট্ট, ছোট্টই অছোট্ট ছোট্টো ছোট্টা ছোটো ‘ছোট্ট’।") == ["ছোট্ট", "ছোট্ট"]
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_installed_small_word_retains_both_stops(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    model = studio.load("swara")
+    ids, stress = next(model.encode("ছোট্ট"))
+    stop = model.vocab["ʈ"]
+    assert ids[3:6] == [stop, stop, model.vocab["o"]] and len(ids) == len(stress)
+    assert next(model.encode("ছোট"))[0].count(stop) == 1
+    assert next(model.encode("হট্টগোল"))[0].count(stop) == 1
+    for source in ["এটা আমার ছোট্ট ঘর।", "আজ তোমাকে ছোট্ট একটা গল্প শোনাব।"]:
+        for voice in ("swara", "swara_m"):
+            order = Order(text=source, voice=voice)
+            path = tmp_path / "word.wav"
+            studio.render(order, path, lambda _: None)
+            samples, rate = sf.read(path)
+            assert order.text == source and rate == 22050 and 0.005 < samples.std() and abs(samples).max() < 1
+            result = recognize(studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                               lambda _: None, lambda: False)
+            assert "ছোট্ট" in " ".join(part["text"] for part in result).split()
+
+
+def test_ranges_leave_english_and_ambiguous_inputs_alone():
+    from narration import pieces
+
+    for text in ["Drive 3–5 km.", "Weight (1.5 – 2 kg).", "3–5 km"]:
+        for language in ("en", "auto"):
+            assert list(pieces(text, language)) == [("en", text, len(text))]
+    for value in ["3-5 km", "3–5", "A3–5 km", "#3–5 km", "2026-12-28", "OTP 12-34", "3–5 km.txt",
+                  "3–5–7 kg", "03–05 km", "3–5.1234567 km", "3–\n5 km", "3–5 BDT", "3–5 মিনিটের",
+                  "3–5 kg/box", "3–5 m", "3–5%", "৩–৫ কেজির", "“৩–৫ km)", "-3–5 km", "1,23–5 দিন"]:
+        assert "থেকে" not in normalize(value)
+        assert all("থেকে" not in p[1] for p in pieces("আজ " + value, "auto"))
+
+
 @pytest.mark.skipif(
     os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
     reason="Requires local Tiny Swara and Bengali recognition packs",
@@ -206,6 +284,8 @@ def test_metric_symbols_match_explicit_model_input(tmp_path):
         assert list(model.encode(phrase[0][1])) == list(model.encode("আজ পাঁচ কিলোগ্রাম চাল নিন।"))
     for source, explicit in [
         ("পাত্রে ২৫০ mL পানি আছে।", "পাত্রে দুইশো পঞ্চাশ মিলিলিটার পানি আছে।"),
+        ("আজ ৩–৫ km হাঁটব।", "আজ তিন থেকে পাঁচ কিলোমিটার হাঁটব।"),
+        ("সময় লাগবে ২৫–৩০ মিনিট।", "সময় লাগবে পঁচিশ থেকে ত্রিশ মিনিট।"),
         ("আজ ১,০০০ মিটারের পর ৫ km হাঁটব।", "আজ এক হাজার মিটারের পর পাঁচ কিলোমিটার হাঁটব।"),
         ("গতি ৮০ km/h রাখুন।", "গতি আশি কিলোমিটার প্রতি ঘণ্টা রাখুন।"),
         ("এখন ট্রেনের গতি ৮০ km/h হবে।", "এখন ট্রেনের গতি আশি কিলোমিটার প্রতি ঘণ্টা হবে।"),

@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Measurement ranges and Bengali phonemes · 28 December 2026
+
+Reviewed the isolated native screenshot, changed code, synthetic test inputs and license scope. The rule reads the existing Swara vocabulary without editing or redistributing its files. No new dependencies. CPU, DirectML, CUDA, Torch and transitive NuGet checks reported no matching advisory. Full hashes remain recommended. The pre-integration scan found no secrets in 128 commits. Tests used local synthetic inputs only. No captured media, logs, model or checkpoint files are included.
+
 ## Project vocabulary and price handling · 28 December 2026
 
 Reviewed source changes, paragraph recovery and synthetic editor and pronunciation captures. No dependency, license, model grant or packaging change. CPU, DirectML, CUDA, Torch and NuGet advisory checks found no matches. The pinned Python checks still recommend full hashes. Reachable history passed across 127 commits before integration. No local audio, model, screenshot or generated package belongs in this change.

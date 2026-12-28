@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Shared-unit ranges · 28 December 2026
+
+Release x64 built without warnings or errors. Windows passed 377 tests and skipped the optional feed. In a new isolated native library, the project kept original spellings, ৩–৫ km and ২৫–৩০ মিনিট across relaunch. Verified the pronunciation preview, independent second project, selected recording, opt-out and exact exported PCM for all 338073 frames. Correlation with the explicitly written Bengali control was 0.97779. The subsequent ছোট্ট change was tested separately through the local engine.
+
 ## Price and project word options · 28 December 2026
 
 Release x64 built with zero warnings and errors. The Windows suite passed 369 with one optional feed check skipped. In an isolated library the native Pronunciation dialog displayed ticket and station-এ as টিকিট and স্টেশনে after applying the two options. Verified saved original script, shared rules, independent second project, selected take after restart and return to bilingual routing. The export matched all 252959 selected frames. Correlation with an independent Bengali control was 0.97317.

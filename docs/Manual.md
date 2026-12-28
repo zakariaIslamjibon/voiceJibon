@@ -134,6 +134,8 @@ For a script containing Bengali and English, install Tiny Swara and Piper in AI 
 
 In Bengali passages, use YYYY-MM-DD for a calendar date and H:MM for a clock time. For an amount with up to two fractional digits, write ৳২৫.৫০, BDT ২৫.৫০ or 25.50 BDT. Leave a space next to the uppercase code. You can enclose the entire price in matching quotes or parentheses, for example “BDT ২৫.৫০” or (25.50 BDT). In an English sentence the code remains in English. Ambiguous slash dates remain sequences of digits. The original script remains editable.
 
+In Bengali narration, write a range with an en dash and a single unit. For example, ৩–৫ km is read as তিন থেকে পাঁচ কিলোমিটার and ২৫–৩০ মিনিট as পঁচিশ থেকে ত্রিশ মিনিট. Use unsigned numbers. The reader also accepts decimal measures, quoted ranges and full Bengali units such as ঘণ্টা or মিটার. Use a regular hyphen for codes. English-only sentences keep their English reading.
+
 Open Pronunciation and enter one text=replacement rule per line. The preview shows the first lines of the changed script before model-specific preparation. Rules apply in order, ignoring letter case, including matches inside longer words. The draft and history retain the original text. In History, the second line of a take shows its voice and local date and time.
 
 On the current development branch, see [local media workflows](MEDIA_WORKFLOWS.md) for training, captions, speech conversion, dubbing, named productions and local settings.

@@ -24,6 +24,20 @@ _RRA_WITH_VOWEL = re.compile(r"\u09a1\u09bc(?=[ািীুূৃেৈোৌ])"
 # The same runtime collapses these genitives into unrelated shorter words
 # such as চার. A global substitution would also alter common verbs.
 _GENITIVE = re.compile(r"(?<![\wঀ-৿])([চমপগ]া)\u09af\u09bcের(?![\wঀ-৿])")
+_SMALL_WORD = re.compile(r"(?<![\wঀ-৿])ছোট্ট(?![\wঀ-৿])")
+_SMALL_PHONES = re.compile(r"(?<!\S)tʃʰˈoʈʈɔ(?=$|[\s.,!?:;])")
+
+
+def word_symbols(pattern, sequence):
+    # The installed inventory folds ʈʈ into a single ʈ. Keep both stops and
+    # a rounded final vowel in this word only. Preserve surrounding stress.
+    start = 0
+    for match in _SMALL_PHONES.finditer(sequence):
+        yield from pattern.findall(sequence, start, match.start())
+        yield from pattern.findall("tʃʰˈo")
+        yield from ("ʈ", "ʈ", "o")
+        start = match.end()
+    yield from pattern.findall(sequence, start)
 
 
 def mixed_reference_text(text):
@@ -61,13 +75,17 @@ class Swara:
     def encode(self, text):
         with ESPEAK_LOCK:
             parts = self.phonemizer.phonemize("bn", phonetic_text(text))
+        keep_stops = (
+            _SMALL_WORD.search(text) is not None and self.fallback.get("ʈʈ") == ["ʈ"]
+            and "ʈʈ" not in self.vocab and "ʈ" in self.vocab and "o" in self.vocab
+        )
         for part in parts:
             ids = [self.vocab["<bos>"]]
             stress = [0]
             accent = 0
-            for symbol in self.pattern.findall(
-                unicodedata.normalize("NFD", "".join(part))
-            ):
+            sequence = unicodedata.normalize("NFD", "".join(part))
+            symbols = word_symbols(self.pattern, sequence) if keep_stops else self.pattern.findall(sequence)
+            for symbol in symbols:
                 if symbol in ("ˈ", "ˌ"):
                     accent = 1 if symbol == "ˈ" else 2
                     continue

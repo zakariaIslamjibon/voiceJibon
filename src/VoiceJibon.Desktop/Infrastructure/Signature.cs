@@ -277,16 +277,18 @@ public sealed class SignatureSession : ObservableObject
 
     // Mirror bangla_text.paired_amount. Only skip the unit letters. The numeral
     // itself can be the only Bengali content in a short draft.
-    const string MeasureWhole=@"[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})";
-    const string MoneyAmount=MeasureWhole+@"(?:\.\d{1,2})?";
+    const string MeasureWhole=@"(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})";
+    const string MoneyAmount=@"[+-]?"+MeasureWhole+@"(?:\.\d{1,2})?";
+    const string UnsignedMeasure=MeasureWhole+@"(?:\.\d{1,6})?";
+    const string MetricAmount=@"(?:[+-]?"+UnsignedMeasure+"|"+UnsignedMeasure+@"[ \t]{0,4}–[ \t]{0,4}"+UnsignedMeasure+")";
     const string AmountStart=@"(?<!\S)(?:(?<paren>\()|(?<curly>“)|(?<single>‘)|(?<plain>"")|(?<apostrophe>'))?";
     const string AmountEnd=@"(?(paren)\))(?(curly)”)(?(single)’)(?(plain)"")(?(apostrophe)')(?=[।,!?;.:]{0,4}(?:\s|$))";
     static readonly Regex TakaCode=new(
         AmountStart+@"(?:(?<code>BDT)[ \t]{1,8}"+MoneyAmount+"|"+MoneyAmount+
         @"[ \t]{1,8}(?<code>BDT))(?:[ \t]{1,8}টাকা)?"+AmountEnd);
     static readonly Regex MetricUnit=new(
-        AmountStart + MeasureWhole +
-        @"(?:\.\d{1,6})?[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)" +
+        AmountStart + MetricAmount +
+        @"[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)" +
         AmountEnd);
 
     public static ScriptLanguage Detect(string text)

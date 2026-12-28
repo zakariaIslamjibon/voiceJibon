@@ -12,9 +12,9 @@ public sealed partial class MainWindow
 {
     async Task CheckLoanwords(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
     {
-        const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৫ km হাঁটব। আগে ticket দেখান। তারপর station-এ যাব।";
-        const string spoken="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ ৫ km হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব।";
-        const string full="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ পাঁচ কিলোমিটার হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব।";
+        const string text="আজ আমি office থেকে ফিরেছি। আজ meeting-এর পর PIN ৩৪ ৫৬ দিন। আজ ৩–৫ km হাঁটব। আগে ticket দেখান। তারপর station-এ যাব। সময় লাগবে ২৫–৩০ মিনিট।";
+        const string spoken="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ ৩–৫ km হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব। সময় লাগবে ২৫–৩০ মিনিট।";
+        const string full="আজ আমি অফিস থেকে ফিরেছি। আজ মিটিংয়ের পর পিন ৩৪ ৫৬ দিন। আজ তিন থেকে পাঁচ কিলোমিটার হাঁটব। আগে টিকিট দেখান। তারপর স্টেশনে যাব। সময় লাগবে পঁচিশ থেকে ত্রিশ মিনিট।";
         const string phrase="আজ একটি project update এসেছে।";
         var proof=Path.Combine(folder,"mixed-project.txt");
         var selection=Path.Combine(folder,"loanword-selection.txt");

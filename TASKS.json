@@ -311,8 +311,24 @@
       "workflow": "VJ-08.26",
       "goal": "Read a whole Bengali measurement range such as ৩–৫ km or ২৫–৩০ মিনিট in one language with one shared unit.",
       "after": ["bengali-loanwords-expanded"],
+      "state": "done",
+      "evidence": "Single-language range, original end positions, 4/4 local unit readbacks and 338073 exact selected frames after native restart."
+    },
+    {
+      "id": "bn-small-word",
+      "workflow": "VJ-08.25",
+      "goal": "Test ফিরব and ছোট্ট in new contexts and retain the double stop in the standalone word ছোট্ট if supported by controls.",
+      "after": ["bn-quantity-ranges"],
+      "state": "done",
+      "evidence": "Six new sentences on two original Swara voices gave 0/12 to 12/12 exact ছোট্ট readbacks. No evidence for rewriting ফিরব. See docs/SPEECH_EVALUATION.md."
+    },
+    {
+      "id": "mixed-phrase-cadence",
+      "workflow": "VJ-08.01",
+      "goal": "Measure within-sentence pauses at short English phrases in Bengali narration and protect quiet initial and final consonants.",
+      "after": ["bn-small-word"],
       "state": "ready",
-      "evidence": "Reproduced a spurious English km segment. Check offsets, code and date exclusions, English preservation, native export and local model output."
+      "evidence": "Compare fixed windows for coffee shop and fresh English phrases. Separate original and converted results, and distinguish model silence from requested sentence breaks."
     },
     {
       "id": "instant-conditioned-voice",

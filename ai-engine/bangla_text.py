@@ -114,7 +114,11 @@ WHOLE = (
     r"(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}"
     r"|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})"
 )
-MEASURE_NUMBER = rf"[+-]?{WHOLE}(?:\.\d{{1,6}})?"
+UNSIGNED_MEASURE = rf"{WHOLE}(?:\.\d{{1,6}})?"
+MEASURE_NUMBER = rf"[+-]?{UNSIGNED_MEASURE}"
+# Only an en dash between unsigned measurements with one shared unit.
+# Hyphens can belong to dates, phone groups, subtraction or product IDs.
+MEASURE_RANGE = rf"{UNSIGNED_MEASURE}[ \t]{{0,4}}–[ \t]{{0,4}}{UNSIGNED_MEASURE}"
 # A complete quantity is required. Exclude ambiguous single letters, file
 # extensions, unknown rates and model identifiers. Keep this list in sync
 # with SignatureSession.MetricUnit in the Windows language check.
@@ -145,13 +149,18 @@ def paired_amount(body, prefix=""):
     )
 
 
-METRIC = paired_amount(rf"(?P<measure>{MEASURE_NUMBER})[ \t]{{0,8}}(?P<unit>{METRIC_SYMBOL})")
+METRIC = paired_amount(rf"(?P<measure>{MEASURE_NUMBER}|{MEASURE_RANGE})[ \t]{{0,8}}(?P<unit>{METRIC_SYMBOL})")
+RANGE_UNITS = FULL_MEASURES | {"সেকেন্ড", "মিনিট", "ঘণ্টা", "দিন", "সপ্তাহ", "মাস", "বছর"}
+BENGALI_RANGE = paired_amount(
+    rf"{MEASURE_RANGE}[ \t]{{1,8}}(?:{'|'.join(sorted(RANGE_UNITS))})", "range_"
+)
 
 
 def spoken_metric(match):
     unit, _, ending = match["unit"].partition("-")
     suffix = {"": "", "এ": "ে", "এর": "ের"}[ending]
-    return (match["opening"] or "") + match["measure"] + " " + METRIC_NAMES[unit] + suffix + match["closing"]
+    measure = match["measure"].replace("–", " থেকে ")
+    return (match["opening"] or "") + measure + " " + METRIC_NAMES[unit] + suffix + match["closing"]
 
 
 NUMBER_START = r"(?<![\wঀ-৿৳#+/-])(?<!\d[.,:])"
@@ -404,6 +413,8 @@ def normalize(text):
         return ("প্লাস " if number.startswith(("+", "(+")) else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if "–" in text:
+        text = BENGALI_RANGE.sub(lambda m: m[0].replace("–", " থেকে "), text)
     if "BDT" in text:
         text = BDT.sub(
             lambda m: (m["bdt_opening"] or "") + "৳" + (m["after_bdt"] or m["before_bdt"]) + m["bdt_closing"],

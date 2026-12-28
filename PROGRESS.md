@@ -1,5 +1,9 @@
 # Milestone log
 
+## Shared measurement ranges and ছোট্ট · 28 December 2026
+
+Completed bn-quantity-ranges and bn-small-word. Fixed unwanted English unit switches and a lost Bengali stop. Unchanged English controls and stored scripts. [Swara measurements](docs/SPEECH_EVALUATION.md) and [Windows persistence](docs/WINDOWS_VALIDATION.md) cover the two original voices and a restart. Windows passed 377 with one optional skip. Isolated Python passed 322 with 41 optional skips. Separate model tests passed for measurements, ছোট্ট, local SDK rendering, multi-take training recovery and engine jobs. Next measure English phrase gaps inside Bengali sentences.
+
 ## Bengali words and quoted prices · 28 December 2026
 
 Completed bdt-quoted-amounts and bengali-loanwords-expanded. Both Bengali voices read the five price forms. Seven common words can now stay with the surrounding Bengali voice when enabled. Original text, project separation and earlier unaffected paragraph keys survive. [Speech checks](docs/SPEECH_EVALUATION.md) and [native export](docs/WINDOWS_VALIDATION.md) cover separate model and Windows runs. Isolated Python passed 313 with 40 optional skips. Windows passed 369 with one optional skip. Next address the English switch in ৩–৫ km.
