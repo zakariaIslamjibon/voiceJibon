@@ -88,6 +88,19 @@ def test_swara_drift_is_not_a_word_and_a_quiet_voiced_onset_is_not_drift():
         np.testing.assert_array_equal(result[-len(tone):], tone)
 
 
+def test_converted_turns_keep_extra_margin_and_do_not_assume_swara_drift():
+    raw = voice()
+    converted = SpeechFragment(raw, "bn", 0, "বাড়ি", True, True, converted=True)
+    result = converted.output()
+    assert len(result) == len(raw) - 2 * 4400 + (8 + 12) * 220
+    np.testing.assert_array_equal(result[1760:-2640], raw[4400:-4400])
+    raw[:4400] = 0.018 * np.sin(2 * np.pi * 32 * np.arange(4400) / 22050)
+    converted.right = False
+    assert len(converted.output()) == len(raw)
+    converted.left = False
+    assert converted.output() is raw
+
+
 def test_limit_loudness_without_boosting_or_cutting_too_much():
     for peak in (0.08, 0.4, 0.95):
         raw = voice(peak)

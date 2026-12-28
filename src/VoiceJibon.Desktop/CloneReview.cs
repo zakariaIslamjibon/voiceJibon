@@ -47,6 +47,7 @@ public sealed partial class MainWindow
             }
         }
         var store=sets.Store;
+        bool mixed=Environment.GetEnvironmentVariable("VJ_MIXED_CLONE")=="1";
         mark("Hardware "+health?.Device+" "+gpuInfo);
         muted=true;
         await Resize(1380,920);
@@ -63,17 +64,27 @@ public sealed partial class MainWindow
             await Shot("SavedPreview");
             visit("Voice library");await Shot("VoiceLibrary");
             UseProfile(entry.Card);
-            scriptBox!.Text=CloneSession.Scripts[2];
+            if(mixed)
+            {
+                Verify(entry.Card.Voice=="swara_mix" && vm.Voice==entry.Card.Voice &&
+                    entry.Card.Samples.Length==2,"Both references and mixed route restored");
+                pause=240;
+                options=options with {Pause=pause,ParagraphPause=510};
+            }
+            scriptBox!.Text=mixed?"আজকের meeting একটু দেরিতে শুরু হবে। চায়ের দাম BDT ২৫.৫০।\rTake your time. গাড়িতে থাকলে চিন্তা করবেন না।":CloneSession.Scripts[2];
             await Shot("Editor");
             var elapsed=Stopwatch.StartNew();
             await Generate(scriptBox.Text);
             mark("Editor elapsed ms "+elapsed.ElapsedMilliseconds);
-            Verify(current?.PrivatePath!=null && privateSelection?.SavedId==entry.Card.Id && session.ExportContext?.Script==scriptBox.Text,"New conditioned Bengali take");
+            Verify(current?.PrivatePath!=null && privateSelection?.SavedId==entry.Card.Id && session.ExportContext?.Script==scriptBox.Text,
+                mixed?"New conditioned mixed take":"New conditioned Bengali take");
             await Shot("EditorTake");
             var item=current!;
             var take=session.ExportContext!;
             var sig=Media.Scan(item.FileName);
-            foreach(var fmt in new[]{"wav","flac","mp3","ogg"})
+            if(mixed) Verify(analysis is {SampleRate:22050} && analysis.PcmHash==sig.PcmHash,
+                "Selected private take has a verified source");
+            foreach(var fmt in Media.ExportFormats)
             {
                 string target=Path.Combine(folder,"নির্বাচিত."+fmt);
                 try
@@ -87,15 +98,17 @@ public sealed partial class MainWindow
                         decoded=stage.Output;
                     }
                     var copy=Media.Scan(decoded);
-                    Verify(fmt is "wav" or "flac"?sig.PcmHash==copy.PcmHash:Math.Abs(sig.seconds-copy.seconds)<.15 && copy.Rms>.001,
+                    Verify(fmt is "mp3" or "ogg"?Math.Abs(sig.seconds-copy.seconds)<.15 && copy.Rms>.001:sig.PcmHash==copy.PcmHash,
                         fmt+" export "+copy.seconds.ToString("F3")+" s");
                     mark(fmt+" bytes "+new FileInfo(target).Length);
                 }
-                catch(Exception ex) when(fmt!="wav") {mark("Export gap "+fmt+" "+ex.Message);}
+                catch(Exception ex) when(!mixed && fmt!="wav") {mark("Export gap "+fmt+" "+ex.Message);}
             }
             Verify(!db.Items.Any(),"No ordinary asset");
             var source=store.Get(entry.Card.Dataset);
-            visit(ClonePage);clone.Name="Second preview";ShowClone(3,source);
+            visit(ClonePage);clone.Name="Second preview";
+            if(mixed) {clone.Voice=entry.Card.Voice;clone.Text=CloneSession.Scripts[3];}
+            ShowClone(3,source);
             await AdvanceClone();cloneConsent!.IsChecked=true;await AdvanceClone();
             var pending=GenerateClone();
             await WaitForWorker();
@@ -173,7 +186,9 @@ public sealed partial class MainWindow
         ShowSet(d,4);await Shot("Signals");
         OpenClone(d);clone.Name="নদীর সুর";clone.Description="A private Bengali reading voice.";clone.Tags="Reading";
         ShowClone(1,d);await Shot("FromDataset");
+        if(mixed) Controls<ComboBox>(Body).Single(t=>t.Header as string=="Preview language").SelectedIndex=2;
         await AdvanceClone();await Shot("Samples");
+        if(mixed) Verify(clone.Voice=="swara_mix" && clone.Text==CloneSession.Scripts[3],"Mixed language selected");
         try {await AddPrivate([paths[0]]);throw new InvalidOperationException();}
         catch(IOException e){Say(e.Message,true);Verify(e.Message.Contains("Duplicate"),"Duplicate rejected");}
         await Shot("Duplicate",true);
@@ -205,6 +220,11 @@ public sealed partial class MainWindow
         await SaveClone();
         var saved=store.Profiles().Single();File.WriteAllText(marker,saved.Card.Id);
         Verify(!db.Items.Any(),"No ordinary private take");
+        if(mixed)
+        {
+            Verify(saved.Card.Voice=="swara_mix" && saved.Card.Samples.Length==2,"Saved both references and mixed route");
+            mark("Finished mixed clone initial");return;
+        }
         await Shot("DarkVoices");
         Root.RequestedTheme=ElementTheme.Light;
         visit("My voices");await Shot("MyVoices");

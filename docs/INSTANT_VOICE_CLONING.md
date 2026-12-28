@@ -22,7 +22,9 @@ In **My voices** or **Voice library**, find **Reference-conditioned voices**. Re
 
 **Search private voices** matches all typed words across names, descriptions, languages, engines, tags and speech variety labels. Combine **Favorites only** and **Filter by tag**. Use commas between tags. A tag can contain several words. **Clear filters** resets the current list. Search text stays in this view. **Edit voice** protects saved labels with the same Windows account. A variety label does not change pronunciation or confer permission.
 
-Choose **Use in speech**, or select the voice profile in the editor. Enter a new script of up to 5,000 characters and generate. A private take remains temporary. **Export the selected take before leaving the editor** if a copy is permitted. The app requires redistribution permission for an external copy, including a local destination. WAV and FLAC preserve PCM in the tested path. MP3 and Ogg are lossy. Commercial rights and pack terms require separate review.
+Choose **Use in speech**, or select the voice profile in the editor. Enter a new script of up to 5,000 characters and generate. Mixed reads each language with its own source voice and applies the same approved references to both. The local engine shortens quiet padding at language changes within a sentence. Sentence and paragraph settings still control the separate pauses. Listen for changes in pronunciation or tone when switching languages.
+
+A private take remains temporary. **Export the selected take before leaving the editor** if a copy is permitted. The app requires redistribution permission for an external copy, including a local destination. WAV, FLAC, AIFF and M4A (ALAC) preserve PCM in the tested path. MP3 and Ogg are lossy. Commercial rights and pack terms require separate review.
 
 ## If generation stops
 

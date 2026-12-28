@@ -789,6 +789,11 @@ for i, f in enumerate(families, 8):
                 evidence="V9 Windows review, DatasetTests.cs and scripts/check_conditioning.py. See WINDOWS_VALIDATION.md.",
                 testCoverage="Functional subset only. Human evaluation pending.",
             )
+        if ident == "09.01":
+            rows[-1].update(
+                testCoverage="Synthetic mixed two-reference preview, switch and gap measurements, private restart, six exports, missing samples, cancellation and withdrawal.",
+                evidence="CloneReview.cs, test_conditioning.py, test_speech_join.py, docs/SPEECH_EVALUATION.md and docs/WINDOWS_VALIDATION.md.",
+            )
         if ident in ("09.14", "09.15", "09.16", "09.21", "09.22"):
             rows[-1].update(
                 workflow="My voices or Voice library → Reference-conditioned voices → " + name,

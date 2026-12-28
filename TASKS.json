@@ -271,8 +271,16 @@
       "workflow": "VJ-09.01",
       "goal": "Verify Bengali and English speech on the existing local conversion path with synthetic references. Check switch timing, target words, reference identity and failure behavior independently of the original-voice route.",
       "after": ["bn-taka-code"],
+        "state": "done",
+        "evidence": "Two synthetic references across Bengali and English. Verified private Windows restart, all six exports, missing reference, cancellation and withdrawal. See SPEECH_EVALUATION.md and WINDOWS_VALIDATION.md."
+      },
+      {
+        "id": "bn-reference-word-controls",
+        "workflow": "VJ-08.25",
+        "goal": "Distinguish speech generation, conversion and recognition errors for একটু, ফিরব and ছোট্ট around English language changes.",
+        "after": ["mixed-reference-continuity"],
       "state": "ready",
-      "evidence": "Reuse the controlled OpenVoice and original mixed speech tests. Do not use personal recordings, infer identity or change consent requirements."
+        "evidence": "Compare word and phrase controls in Swara and converted synthetic output, with new held-out contexts. Keep recognition separate from human quality."
     },
     {
       "id": "instant-conditioned-voice",

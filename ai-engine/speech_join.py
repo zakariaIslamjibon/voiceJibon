@@ -1,4 +1,4 @@
-"""Smooth original Swara/Piper language changes inside a sentence at 22,050 Hz."""
+"""Smooth Swara/Piper language changes inside a sentence at 22,050 Hz."""
 
 from dataclasses import dataclass
 
@@ -75,6 +75,7 @@ class SpeechFragment:
     phrase: str
     left: bool = False
     right: bool = False
+    converted: bool = False
 
     def connect(self, following):
         if self.sentence == following.sentence and self.language != following.language:
@@ -85,8 +86,13 @@ class SpeechFragment:
         if not (self.left or self.right) or len(y) < 12 * _FRAME or not np.isfinite(y).all():
             return y
         # Do not shorten the deliberate pause following a clause.
-        start = _padding(y, swara_onset=self.language == "bn") if self.left else 0
+        start = _padding(y, swara_onset=self.language == "bn" and not self.converted) if self.left else 0
         tail = _padding(y[::-1]) if self.right and not self.phrase.endswith((",", ";", ":", "…", "—")) else 0
+        if self.converted:
+            # The converter can soften consonants. Keep about 80 ms at an
+            # onset and 120 ms at a word ending when that much is available.
+            start = max(0, start - 3 * _FRAME)
+            tail = max(0, tail - 7 * _FRAME)
         result = y[start:len(y) - tail].copy()
         result *= _gain(y)
         # Taper only quiet inner edges. No overlap of spoken words or added gap.

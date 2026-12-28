@@ -1,5 +1,20 @@
 # Bilingual speech round trip
 
+## Mixed reference timing · 28 December 2026
+
+VJ-09.01. Two synthetic Tiny Swara M references were used in the local OpenVoice worker. Each window received the same average of both encoded references. The original bilingual route still uses Swara and Piper without a reference. No personal samples, speaker training or identity grading were involved.
+
+The conversion now sees the complete source. Only the converted speech is joined, with no overlap. Edges retain about 80 ms before a word and 120 ms after one where available. A comma or other deliberate clause ending protects the tail. The converter does not get the original Swara low-frequency exception. Same-language and sentence boundaries do not trigger this treatment.
+
+Compared exactly the same converted windows before and after the join, independently of model rerender variation. Quiet time sums consecutive 220-frame edge windows below a standard deviation of 0.008 and an absolute peak of 0.036. The sentence and paragraph pauses were separate. Each finished comparison was checked against the recomposed PCM within one 16-bit unit.
+
+| Mixed scripts | Changes of language | Mean quiet before | Mean quiet after | Shorter | Selected Bengali tokens before and after |
+|---|---:|---:|---:|---:|---:|
+| Six exploratory | 15 | 229.5 ms | 150.3 ms | 13 | 24/24 each |
+| Eight additional | 15 | 264.7 ms | 168.9 ms | 15 | 32/35 each |
+
+The initial 80 ms tail yielded 31/35 on the additional scripts. In one train sentence আজকের became আজকে in the transcript. The isolated fragment was recognized correctly both ways. Retaining another 40 ms restored the target in context. The additional scripts informed that adjustment, so these results are not an independent generalization score. The three persistent differences were ফিরব → ফিরবো, একটু → হেডটা and ছোট্ট → ছোট. Exact token presence does not score English words, perceived naturalness or speaker match. The Bengali recognizer can itself make mistakes.
+
 ## Bengali genitives and BDT amounts · 28 December 2026
 
 An exploratory 56-recording comparison of alternative Bengali YA forms recovered চায়ের but introduced a new error for খেয়েছি. A separate set of 48 recordings included seven contexts for চায়ের, মায়ের, পায়ের and গায়ের. Exact target words in those contexts improved from 0/14 to 14/14 across both local voices. Restricted the single-letter representation to those four standalone words. The installed test also checks distinct phonemes against চার, মার, পার and গার. In eight further mixed recordings the Bengali targets were present, including unchanged হয়েছে and খেয়েছি. The Bengali recognizer is unsuitable for scoring the adjacent English.

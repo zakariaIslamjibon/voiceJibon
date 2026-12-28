@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Mixed private speech · 28 December 2026
+
+Inspected the local synthetic profile and editor captures, worker joins and Windows test path. No new packages, models, grant types or distribution terms. All fixtures, recordings, captures and profile material remain local. Scanned reachable history (124 commits reported) with no findings. CPU, DirectML, CUDA, Torch and NuGet advisory checks passed. The Python audit still recommends dependency hashes.
+
 ## Genitives and BDT amounts · 28 December 2026
 
 Reviewed the source changes and isolated mixed draft and result captures. The installed tests used synthetic Bengali and English scripts and existing authorized packs. No recordings, personal content, checkpoints, models or captures are staged. No new dependencies or license changes. CPU, DirectML, CUDA, Torch and NuGet checks passed. The prior history scan reported 123 commits scanned without findings.

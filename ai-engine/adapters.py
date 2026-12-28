@@ -170,7 +170,7 @@ class Studio:
             path, mode="w", format="WAV", channels=1, samplerate=22050, subtype="PCM_16"
         ) as out:
 
-            def write(audio):
+            def prepare(audio):
                 if tone:
                     audio = tone.apply(audio, target, converter)
                     if conditioning is not None and (
@@ -179,7 +179,7 @@ class Studio:
                         raise Problem("No conditioned signal. Check the voice samples.")
                 if not len(audio) or not np.isfinite(audio).all():
                     raise Problem("Empty or invalid signal.")
-                out.write(audio if req.source else speech_headroom(audio))
+                return audio
 
             if req.source:
                 with sf.SoundFile(path.parent / (req.source + ".wav")) as f:
@@ -188,7 +188,7 @@ class Studio:
                     for block in f.blocks(22050 * 12, dtype="float32"):
                         tick(f.tell() * 99 // len(f))
                         if len(block) > 1024:
-                            write(block)
+                            out.write(prepare(block))
             else:
                 if req.voice == "bilingual":
                     for pack in ("swara", "en"):
@@ -229,12 +229,16 @@ class Studio:
                     for wave in audio:
                         tick(min(98, count * 99 // len(req.text)))
                         samples = resample(wave, 24000) if swara else wave
-                        if req.voice == "bilingual":
-                            # Keep just one model window until the next language is known.
-                            fragment = SpeechFragment(samples, lang, sentence, text)
+                        # OpenVoice needs the complete source window for its embedding.
+                        # Join the converted signal once, before adding explicit pauses.
+                        samples = prepare(samples)
+                        if req.voice in ("bilingual", "swara_mix"):
+                            fragment = SpeechFragment(
+                                samples, lang, sentence, text, converted=conditioning is not None
+                            )
                             if pending is not None:
                                 pending.connect(fragment)
-                                write(pending.output())
+                                out.write(speech_headroom(pending.output()))
                             pending = fragment
                         if previous_sentence is not None and sentence != previous_sentence:
                             # Model windows and language fragments share a sentence start.
@@ -247,12 +251,12 @@ class Studio:
                             if len(silence):
                                 out.write(silence)
                         if pending is None:
-                            write(samples)
+                            out.write(speech_headroom(samples))
                         previous_sentence = sentence
                         previous_end = end
                     count = end
                     tick(count * 99 // len(req.text))
                 if pending is not None:
-                    write(pending.output())
+                    out.write(speech_headroom(pending.output()))
             if out.tell() == 0:
                 raise Problem("Enter a sentence or select a longer clip.")

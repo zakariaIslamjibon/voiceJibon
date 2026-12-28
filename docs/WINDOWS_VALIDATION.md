@@ -1,5 +1,11 @@
 # Windows verification · native media tools
 
+## Mixed private preview and cold restart · 28 December 2026
+
+Ran the isolated preview with VJ_PILOT_REVIEW=1, VJ_MIXED_CLONE=1 and VJ_CLONE_REVIEW=start then restart. Two locally generated Tiny Swara M clips supplied the references. No permissions were selected by default. Duplicate audio and implicit consent were rejected. The profile retained both selections and the Mixed route after a cold launch. Reference and result playback advanced muted.
+
+On the final run, the editor generated a new mixed private take with meeting, BDT ২৫.৫০ and Take your time. The native check matched the selected source digest. WAV, FLAC, AIFF and ALAC decoded to the same PCM. MP3 and Ogg passed signal and duration checks. The WAV contained 220,289 frames at 22,050 Hz with 5,292, 11,245 and 5,292 consecutive zero samples at the requested boundaries. No ordinary library item was added. Cancellation and withdrawal during generation discarded the in-flight results. Access to the saved preview was denied after withdrawal. The private staging area contained no remaining WAV files after exit. This does not assess speaker likeness.
+
 ## Price in a mixed Bengali draft · 28 December 2026
 
 The first paragraph contained an English workplace word, গাড়িতে, বাড়ি and চায়ের দাম BDT ২৫.৫০. A second paragraph included quantities and a code. Verified that a missing English pack prevented substitution, pack recovery retained the original draft and the next launch restored its only recording. The separate verifier matched the selected export to all 522,407 source frames at 22,050 Hz and checked pauses of 5,292 and 11,245 frames.

@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed private speech · 28 December 2026
+
+VJ-09.01. Join only after conversion and preserve the approved references, complete source windows and separate sentence and paragraph pauses. [Two synthetic sets](docs/SPEECH_EVALUATION.md) yielded shorter quiet intervals at 28/30 switches with 56/59 selected Bengali tokens retained in both comparisons. [Windows preview](docs/WINDOWS_VALIDATION.md) passed profile creation, cold restart, six private exports, cancel and withdrawal. Isolated Python 292 passed and 38 skipped. Local speech group 45 passed and two skipped. No speaker likeness claim. Investigate the three recurring recognition errors next.
+
 ## Mixed Bengali genitives and BDT · 28 December 2026
 
 VJ-08.25 and VJ-08.26. Scoped the YA correction to four genitives. Added Bengali BDT prefix and suffix amounts with Windows language checks and source position tests. Kept one variable acoustic transcript visible in [speech diagnostics](docs/SPEECH_EVALUATION.md). Passed 353 Windows tests with one optional skip, 290 isolated Python checks with 37 optional skips and 10 separate installed-model tests. The [native export](docs/WINDOWS_VALIDATION.md) matched 522,407 frames. Continue with synthetic mixed reference continuity under the existing consent rules.

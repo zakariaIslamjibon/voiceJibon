@@ -1,6 +1,8 @@
 """Isolated private worker tests with no pack or speech material."""
 
+import os
 import uuid
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -74,3 +76,109 @@ def test_private_worker_failure_and_cancellation(tmp_path, monkeypatch):
     assert not (stage / "normalized.wav").exists()
     assert not any(worker.audio.iterdir())
     assert not worker.studio.cache
+
+
+def test_mixed_private_missing_reference_and_cancel_after_conversion(tmp_path, monkeypatch):
+    worker = Worker(tmp_path, tmp_path / "models")
+    job = Job(id=key())
+    order = Order(text="আজ meeting হবে।", voice="swara_mix", samples=[key(), key()],
+                  consent=True, conditioning=key())
+    stage = tmp_path / "voice-staging" / order.conditioning
+    stage.mkdir(parents=True)
+    (stage / "active").touch()
+    tone = np.sin(np.arange(44100) / 15).astype(np.float32) * 0.1
+    sf.write(stage / (order.samples[0] + ".wav"), tone, 22050)
+    converted = []
+
+    class Packs:
+        def reference(self, path):
+            return np.ones(256)
+
+        def render(self, *args):
+            yield tone
+
+        def apply(self, samples, target, converter):
+            converted.append(samples)
+            if len(converted) == 2:
+                worker.cancel.add(job.id)
+            return samples
+
+    monkeypatch.setattr(worker.studio, "load", lambda _: Packs())
+    with pytest.raises(Problem, match="missing"):
+        worker.run(job, order)
+    assert not converted and not (stage / "normalized.wav").exists()
+    sf.write(stage / (order.samples[1] + ".wav"), -tone, 22050)
+    with pytest.raises(Cancelled):
+        worker.run(job, order)
+    assert len(converted) == 2 and not (stage / "normalized.wav").exists()
+    assert not any(worker.audio.iterdir()) and not worker.studio.cache
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_BILINGUAL") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara, Piper and OpenVoice packs",
+)
+def test_installed_private_mixed_switches(tmp_path, monkeypatch):
+    from adapters import Tone
+    from speech_join import SpeechFragment
+
+    worker = Worker(tmp_path, Path(os.environ["VJ_MODELS"]))
+    order = Order(
+        text="আজকের meeting একটু দেরিতে শুরু হবে। চায়ের দাম BDT ২৫.৫০।\nTake your time.",
+        voice="swara_mix", samples=[key(), key()], consent=True, conditioning=key(),
+        pause=240, paragraph_pause=510,
+    )
+    stage = tmp_path / "voice-staging" / order.conditioning
+    stage.mkdir(parents=True)
+    (stage / "active").touch()
+    for sample, text in zip(order.samples, [
+        "বাড়ি ফেরার পথে একটা চায়ের দোকান দেখলাম।",
+        "দোকানের সামনে বসে বৃষ্টি দেখতে খুব ভালো লাগে।",
+    ], strict=True):
+        worker.studio.render(
+            Order(text=text, voice="swara_m"), stage / (sample + ".wav"), lambda _: None
+        )
+    references, signals, windows = [], [], []
+    reference, apply, output = Tone.reference, Tone.apply, SpeechFragment.output
+
+    def encode(self, path):
+        value = reference(self, path)
+        references.append(value.copy())
+        return value
+
+    def convert(self, samples, target, converter):
+        assert len(references) == 2 and converter is None
+        np.testing.assert_array_equal(target, np.mean(references, axis=0, dtype=np.float32))
+        result = apply(self, samples, target)
+        signals.append(result)
+        return result
+
+    def inspect(fragment):
+        assert fragment.converted and fragment.samples is signals[len(windows)]
+        result = output(fragment)
+        assert len(result) and np.std(result) > 0.001
+        windows.append((fragment.language, fragment.left, fragment.right, len(result)))
+        return result
+
+    monkeypatch.setattr(Tone, "reference", encode)
+    monkeypatch.setattr(Tone, "apply", convert)
+    monkeypatch.setattr(SpeechFragment, "output", inspect)
+    job = Job(id=key())
+    worker.run(job, order)
+    assert job.state == "done" and not worker.studio.cache
+    assert not any(worker.audio.iterdir())
+    assert [w[:3] for w in windows] == [
+        ("bn", False, True), ("en", True, True), ("bn", True, False),
+        ("bn", False, False), ("en", False, False),
+    ]
+    samples, rate = sf.read(stage / "normalized.wav", dtype="int16")
+    assert rate == 22050 and len(signals) == len(windows)
+    assert sum(w[-1] for w in windows) < sum(map(len, signals))
+    offset = 0
+    for window, pause in zip(windows, [0, 0, 5292, 11245, 0], strict=True):
+        offset += window[-1]
+        assert not samples[offset:offset + pause].any()
+        offset += pause
+    assert offset == len(samples)
+    with pytest.raises(Problem, match="already used"):
+        worker.run(Job(id=key()), order)
