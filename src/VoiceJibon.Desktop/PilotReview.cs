@@ -86,7 +86,8 @@ public sealed partial class MainWindow
         var resumeBook=(longTest is "book-continue" or "book-reopen") &&
             File.Exists(Path.Combine(App.Root,"review","chapter-checkpoint.txt"));
         var resumeTurn=(longTest is "turn-restart" or "turn-pauses" or "turn-pauses-restart") && File.Exists(Path.Combine(App.Root,"review","turn-selection.txt"));
-        var resumeMixed=(longTest is "mixed-render" or "mixed-restart" or "loanwords-restart" or "core-voice-restart") &&
+        var resumeEmphasis=longTest=="emphasis-restart" && File.Exists(Path.Combine(App.Root,"review","emphasis.txt"));
+        var resumeMixed=resumeEmphasis || (longTest is "mixed-render" or "mixed-restart" or "loanwords-restart" or "core-voice-restart") &&
             File.Exists(Path.Combine(App.Root,"review","mixed-project.txt"));
         var resumeTitles=longTest=="titles-restart" &&
             File.Exists(Path.Combine(App.Root,"review","titles.txt"));
@@ -177,6 +178,11 @@ public sealed partial class MainWindow
             if(longTest is "turn" or "turn-restart")
             {
                 await VerifyTurnRecovery(folder,Mark,Visit,resumeTurn);
+                return;
+            }
+            if(longTest is "emphasis" or "emphasis-restart")
+            {
+                await ReviewEmphasis(folder,Mark,Capture,resumeEmphasis);
                 return;
             }
             if(longTest is "core-voice" or "core-voice-restart")

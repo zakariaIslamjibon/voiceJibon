@@ -2,7 +2,7 @@
 
 2026-12-29
 
-490 workflow requirements in 28 categories. 57 verified for the stated local scope (11.63%), 203 partial and 208 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
+490 workflow requirements in 28 categories. 58 verified for the stated local scope (11.84%), 203 partial and 207 not started. 22 additional workflows under research are included in the denominator. 595 distinct documented protocol operations are indexed separately.
 
 This is a scoped local acceptance ratio, never a percentage of the entire vendor product. API operations may overlap workflows. Counts exclude protocol entries. The JSON contains evidence, related category links, planned inputs and outputs and a separate REST and WebSocket field index. Row numbers follow scope.json. Append new entries to retain IDs.
 
@@ -36,7 +36,7 @@ This is a scoped local acceptance ratio, never a percentage of the entire vendor
 | VJ-08.26 | Speech | [Number normalization](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Partially supported | Grouped measures, decimals, spaced percentages, taka, poisha, domestic and international mobile layouts and explicit code labels. Ambiguous groups and label recognition remain limited. | C |
 | VJ-08.27 | Speech | [Abbreviation handling](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch. See BengaliSpeechReview.cs, test_narration.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md. | C |
 | VJ-08.28 | Speech | [Natural pauses](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. | C |
-| VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
+| VJ-08.29 | Speech | [Emphasis](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Emphasize a selected speech interval. Four real readings retained exact PCM outside the range and exported after restart. See AudioRecoveryTests.cs, CoreVoiceReview.cs and WINDOWS_VALIDATION.md. | C |
 | VJ-08.30 | Speech | [Nonverbal expressions where supported](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Not started | English and Bengali. No emotional conditioning. MMS noncommercial only. | C |
 | VJ-08.31 | Speech | [Selective regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md | C |
 | VJ-08.32 | Speech | [Segment regeneration](https://elevenlabs.io/docs/overview/capabilities/text-to-speech) | Verified | Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. | C |

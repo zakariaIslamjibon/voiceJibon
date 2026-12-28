@@ -1,5 +1,9 @@
 # Milestone log
 
+## Selected speech emphasis · 29 December 2026
+
+Added local 2, 4 and 6 dB emphasis to full original speech takes in Audio cleanup. Explicit waveform bounds avoid guessing spoken word timing. Each edit keeps the original and saves a separate full-length take. All four native readings passed undo, redo, restart and sample comparisons. [Measurements](docs/WINDOWS_VALIDATION.md) cover both mixed narrators, Bengali and English. Windows tests passed 389 with one optional skip. Continue with bilingual phrase cadence.
+
 ## Core Voice for Windows · 29 December 2026
 
 Assembled a local x64 edition with an independent library, five verified starter packs and five synthetic listening samples. Added a second mixed narrator, six editable reading styles and multi-category voice filtering. See [the user guide](docs/Manual.md), [native restart and private export evidence](docs/WINDOWS_VALIDATION.md) and [measured delivery](docs/SPEECH_EVALUATION.md).

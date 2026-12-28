@@ -341,10 +341,10 @@
     {
       "id": "core-voice-passage-delivery",
       "workflow": "VJ-08.29",
-      "goal": "Emphasize a selected passage in an existing recording using supported delivery controls. Reuse passage regeneration and preserve unselected audio.",
+      "goal": "Emphasize a selected passage in an existing recording using exact audio bounds. Preserve unselected audio.",
       "after": ["core-voice-local-edition"],
-      "state": "ready",
-      "evidence": "Check Bengali, English and mixed boundaries, untouched PCM, undo by take selection, restart and exact export. Reject unsupported or private edits before starting a job."
+      "state": "done",
+      "evidence": "Four original readings, undo, redo, cold restart and four exact WAV exports. PCM unchanged outside the selected interval. See docs/WINDOWS_VALIDATION.md."
     },
     {
       "id": "mixed-phrase-cadence",

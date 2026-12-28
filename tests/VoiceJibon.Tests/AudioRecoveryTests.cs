@@ -22,6 +22,69 @@ public sealed class AudioRecoveryTests : IDisposable
     }
 
     [Fact]
+    public void EmphasisRequiresAnOriginalFullReadingInItsOwnProject()
+    {
+        var source=new Item{Script="আজ Monday।",Voice="bilingual_m"};
+        var p=ScriptProject.New("Speech","Speech",source.Script,source.Voice).Attach(source.Id);
+        Assert.True(AudioCrop.CanEmphasize(p,source));
+        Assert.False(AudioCrop.CanEmphasize(null,source));
+        Assert.False(AudioCrop.CanEmphasize(p with {Takes=[]},source));
+        Assert.False(AudioCrop.CanEmphasize(p with {Script="Monday"},source));
+        Assert.False(AudioCrop.CanEmphasize(p with {Options=p.Options with {Profile=source.Id}},source));
+        Assert.False(AudioCrop.CanEmphasize(p,new Item{Id=source.Id,Voice=source.Voice,Script=source.Script,PrivatePath="private"}));
+        source.Kind="cloned speech";
+        Assert.False(AudioCrop.CanEmphasize(p,source));
+    }
+
+    [Theory]
+    [InlineData(2,5000)]
+    [InlineData(4,-5000)]
+    [InlineData(6,5000)]
+    public void EmphasisHasSmoothEdgesAndPreservesTheRestAcrossBlocks(int db,int level)
+    {
+        var path=Wave();
+        var samples=Enumerable.Repeat((short)level,77000).ToArray();
+        samples[46000]=short.MinValue;
+        samples[46001]=short.MaxValue;
+        samples[46002]=-31000;
+        samples[46003]=31000;
+        using(var writer=new WaveFileWriter(path,new WaveFormat(Track.Rate,16,1)))
+            writer.WriteSamples(samples,0,samples.Length);
+        var original=Media.Scan(path).PcmHash;
+        var target=Path.Combine(folder,"reading.wav");
+        var result=AudioCrop.Write(path,target,original,1,3,default,emphasis:db);
+        Assert.Equal(samples.Length,Track.Frames(result.seconds));
+        Assert.Equal(original,Media.Scan(path).PcmHash);
+        using var reader=new WaveFileReader(target);
+        byte[] bytes=new byte[2*samples.Length];
+        reader.ReadExactly(bytes);
+        var actual=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,short>(bytes.AsSpan());
+        Assert.True(actual[..22051].SequenceEqual(samples.AsSpan(0,22051)));
+        Assert.True(actual[66149..].SequenceEqual(samples.AsSpan(66149)));
+        Assert.Equal((short)Math.Round(level*Math.Pow(10,db/20d)),actual[32768]);
+        Assert.Equal(actual[32767],actual[32768]);
+        Assert.InRange(Math.Abs((int)actual[22150]),Math.Abs(level)+1,Math.Abs((int)actual[32768])-1);
+        Assert.Equal(short.MinValue,actual[46000]);
+        Assert.Equal(short.MaxValue,actual[46001]);
+        Assert.InRange((int)actual[46002],-32766,-31000);
+        Assert.Equal(-actual[46002],(int)actual[46003]);
+    }
+
+    [Fact]
+    public void InvalidOrSilentEmphasisNeverPublishesAFile()
+    {
+        var source=Wave(0);
+        var sha=Media.Scan(source).PcmHash;
+        var target=Path.Combine(folder,"never.wav");
+        foreach(var (start,end,level) in new[]{(0d,1d,2),(.1,.11,4),(.1,.8,9),(.1,.8,6)})
+            Assert.Throws<IOException>(()=>AudioCrop.Write(source,target,sha,start,end,default,emphasis:level));
+        Assert.Throws<IOException>(()=>AudioCrop.Write(Wave(3000),target,sha,.1,.8,default,emphasis:2));
+        Assert.ThrowsAny<OperationCanceledException>(()=>AudioCrop.Write(source,target,sha,.1,.8,new(true),emphasis:2));
+        Assert.False(File.Exists(target));
+        Assert.Empty(Directory.GetFiles(folder,"*.partial"));
+    }
+
+    [Fact]
     public void StreamingLookupChecksEveryBlockAndRejectsBadFormats()
     {
         var path=Wave(512);

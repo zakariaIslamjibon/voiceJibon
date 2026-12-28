@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Continue Core Voice with core-voice-passage-delivery (VJ-08.29). Trace the existing selected passage and Retry passage jobs. Apply a local emphasis setting to the selected span, preserve the original script, unchanged PCM and project defaults, then check selection, restart and exact export. Cover both mixed narrators, Bengali and English. Keep private profiles outside this edit until separately qualified.
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is mixed-phrase-cadence (VJ-08.01). Compare both original Tiny Swara narrators with the same Piper phrase. Start with the existing speech join tests and stored windows. Keep the verified Core Voice edition, its separate library and the four selected-range export checks intact.
 
 For mixed-phrase-cadence (VJ-08.01), measure short English phrases between Bengali clauses on each voice route using the same stored synthetic windows. Check speech gaps and weak consonants around coffee shop before changing any pause or trim. See [speech measurements](docs/SPEECH_EVALUATION.md) and [native restart](docs/WINDOWS_VALIDATION.md). Keep ফিরব unchanged unless new evidence distinguishes the spoken forms.
 

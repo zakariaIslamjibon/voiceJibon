@@ -163,6 +163,7 @@ verified = {
     "08.13": "Voice Library and editor selection for mixed and Bengali original voices. Checked a missing pack, incompatible input, project changes, restart and exact selected exports.",
     "08.14": "Preview an intact saved original reading or a matching offline Core sample. Preserve the selected export.",
     "08.19": "Six editable reading styles. Mixed narration, reset, manual changes, take restoration and exact WAV export.",
+    "08.29": "Emphasize a selected speech interval. Four real readings retained exact PCM outside the range and exported after restart.",
     "09.13": "Assign and filter multiple categories per original voice. Save, cancel and reopen the library.",
     "08.27": "Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch.",
     "08.28": "Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes.",
@@ -463,6 +464,19 @@ for i, f in enumerate(families, 8):
                 limitations="Voice design can render a reading with an existing narrator. Character notes cannot generate a new voice.",
                 blockers="A licensed local text-to-voice identity model and evaluation are still required.",
                 evidence="The existing narrator path is tested in SpeechDubReview.cs. Identity generation is unavailable.",
+            )
+        if ident == "08.29":
+            rows[-1].update(
+                input="Verified original full reading and an explicit start and end time",
+                output="A new full-length project take",
+                workflow="Audio Studio → Audio cleanup → select range → Emphasize selection → Export",
+                options="Up to 2, 4 or 6 dB, with tapered edges and peak protection.",
+                models="Local PCM processing",
+                weightLicense=["Not applicable"],
+                testCoverage="Bengali, English and both mixed narrators, undo, redo, restart, unchanged surrounding audio, invalid and private inputs.",
+                evidence=verified[ident] + " See AudioRecoveryTests.cs, CoreVoiceReview.cs and WINDOWS_VALIDATION.md.",
+                limitations="Level emphasis in original speech. No text alignment, neural stress or private profile editing.",
+                blockers="None for the selected audio interval.",
             )
         if ident == "08.19":
             rows[-1].update(

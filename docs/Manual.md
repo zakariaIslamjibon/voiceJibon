@@ -9,6 +9,12 @@ If you have the local x64 edition, open `voiceJibonCore.exe` in its original fol
 3. Choose **Reading style** on a supported voice. Try **Conversation**, **Storytelling**, **Calm**, **Lively** or **News**. These adjust speed and sentence and paragraph pauses. Standalone original Tiny Swara voices also adjust pitch. Move the sliders for a custom reading. **Natural** returns to normal speed, linked 180 ms pauses and neutral pitch where available.
 4. Choose **Generate speech**. Listen, try another style, then select the take you want in **History** and choose **Export**.
 
+## Emphasize a phrase in an existing take
+
+Open a full original reading in its project. In **Audio Studio**, choose **Audio cleanup**. Drag across the waveform or set **Start (s)** and **End (s)**, then use **Play selection**. Select at least 20 ms and leave some of the recording outside the range.
+
+Choose **Subtle**, **Clear** or **Strong** under **Emphasis** and click **Emphasize selection**. The new take keeps the original script and timing. The boost is up to 2, 4 or 6 dB and reduces near peaks. Use **Undo** and **Redo** to compare, then export the selected take. The tool acts on the selected audio only. It does not infer word boundaries or edit private voices.
+
 ## Keep and compare readings
 
 Start typing in Text to Speech. Generating the first take saves an unnamed project locally. Generate another version of the same script with an original voice, open **Compare takes**, choose A and B, and select **Save pair**. Resume the script to recover the selection. Previewing an existing narrator sample does not change the export target.

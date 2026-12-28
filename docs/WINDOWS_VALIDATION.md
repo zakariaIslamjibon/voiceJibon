@@ -1,5 +1,18 @@
 # Windows verification · native media tools
 
+## Selected speech emphasis · 29 December 2026
+
+In a clean preview library the native editor generated four scripts using installed models, selected 0.500–1.800 seconds at 22,050 Hz, invoked the emphasis button, then checked undo and redo. A cold start restored the four projects and exact new takes. Each exported WAV matched the stored PCM identity. Independent decoding found no sample changes outside frames [11025, 39690), no new full-scale samples and no duration changes.
+
+| Narrator | Total frames | Requested maximum | Measured selection RMS increase |
+| --- | ---: | ---: | ---: |
+| Tiny Swara F | 89,348 | 2 dB | 1.997 dB |
+| Piper | 76,417 | 6 dB | 5.921 dB |
+| Tiny Swara F with Piper | 82,421 | 4 dB | 3.971 dB |
+| Tiny Swara M with Piper | 77,094 | 4 dB | 3.756 dB |
+
+AudioRecoveryTests.cs covers cross-buffer edges, near-full samples, invalid limits, silence, source substitution, cancellation and private or mismatched projects. This control adjusts level within explicit time bounds. Perceived word stress and automatic text alignment were outside this test.
+
 ## Core Voice local edition · 29 December 2026
 
 Launched the normal x64 executable separately from the test harness. Home reached **Engine running** and **Text to Speech** opened on a blank script with **Voice pack installed**, **Reading style** set to **Natural** and speed at 1.00×. No script or recording was added to the user library.

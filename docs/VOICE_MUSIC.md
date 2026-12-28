@@ -9,11 +9,11 @@ Retired workflows and protocol operations are excluded from the active queue.
 
 | Status | Entries |
 |---|---:|
-| Not Started | 70 |
+| Not Started | 69 |
 | In Progress | 0 |
 | Partially Implemented | 171 |
 | Implemented | 0 |
-| Verified | 55 |
+| Verified | 56 |
 | Blocked | 3 |
 | Research Required | 8 |
 
@@ -47,7 +47,7 @@ Retired workflows and protocol operations are excluded from the active queue.
 | VJ-08.26 | Speech | Number normalization | Partially Implemented | Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded. |
 | VJ-08.27 | Speech | Abbreviation handling | Verified | Native dotted name titles and measurement abbreviations kept their source text, correct pause count and exact selected audio after relaunch. See BengaliSpeechReview.cs, test_narration.py, test_bangla_text.py and docs/SPEECH_EVALUATION.md. — Other meanings, unsupported abbreviations and listener evaluation remain outside this check. |
 | VJ-08.28 | Speech | Natural pauses | Verified | Independent sentence and paragraph silence in original Bengali, English and mixed readings. Twelve exported WAVs matched the selected takes. See test_bilingual.py, BengaliSpeechReview.cs and SPEECH_EVALUATION.md. — None for the tested scope |
-| VJ-08.29 | Speech | Emphasis | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify emphasis |
+| VJ-08.29 | Speech | Emphasis | Verified | Emphasize a selected speech interval. Four real readings retained exact PCM outside the range and exported after restart. See AudioRecoveryTests.cs, CoreVoiceReview.cs and WINDOWS_VALIDATION.md. — None for the selected audio interval. |
 | VJ-08.30 | Speech | Nonverbal expressions where supported | Not Started | English and Bengali. No emotional conditioning. MMS noncommercial only. • verify nonverbal expressions where supported |
 | VJ-08.31 | Speech | Selective regeneration | Verified | PassageRetryTests.cs, PassageInsert.cs, AudioRecoveryTests.cs, BengaliSpeechReview.cs and docs/SPEECH_EVALUATION.md — None for the tested original-voice scope. Automatic alignment and listening quality remain open. |
 | VJ-08.32 | Speech | Segment regeneration | Verified | Regenerate a selected mixed turn without replacing adjacent takes. Checked cancellation, late work, project switch and reopened WAV. See DialogueReview.cs, ProductionTests.cs, ScriptBackupTests.cs and docs/WINDOWS_VALIDATION.md. — None for the tested original turns. Listener evaluation and unscripted conversation remain open. |

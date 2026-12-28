@@ -10,6 +10,78 @@ namespace VoiceJibon;
 
 public sealed partial class MainWindow
 {
+    async Task ReviewEmphasis(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
+    {
+        muted=true;
+        var proof=Path.Combine(folder,"emphasis.txt");
+        void Check(bool ok,string label)
+        {
+            if(!ok) throw new IOException("Emphasis check failed. "+label);
+            mark("Pass "+label);
+        }
+        if(restart)
+        {
+            var rows=File.ReadAllLines(proof);
+            Check(rows.Length==4,"Four saved projects");
+            await ResumeSpeech();
+            foreach(var row in rows.Reverse())
+            {
+                var parts=row.Split('|');
+                var project=Documents.Read(parts[0])!;
+                if(Documents.Active!=project.Id) await UseProject(project);
+                await Task.Delay(350);
+                Check(project.Selected==parts[1] && current?.Id==parts[1] && vm.Draft==project.Script &&
+                    session.ExportContext?.Id==current.Id && project.Takes.Length==2,"Restart "+project.Voice);
+                var output=Path.Combine(folder,"export-"+project.Voice+".wav");
+                await ExportTake(current!,session.ExportContext!,output);
+                Check(Media.Scan(output).PcmHash==parts[2],"Exact emphasis WAV "+project.Voice);
+            }
+            mark("Finished emphasis restart");
+            return;
+        }
+        Check(freshReview && !db.Items.Any(),"Isolated emphasis library");
+        const string mixed="নদীর ধারে ছোট্ট একটি বাড়ি। We will go there today.";
+        foreach(var (voice,script,index) in new[]{
+            ("swara","নদীর ধারে ছোট্ট একটি বাড়ি। আজ আমরা সেখানে যাব।",0),
+            ("en","A small house stands by the river. We will go there today.",2),
+            ("bilingual",mixed,1),("bilingual_m",mixed,1)})
+        {
+            var p=ScriptProject.New("Emphasis","Speech",script,voice);
+            await UseProject(p);
+            await Generate(script);
+            var first=current!;
+            var duration=analysis!.seconds;
+            File.Copy(first.FileName,Path.Combine(folder,"before-"+voice+".wav"));
+            Go("Studio");
+            await Task.Delay(400);
+            var apply=DescendantsOf<Button>(Body).Single(b=>AutomationProperties.GetName(b)=="Emphasize selection");
+            Check(!apply.IsEnabled,"Whole reading protected "+voice);
+            var boxes=DescendantsOf<NumberBox>(Body).ToArray();
+            boxes.Single(b=>b.Header as string=="Start (s)").Value=.5;
+            boxes.Single(b=>b.Header as string=="End (s)").Value=1.8;
+            DescendantsOf<ComboBox>(Body).Single(c=>AutomationProperties.GetName(c)=="Emphasis").SelectedIndex=index;
+            Check(apply.IsEnabled,"Enable range "+voice);
+            if(voice=="bilingual_m")
+            {
+                apply.StartBringIntoView();
+                await Task.Delay(500);
+                await capture("Emphasize",null);
+            }
+            ((IInvokeProvider)new ButtonAutomationPeer(apply).GetPattern(PatternInterface.Invoke)).Invoke();
+            for(int n=0;n<100 && (active!=null || current?.Id==first.Id);n++) await Task.Delay(100);
+            var edit=current!;
+            Check(edit.Id!=first.Id && edit.Voice==voice && edit.Script==script && analysis?.seconds==duration &&
+                Documents.Read(p.Id)?.Selected==edit.Id && db.Get("take-"+edit.Id).Contains($"Emphasis +{2+2*index} dB"),
+                "New full reading "+voice);
+            await Restore(undo,redo);
+            Check(current?.Id==first.Id && Documents.Read(p.Id)?.Selected==first.Id,"Undo "+voice);
+            await Restore(redo,undo);
+            Check(current?.Id==edit.Id && Documents.Read(p.Id)?.Selected==edit.Id,"Redo "+voice);
+            File.AppendAllText(proof,$"{p.Id}|{edit.Id}|{Media.Scan(edit.FileName).PcmHash}{Environment.NewLine}");
+        }
+        mark("Finished emphasis render");
+    }
+
     async Task ReviewCoreVoice(string folder,Action<string> mark,Func<string,FrameworkElement?,Task> capture,bool restart)
     {
         muted=true;

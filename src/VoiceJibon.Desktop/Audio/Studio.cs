@@ -188,7 +188,7 @@ public sealed partial class MainWindow
     NumberBox Number(string text, double value, double min, double max) => new() { Header = text, Minimum = min, Maximum = max, Value = value, SmallChange = .1, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
     readonly Stack<Item> undo = new(), redo = new();
     async Task SaveSelection(Item source,double start,double end,string expected,Func<bool> valid,string? word=null,
-        Item? take=null,bool blend=false)
+        Item? take=null,bool blend=false,int emphasis=0)
     {
         if(active!=null) throw new IOException("Wait for the current task or cancel it first.");
         if(source.PrivatePath!=null || source.Kind=="reference" || db.Items.Find(source.Id)==null ||
@@ -197,16 +197,20 @@ public sealed partial class MainWindow
         var route=page;
         var revision=viewRevision;
         var selected=current?.Id;
-        var project=take==null?"":Documents.Active;
+        bool accent=emphasis!=0;
+        var project=take==null && !accent?"":Documents.Active;
         var passage=take==null?null:new PassageInsert(take.FileName,db.Get(AudioRecovery.Key(take)),blend);
-        bool MatchingTake()=>take==null || Documents.Active==project && db.Items.Find(take.Id)!=null &&
+        bool MatchingTake()=>accent ? take==null && Documents.Active==project &&
+            AudioCrop.CanEmphasize(Documents.Read(project),source) :
+            take==null || Documents.Active==project && db.Items.Find(take.Id)!=null &&
             db.Get(AudioRecovery.Key(take))==passage!.Hash && PassageInsert.Eligible(Documents.Read(project),source,take);
         if(!MatchingTake() || !valid()) throw new IOException("Select the recording and passage in the same project.");
-        var action=take==null?"Crop":"Replace passage";
-        var result=new Item{Title=(take==null?"Crop · ":"Revision · ")+(word??source.Title),Kind="edit",Voice="Mono"};
+        var action=accent?$"Emphasis +{emphasis} dB":take==null?"Crop":"Replace passage";
+        var result=accent ? new Item{Title="Emphasis · "+source.Title,Voice=source.Voice,Script=source.Script} :
+            new Item{Title=(take==null?"Crop · ":"Revision · ")+(word??source.Title),Kind="edit",Voice="Mono"};
         using var ct=new CancellationTokenSource();
         active=ct;
-        Stage.Text=take==null?"Saving selected audio":"Replacing passage";
+        Stage.Text=accent?"Emphasizing selection":take==null?"Saving selected audio":"Replacing passage";
         Progress.IsIndeterminate=true;
         Job.Visibility=Visibility.Visible;
         try
@@ -215,14 +219,15 @@ public sealed partial class MainWindow
                 entry.Update(false,null);
                 using var guard=File.Open(source.FileName,FileMode.Open,FileAccess.Read,FileShare.Read);
                 using var held=passage==null?null:File.Open(passage.Path,FileMode.Open,FileAccess.Read,FileShare.Read);
-                var data=await Task.Run(()=>AudioCrop.Write(source.FileName,result.FileName,expected,start,end,ct.Token,passage),ct.Token);
+                var data=await Task.Run(()=>AudioCrop.Write(source.FileName,result.FileName,expected,start,end,ct.Token,passage,emphasis),ct.Token);
                 try
                 {
                     ct.Token.ThrowIfCancellationRequested();
                     if(page!=route || viewRevision!=revision || current?.Id!=selected || !valid() || !MatchingTake() || db.Items.Find(source.Id)==null ||
                         db.Get(AudioRecovery.Key(source))!=expected)
                         throw new IOException("The selection changed. Select the range again.");
-                    Documents.SaveSpeech(result,$"{action} · {start:0.000} to {end:0.000} s",project,pcm:data.PcmHash);
+                    var settings=accent ? db.Get("take-"+source.Id)+" · " : "";
+                    Documents.SaveSpeech(result,settings+$"{action} · {start:0.000} to {end:0.000} s",project,pcm:data.PcmHash);
                 }
                 catch { File.Delete(result.FileName);throw; }
                 return true;
@@ -299,6 +304,27 @@ public sealed partial class MainWindow
                 double a=start.Value,b=end.Value;
                 await SaveSelection(item,a,b,cropSource.PcmHash,()=>current?.Id==item.Id && start.Value==a && end.Value==b);
             }),"\uE7A8"));
+            if(AudioCrop.CanEmphasize(Documents.Read(Documents.Active),item))
+            {
+                var strength=Choice("Emphasis",["Subtle (+2 dB)","Clear (+4 dB)","Strong (+6 dB)"],1);
+                var apply=Btn("Emphasize selection",()=>Safe(async ()=>{
+                    double a=start.Value,b=end.Value;
+                    int index=strength.SelectedIndex;
+                    if(index<0) return;
+                    await SaveSelection(item,a,b,cropSource.PcmHash,()=>current?.Id==item.Id &&
+                        start.Value==a && end.Value==b && strength.SelectedIndex==index,emphasis:2*(index+1));
+                }));
+                void RangeChanged()
+                {
+                    apply.IsEnabled=end.Value-start.Value>=.01999 && (start.Value>0 || end.Value<duration);
+                }
+                start.ValueChanged+=(_,_)=>RangeChanged();
+                end.ValueChanged+=(_,_)=>RangeChanged();
+                RangeChanged();
+                apply.VerticalAlignment=VerticalAlignment.Bottom;
+                main.Children.Add(Pair(strength,apply));
+                main.Children.Add(Label("Boost only the selected speech. Peaks are protected and the original take is kept.",13,false,true));
+            }
             PassagePanel(main,item,library,start,end,cropSource,preferredPassage);
         }
         main.Children.Add(Inspector("Signal details",summary));
