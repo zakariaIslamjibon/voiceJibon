@@ -255,8 +255,24 @@
       "workflow": "VJ-08.25",
       "goal": "Measure Bengali YA with a nukta followed by a vowel mark in common verbs next to English words. Protect bare endings, original spelling, accents, offsets and valid full words.",
       "after": ["bn-discount-context"],
+      "state": "done",
+      "evidence": "Rejected global substitution. Recovered four genitive words in 14 of 14 follow-up readings. Eight mixed targets retained. Documented transcript variation for the discount sentence."
+    },
+    {
+      "id": "bn-taka-code",
+      "workflow": "VJ-08.26",
+      "goal": "Recognize uppercase BDT before or after a valid amount in Bengali speech and preserve the English route, original offsets and two-digit poisha.",
+      "after": ["bn-ya-vowel-controls"],
+      "state": "done",
+      "evidence": "Ten local BDT recordings, Bengali model input matched taka-sign controls. Verified mixed Windows draft, pack recovery and 522,407 exported frames."
+    },
+    {
+      "id": "mixed-reference-continuity",
+      "workflow": "VJ-09.01",
+      "goal": "Verify Bengali and English speech on the existing local conversion path with synthetic references. Check switch timing, target words, reference identity and failure behavior independently of the original-voice route.",
+      "after": ["bn-taka-code"],
       "state": "ready",
-      "evidence": "Compare decomposed and precomposed forms of হয়েছে. Test সময় and দেয় as controls before any rule change. Keep the related RRA evidence independent."
+      "evidence": "Reuse the controlled OpenVoice and original mixed speech tests. Do not use personal recordings, infer identity or change consent requirements."
     },
     {
       "id": "instant-conditioned-voice",

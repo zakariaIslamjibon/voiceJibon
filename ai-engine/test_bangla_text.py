@@ -602,6 +602,92 @@ def test_bengali_temperature_inference(tmp_path):
                 assert "ফারেন" in heard
 
 
+@pytest.mark.parametrize("amount", ["1,250.50", "২৫.৫০", "1,00,000", "-২২৫.৫০", "0.05", "৯৯.৫"])
+def test_iso_taka_context_and_original_positions(amount):
+    from narration import pieces
+
+    control = normalize("৳" + amount)
+    for form in [f"BDT {amount}", f"{amount} BDT", f"BDT\t{amount} টাকা"]:
+        assert normalize(form) == control
+        draft = f"চায়ের দাম {form} আজ।"
+        spoken = unicodedata.normalize("NFC", f"চায়ের দাম {control} আজ।")
+        for voice in ["bn", "auto"]:
+            assert list(pieces(draft, voice)) == [("bn", spoken, len(draft))]
+    assert normalize("BDT ২৫ টাকা").count("টাকা") == 1
+
+
+def test_iso_taka_respects_english_amounts_and_bad_groups():
+    from catalog import Problem
+    from narration import pieces
+
+    for text in ["Price BDT 125.50 today.", "Total 123 BDT."]:
+        assert list(pieces(text, "auto")) == [("en", text, len(text))]
+    for form in ["BDT ১২৫.৫০", "১২৫.৫০ BDT"]:
+        text = f"Price {form} আজ।"
+        assert list(pieces(text, "auto")) == [
+            ("en", "Price", 5), ("bn", normalize("৳১২৫.৫০") + " আজ।", len(text)),
+        ]
+    for bad in ["BDT 01.25", "BDT 10.123", "bdt 50", "XBDT 10", "BDT 1,25", "1,00 BDT",
+                "BDT\n25", "BDT 25.txt", "৫ BDT.csv", "A125 BDT", "BDT125", "BDT ২%"]:
+        with pytest.raises(Problem):
+            list(pieces("আজ " + bad, "bn"))
+
+
+def test_genitive_boundary_preserves_the_manuscript_and_other_ya_words():
+    from narration import pieces
+    from swara import phonetic_text
+
+    for stem in "চমপগ":
+        word = stem + "া\u09af\u09bcের"
+        composed = stem + "া\u09dfের"
+        assert phonetic_text(word) == phonetic_text(composed) == composed
+        for spelling in (word, composed):
+            draft = f"Check {spelling} দাম।"
+            assert list(pieces(draft, "auto")) == [
+                ("en", "Check", 5), ("bn", word + " দাম।", len(draft)),
+            ]
+        for other in ["আ" + word, word + "ও", word + "2", "a" + word]:
+            assert phonetic_text(other) == other
+    for source in ["হয়েছে", "সময়", "দেয়", "খেয়েছি", "বইয়ের", "ছায়ায়", "চার"]:
+        text = unicodedata.normalize("NFC", source)
+        assert phonetic_text(text) == text
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_installed_genitive_words_remain_distinct(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    model = studio.load("swara")
+    for index, (source, word) in enumerate([
+        ("এক কাপ চায়ের দাম কত?", "চায়ের"),
+        ("চায়ের দাম BDT ২৫.৫০।", "চায়ের"),
+        ("চায়ের দাম 25.50 BDT।", "চায়ের"),
+        ("আজ মায়ের সঙ্গে দেখা হবে।", "মায়ের"),
+        ("আমার পায়ের ব্যথা কমেছে।", "পায়ের"),
+        ("আমি গায়ের রং নিয়ে কথা বলছি।", "গায়ের"),
+    ]):
+        word = unicodedata.normalize("NFC", word)
+        assert next(model.encode(word))[0] != next(model.encode(word[0] + "ার"))[0]
+        for voice in ("swara", "swara_m"):
+            path = tmp_path / f"{voice}-{index}.wav"
+            order = Order(voice=voice, text=source)
+            studio.render(order, path, lambda _: None)
+            signal, rate = sf.read(path)
+            assert order.text == source and rate == 22050 and np.isfinite(signal).all() and signal.std() > 0.005
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = unicodedata.normalize("NFC", " ".join(c["text"] for c in result))
+            print(voice, len(signal), transcript)
+            assert word in transcript.rstrip("।.?").split()
+            if "BDT" in source:
+                assert list(chunks(source, "bn")) == list(chunks("চায়ের দাম ৳২৫.৫০।", "bn"))
+                assert unicodedata.normalize("NFC", "পঁচিশ টাকা পঞ্চাশ পয়সা") in transcript
+
+
 def test_rra_vowels_only_change_the_phonetic_copy():
     from narration import pieces
     from swara import phonetic_text
@@ -628,14 +714,24 @@ def test_rra_vowels_only_change_the_phonetic_copy():
 def test_installed_rra_vowels_survive_bengali_synthesis(tmp_path):
     studio = Studio(Path(os.environ["VJ_MODELS"]))
     model = studio.load("swara")
-    variants = ["ছাড়", "ছাড়ে", "ছাড়ো", "ছাড়া"]
-    tokens = [tuple(next(model.encode(unicodedata.normalize("NFC", word)))[0]) for word in variants]
-    assert len(set(tokens)) == len(variants)
+    # Verify the actual final vowel, including the difference between e and ei.
+    for word, ending in [("ছাড়", []), ("ছাড়ে", ["e"]), ("ছাড়ো", ["o"]),
+                         ("ছাড়া", ["a"]), ("ছাড়েই", ["e", "i"])]:
+        ids, _ = next(model.encode(unicodedata.normalize("NFC", word)))
+        assert ids[ids.index(model.vocab["r."]) + 1:] == [
+            model.vocab[phone] for phone in [*ending, ".", "<eos>"]
+        ]
+    # Zipformer varies between ছাড়ে and ছাড়েই in this exact phrase.
+    # Check the phrase-level input here and use two independent acoustic controls below.
+    ids, _ = next(model.encode(unicodedata.normalize("NFC", "আজ অনেক ছাড়ে কিনেছি।")))
+    start = ids.index(model.vocab["r."])
+    assert ids[start + 1:start + 3] == [model.vocab["e"], model.vocab["<sp>"]]
     for voice in ("swara", "swara_m"):
         for i, (text, expected) in enumerate([
             ("একটু দাঁড়ান।", "দাঁড়ান"),
             ("এই চিঠি পড়ুন।", "পড়ুন"),
-            ("আজ অনেক ছাড়ে কিনেছি।", "ছাড়ে"),
+            ("দশ টাকা ছাড়ে পাওয়া যায়।", "ছাড়ে"),
+            ("আজ বইমেলায় ২৫ % ছাড়ে বই পাওয়া যাচ্ছে।", "ছাড়ে"),
         ]):
             path = tmp_path / f"{voice}-{i}.wav"
             order = Order(voice=voice, text=text)

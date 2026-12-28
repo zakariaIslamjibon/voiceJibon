@@ -255,9 +255,14 @@ public sealed class SignatureSession : ObservableObject
 
     // Mirror bangla_text.METRIC. Only skip the unit letters. The numeral
     // itself can be the only Bengali content in a short draft.
+    const string MeasureWhole=@"[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})";
+    const string MoneyAmount=MeasureWhole+@"(?:\.\d{1,2})?";
+    static readonly Regex TakaCode=new(
+        @"(?<!\S)(?:(?<code>BDT)[ \t]{1,8}"+MoneyAmount+"|"+MoneyAmount+
+        @"[ \t]{1,8}(?<code>BDT))(?:[ \t]{1,8}টাকা)?(?=[।,!?;.:]{0,4}(?:\s|$))");
     static readonly Regex MetricUnit=new(
         @"(?<!\S)(?:(?<paren>\()|(?<curly>“)|(?<single>‘)|(?<plain>"")|(?<apostrophe>'))?" +
-        @"[+-]?(?:[1-9১-৯]\d{0,8}|[0০]|[1-9১-৯]\d{0,2}(?:,\d{3}){1,2}|[1-9১-৯]\d?(?:,\d{2}){1,2},\d{3})" +
+        MeasureWhole +
         @"(?:\.\d{1,6})?[ \t]{0,8}(?:(?<unit>km/h)|(?<unit>kg|km|cm|mm|ml|mL)(?:-এর?)?)" +
         @"(?(paren)\))(?(curly)”)(?(single)’)(?(plain)"")(?(apostrophe)')(?=[।,!?;.:]{0,4}(?:\s|$))");
 
@@ -265,9 +270,16 @@ public sealed class SignatureSession : ObservableObject
     {
         bool bn = false, en = false;
         var scale = text.Contains('°') ? TemperatureScale.Match(text) : null;
+        var taka = text.Contains("BDT",StringComparison.Ordinal) ? TakaCode.Match(text) : null;
         var metric = text.AsSpan().IndexOfAny('k','c','m')>=0 ? MetricUnit.Match(text) : null;
         for (int i = 0; i < text.Length; i++)
         {
+            if(taka is {Success:true} && i==taka.Groups["code"].Index)
+            {
+                i+=taka.Groups["code"].Length-1;
+                taka=taka.NextMatch();
+                continue;
+            }
             if(metric is {Success:true} && i==metric.Groups["unit"].Index)
             {
                 i+=metric.Groups["unit"].Length-1;

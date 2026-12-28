@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from bangla_text import (
+    BDT,
     CLOCK,
     CODE_SEPARATOR,
     CODE_VALUE,
@@ -49,7 +50,7 @@ ENGLISH_CODE = (
 )
 ENGLISH_DIGITS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 WORD = re.compile(
-    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
+    rf"(?:{CLOCK.pattern}|{READ_DIGITS.pattern}|{BDT.pattern}|{TAKA.pattern}|{TEMPERATURE.pattern}"
     rf"|{QUANTITY}|{ENGLISH_CODE}|{METRIC.pattern}|{INFLECTED_QUANTITY.pattern}|{SPACED_PERCENT.pattern})"
     rf"[।,!?;.:]{{0,4}}(?=\s|$)|(?:৳[ \t]{{1,8}}(?=\d))?\S{{1,{LIMIT}}}"
 )
@@ -120,7 +121,7 @@ def words(text, start, end, voice, mixed):
     """Separate joined scripts without losing positions in the stored draft."""
     for match in WORD.finditer(text, start, end):
         pos = match.start()
-        if match["unit"]:
+        if match["unit"] or match["after_bdt"] or match["before_bdt"]:
             # Preserve adjoining Bengali digits and Latin units as a single
             # source span. The surrounding voice decides how to say the unit.
             yield match[0], pos, match.end()
@@ -157,7 +158,7 @@ def sentence_pieces(text, voice):
     """Keep the sentence start stable across switches of language or model windows."""
     if voice == "en" and BENGALI.search(text):
         raise Problem("Choose Auto or Bengali for Bengali text.")
-    if voice == "bn" and LATIN.search(METRIC.sub("", TEMPERATURE.sub("", text))):
+    if voice == "bn" and LATIN.search(METRIC.sub("", TEMPERATURE.sub("", BDT.sub("", text)))):
         raise Problem("Choose Auto for mixed English and Bengali.")
     # Reuse the existing মোঃ expansion. Both spellings have the same length,
     # so marks and retries continue to point into the unmodified draft.
@@ -177,7 +178,7 @@ def sentence_pieces(text, voice):
             if voice == "auto":
                 lang = (
                     "bn"
-                    if BENGALI.search(word) or (last == "bn" and (TEMPERATURE.match(word) or METRIC.match(word)))
+                    if BENGALI.search(word) or (last == "bn" and (TEMPERATURE.match(word) or METRIC.match(word) or BDT.match(word)))
                     else "en"
                     if LATIN.search(word)
                     else last

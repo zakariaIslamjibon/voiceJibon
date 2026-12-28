@@ -1,5 +1,9 @@
 # Milestone log
 
+## Mixed Bengali genitives and BDT · 28 December 2026
+
+VJ-08.25 and VJ-08.26. Scoped the YA correction to four genitives. Added Bengali BDT prefix and suffix amounts with Windows language checks and source position tests. Kept one variable acoustic transcript visible in [speech diagnostics](docs/SPEECH_EVALUATION.md). Passed 353 Windows tests with one optional skip, 290 isolated Python checks with 37 optional skips and 10 separate installed-model tests. The [native export](docs/WINDOWS_VALIDATION.md) matched 522,407 frames. Continue with synthetic mixed reference continuity under the existing consent rules.
+
 ## Bengali vowel signs at language switches · 28 December 2026
 
 VJ-08.25. Kept Bengali RRA and its following vowel distinguishable inside the local Swara phonemizer. Held-out target transcripts improved from 20/32 to 29/32, with two regressions recorded. The Windows release build was clean. Passed 347 Windows tests with one optional feed skip, 282 isolated Python tests with 36 optional skips, 12 development tests and five separate installed-model tests. The mixed restart export matched all 457,467 frames. See [speech diagnostics](docs/SPEECH_EVALUATION.md) and [Windows evidence](docs/WINDOWS_VALIDATION.md). Next check whether YA needs an independent correction.

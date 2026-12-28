@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Price in a mixed Bengali draft · 28 December 2026
+
+The first paragraph contained an English workplace word, গাড়িতে, বাড়ি and চায়ের দাম BDT ২৫.৫০. A second paragraph included quantities and a code. Verified that a missing English pack prevented substitution, pack recovery retained the original draft and the next launch restored its only recording. The separate verifier matched the selected export to all 522,407 source frames at 22,050 Hz and checked pauses of 5,292 and 11,245 frames.
+
 ## Mixed Bengali vowel signs · 28 December 2026
 
 The native draft used গাড়িতে and বাড়ি after office, followed by two English phrases and a second paragraph with quoted speed, a hyphenated measure and OTP groups. The missing pack screen kept the draft intact. Restoring the English pack enabled synthesis without creating a duplicate. The next launch retained the original mixed text and selected take. The independent PCM comparison matched 457,467 frames at 22,050 Hz with respective sentence and paragraph pauses of 5,292 and 11,245 frames.

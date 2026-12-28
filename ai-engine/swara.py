@@ -21,10 +21,14 @@ _EIGHTY_KPH = re.compile(r"(?<![\wঀ-৿])আশি কিলোমিটার
 # sign following the two-code-point form. Supply its equivalent single
 # letter only at that boundary, without changing source offsets or YA.
 _RRA_WITH_VOWEL = re.compile(r"\u09a1\u09bc(?=[ািীুূৃেৈোৌ])")
+# The same runtime collapses these genitives into unrelated shorter words
+# such as চার. A global substitution would also alter common verbs.
+_GENITIVE = re.compile(r"(?<![\wঀ-৿])([চমপগ]া)\u09af\u09bcের(?![\wঀ-৿])")
 
 
 def phonetic_text(text):
     text = _RRA_WITH_VOWEL.sub("\u09dc", text)
+    text = _GENITIVE.sub(r"\g<1>" + "\u09dfের", text)
     text = _EIGHTY_KPH.sub("আশি-কিলোমিটার", text)
     return _CELSIUS.sub("সেলসিআস", text).replace("।", ".")
 

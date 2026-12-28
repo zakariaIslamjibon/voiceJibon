@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Genitives and BDT amounts · 28 December 2026
+
+Reviewed the source changes and isolated mixed draft and result captures. The installed tests used synthetic Bengali and English scripts and existing authorized packs. No recordings, personal content, checkpoints, models or captures are staged. No new dependencies or license changes. CPU, DirectML, CUDA, Torch and NuGet checks passed. The prior history scan reported 123 commits scanned without findings.
+
 ## Bengali dependent vowels · 28 December 2026
 
 Reviewed the isolated draft and mixed result captures, local synthetic readings and source changes. No personal corpus, audio, model assets or generated files are included. No new dependencies or distribution obligations. CPU, DirectML, CUDA, Torch and NuGet checks passed. The prior history scan reported 122 commits scanned without findings.

@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Bengali genitives and BDT amounts · 28 December 2026
+
+An exploratory 56-recording comparison of alternative Bengali YA forms recovered চায়ের but introduced a new error for খেয়েছি. A separate set of 48 recordings included seven contexts for চায়ের, মায়ের, পায়ের and গায়ের. Exact target words in those contexts improved from 0/14 to 14/14 across both local voices. Restricted the single-letter representation to those four standalone words. The installed test also checks distinct phonemes against চার, মার, পার and গার. In eight further mixed recordings the Bengali targets were present, including unchanged হয়েছে and খেয়েছি. The Bengali recognizer is unsuitable for scoring the adjacent English.
+
+A repeat of the earlier RRA test transcribed ছাড়ে as ছাড়েই. Across five runs of three scripts in each voice, that sentence had 8/10 exact targets. The two other contexts each had 10/10. For the variable sentence the regression now checks that the model receives the e vowel followed by a space and distinguishes ei. The two independent recordings still require the exact whole word. The two recognition discrepancies remain unresolved.
+
+Ten local BDT renders covered four scripts in both original Swara voices and two mixed scripts. All matched the corresponding taka-sign model input. Both prefix and suffix tea price readings returned পঁচিশ টাকা পঞ্চাশ পয়সা in both voices. There was variation at the end of a separate price followed by আজ. Three local samples were generated with the four-word correction. No listener or speaker similarity score was inferred.
+
 ## Bengali RRA and dependent vowels · 28 December 2026
 
 In 14 local readings with discount phrases, varying the number format left the same final-word ambiguity. At the phonemizer boundary, ছাড়, ছাড়ো, ছাড়ে and ছাড়া collapsed to identical inputs. In normalized text the engine can receive RRA as two code points. The local adapter now passes the equivalent single letter to the phonemizer when a supported vowel sign immediately follows. The stored script and mixed offsets keep their original representation. The four inputs are now distinct. The bare word ছাড় is unchanged and can still be misrecognized.

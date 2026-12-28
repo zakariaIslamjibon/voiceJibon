@@ -594,13 +594,13 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.25":
             rows[-1].update(
-                testCoverage="Bengali dates, clocks, prices, temperature, English titles, initials, measure endings and Swara vowel signs after Bengali RRA. Sixteen held-out phrases on both original voices.",
+                testCoverage="Bengali dates, clocks, prices, temperature, English titles, initials, measure endings, Swara vowel signs after Bengali RRA and four tested genitives. Sixteen held-out RRA phrases and seven genitive contexts on both original voices.",
                 evidence="narration.py, swara.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
                 blockers="Ambiguous abbreviations, compound identifiers, proper names and other context-dependent expansions remain open.",
             )
         if ident == "08.26":
             rows[-1].update(
-                testCoverage="Indian and western groupings, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
+                testCoverage="Indian and western groupings, BDT before and after an amount, Bengali units after English labels, five matching punctuation pairs, hyphenated endings, code versus quantity, mobile groups, exact source positions, speed readbacks and native restart.",
                 evidence="test_bangla_text.py, test_narration.py and SPEECH_EVALUATION.md. Fourteen digit sequences across both Swara voices, nine mixed phone renders and four spaced percentages. Eight held-out Bengali and four mixed speed targets. Independent native export comparison.",
                 blockers="Unlabelled codes, other phone layouts and listener assessment remain open. Nested wrappers are excluded.",
             )

@@ -154,8 +154,13 @@ SPACED_PERCENT = re.compile(
 )
 # Keep a decimal amount and the explicit currency word in one model input,
 # including when the amount uses ASCII digits after an English phrase.
+MONEY = rf"[+-]?{WHOLE}(?:\.\d{{1,2}})?"
+BDT = re.compile(
+    rf"(?<!\S)(?:BDT[ \t]{{1,8}}(?P<after_bdt>{MONEY})|(?P<before_bdt>{MONEY})[ \t]{{1,8}}BDT)"
+    rf"(?:[ \t]{{1,8}}টাকা)?{METRIC_END}"
+)
 TAKA = re.compile(
-    rf"{NUMBER_START}(?:৳[ \t]{{0,8}})?(?P<amount>[+-]?{WHOLE}(?:\.\d{{1,2}})?)"
+    rf"{NUMBER_START}(?:৳[ \t]{{0,8}})?(?P<amount>{MONEY})"
     r"[ \t]{0,8}টাকা(?![\wঀ-৿])"
 )
 # Only explicit temperature scales. A bare degree symbol may be an angle.
@@ -241,7 +246,7 @@ _UNIT_AFTER_CODE = "|".join(map(re.escape, sorted(MEASURE_WORDS | set(INFLECTED_
 CODE_SEPARATOR = r"(?:[ \t]{1,4}|[ \t]{0,2}:[ \t]{0,4})"
 CODE_VALUE = (
     r"(?:\d{2}[ \t-]\d{2}|\d{3}[ \t-]\d{3}|\d{4}[ \t-]\d{4}|\d{3,8})(?![ \t]+\d)"
-    rf"(?![ \t]{{1,8}}(?:{METRIC_UNIT}|(?:%|{_UNIT_AFTER_CODE}){METRIC_END}))"
+    rf"(?![ \t]{{1,8}}(?:{METRIC_UNIT}|(?:%|BDT|{_UNIT_AFTER_CODE}){METRIC_END}))"
 )
 # Keep explicit code labels and complete local or international mobile
 # forms intact before narration splits words. Never span a new line.
@@ -392,6 +397,8 @@ def normalize(text):
         return ("প্লাস " if number.startswith(("+", "(+")) else "") + digits(number) + " "
 
     text = READ_DIGITS.sub(read_digits, text)
+    if "BDT" in text:
+        text = BDT.sub(lambda m: "৳" + (m["after_bdt"] or m["before_bdt"]), text)
     if "%" in text:
         text = SPACED_PERCENT.sub(lambda m: m["percent"] + "%", text)
     if text and any(c in text for c in "kcm"):
