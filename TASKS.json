@@ -247,8 +247,16 @@
       "workflow": "VJ-08.25",
       "goal": "Compare the words around percentages in full Bengali and mixed sentences, including the final consonant in the word for discount. Keep literal phrases and valid identifiers intact.",
       "after": ["bn-international-phone-context"],
+      "state": "done",
+      "evidence": "Fourteen context controls identified identical phonemes for several endings. An internal RRA representation change retained vowel signs. Held-out target words went from 20/32 to 29/32. Bare discount recognition remains unresolved."
+    },
+    {
+      "id": "bn-ya-vowel-controls",
+      "workflow": "VJ-08.25",
+      "goal": "Measure Bengali YA with a nukta followed by a vowel mark in common verbs next to English words. Protect bare endings, original spelling, accents, offsets and valid full words.",
+      "after": ["bn-discount-context"],
       "state": "ready",
-      "evidence": "The quantity matched but both recognition transcripts varied on the final word. Compare independent contexts before considering any targeted change."
+      "evidence": "Compare decomposed and precomposed forms of হয়েছে. Test সময় and দেয় as controls before any rule change. Keep the related RRA evidence independent."
     },
     {
       "id": "instant-conditioned-voice",

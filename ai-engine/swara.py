@@ -17,9 +17,14 @@ _CELSIUS = re.compile(r"(?<![\wঀ-৿])সেলসি(?:য়|য়)াস(?![\
 # syllable in local readbacks. A phonetic hyphen keeps both stressed words
 # and removes only their space token. Keep counts and other units unchanged.
 _EIGHTY_KPH = re.compile(r"(?<![\wঀ-৿])আশি কিলোমিটার(?= প্রতি ঘণ্টা(?![\wঀ-৿]))")
+# NFC keeps Bengali RRA decomposed. The bundled phonemizer drops a vowel
+# sign following the two-code-point form. Supply its equivalent single
+# letter only at that boundary, without changing source offsets or YA.
+_RRA_WITH_VOWEL = re.compile(r"\u09a1\u09bc(?=[ািীুূৃেৈোৌ])")
 
 
 def phonetic_text(text):
+    text = _RRA_WITH_VOWEL.sub("\u09dc", text)
     text = _EIGHTY_KPH.sub("আশি-কিলোমিটার", text)
     return _CELSIUS.sub("সেলসিআস", text).replace("।", ".")
 

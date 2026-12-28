@@ -1,5 +1,9 @@
 # Windows verification · native media tools
 
+## Mixed Bengali vowel signs · 28 December 2026
+
+The native draft used গাড়িতে and বাড়ি after office, followed by two English phrases and a second paragraph with quoted speed, a hyphenated measure and OTP groups. The missing pack screen kept the draft intact. Restoring the English pack enabled synthesis without creating a duplicate. The next launch retained the original mixed text and selected take. The independent PCM comparison matched 457,467 frames at 22,050 Hz with respective sentence and paragraph pauses of 5,292 and 11,245 frames.
+
 ## Twelve short chapters across two restarts · 28 December 2026
 
 In one fresh isolated two-pack profile, use book-begin, book-continue and book-reopen on separate launches. The first launch saved four chapters and locked the first. The test interrupted the fifth after saving and before preview. The second launch restored the original manuscript and assignments, kept those five recordings and created seven more plus one assembled book. Holding the destination open prevented replacement. The previous file and selection survived, and retry succeeded after releasing the handle.

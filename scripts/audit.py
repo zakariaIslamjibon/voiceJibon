@@ -594,8 +594,8 @@ for i, f in enumerate(families, 8):
             )
         if ident == "08.25":
             rows[-1].update(
-                testCoverage="Bengali dates, clocks, prices, temperature, English titles, initials and regular measure endings. Fifteen mixed reading pairs and 16 direct Bengali metric readings.",
-                evidence="narration.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
+                testCoverage="Bengali dates, clocks, prices, temperature, English titles, initials, measure endings and Swara vowel signs after Bengali RRA. Sixteen held-out phrases on both original voices.",
+                evidence="narration.py, swara.py, test_narration.py, test_bangla_text.py and SPEECH_EVALUATION.md",
                 blockers="Ambiguous abbreviations, compound identifiers, proper names and other context-dependent expansions remain open.",
             )
         if ident == "08.26":

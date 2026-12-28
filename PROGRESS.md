@@ -1,5 +1,9 @@
 # Milestone log
 
+## Bengali vowel signs at language switches · 28 December 2026
+
+VJ-08.25. Kept Bengali RRA and its following vowel distinguishable inside the local Swara phonemizer. Held-out target transcripts improved from 20/32 to 29/32, with two regressions recorded. The Windows release build was clean. Passed 347 Windows tests with one optional feed skip, 282 isolated Python tests with 36 optional skips, 12 development tests and five separate installed-model tests. The mixed restart export matched all 457,467 frames. See [speech diagnostics](docs/SPEECH_EVALUATION.md) and [Windows evidence](docs/WINDOWS_VALIDATION.md). Next check whether YA needs an independent correction.
+
 ## Mixed phone and percentage readings · 28 December 2026
 
 VJ-08.26 now keeps the plus sign and individual digits for two parenthesized international mobile layouts. A spaced percentage retains the Bengali unit. Explicit শতাংশ follows the number across an English label. Passed 281 isolated Python tests with 35 optional skips. Separate installed checks included 14 digit sequences, nine mixed renders, percentages, retry and audio joins. See [speech evidence](docs/SPEECH_EVALUATION.md). Next investigate recognition of the final word after a discount.

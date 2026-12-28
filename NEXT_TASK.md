@@ -1,6 +1,6 @@
 # Resume here
 
-Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-discount-context (VJ-08.25). Compare the final word in আজ ২৫ % ছাড়। with alternate sentence positions and English lead-ins on both Swara voices. Reuse [known controls](docs/SPEECH_EVALUATION.md). Preserve source text and avoid adapting to a single recognizer. Keep the [mixed book recovery results](docs/WINDOWS_VALIDATION.md).
+Use [the active inventory](docs/VOICE_MUSIC.md) and [queue](TASKS.json). Keep Signature frozen. Next eligible task is bn-ya-vowel-controls (VJ-08.25). Inspect Swara input for হয়েছে beside English words in new sentences. Compare both original voices and hold out different scripts. Use সময় and দেয় as unchanged controls. The RRA fix does not apply to YA. See [speech measurements](docs/SPEECH_EVALUATION.md) and [mixed book recovery](docs/WINDOWS_VALIDATION.md).
 
 Reuse [Voice Library and title verification](docs/WINDOWS_VALIDATION.md) and [name and count evidence](docs/SPEECH_EVALUATION.md). The school phrase lost a word ending in recognition. Compare new contexts before considering a pronunciation change. Avoid broad replacements for Fahrenheit or morning words.
 

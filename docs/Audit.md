@@ -1,5 +1,9 @@
 # Security and distribution review
 
+## Bengali dependent vowels · 28 December 2026
+
+Reviewed the isolated draft and mixed result captures, local synthetic readings and source changes. No personal corpus, audio, model assets or generated files are included. No new dependencies or distribution obligations. CPU, DirectML, CUDA, Torch and NuGet checks passed. The prior history scan reported 122 commits scanned without findings.
+
 ## International number forms · 28 December 2026
 
 Only synthetic mobile patterns and generated readings were used. No contacts, credentials, local model data, profiles or audio are staged. No new screenshots, dependencies or licenses. Reviewed the source changes and the existing history scan reporting 121 commits scanned without findings. CPU, DirectML, CUDA, Torch and NuGet checks passed.

@@ -99,7 +99,7 @@ public sealed partial class MainWindow
             if(!ok)throw new IOException("Failed mixed reading "+label);
             mark("Pass "+label);
         }
-        const string first="আজ আমি office থেকে বাসায় ফিরেছি। Please call আমাকে tomorrow morning.";
+        const string first="আজ আমি office থেকে গাড়িতে করে বাড়ি ফিরেছি। Please call আমাকে tomorrow morning.";
         const string last="Weight 1,250.5 কেজির প্যাকেট এবং Distance 1,00,000 মিটারের পর গতি “৮০ km/h”, Limit (5 kg-এর) বেশি নয়, OTP: ১২৩ ৪৫৬ লিখুন।";
         const string text=first+"\r"+last;
         var proof=Path.Combine(folder,"mixed-project.txt");

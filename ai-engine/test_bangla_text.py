@@ -602,6 +602,55 @@ def test_bengali_temperature_inference(tmp_path):
                 assert "ফারেন" in heard
 
 
+def test_rra_vowels_only_change_the_phonetic_copy():
+    from narration import pieces
+    from swara import phonetic_text
+
+    for mark in "ািীুূৃেৈোৌ":
+        separate = "প\u09a1\u09bc" + mark
+        single = "প\u09dc" + mark
+        assert phonetic_text(separate) == phonetic_text(single) == single
+    for word in ["ছাড়", "ছাড়বে", "সময়", "হয়েছে", "গাঢ়ে", "বড়ই", "কোড", "ডাক্তার"]:
+        decomposed = unicodedata.normalize("NFC", word)
+        assert phonetic_text(decomposed) == decomposed
+    for spelling in ["বা\u09a1\u09bcি", "বা\u09dcি"]:
+        draft = f"আজ {spelling} যাব tomorrow."
+        assert list(pieces(draft, "auto")) == [
+            ("bn", unicodedata.normalize("NFC", "আজ বাড়ি যাব"), draft.index(" tomorrow")),
+            ("en", "tomorrow.", len(draft)),
+        ]
+
+
+@pytest.mark.skipif(
+    os.getenv("VJ_SWARA_TESTS") != "1" or not os.getenv("VJ_MODELS"),
+    reason="Requires local Tiny Swara and Bengali recognition packs",
+)
+def test_installed_rra_vowels_survive_bengali_synthesis(tmp_path):
+    studio = Studio(Path(os.environ["VJ_MODELS"]))
+    model = studio.load("swara")
+    variants = ["ছাড়", "ছাড়ে", "ছাড়ো", "ছাড়া"]
+    tokens = [tuple(next(model.encode(unicodedata.normalize("NFC", word)))[0]) for word in variants]
+    assert len(set(tokens)) == len(variants)
+    for voice in ("swara", "swara_m"):
+        for i, (text, expected) in enumerate([
+            ("একটু দাঁড়ান।", "দাঁড়ান"),
+            ("এই চিঠি পড়ুন।", "পড়ুন"),
+            ("আজ অনেক ছাড়ে কিনেছি।", "ছাড়ে"),
+        ]):
+            path = tmp_path / f"{voice}-{i}.wav"
+            order = Order(voice=voice, text=text)
+            studio.render(order, path, lambda _: None)
+            signal, rate = sf.read(path)
+            assert order.text == text and rate == 22050 and np.isfinite(signal).all() and signal.std() > 0.005
+            result = recognize(
+                studio, path, Order(action="transcribe", source="a" * 32, language="bn"),
+                lambda _: None, lambda: False,
+            )
+            transcript = unicodedata.normalize("NFC", " ".join(c["text"] for c in result))
+            print(voice, len(signal), transcript)
+            assert unicodedata.normalize("NFC", expected) in transcript.rstrip("।.").split()
+
+
 def test_eighty_speed_join_stays_inside_the_bengali_phonemizer():
     from narration import pieces
     from swara import phonetic_text

@@ -1,5 +1,13 @@
 # Bilingual speech round trip
 
+## Bengali RRA and dependent vowels · 28 December 2026
+
+In 14 local readings with discount phrases, varying the number format left the same final-word ambiguity. At the phonemizer boundary, ছাড়, ছাড়ো, ছাড়ে and ছাড়া collapsed to identical inputs. In normalized text the engine can receive RRA as two code points. The local adapter now passes the equivalent single letter to the phonemizer when a supported vowel sign immediately follows. The stored script and mixed offsets keep their original representation. The four inputs are now distinct. The bare word ছাড় is unchanged and can still be misrecognized.
+
+The exploratory comparison used 16 phrases, two local voices and two forms. A broader candidate included RHA, which did not recover the tested target and was excluded. The deployed RRA rule was evaluated on 16 different phrases in both voices. An exact whole-word match after NFC normalization and terminal punctuation removal rose from 20/32 to 29/32. Eleven targets improved and two lost their exact match. The remaining misses included গাড়ী instead of গাড়ি, a lost সিঁড়ি and a changed দাঁড়িয়ে phrase. These results measure machine transcripts only.
+
+Separate installed-pack tests recovered দাঁড়ান, পড়ুন and ছাড়ে in six of six recordings and retained five timetable readings. Three local Bengali and English sample readings used a story, a meeting and a discount. They were checked for valid, non-silent mono audio at 22,050 Hz and both language routes. No personal audio was used.
+
 ## International phone prefixes and spaced percentages · 28 December 2026
 
 The synthetic (+880) prefix previously became a cardinal amount in Bengali. The two original Swara voices retained all target digits in seven cases each. The same international sequence with plain, parenthesized country and parenthesized network prefixes retained the plus in all six Bengali transcripts. Nine further local mixed renders covered an English lead-in, a Bengali lead-in and Bengali numerals after English. Within each set of three the model inputs matched and there was exactly one language switch. Render lengths varied. English pronunciation was not rated.
